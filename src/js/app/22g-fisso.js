@@ -2,7 +2,7 @@
    Per i giochi in FIXED la pagina occupa esattamente lo schermo: in alto titolo e dati, striscia giocatori compatta, al centro il tavolo
    (si adatta allo spazio che resta), in basso messaggio, comandi e mano. Giocatori, registro e regole stanno in pannelli a scorrimento
    interno che si aprono dalla barra in fondo. */
-const FIXED=new Set(['fantasma','zucca','quiz','perudo','kittens','catan','pets','uno','trono','spie','accordi','forgia','briscola','island']);
+const FIXED=new Set(['fantasma','zucca','quiz','perudo','kittens','catan','coloniduello','pets','uno','trono','spie','accordi','forgia','briscola','island']);
 const fxOn=()=>ui.screen==='game'&&G&&FIXED.has(G.g);
 /* COMPUTER (≥1100 px): i giochi che non sono a layout fisso allargano la pagina (classe pcg su #app, CSS in 48-computer.css);
    quelli impilati (tavolo, giocatori, comandi, mano) si dispongono su due colonne (pcs) e mostrano il registro a destra */

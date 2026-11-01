@@ -77,6 +77,7 @@ service cloud.firestore {
                 || elo('perudo')
                 || elo('kittens')
                 || elo('catan')
+                || elo('coloniduello')
                 || elo('pets')
                 || elo('uno')
                 || elo('spie')
