@@ -65,6 +65,8 @@ ck(!scrivi(vuoto, B + 'liste/l2', voce('ub', { lista: 'spesa' }), 'ub'), 'lista 
 ck(scrivi(vuoto, B + 'liste/l3', voce('ub', { lista: 'posti', link: 'https://www.instagram.com/reel/x', lat: 35.69, lng: 139.70 }), 'ub'), 'posto segnalato');
 ck(!scrivi(vuoto, B + 'liste/l2', voce('ub', { link: 'javascript:alert(1)' }), 'ub'), 'link non https: negato');
 ck(scrivi(vuoto, B + 'spunte/pre-3', { fatto: true, chi: 'Valerio', autore: 'Valerio', t: 5 }, 'ub'), 'spunta su una voce fissa');
+ck(scrivi(vuoto, B + 'posizioni/AbCdEfGhIjKlMnOpQrSt', { lat: 35.69, lng: 139.70, autore: 'Luca', t: 5 }, 'ub'), 'posizione corretta da chiunque');
+ck(!scrivi(vuoto, B + 'posizioni/AbCdEfGhIjKlMnOpQrSt', { lat: 3, lng: 139.70, autore: 'Luca', t: 5 }, 'ub'), 'posizione fuori dal Giappone: negata');
 ck(scrivi(vuoto, B + 'spunte/b-ev-hozu', { fatto: true, stato: 'pagato', codice: 'HZ-123 https://x.jp', spesa: '-Nabc12', chi: 'Luca', autore: 'Luca', t: 5 }, 'ub'), 'biglietto pagato con codice e spesa');
 ck(!scrivi(vuoto, B + 'spunte/b-ev-hozu', { stato: 'boh', t: 5 }, 'ub'), 'stato del biglietto sconosciuto: negato');
 ck(scrivi(vuoto, B + 'visti/ev-20261229-0930-senso/Luigi', 1700000000000, 'ub'), 'tappa visitata');

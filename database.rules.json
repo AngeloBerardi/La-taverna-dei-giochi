@@ -285,6 +285,17 @@
             }
           }
         },
+        "posizioni": {
+          "$i": {
+            ".write": "auth != null && $k.length >= 20 && $k.length <= 64 && $k.matches(/^[A-Za-z0-9]+$/) && $i.matches(/^[A-Za-z0-9_-]{1,80}$/)",
+            ".validate": "newData.hasChildren(['lat','lng','autore','t'])",
+            "lat": { ".validate": "newData.isNumber() && newData.val() >= 20 && newData.val() <= 50" },
+            "lng": { ".validate": "newData.isNumber() && newData.val() >= 120 && newData.val() <= 150" },
+            "autore": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z]{2,20}$/)" },
+            "t": { ".validate": "newData.isNumber()" },
+            "$altro": { ".validate": false }
+          }
+        },
         "visti": {
           "$i": {
             "$nome": {
