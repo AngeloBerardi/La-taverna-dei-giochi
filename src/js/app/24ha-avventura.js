@@ -69,7 +69,7 @@ ${on?`<button class="b ${pochi?'gold ':''}sm" data-a="eroi">${pochi?'Crea il tuo
   const guida=`<div class="av-come">${Avv.COME.map(([t,x])=>`<div><b>${esc(t)}</b> ${infoH(esc(x))}</div>`).join('')}</div>
 ${AvvTut.pagH()}`;
   return`<div class="modal" data-sc><div class="box col av"><h2>Cronache del Crocevia ${infoH('Una campagna a capitoli: ogni sessione è una «cronaca». Qui parti, riprendi e gestisci i tuoi eroi.')}</h2>
-${Ven.sezioneH()}
+<div class="av-stacco"><div class="sh2">Compagnia di ventura</div><p class="muted" style="margin:0 0 8px">La Compagnia è diventata un gioco a sé, per Android: <b>Crossroads Chronicles</b>, con battaglie a plotoni, il capitano in persona e una campagna di regni.</p><a class="b gold ecta" href="https://github.com/AngeloBerardi/crossroads-chronicles/releases/tag/android" target="_blank" rel="noopener">${ic('spada',18)} Scarica l'app</a></div>
 <div class="av-tab" role="tablist">${TAB.map(([k,n])=>`<button role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" data-a="avvtab" data-v="${k}">${n}</button>`).join('')}</div>
 ${tab==='eroi'?eroiP:tab==='guida'?guida:partite}
 <p class="acc-msg" role="status">${esc(Avv.msg)}</p></div>${AvvNuova.foglioH()}</div>`},
