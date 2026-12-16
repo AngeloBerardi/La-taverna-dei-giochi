@@ -1,0 +1,90 @@
+/* La Forgia dei Dadi: tavolo (templi e isole), plancia con i due dadi aperti, pannello giocatori. Legno scuro, ottone, carte color pergamena.
+   Tutto in em: la scala è --fgu (computer: segue la finestra; telefono: 12 px). Le regole del layout a due colonne stanno in 30-adatta.css. */
+:root{--fgu:min(12px,3.1vw)}
+@media (min-width:820px){:root{--fgu:min(1.4vw,2.1vh,14px)}}
+@media (min-width:1100px) and (min-height:600px){:root{--fgu:min(.97vw,1.74vh)}}
+.fg-table,.fg-board,.fg-pl{font-variant-numeric:lining-nums}
+.fg-table,.fg-board{font-size:var(--fgu);color:#f6ecd2;text-align:left}
+.fg-i{display:inline-block;width:1em;height:1em;vertical-align:-.14em;flex:none}
+/* facce */
+.fg-face{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:.04em;width:2.7em;height:2.7em;border-radius:.36em;border:.14em solid;box-shadow:inset 0 .12em 0 #ffffff55,0 .08em .16em #0008;font-weight:800;line-height:1}
+.fg-face.d0{background:linear-gradient(#f4eacf,#e2d4ae);border-color:#b99a58;color:#3a2a14}
+.fg-face.d1{background:linear-gradient(#4a4358,#2d2838);border-color:#161220;color:#f3e9cf}
+.fg-face.d2{background:linear-gradient(#efe3c2,#d6c394);border-color:#8a6a34;color:#3a2a14}
+.fg-face.big{width:3.4em;height:3.4em}
+.fg-g{display:inline-flex;align-items:center;gap:.08em}.fg-g .fg-i{font-size:1.05em}.fg-g b{font-size:1.15em}
+.fg-x{font:900 1.6em/1 var(--f-d)}
+/* plancia */
+.fg-board{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"bh bh bh" "ms dice owns";gap:.5em 1.3em;align-items:center;padding:.6em .9em .7em;border-radius:.6em;border:.2em solid #c9a24a;border-left:.5em solid var(--pc,#c9a24a);
+ background:repeating-linear-gradient(90deg,#4a2f18 0 7px,#442a14 7px 8px);box-shadow:inset 0 0 1.6em #000a,0 .2em .8em #0009;max-width:100%}
+.fg-bh{grid-area:bh;display:flex;align-items:baseline;gap:.8em;flex-wrap:wrap}.fg-bh b{font:900 1.35em var(--f-d);color:#ffe9a8}.fg-bh small{font-size:.9em;opacity:.85}
+.fg-ms{grid-area:ms;display:flex;flex-direction:column;gap:.35em}
+.fg-m{display:inline-flex;align-items:center;gap:.35em;padding:.2em .6em;background:#241508;border:.12em solid #6b4a26;border-radius:.3em;font-size:1.15em;font-weight:900;min-width:5.2em}.fg-m small{font-size:.7em;opacity:.7;font-weight:700}
+.fg-dice{grid-area:dice;display:flex;gap:1em;justify-content:center}
+.fg-die small{display:block;font-size:.78em;text-align:center;opacity:.85;margin-bottom:.2em;letter-spacing:.04em}
+.fg-net{display:grid;grid-template-columns:repeat(4,2.7em);grid-template-rows:repeat(3,2.7em);gap:.2em}
+.fg-cell{display:block;padding:0;border:0;background:none;border-radius:.4em;font:inherit;color:inherit}.fg-cell .fg-face{width:100%;height:100%}
+.fg-cell.c0{grid-area:2/1}.fg-cell.c1{grid-area:2/2}.fg-cell.c2{grid-area:2/3}.fg-cell.c3{grid-area:2/4}.fg-cell.c4{grid-area:1/2}.fg-cell.c5{grid-area:3/2}
+.fg-cell.rolled .fg-face{box-shadow:0 0 0 .15em #ffd36b,0 0 .9em #ffd36bbb;animation:fgpulse 1.4s ease-in-out infinite alternate}
+@keyframes fgpulse{to{box-shadow:0 0 0 .15em #ffd36b,0 0 .3em #ffd36b66}}
+.fg-cell.tgt{cursor:pointer}.fg-cell.tgt .fg-face{outline:.14em dashed #ffd36b;outline-offset:.08em}
+.fg-cell.sel .fg-face{outline:.2em solid #ff9d2e;transform:scale(1.1)}
+.fg-owns{grid-area:owns;display:flex;flex-wrap:wrap;gap:.4em;align-content:center;min-width:0}
+.fg-own{display:flex;flex-direction:column;gap:.05em;padding:.3em .6em;border-radius:.35em;border:.12em solid #8a6a34;background:#2a1b0f;color:#f6ecd2;font:inherit;text-align:left;max-width:15em}
+.fg-own b{font-size:.95em;line-height:1.1}.fg-own small{font-size:.74em;opacity:.8;line-height:1.1}
+.fg-own.kr{border-color:#7fb4c8}button.fg-own{cursor:pointer}button.fg-own:disabled{cursor:default;opacity:.6}
+.fg-own.ok{border-color:#ffd36b;box-shadow:0 0 .8em #ffd36b66;background:#3a2812}
+/* tavolo */
+.fg-table{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:1.2em;padding:.8em;width:100%;min-height:100%;align-content:start;overflow:auto;border-radius:.6em;box-sizing:border-box;scrollbar-width:thin;
+ background:repeating-linear-gradient(90deg,#3d2713 0 7px,#37220f 7px 8px)}
+.fg-h{margin:0 0 .5em;font:800 1.2em var(--f-d);color:var(--accent);display:flex;align-items:center;gap:.4em;letter-spacing:.04em}.fg-h small{font:600 .68em var(--f-b);opacity:.7;margin-left:.3em}
+.fg-tabs{display:none;grid-column:1/-1;gap:.4em;justify-content:center}
+.fg-tab{font:800 1.15em var(--f-d);padding:.35em 1.2em;border:.12em solid #6b4a26;background:#2a1b0f;color:#d9bf92;cursor:pointer;min-height:2.6em}.fg-tab.on{background:linear-gradient(#f0c166,#cf8f2c);color:#4a2a08;border-color:#f0c166}
+.fg-pools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.55em}
+.fg-pool{display:flex;flex-direction:column;align-items:center;gap:.28em;padding:.45em .25em .45em;border-radius:.5em;border:.16em solid #6b4a26;background:linear-gradient(#3b2616,#271809);color:#f6ecd2;font:inherit;cursor:pointer;position:relative}
+.fg-pool:disabled{cursor:default}.fg-pool:not(.ok):not(.empty){opacity:.82}
+.fg-cost{display:inline-flex;align-items:center;gap:.25em;padding:.04em .7em;font-weight:900;font-size:1.1em;color:#4a2a08;background:linear-gradient(#f0c166,#cf8f2c);clip-path:polygon(.35em 0,100% 0,100% calc(100% - .35em),calc(100% - .35em) 100%,0 100%,0 .35em)}
+.fg-pool small{font-size:.78em;text-align:center;line-height:1.12;min-height:2.3em;opacity:.92}
+.fg-stock{display:flex;gap:.22em}.fg-stock i{width:.68em;height:.68em;border:.1em solid #c9a24a;border-radius:.12em}.fg-stock i.on{background:#e2b13c}
+.fg-pool.ok{border-color:#e2b13c;box-shadow:0 0 0 .1em #e2b13c66,0 0 .9em #e2b13c44}.fg-pool.sel{outline:.2em solid #ffd36b;transform:translateY(-.15em)}.fg-pool.empty{opacity:.32}
+.fg-isle{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:.5em;align-items:stretch;margin-bottom:.4em}
+.fg-port{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25em;padding:.3em .2em;border-radius:.5em;border:.14em solid #c9a24a;background:radial-gradient(ellipse at 50% 35%,#5d8fb0,#2e5878);text-align:center}
+.fg-port i{width:2em;height:2em;border-radius:50%;border:.14em dashed #f6ecd2aa;display:grid;place-items:center;font:900 1.1em var(--f-d);font-style:normal;color:#fff}
+.fg-port.on i{background:var(--pc);border:.14em solid #fff;box-shadow:0 0 .7em var(--pc)}.fg-port small{font-size:.66em;line-height:1.1;color:#f6ecd2}
+.fg-stks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4em}
+.fg-feat{position:relative;display:flex;flex-direction:column;gap:.18em;padding:.35em .45em .3em;border-radius:.45em;border:.16em solid #f6ecd2;background:linear-gradient(#f6ead0,#e3cf9c);color:#2b1c0e;font:inherit;text-align:left;cursor:pointer;min-height:5.7em;min-width:0}
+.fg-feat:disabled{cursor:default}.fg-feat.ki{border-color:#e0c37a}.fg-feat.kr{border-color:#8cc3d6}.fg-feat.kf{border-color:#d0aee6}.fg-feat:not(.ok):not(.empty){opacity:.88}
+.fg-top{display:flex;justify-content:space-between;align-items:center}.fg-cs{display:flex;gap:.35em}.fg-c,.fg-pt{display:inline-flex;align-items:center;gap:.1em;font-weight:900;font-size:1.05em}.fg-pt{color:#5b3a8a}
+.fg-nm{font-size:.84em;line-height:1.1}.fg-feat small{font-size:.74em;line-height:1.15;color:#4a3a22;font-weight:700}.fg-left{position:absolute;right:.4em;bottom:.2em;font-size:.72em;font-weight:900;opacity:.65}
+.fg-feat.ok{box-shadow:0 0 0 .14em #ffd36b,0 0 .9em #ffd36b88}.fg-feat.sel{outline:.2em solid #ff9d2e;transform:translateY(-.15em)}.fg-feat.empty{opacity:.3}
+/* pannello giocatori e barra di stato */
+.fg-pl{display:flex;flex-direction:column;gap:.3em;width:100%;padding:.45em .7em;border-radius:.45em;border:.14em solid #4a3a22;border-left:.45em solid var(--pc);background:#1d140b;color:#f6ecd2;font:inherit;font-size:max(13px,calc(var(--fgu)*.85));cursor:pointer;text-align:left}
+.fg-pl.act{border-color:#e2b13c;border-left-color:var(--pc)}.fg-pl.see{background:#33230f}
+.fg-pn{display:flex;align-items:baseline;gap:.4em}.fg-pn i{width:.7em;height:.7em;border-radius:50%;background:var(--pc);align-self:center}.fg-pn b{font:900 1.1em var(--f-d)}.fg-pn em{margin-left:auto;font:900 1.5em var(--f-b);font-style:normal;color:#cfb2f4}
+.fg-pr{display:flex;align-items:center;gap:.8em;flex-wrap:wrap;font-weight:800}.fg-pr span{display:inline-flex;align-items:center;gap:.2em}.fg-pr small{font-size:.76em;font-weight:600;opacity:.75;margin-left:auto}
+.fg-say b{color:var(--accent)}.fg-acts{display:flex;gap:.5em;flex-wrap:wrap;justify-content:center}.fg-acts .b{flex:1 1 auto}
+/* computer: forge a sinistra, isole a destra, legno come cornice */
+@media (min-width:1100px) and (min-height:600px){
+ .fx-mid:has(.fg-table):not(:has(.cwrap)){background:radial-gradient(ellipse at 50% 40%,#4b2f17,#2a190b 80%);align-items:stretch;justify-content:flex-start}
+ .fg-table{align-self:stretch}
+ .fg-cell{border-radius:.4em}
+ .fx-hand:has(.fg-board){width:100%;justify-self:stretch}
+ .fg-forge{display:flex;flex-direction:column}.fg-pools{flex:1;grid-auto-rows:1fr}
+ .fg-pool{justify-content:space-evenly;padding:.5em .3em}.fg-pool .fg-face.big{font-size:1.45em;width:3.1em;height:3.1em}.fg-pool .fg-cost{font-size:1.25em}.fg-pool small{font-size:.92em;min-height:2.4em}.fg-stock i{width:.8em;height:.8em}
+ .fg-net{grid-template-columns:repeat(4,3.1em);grid-template-rows:repeat(3,3.1em)}.fg-m{font-size:1.25em}
+}
+@media (min-width:1100px) and (max-height:800px){.fg-net{grid-template-columns:repeat(4,2.8em);grid-template-rows:repeat(3,2.8em)}.fg-pool .fg-face.big{font-size:1.2em}.fg-pool small{font-size:.8em}.fg-feat{min-height:5em;padding:.25em .4em}.fg-isle{margin-bottom:.25em}.fg-h{margin-bottom:.3em}.fg-table{gap:.8em;padding:.6em}.fg-pool{padding:.3em .2em}.fg-pool small{min-height:2em}.fg-pl{padding:.3em .6em;gap:.15em}}
+/* telefono e tablet: il tavolo a schede */
+@media not all and (min-width:1100px) and (min-height:600px){
+ .fg-table{grid-template-columns:minmax(0,1fr);gap:.4em;padding:.4em}.fg-tabs{display:flex}.fg-h{display:none}
+ .fg-table[data-tab=forge] .fg-isles,.fg-table[data-tab=isle] .fg-forge{display:none}
+ .fg-pools{grid-template-columns:repeat(2,minmax(0,1fr));gap:.35em}
+ .fg-pool{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"c f t" "c f s";align-items:center;column-gap:.5em;row-gap:.1em;text-align:left;padding:.3em .45em}
+ .fg-cost{grid-area:c;flex-direction:column;padding:.2em .45em}.fg-pool .fg-face{grid-area:f;width:2.7em;height:2.7em}.fg-pool small{grid-area:t;text-align:left;min-height:0;font-size:.78em}.fg-stock{grid-area:s}
+ .fg-isle{grid-template-columns:4.2em minmax(0,1fr);margin-bottom:.3em}.fg-feat{min-height:5.6em;padding:.3em .35em}
+ .fg-board{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"bh ms" "dice dice" "owns owns";gap:.3em .5em;padding:.4em .6em .5em}
+ .fg-ms{flex-direction:row;gap:.3em}.fg-m{font-size:.95em;min-width:0;padding:.1em .4em;gap:.2em}.fg-m small{display:none}.fg-bh small,.fg-lead{display:none}.fg-owns:has(>.muted){display:none}
+ .fg-net{grid-template-columns:repeat(4,2.4em);grid-template-rows:repeat(3,2.4em)}
+ .fg-dice{gap:.6em}.fg-owns{flex-wrap:nowrap;overflow-x:auto}.fg-bh b{font-size:1.2em}
+}
+@media (prefers-reduced-motion:reduce){.fg-cell.rolled .fg-face{animation:none}}

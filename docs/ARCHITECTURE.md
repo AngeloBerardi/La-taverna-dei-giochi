@@ -123,7 +123,8 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/29f-regicide-legacy.css` | 8 |  |
 | `css/29g-regicide-x.css` | 15 |  |
 | `css/29h-accordi.css` | 9 |  |
-| `css/30-adatta.css` | 2 |  |
+| `css/29i-forgia.css` | 11 |  |
+| `css/30-adatta.css` | 4 |  |
 | `css/31-orizzontale.css` | 1 |  |
 | `css/32-perudo.css` | 3 |  |
 | `css/33-dorsi.css` | 3 |  |
@@ -133,7 +134,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/37-schermo.css` | 2 |  |
 | `css/38-eroi.css` | 6 |  |
 | `css/39-campagna.css` | 10 |  |
-| `css/39a-avventura.css` | 9 |  |
+| `css/39a-avventura.css` | 13 |  |
 | `css/39b-inventario.css` | 3 |  |
 | `css/39c-battaglia.css` | 11 |  |
 | `css/39d-dialogo.css` | 4 |  |
@@ -143,9 +144,9 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/39h-scena3d.css` | 1 |  |
 | `css/39i-succo.css` | 7 |  |
 | `css/39j-ventura.css` | 2 |  |
-| `css/39ja-ven-barre.css` | 3 |  |
-| `css/39jb-ven-pannelli.css` | 4 |  |
-| `css/39jc-ven-campo.css` | 7 |  |
+| `css/39ja-ven-barre.css` | 4 |  |
+| `css/39jb-ven-pannelli.css` | 7 |  |
+| `css/39jc-ven-campo.css` | 16 |  |
 | `css/40-legno-ottone.css` | 17 |  |
 | `css/41-regicide-tv.css` | 6 |  |
 | `css/42-catan-tv.css` | 5 |  |
@@ -218,33 +219,33 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/motori/28g-avv-mini.js` | 15 | AMIN |
 | `js/motori/28h-avv-palette.js` | 9 | APAL |
 | `js/motori/28i-avv-succo.js` | 8 | ASUC |
-| `js/motori/28j-ven-dati.js` | 34 | VDAT |
-| `js/motori/28ja-ven-voci.js` | 49 | VVOC |
-| `js/motori/28jb-ven-dati-campo.js` | 1 |  |
+| `js/motori/28j-ven-dati.js` | 38 | VDAT |
+| `js/motori/28ja-ven-voci.js` | 74 | VVOC |
+| `js/motori/28jb-ven-dati-campo.js` | 8 |  |
 | `js/motori/28jc-ven-dati-mondo.js` | 2 |  |
-| `js/motori/28k-ven-mondo.js` | 29 | VEN, capi |
-| `js/motori/28ka-ven-ia.js` | 19 |  |
-| `js/motori/28kb-ven-economia.js` | 20 |  |
+| `js/motori/28k-ven-mondo.js` | 30 | VEN, capi |
+| `js/motori/28ka-ven-ia.js` | 20 |  |
+| `js/motori/28kb-ven-economia.js` | 35 |  |
 | `js/motori/28kc-ven-scontro.js` | 20 |  |
-| `js/motori/28kd-ven-corte.js` | 14 |  |
+| `js/motori/28kd-ven-corte.js` | 15 |  |
 | `js/motori/28ke-ven-gente.js` | 13 |  |
-| `js/motori/28kf-ven-anteprima.js` | 1 |  |
-| `js/motori/28kg-ven-geografia.js` | 1 |  |
-| `js/motori/28kh-ven-stagioni.js` | 1 |  |
-| `js/motori/28ki-ven-regni.js` | 1 |  |
-| `js/motori/28kj-ven-rango.js` | 1 |  |
-| `js/motori/28kk-ven-strategia.js` | 1 |  |
-| `js/motori/28kl-ven-sfida.js` | 1 |  |
-| `js/motori/28km-ven-sorte.js` | 1 |  |
-| `js/motori/28kn-ven-eserciti.js` | 1 |  |
-| `js/motori/28ko-ven-feudi.js` | 1 |  |
-| `js/motori/28kp-ven-affari.js` | 1 |  |
-| `js/motori/28kq-ven-crocevia.js` | 1 |  |
+| `js/motori/28kf-ven-anteprima.js` | 3 |  |
+| `js/motori/28kg-ven-geografia.js` | 26 | VGEO |
+| `js/motori/28kh-ven-stagioni.js` | 11 |  |
+| `js/motori/28ki-ven-regni.js` | 17 |  |
+| `js/motori/28kj-ven-rango.js` | 20 |  |
+| `js/motori/28kk-ven-strategia.js` | 15 |  |
+| `js/motori/28kl-ven-sfida.js` | 11 |  |
+| `js/motori/28km-ven-sorte.js` | 6 |  |
+| `js/motori/28kn-ven-eserciti.js` | 13 |  |
+| `js/motori/28ko-ven-feudi.js` | 10 |  |
+| `js/motori/28kp-ven-affari.js` | 10 |  |
+| `js/motori/28kq-ven-crocevia.js` | 6 |  |
 | `js/motori/28kr-ven-accensioni.js` | 1 |  |
-| `js/motori/28l-ven-campo.js` | 29 | VCAM, k |
-| `js/motori/28la-ven-consiglio.js` | 1 | VCONS |
-| `js/motori/28m-ven-stanza.js` | 6 | VST |
-| `js/motori/28n-ven-audio.js` | 8 | VAUD |
+| `js/motori/28l-ven-campo.js` | 35 | VCAM, k |
+| `js/motori/28la-ven-consiglio.js` | 32 | VCONS |
+| `js/motori/28m-ven-stanza.js` | 17 | VST |
+| `js/motori/28n-ven-audio.js` | 9 | VAUD |
 | `js/motori/29-spie.js` | 8 | SPIE, RND, clone, TN, WORDS, L, nm |
 | `js/motori/30-domande.js` | 12 | DOMANDE, CATS, Q |
 | `js/motori/31-quiz.js` | 5 | QUIZ, RND, clone, SQ, sq, L, nm |
@@ -258,6 +259,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/motori/36b-kit-cifrati.js` | 6 | KITC |
 | `js/motori/37-regicide-x.js` | 24 | RGX, SU, HAND, RND, P, cv, clone |
 | `js/motori/38-accordi.js` | 18 | ACC, RND, clone, COL, NTOK, DIRS, K |
+| `js/motori/39-forgia.js` | 10 | FORG, RND, clone, RES, L, FACES, START |
 | `js/app/01-base.js` | 2 | $, ERR, SYM, ST, RM, SP |
 | `js/app/01a-vendor.js` | 2 |  |
 | `js/app/01b-icone.js` | 6 | ICONE, ic, glifo |
@@ -266,13 +268,13 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/04-carte-render.js` | 1 | PIPS, ART |
 | `js/app/05-carte-figura-dipinte.js` | 39 | FACE, PAL, GOLD, o, INKC, hatchOf, p |
 | `js/app/06-effetti.js` | 9 | PF, pinit, burst, ptick, ctr, add, say |
-| `js/app/07-nucleo.js` | 16 | G, ui, ME, R, ENG, isRG, COPIMG |
+| `js/app/07-nucleo.js` | 17 | G, ui, ME, R, ENG, isRG, COPIMG |
 | `js/app/07a-rete-stanza.js` | 9 | netInit, netInit0, retryNet, unsubAll, enterHub, enterHub0, p2pCreate |
 | `js/app/07b-partita.js` | 5 | defOpts, startGame, rematch, toLobby, Q, pushState, risincronizza |
 | `js/app/07c-comandi.js` | 9 |  |
-| `js/app/07d-regole.js` | 62 | RULES |
+| `js/app/07d-regole.js` | 66 | RULES |
 | `js/app/07d-viste-comuni.js` | 4 | lob3, seen, hudH, rulesH, cfgH, pausaH, storyH |
-| `js/app/07e-lobby-falo.js` | 26 | TVC, TVG, tvInfo, TVB, TVPX, TVP, tvExt |
+| `js/app/07e-lobby-falo.js` | 27 | TVC, TVG, tvInfo, TVB, TVPX, TVP, tvExt |
 | `js/app/07f-viste-gioco.js` | 10 | coverH, iWon, endH, playersH, fanH, bubbleH, gameH |
 | `js/app/08-relay-mqtt.js` | 7 | MQ, mqConnect, mqRid |
 | `js/app/09-rete-p2p.js` | 11 | P2P, p2pPeerOpts, p2pParent, p2pClone, p2pSnap, p2pNotify, p2pApply |
@@ -316,6 +318,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22p-regicide-legacy.js` | 20 | RLV, rlegacyH, rlPrepH, rlEndH, rlClick, RLFX |
 | `js/app/22q-regicide-x.js` | 12 | RX, titolo, motto |
 | `js/app/22r-accordi.js` | 29 | ACOL, APC, ANEED, acMotif, acMix, acDisc, acStack |
+| `js/app/22s-forgia.js` | 13 | FPC, FGI, fgIco, fgFace, fgLastGot, fgPoolH, fgFeatH |
 | `js/app/23-registri-briscola-scopa-burraco.js` | 19 | ISU, IFIG, icardH, bcardH, deckH, briscolaH, brisClick |
 | `js/app/24-pwa.js` | 2 | PWA |
 | `js/app/24a-firebase.js` | 13 | FB |
@@ -326,7 +329,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/24f-schermo.js` | 9 | CAST_APP_ID, TV |
 | `js/app/24g-eroi.js` | 16 | Eroi |
 | `js/app/24h-campagna.js` | 10 | Camp |
-| `js/app/24ha-avventura.js` | 6 | Avv |
+| `js/app/24ha-avventura.js` | 12 | AvvNuova, Avv |
 | `js/app/24hb-inventario.js` | 10 | Inv |
 | `js/app/24hc-bat-mappa.js` | 21 | BatMappa |
 | `js/app/24hd-bat-sagome.js` | 5 | Sagome |
@@ -345,16 +348,17 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/24hq-bat-tempo.js` | 29 | BatT |
 | `js/app/24hr-bat-succo.js` | 10 | Succo |
 | `js/app/24hs-bat-pixel.js` | 5 | BatPx |
-| `js/app/24ht-ven-arte.js` | 23 | VenArte |
-| `js/app/24hu-ven-mappa.js` | 31 | VenMappa |
-| `js/app/24hv-ven-campo.js` | 29 | VenCampo |
-| `js/app/24hw-ventura.js` | 22 | Ven |
-| `js/app/24hwa-ven-barre.js` | 5 | VenBarre |
-| `js/app/24hwb-ven-luoghi.js` | 23 | VenLuoghi |
-| `js/app/24hwc-ven-gente.js` | 10 | VenGente |
-| `js/app/24hwd-ven-scontro.js` | 9 | VenScontro |
-| `js/app/24hwe-ven-tv.js` | 1 | VenTv |
-| `js/app/24hx-ven-stanza.js` | 9 | VenStanza |
+| `js/app/24ht-ven-arte.js` | 32 | VenArte |
+| `js/app/24hu-ven-mappa.js` | 57 | VenMappa |
+| `js/app/24hv-ven-campo.js` | 54 | VenCampo |
+| `js/app/24hw-ventura.js` | 24 | Ven |
+| `js/app/24hwa-ven-barre.js` | 7 | VenBarre |
+| `js/app/24hwaa-ven-regno.js` | 10 | VenRegno |
+| `js/app/24hwb-ven-luoghi.js` | 27 | VenLuoghi |
+| `js/app/24hwc-ven-gente.js` | 17 | VenGente |
+| `js/app/24hwd-ven-scontro.js` | 24 | VenScontro |
+| `js/app/24hwe-ven-tv.js` | 2 | VenTv |
+| `js/app/24hx-ven-stanza.js` | 10 | VenStanza |
 | `js/app/24hy-ven-audio.js` | 2 | VenAudio |
 | `js/app/24i-plancia.js` | 13 | Plancia |
 | `js/app/24ia-crocevia.js` | 16 | Crocevia |
