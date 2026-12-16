@@ -26,4 +26,17 @@
  .h2 .felt.brisc{flex-direction:row;gap:0;padding:0 5%}.h2 .felt.brisc .deckbox{position:static;flex:none}.h2 .felt.brisc .trick{flex:1;min-height:0;gap:clamp(16px,3vw,56px)}
  .h2 .felt.brisc .tc{font-size:15px;gap:8px}.h2 .felt.brisc .tc .card{--cw:clamp(100px,19vh,210px)}
  .wrap .h2 .igrid{--cz:min((100vw - var(--col) - 150px)/6,(100dvh - 250px)/8.28)}
+ /* ---- giochi impilati (.pcs): tavolo e mano a sinistra; giocatori, comandi e registro a destra ---- */
+ .wrap.pcs{display:grid;grid-template-columns:minmax(0,1fr) var(--col);grid-template-rows:auto repeat(8,auto) minmax(0,1fr) auto;column-gap:18px;row-gap:8px;align-content:start}
+ .pcs>*{grid-column:2}.pcs>.hud{grid-column:1/-1;grid-row:1}.pcs>.felt,.pcs>.mach,.pcs>.pc-t{grid-column:1;grid-row:2/11}.pcs>.handbox{grid-column:1;grid-row:11;align-self:end;position:static}.pcs>.fx-side{grid-row:10}
+ .pcs .felt,.pcs .mach{margin:0;gap:24px;padding:20px}.pcs .felt .table{flex:1;gap:14px}.pcs .tslot .card{--cw:calc(54px*var(--kk)*1.2)}
+ .pcs .hand{min-height:0;padding:34px 4px 16px}.pcs .hand .card{--cw:clamp(90px,14vh,170px)}.pcs .hand.many{flex-wrap:nowrap}.pcs .hand.many .card{--cw:clamp(64px,9vh,110px)}.pcs .hand.many .slot{margin-left:calc(clamp(64px,9vh,110px)*-.27)}.pcs .hand.many .slot:first-child{margin-left:0}
+ .pcs .fx-side{min-height:0}
+ /* Burraco: combinazioni degli avversari in alto, mazzo e scarti al centro, le nostre in basso */
+ .pcs>.pc-t{display:flex;flex-direction:column;gap:10px}.pc-t>.team{flex:1 1 0;min-height:0;overflow:auto;padding:10px 14px}.pc-t>.felt{flex:none;min-height:0;padding:14px 20px}
+ .pc-t .th{font-size:17px}.pc-t .melds{gap:calc(12px*var(--kk));padding-top:calc(10px*var(--kk))}.meld .card{--cw:calc(34px*var(--kk))}.meld .card+.card{margin-left:calc(-19px*var(--kk))}.btag{font-size:11px}
+ .dfan{height:calc(59px*var(--kd))}.dfan .card{--cw:calc(40px*var(--kd))}.dfan .card+.card{margin-left:calc(-26px*var(--kd))}
+ /* Machiavelli: le combinazioni a griglia sul tavolo */
+ .pcs .mach{display:flex;flex-direction:column;overflow:auto}.pcs .mtab{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(300px*var(--kk)),1fr));gap:12px;align-content:start}
+ .pcs .mm{padding:8px 12px}.pcs .mmh .card{--cw:calc(36px*var(--kk))}.pcs .mmh .card+.card{margin-left:calc(-14px*var(--kk))}.pcs .mmv{font-size:22px}.pcs .mhand .card{--cw:calc(40px*var(--kk))}
 }
