@@ -69,8 +69,9 @@ function acPatSVG(id,px){const c=ACC.CARDS[id],z=9,cs=c.pat.map(([q,r,n])=>[z*Ma
  return`<svg class="ac-pat" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" width="${(w*k).toFixed(0)}" height="${(h*k).toFixed(0)}" aria-hidden="true">${g}</svg>`}
 /* carta animale come quella vera: illustrazione a campiture piatte in alto, schema in basso, traccia verticale a destra con i cubetti
    che coprono i numeri (ogni cubetto messo sulla plancia scopre il valore sotto). Il paesaggio dipinto nasce dai bisogni della carta. */
-function acScene(id){const c=ACC.CARDS[id],ns=(c.pat||[]).map(x=>x[2]),has=t=>ns.some(n=>t(n)),h=[...id].reduce((a,ch)=>a*31+ch.charCodeAt(0)>>>0,7),r=k=>((h>>k)%100)/100;
- const sky=c.k==='w'?['#e9dcf7','#c9b2ec']:c.k==='s'?['#fff6d8','#f0d48a']:['#cfe6f2','#f4e6c4'];let g=`<defs><linearGradient id="acs${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs><rect width="60" height="56" fill="url(#acs${id})"/>`;
+let AC_N=0;
+function acScene(id){const gi='acs'+id+'_'+(++AC_N),c=ACC.CARDS[id],ns=(c.pat||[]).map(x=>x[2]),has=t=>ns.some(n=>t(n)),h=[...id].reduce((a,ch)=>a*31+ch.charCodeAt(0)>>>0,7),r=k=>((h>>k)%100)/100;
+ const sky=c.k==='w'?['#e9dcf7','#c9b2ec']:c.k==='s'?['#fff6d8','#f0d48a']:['#cfe6f2','#f4e6c4'];let g=`<defs><linearGradient id="${gi}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs><rect width="60" height="56" fill="url(#${gi})"/>`;
  g+=`<circle cx="${12+r(3)*36}" cy="${9+r(5)*6}" r="5" fill="#fff6c8" opacity=".9"/>`;
  if(has(n=>n[0]==='g'))g+=`<path d="M-2 40L${14+r(2)*6} ${12+r(4)*6}L26 30L${36+r(6)*6} ${10+r(7)*6}L62 38V56H-2Z" fill="#8d939b"/><path d="M${14+r(2)*6} ${12+r(4)*6}l-4 7h8ZM${36+r(6)*6} ${10+r(7)*6}l-4 7h8Z" fill="#eef2f6"/>`;
  g+=`<path d="M-2 42Q15 ${30+r(8)*6} 30 38T62 36V56H-2Z" fill="${has(n=>n==='y')?'#d9b34a':'#7fae55'}"/>`;
@@ -83,9 +84,9 @@ function acTrack(c,n){const tot=c.k==='w'?2:c.pts.length,vals=c.k==='w'?['2·5',
  return`<div class="ac-trk">${vals.map((v,i)=>`<span class="${i<n?'on':'cv'} ${c.k==='w'?'w':''}">${v}</span>`).join('')}</div>`}
 const AC_SET={base:'',tre:'Battito',fol:'Folletto',spi:'Custode',rif:'Rifugio'};
 function acCardH(id,n,o){o=o||{};const c=ACC.CARDS[id],at=o.a?`data-a="${o.a}" data-v="${o.v}"`:'disabled';
- if(c.k==='f')return`<button class="ac-card ac-rif ${o.sel?'sel':''}" ${at} aria-label="Rifugio ${esc(c.nm)}"><b>${esc(c.nm)}</b><span class="ac-rst">${c.st.split('').map(x=>`<i style="background:${ACOL[x][0]}"></i>`).join('')}</span><small>${o.done?'completo: 3 a vicino':'pila di 4'}</small></button>`;
+ if(c.k==='f')return`<button class="ac-card ac-rif ${o.sel?'sel':''} ${o.go?'go':''}" ${at} aria-label="Rifugio ${esc(c.nm)}"><b>${esc(c.nm)}</b><span class="ac-rst">${c.st.split('').map(x=>`<i style="background:${ACOL[x][0]}"></i>`).join('')}</span><small>${o.done?'completo: 3 a vicino':'pila di 4'}</small></button>`;
  const side=c.k==='s'?`<div class="ac-txt">${esc(c.txt)}</div>`:acTrack(c,n||0);
- return`<button class="ac-card k${c.k} s-${c.set} ${o.sel?'sel':''} ${o.ok?'ok':''}" ${at} aria-label="${esc(c.nm)}${c.k==='a'?', valori '+c.pts.join(' '):''}">${acScene(id)}${AC_SET[c.set]?`<em>${AC_SET[c.set]}</em>`:''}${c.k==='s'?'':side}<b>${esc(c.nm)}</b><span class="ac-foot">${acPatSVG(id,40)}</span>${c.k==='s'?side:''}</button>`}
+ return`<button class="ac-card k${c.k} s-${c.set} ${o.sel?'sel':''} ${o.ok?'ok':''} ${o.go?'go':''}" ${at} aria-label="${esc(c.nm)}${c.k==='a'?', valori '+c.pts.join(' '):''}">${acScene(id)}${AC_SET[c.set]?`<em>${AC_SET[c.set]}</em>`:''}${c.k==='s'?'':side}<b>${esc(c.nm)}</b><span class="ac-foot">${acPatSVG(id,40)}</span>${c.k==='s'?side:''}</button>`}
 function acLive(s){try{return ACC.score(s)}catch(e){return s.names.map(()=>({tot:0}))}}
 function acReset(){ui.acj=null;ui.acp=null;ui.acs=null;ui.ack=null}
 const AC_VOCI=[['tree','Alberi','v'],['mount','Monti','g'],['field','Campi','y'],['house','Case','r'],['water','Acqua','b'],['anim','Animali','a'],['fol','Folletti','w'],['rif','Rifugi','f'],['spi','Custode','s']];
@@ -117,6 +118,29 @@ function acSheetH(s,me,own){const x=ui.acs;if(!x)return'';const b=s.pl[me];let i
 /* scelta della carta quando più carte possono mettere il cubetto nella stessa casella */
 function acPickH(s,me){if(!ui.ack)return'';const L=acCubeMap(s,me).get(ui.ack)||[];if(!L.length)return'';
  return`<div class="ac-sheet"><div class="ac-sbox ac-pick"><h3>Quale cubetto?</h3><div class="ac-row">${L.map(x=>acCardH(x.id,0,{a:'accube',v:ui.ack+'|'+x.c})).join('')}</div><button class="b disc" data-a="acsx">Annulla</button></div></div>`}
+/* icona di una voce di punteggio: disco colorato, cubetto o rifugio */
+const acIco=k=>k==='a'||k==='w'||k==='s'?`<svg viewBox="-9 -10 18 20" width="14" height="14" aria-hidden="true">${acCube(0,0,7,k)}</svg>`:k==='f'?'<i class="ac-rico"></i>':`<svg viewBox="0 0 20 16" width="16" height="13" aria-hidden="true">${acDisc(k,10,6,8,5.6,4,0)}</svg>`;
+/* centro: uno spazio per ogni gruppo di 3 dischi; live = si può scegliere adesso */
+function acSlotSVG(sl){return`<svg viewBox="0 8 64 40" aria-hidden="true"><ellipse cx="32" cy="30" rx="30" ry="16" fill="#3b2616" stroke="#c9973b" stroke-width="1.5"/><ellipse cx="32" cy="30" rx="25.5" ry="12.6" fill="#22150a"/>${sl?sl.map((c,j)=>acDisc(c,[18,46,32][j],[25,25,34][j]-6,11.5,11.5*AC_DS,6,1)).join(''):''}</svg>`}
+function acCentreH(s,live){return`<div class="ac-centre" style="--n:${s.slots.length}">${s.slots.map((sl,i)=>`<button class="ac-slot ${sl?'':'empty'}${live&&sl?' go':''}" ${sl&&live?`data-a="actake" data-v="${i}"`:'disabled'} aria-label="${sl?(live?'Prendi ':'Spazio con ')+sl.map(c=>ACC.CN[c]).join(', '):'Spazio vuoto'}">${acSlotSVG(sl)}</button>`).join('')}</div>`}
+/* registro che racconta: un blocco per turno, col nome a colori e i dischi presi come dischi; il più recente in alto */
+function acLogH(s){const inv={};for(const c in ACC.CN)inv[ACC.CN[c]]=c;const nms=s.names.map((n,i)=>[n,i]).sort((a,b)=>b[0].length-a[0].length),B=[];let cur=null,t=0;
+ (s.log||[]).forEach(l=>{
+  if(/^Il paesaggio è completo/.test(l)){B.push({end:1,L:[{t:l}]});cur=null;return}
+  const m=nms.find(x=>l.startsWith(x[0]+' '));
+  if(!m){if(cur)cur.L.push({t:l});else B.push({sys:1,L:[{t:l}]});return}
+  const p=m[1],r=l.slice(m[0].length+1),tk=/^prende (acqua|roccia|tronco|chioma|campo|tetto)/.test(r);
+  if(!cur||cur.p!==p||tk&&cur.tk){cur={p,tk:false,L:[],n:++t};B.push(cur)}
+  if(tk){cur.tk=true;cur.L.push({d:r.slice(7).split(', ').map(w=>inv[w]).filter(Boolean)})}else cur.L.push({t:r})});
+ const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+ return B.map(b=>b.p==null?`<div class="ac-lb ${b.end?'fin':'sys'}">${esc(b.L[0].t)}</div>`
+  :`<div class="ac-lb" style="--pc:${APC[b.p]}"><div class="ac-lh"><b>${esc(s.names[b.p])}</b><small>giro ${Math.floor((b.n-1)/s.n)+1}</small></div>${b.L.map(x=>x.d?`<div class="ac-ll tk">Prende ${x.d.map(c=>`<span class="ac-ld">${acIco(c)}${ACC.CN[c]}</span>`).join('')}</div>`:`<div class="ac-ll">${esc(cap(x.t))}</div>`).join('')}</div>`).reverse().join('')||'<small class="muted">Ancora niente.</small>'}
+/* pannello giocatori: mini-plancia, nome, punti totali e per voce; toccando si guarda il paesaggio */
+function acPlayersH(s,sc,view,voci,goals){
+ const rows=s.names.map((n,i)=>{const d=sc[i]||{},tot=s.over?s.over.scores[i]:d.tot||0,pb=s.pl[i],bd=voci.filter(v=>d[v[0]]).map(v=>`<span title="${v[1]}">${acIco(v[2])}<b>${d[v[0]]}</b></span>`).join('');
+  const st=s.over?(s.over.winners.includes(i)&&s.n>1?'Vincitore':''):i===s.cur?'Di turno':'';
+  return`<button class="ac-pr${i===s.cur&&!s.over?' act':''}${i===view?' see':''}" style="--pc:${APC[i]}" data-a="acview" data-v="${i}" aria-label="Guarda il paesaggio di ${esc(n)}">${acMiniSVG(s,i)}<span class="ac-pi"><span class="ac-pn"><b>${esc(n)}</b>${seatTag(i)}</span><small>${st?'<em>'+st+'</em> · ':''}${pb.done.length+pb.rifOk.length} completate</small><span class="ac-pbd">${bd||'<small class="z">nessun punto</small>'}</span></span><strong class="ac-psc">${tot}</strong></button>`}).join('');
+ return`<section class="ac-pp n${s.n}"><h3>Giocatori</h3>${rows}${goals||''}</section><section class="ac-logp"><h3>Registro</h3><div class="ac-log">${acLogH(s)}</div></section>`}
 function accordiH(){if(ui.tv)return accordiTVH();const s=G,mine=myTurn(),me=s.cur,L=local(),b=s.pl[me];
  const view=ui.acv!=null&&ui.acv<s.n?ui.acv:(mine?me:(L.length?L[0]:me)),own=mine&&view===me,sc=acLive(s),vb=s.pl[view];
  if(!own)ui.acp=null;
@@ -125,47 +149,54 @@ function accordiH(){if(ui.tv)return accordiTVH();const s=G,mine=myTurn(),me=s.cu
  const pl=`<div class="ac-pls">${s.names.map((n,i)=>`<button class="ac-pl ${i===s.cur&&!s.over?'act':''} ${i===view?'see':''}" style="--pc:${APC[i]}" data-a="acview" data-v="${i}" aria-label="Guarda il paesaggio di ${esc(n)}">${acMiniSVG(s,i)}<span><b>${esc(n)}</b>${seatTag(i)}</span><em>${s.over?s.over.scores[i]:sc[i].tot}</em></button>`).join('')}</div>`;
  /* punti per voce del paesaggio guardato */
  const d=sc[view]||{},voci=AC_VOCI.filter(v=>v[0]==='fol'?s.cfg.fol:v[0]==='rif'?s.cfg.rif:v[0]==='spi'?s.cfg.spi:true);
- const ico=k=>k==='a'||k==='w'||k==='s'?`<svg viewBox="-9 -10 18 20" width="14" height="14" aria-hidden="true">${acCube(0,0,7,k)}</svg>`:k==='f'?'<i class="ac-rico"></i>':`<svg viewBox="0 0 20 16" width="16" height="13" aria-hidden="true">${acDisc(k,10,6,8,5.6,4,0)}</svg>`;
- const strip=`<div class="ac-pts" role="list">${voci.map(v=>`<span role="listitem" class="${d[v[0]]?'':'z'}">${ico(v[2])}${v[1]} <b>${d[v[0]]||0}</b></span>`).join('')}</div>`;
+ const strip=`<div class="ac-pts" role="list">${voci.map(v=>`<span role="listitem" class="${d[v[0]]?'':'z'}">${acIco(v[2])}${v[1]} <b>${d[v[0]]||0}</b></span>`).join('')}</div>`;
  /* bersagli sulla plancia */
  let tgt=new Set(),act='',cub=new Map();
  if(own&&s.hold[ui.acj]){const c=s.hold[ui.acj];for(const k in b.cells)if(ACC.canPut(s,me,k,c))tgt.add(k);act='acput'}
  if(own)cub=acCubeMap(s,me);
  const prev=own&&ui.acp&&s.hold[ui.acj]?ui.acp:null;
- const board=`<div class="ac-wrap">${acBoardSVG(s,view,{tgt,act,cub,prev,W:420,fill:1})}</div>`;
- /* carte del paesaggio guardato */
+ const live=mine&&s.took==null&&!b.offer,canCard=own&&s.took!=null&&!s.hold.length&&!s.tookCard&&ACC.held(b)<4&&!b.offer;
+ const cap=`<div class="ac-cap" style="--pc:${APC[view]}"><i></i><b>${esc(s.names[view])}</b>${seatTag(view)}<span>${s.over?s.over.scores[view]:d.tot||0} punti</span></div>`;
+ const board=`<div class="ac-wrap">${cap}${acBoardSVG(s,view,{tgt,act,cub,prev,W:420,fill:1})}</div>`;
+ /* carte del paesaggio guardato (la stessa lista serve alla scheda in basso, telefono, e alla colonna a destra della plancia, computer) */
  const myC=[...vb.hand.map((h,i)=>({id:h.id,n:h.n,v:i})),...(vb.spirit&&!vb.spirit.n?[{id:vb.spirit.id,n:0,v:'spirit'}]:[])];
- const cards=myC.map(x=>acCardH(x.id,x.n,{a:'acopen',v:view+':'+x.v,ok:own&&ACC.cubeSpots(s,me,x.id).length>0})).join('')+vb.rif.map(f=>acCardH(f.id,0,{a:'acopen',v:view+':rif:'+f.id})).join('');
+ const cardsH=()=>myC.map(x=>acCardH(x.id,x.n,{a:'acopen',v:view+':'+x.v,ok:own&&ACC.cubeSpots(s,me,x.id).length>0})).join('')+vb.rif.map(f=>acCardH(f.id,0,{a:'acopen',v:view+':rif:'+f.id})).join('');
  const done=vb.done.length+vb.rifOk.length+(vb.spirit&&vb.spirit.n?1:0)?`<div class="ac-done">${vb.done.map(h=>`<span>${esc(ACC.CARDS[h.id].nm)}</span>`).join('')}${vb.rifOk.map(f=>`<span class="r">${esc(ACC.CARDS[f.id].nm)}${f.cubes?' · '+f.cubes:''}</span>`).join('')}${vb.spirit&&vb.spirit.n?`<span class="s">${esc(ACC.CARDS[vb.spirit.id].nm)}</span>`:''}</div>`:'';
- /* fila di carte in basso, a schede: le tue carte, gli animali da prendere, i rifugi */
+ const none='<p class="ac-none">Nessuna carta da completare: prendine una dagli Animali.</p>';
+ const ttl=(view===me?'Le tue carte':'Carte di '+esc(s.names[view]))+' '+ACC.held(vb)+'/4';
+ /* fila di carte in basso, a schede (telefono): le tue carte, gli animali da prendere, i rifugi */
  const tab=ui.acrow==='disp'||ui.acrow==='rif'&&s.cfg.rif?ui.acrow:'mine';
- const rowCards=tab==='disp'?s.disp.map((id,i)=>acCardH(id,0,{a:'acdsel',v:i})).join(''):tab==='rif'?s.rdisp.map((id,i)=>acCardH(id,0,{a:'acrsel',v:i})).join('')
-  :(cards||'<p class="ac-none">Nessuna carta da completare: prendine una dagli Animali.</p>')+(done?`<div class="ac-donec">${done}</div>`:'');
- const tb=(k,l)=>`<button class="ac-tb ${tab===k?'on':''}" data-a="acrow" data-v="${k}">${l}</button>`;
- const rowH=`<div class="ac-tabs">${tb('mine',(view===me?'Le tue carte':'Carte di '+esc(s.names[view]))+' '+ACC.held(vb)+'/4')}${tb('disp','Animali'+(own&&s.tookCard?' (presa)':''))}${s.cfg.rif?tb('rif','Rifugi'):''}</div><div class="ac-row">${rowCards}</div>`;
+ const rowCards=tab==='disp'?s.disp.map((id,i)=>acCardH(id,0,{a:'acdsel',v:i,go:canCard})).join(''):tab==='rif'?s.rdisp.map((id,i)=>acCardH(id,0,{a:'acrsel',v:i})).join('')
+  :(cardsH()||none)+(done?`<div class="ac-donec">${done}</div>`:'');
+ const tb=(k,l,x)=>`<button class="ac-tb ${tab===k?'on':''} ${x||''}" data-a="acrow" data-v="${k}">${l}</button>`;
+ const rowH=`<div class="ac-tabs">${tb('mine',ttl)}${tb('disp','Animali'+(own&&s.tookCard?' (presa)':''),canCard?'go':'')}${s.cfg.rif?tb('rif','Rifugi'):''}</div><div class="ac-row">${rowCards}</div>`;
+ /* computer: in alto il centro e la fila degli animali, sempre in vista; a destra della plancia le carte del paesaggio guardato */
+ const top=`<div class="ac-top"><section class="ac-cenp" aria-label="Il centro"><h4>Il centro<small>sacchetto ${s.bag.length}</small></h4>${acCentreH(s,live)}</section><section class="ac-dispp" aria-label="Animali"><h4>Animali<small>${canCard?'puoi prenderne una':own&&s.tookCard?'già presa':'una per turno'}</small></h4><div class="ac-drow">${s.disp.map((id,i)=>acCardH(id,0,{a:'acdsel',v:i,go:canCard})).join('')||'<p class="ac-none">Finiti.</p>'}</div></section></div>`;
+ const sidec=`<aside class="ac-sidec"><h4>${ttl}</h4><div class="ac-cg">${cardsH()||none}</div>${done}${s.cfg.rif?`<h4>Rifugi da progettare</h4><div class="ac-rifrow">${s.rdisp.map((id,i)=>acCardH(id,0,{a:'acrsel',v:i})).join('')}</div>`:''}</aside>`;
+ const mid=`<div class="ac-table">${top}<div class="ac-main">${board}${sidec}</div></div>`;
  /* vassoio fisso: segue il turno */
+ const phase=b.offer?'Scegli il Custode':s.took==null?'Prendi i dischi':s.hold.length?'Posa i dischi':'Carta e cubetti';
+ const tt=`<div class="ac-tt"><i style="background:${APC[s.cur]}"></i><b>${mine?'Tocca a te':'Tocca a '+esc(s.names[s.cur])}</b>${mine?`<span>${phase}</span>`:''}</div>`;
  let tray='',actsH='';
  if(s.over)tray='';
- else if(!own){tray=`<div class="ac-tray"><div class="ac-step">${mine&&view!==me?'Stai guardando '+esc(s.names[view])+'. <button class="b sm" data-a="acview" data-v="'+me+'">Torna al tuo</button>':'Tocca a <b>'+esc(s.names[s.cur])+'</b>'+(s.took==null?': sceglie i dischi':': fa crescere il paesaggio')}</div></div>`}
- else{const steps=`<div class="ac-steps"><span class="${s.took!=null?'ok':'now'}">1 Dischi</span><span class="${s.took!=null&&!s.hold.length?'ok':s.took!=null?'now':''}">2 Posa ${s.took!=null?3-s.hold.length:0}/3</span><span class="${s.tookCard?'ok':''}">Carta</span><span class="${cub.size?'now':''}">Cubetti${cub.size?' '+cub.size:''}</span></div>`;
+ else if(!own){tray=`<div class="ac-tray${mine?' mine':''}">${tt}<div class="ac-step">${mine&&view!==me?'Stai guardando '+esc(s.names[view])+'. <button class="b sm" data-a="acview" data-v="'+me+'">Torna al tuo</button>':'Tocca a <b>'+esc(s.names[s.cur])+'</b>'+(s.took==null?': sceglie i dischi':': fa crescere il paesaggio')}</div>${s.log.length>1?`<div class="ac-lastl">${esc(s.log[s.log.length-1])}</div>`:''}</div>`}
+ else{const steps=`<div class="ac-steps"><span class="${s.took!=null?'ok':'now'}">1 Dischi</span><span class="${s.took!=null&&!s.hold.length?'ok':s.took!=null?'now':''}">2 Posa ${s.took!=null?3-s.hold.length:0}/3</span><span class="${s.tookCard?'ok':canCard?'now':''}">3 Carta</span><span class="${cub.size?'now':''}">4 Cubetti${cub.size?' '+cub.size:''}</span></div>`;
   let body='',acts='',msg='';
   if(b.offer){msg='Prima scegli il tuo Custode.'}
-  else if(s.took==null){msg='Scegli uno spazio: prendi tutti e tre i dischi.';
-   body=`<div class="ac-centre">${s.slots.map((sl,i)=>`<button class="ac-slot ${sl?'':'empty'}" ${sl?`data-a="actake" data-v="${i}"`:'disabled'} aria-label="${sl?'Prendi '+sl.map(c=>ACC.CN[c]).join(', '):'vuoto'}"><svg viewBox="0 0 64 48" width="64" height="48" aria-hidden="true"><ellipse cx="32" cy="30" rx="30" ry="16" fill="#3b2616" stroke="#c9973b" stroke-width="1.5"/>${sl?sl.map((c,j)=>acDisc(c,[18,46,32][j],[25,25,34][j]-6,11.5,11.5*AC_DS,6,1)).join(''):''}</svg></button>`).join('')}</div>`}
+  else if(s.took==null){msg='Scegli uno spazio del centro: prendi tutti e tre i dischi.';body=acCentreH(s,true)}
   else if(s.hold.length){const pv=prev;
    msg=pv?`<b>${pv.d>0?'+'+pv.d:pv.d} punti</b>${pv.why.length?' · '+pv.why.join(', '):''}${pv.ready.length?' · pronto per '+pv.ready.map(esc).join(', '):''}`:tgt.size?'Tocca una casella illuminata: vedi l’anteprima, poi conferma.':'Questo disco non entra da nessuna parte.';
    body=`<div class="ac-hold">${s.hold.map((c,j)=>`<button class="ac-tok ${ui.acj===j?'on':''}" data-a="achold" data-v="${j}" aria-label="Disco ${ACC.CN[c]}"><svg viewBox="0 0 40 36" width="46" height="42" aria-hidden="true">${acDisc(c,20,14,15,15*AC_DS,8,1)}</svg><small>${ACC.CN[c]}</small></button>`).join('')}</div>`;
    if(pv)acts=`<button class="b gold" data-a="acok">Posa qui</button><button class="b disc" data-a="acno">Annulla</button>`}
-  else{msg=cub.size?'Tocca un segnalino ambra per mettere un cubetto, poi Fine turno.':s.tookCard||ACC.held(b)>=4?'Tutto fatto: Fine turno.':'Puoi prendere un animale qui sopra, poi Fine turno.'}
+  else{msg=cub.size?'Tocca un segnalino ambra sulla plancia per mettere un cubetto, poi Fine turno.':s.tookCard||ACC.held(b)>=4?'Tutto fatto: Fine turno.':'Puoi prendere un animale (qui sopra), poi Fine turno.'}
   const stuck=s.hold.length&&s.hold.every(c=>!Object.keys(b.cells).some(k=>ACC.canPut(s,me,k,c)));
   if(s.took!=null&&(!s.hold.length||stuck))acts+=`<button class="b gold" data-a="acend">${stuck?'Fine turno (i dischi non entrano)':'Fine turno'}</button>`;
-  tray=`<div class="ac-tray">${steps}<div class="ac-step" aria-live="polite">${msg}</div>${body}</div>`;actsH=acts?`<div class="ac-acts">${acts}</div>`:''}
+  tray=`<div class="ac-tray mine">${tt}${steps}<div class="ac-step" aria-live="polite">${msg}</div>${body}</div>`;actsH=acts?`<div class="ac-acts">${acts}</div>`:''}
  const offer=own&&b.offer?`<div class="modal"><div class="box"><h2>Il tuo Custode</h2><p>Tienine uno: il suo schema accoglie un cubetto e a fine partita vale il suo obiettivo.</p><div class="ac-row ac-offer">${b.offer.map((id,i)=>acCardH(id,0,{a:'acspirit',v:i})).join('')}</div></div></div>`:'';
  const goals=ui.acgoal?acGoalsH(s):'';
  const end=s.over&&!ui.anim?acEndH(s):'';
  const chips=`<div class="tinfo"><span class="chip">Lato ${s.side} · ${ACC.SIDES[s.side]}</span><span class="chip">Sacchetto ${s.bag.length}</span>${s.endTrig&&!s.over?'<span class="chip ac-last">Ultimo giro</span>':''}<button class="chip ac-gbtn" data-a="acgoal">${ui.acgoal?'Chiudi':'Come si conta'}</button></div>`;
- const plist=s.names.map((n,i)=>{const d2=sc[i];return`<div class="ac-plrow"><b style="color:${APC[i]}">${esc(n)}</b> ${s.over?s.over.scores[i]:d2.tot} punti<small>${voci.map(v=>v[1]+' '+(d2[v[0]]||0)).join(' · ')}</small></div>`}).join('');
- return fixH({title:GN('accordi'),chips,strip:pl+goals+strip,mid:board,bot:tray,act:actsH,hand:rowH,players:plist,end:offer+acSheetH(s,me,own)+(own?acPickH(s,me):'')+end})}
+ return fixH({title:GN('accordi'),chips,strip:pl+goals+strip,mid,bot:tray,act:actsH,hand:rowH,players:acPlayersH(s,sc,view,voci,goals),end:offer+acSheetH(s,me,own)+(own?acPickH(s,me):'')+end})}
 function acGoalsH(s){const sd=s.side;return`<div class="ac-goals"><div><b>Alberi</b> alto 1/2/3: 1/3/7${sd==='D'?' (non su caselle aride)':''}</div><div><b>Monti</b> alto 1/2/3: 1/3/7, solo se toccano un monte</div><div><b>Campi</b> gruppo di 2 o più: ${sd==='D'?6:5}</div><div><b>Case</b> ${sd==='C'?'8 con 4 colori diversi attorno':'5 con 3 colori diversi attorno'}</div><div><b>Acqua</b> ${sd==='B'?'5 per isola':'fiume più lungo: 2/5/8/11/15, poi +4'}</div><div><b>Animali</b> l’ultimo valore coperto dai cubetti</div>${s.cfg.fol?'<div><b>Folletti</b> 5 con un cubetto animale, 2 da soli</div>':''}${s.cfg.rif?'<div><b>Rifugi</b> 3 per vicino con uno dei due colori</div>':''}</div>`}
 function acEndH(s){const o=s.over,w=o.win,R=[['tree','Alberi'],['mount','Monti'],['field','Campi'],['house','Case'],['water',s.side==='B'?'Isole':'Fiume'],['anim','Animali']];
  if(s.cfg.fol)R.push(['fol','Folletti']);if(s.cfg.rif)R.push(['rif','Rifugi']);if(s.cfg.spi)R.push(['spi','Custode']);
@@ -184,7 +215,7 @@ function accordiClick(a,v){const s=G;
  if(a==='acrsel'){ui.acs={w:'r',i:+v};return render()}
  if(!myTurn())return;ui.err='';
  if(a==='acspirit'){acReset();return dispatch({t:'spirit',i:+v})}
- if(a==='actake'){acReset();return dispatch({t:'take',i:+v})}
+ if(a==='actake'){acReset();ui.acv=null;return dispatch({t:'take',i:+v})}
  if(a==='achold'){ui.acj=+v;ui.acp=null;return render()}
  if(a==='acput'){const j=ui.acj==null?0:ui.acj;if(ui.acp&&ui.acp.k===v)return accordiClick('acok');ui.acp=acPreview(s,s.cur,j,v);Snd.play('ok');return render()}
  if(a==='acok'){if(!ui.acp)return;const k=ui.acp.k,j=ui.acj==null?0:ui.acj;ui.acp=null;Snd.play('deal');return dispatch({t:'put',j,k})}
