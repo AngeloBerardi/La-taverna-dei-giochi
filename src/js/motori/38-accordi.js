@@ -21,16 +21,16 @@ const SIDES={A:'Fiume',B:'Isole',C:'Cratere',D:'Terre aride'};
    bisogni: b acqua, y campo, g/gg/ggg monte alto 1-3, v/mv/mmv albero alto 1-3, H casa (tetto su un disco) */
 const P=s=>s.split(';').map(x=>{const[n,q,r]=x.split(/[@,]/);return[+(q||0),+(r||0),n]});
 const A_BASE=[
- ['lontra','Lontra','b;b@1,0;v@0,1',[3,7,12,18]],['airone','Airone','b;y@1,0',[2,5,9,14,20]],['rana','Rana','b;v@1,0',[2,5,8,12,17]],
+ ['lontra','Lontra','b;b@1,0;v@0,1',[3,7,12,18]],['airone','Airone','b;y@1,0',[2,5,8,12,16]],['rana','Rana','b;v@1,0',[2,5,8,12,17]],
  ['martin','Martin pescatore','mv;b@1,0;b@-1,0',[5,11,18]],['castoro','Castoro','b;mv@1,0;mv@-1,0',[6,13,21]],['trota','Trota','b;b@1,0;g@-1,0',[3,7,12,18]],
  ['fenicottero','Fenicottero','b;b@1,0;y@0,1',[4,9,15]],['cervo','Cervo','mmv;y@1,0',[5,11,18]],['capriolo','Capriolo','y;mv@1,0',[3,7,12,18]],
- ['lepre','Lepre','y;y@1,0;v@1,-1',[3,7,12,18]],['volpe','Volpe','H;y@1,0',[4,9,15]],['riccio','Riccio','v;v@1,0;y@0,1',[3,7,12]],
- ['tasso','Tasso','mv;g@1,0',[4,9,15]],['cinghiale','Cinghiale','mmv;mmv@1,0',[7,15]],['scoiattolo','Scoiattolo','mmv;v@1,0',[5,11,18]],
- ['picchio','Picchio','mmv;mv@1,0;v@-1,0',[6,13,21]],['gufo','Gufo','mmv;H@1,0',[6,13,21]],['lupo','Lupo','mmv;gg@1,0',[7,15,24]],
- ['orso','Orso','ggg;mmv@1,0',[9,19]],['camoscio','Camoscio','gg;gg@1,0',[4,9,15]],['stambecco','Stambecco','ggg;g@1,0',[6,13,21]],
- ['aquila','Aquila','ggg;gg@1,0;g@-1,0',[10,21]],['marmotta','Marmotta','g;y@1,0',[2,5,9,14]],['falco','Falco','gg;b@1,0',[4,9,15,22]],
- ['rondine','Rondine','H;H@1,0',[5,11,18]],['pipistrello','Pipistrello','H;mmv@1,0',[6,13]],['gatto','Gatto selvatico','H;v@1,0',[3,7,12,18]],
- ['cicogna','Cicogna','H;b@1,0',[4,9,15]],['ape','Ape','y;y@1,0;y@0,1',[3,7,12,18]],['farfalla','Farfalla','y;v@1,0;v@-1,0',[3,7,12]],
+ ['lepre','Lepre','y;y@1,0;v@1,-1',[3,7,12,18]],['volpe','Volpe','H;y@1,0',[4,9,15]],['riccio','Riccio','v;v@1,0;y@0,1',[4,9,15]],
+ ['tasso','Tasso','mv;g@1,0',[4,9,15]],['cinghiale','Cinghiale','mmv;mmv@1,0',[9,19]],['scoiattolo','Scoiattolo','mmv;v@1,0',[5,11,18]],
+ ['picchio','Picchio','mmv;mv@1,0;v@-1,0',[8,17,27]],['gufo','Gufo','mmv;H@1,0',[6,13,21]],['lupo','Lupo','mmv;gg@1,0',[7,15,24]],
+ ['orso','Orso','ggg;mmv@1,0',[9,19]],['camoscio','Camoscio','gg;gg@1,0',[4,9,15]],['stambecco','Stambecco','ggg;g@1,0',[5,11,17]],
+ ['aquila','Aquila','ggg;gg@1,0;g@-1,0',[9,17]],['marmotta','Marmotta','g;y@1,0',[2,5,9,14]],['falco','Falco','gg;b@1,0',[3,7,12,17]],
+ ['rondine','Rondine','H;H@1,0',[5,11,18]],['pipistrello','Pipistrello','H;mmv@1,0',[7,15]],['gatto','Gatto selvatico','H;v@1,0',[3,7,12,18]],
+ ['cicogna','Cicogna','H;b@1,0',[4,9,15]],['ape','Ape','y;y@1,0;y@0,1',[3,7,12,18]],['farfalla','Farfalla','y;v@1,0;v@-1,0',[4,9,15]],
  ['salamandra','Salamandra','g;b@1,0;b@0,1',[3,7,12,18]],['gabbiano','Gabbiano','b;H@1,0',[4,9,15]]];
 const A_TRE=[ /* Battito: tre paesaggi diversi, schemi asimmetrici (lo specchio conta) */
  ['lince','Lince','mmv;gg@1,0;y@0,1',[8,17,27]],['tritone','Tritone','b;v@1,0;g@0,1',[6,13,21]],['upupa','Upupa','y;H@1,0;mv@1,-1',[7,15,24]],
