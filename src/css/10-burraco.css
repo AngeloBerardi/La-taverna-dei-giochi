@@ -1,6 +1,7 @@
 /* ---- burraco ---- */
 .team{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:6px 8px}.team.mine{border-color:var(--accent)}
 .th{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px;margin-bottom:4px}.th b{flex:1;min-width:0}
+.pc-t{display:contents}
 .melds{display:flex;gap:10px;flex-wrap:wrap;min-height:44px;align-items:center;padding-top:6px}
 .meld{display:flex;position:relative;padding:4px 6px 4px 4px;border-radius:10px;background:rgba(0,0,0,.22)}
 .meld .card{--cw:34px;border-width:1.5px}.meld .card+.card{margin-left:-19px}
