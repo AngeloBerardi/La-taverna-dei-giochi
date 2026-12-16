@@ -35,6 +35,7 @@ Pareggio: vince chi ha messo più cubetti.
 - **Cubetti**: piccoli cubi traslucidi color ambra per gli animali; Folletti e Custodi con colori propri.
 - **Carte**: verticali, bordo chiaro; illustrazione piatta a campiture morbide (stile acquerello digitale) nella parte alta; in basso lo schema di esagoni colorati con l'altezza delle pile; lungo il bordo destro la colonna dei valori, con i cubetti appoggiati sopra che si tolgono uno alla volta.
 - **Da noi**: stessa disposizione e palette, motivi dei dischi e paesaggi delle carte disegnati da noi in SVG (nessuna illustrazione copiata), plance 3D low-poly sulla TV.
+- **Interfaccia**: computer (da 1100 x 600), come sulle piattaforme da browser: in alto il centro (5 spazi da 3 dischi) e la fila degli animali, sempre in vista; al centro la plancia personale grande con le carte del paesaggio a destra; a destra il pannello giocatori (mini-plancia, punti totali e per voce, si tocca per guardare il paesaggio), l'azione del turno in evidenza e il registro a blocchi per turno. Telefono (390 px): plancia, vassoio d'azione (centro, dischi, conferma) e carte a schede.
 - Foto di riferimento: pagine del gioco sul sito dell'editore (www.libellud.com) e foto dell'utente nella conversazione del 28 ottobre 2026 (non salvate nel repo).
 ## Varianti (opzione «Preparazione»)
 - **Custodi** (incluso nel base): al primo turno scegli 1 tra 2 Custodi. Il suo schema ospita un cubetto; se lo metti, a fine partita vale il suo obiettivo (10 Custodi nostri).
