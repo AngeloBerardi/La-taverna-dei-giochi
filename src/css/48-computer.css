@@ -39,4 +39,22 @@
  /* Machiavelli: le combinazioni a griglia sul tavolo */
  .pcs .mach{display:flex;flex-direction:column;overflow:auto}.pcs .mtab{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(300px*var(--kk)),1fr));gap:12px;align-content:start}
  .pcs .mm{padding:8px 12px}.pcs .mmh .card{--cw:calc(36px*var(--kk))}.pcs .mmh .card+.card{margin-left:calc(-14px*var(--kk))}.pcs .mmv{font-size:22px}.pcs .mhand .card{--cw:calc(40px*var(--kk))}
+ /* ---- Regicide: nemico e campo di battaglia nella cornice a sinistra, giocatori e registro a destra, la mano sotto a tutta larghezza ---- */
+ .pcg .rgx{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) var(--col);grid-template-rows:minmax(0,1fr) auto;gap:10px 18px;align-items:stretch}
+ .pcg .rgA{gap:10px;padding:12px;align-items:stretch}.pcg .rgB{display:flex;flex-direction:column;gap:10px;min-height:0}.pcg .rgB .fx-side{flex:1}
+ .pcg .rgx .card.xl{--cw:clamp(100px,22vh,240px)}.pcg .rgx .hand .card{--cw:clamp(64px,12vh,125px)}.pcg .rgx .hand{padding:24px 4px 22px}.pcg .rgx .slot.sel{transform:translateY(-22px) scale(1.08)}
+ .pcg .rgx .arena3{grid-template-columns:minmax(90px,1fr) auto minmax(90px,1fr);gap:18px}.pcg .rgx .side{gap:20px}
+ .pcg .rgx .battle{min-height:calc(56px*var(--kk));padding:8px}.pcg .rgx .battle .card.sm{--cw:calc(40px*var(--kk))}
+ .pcg .rgx .nameplate em,.pcg .rgx .nameplate .hpbar{display:block}.pcg .rgx .nameplate{max-width:420px}.pcg .rgx .nameplate .rib{font-size:22px}
+ .pcg .rgx .bubble small,.pcg .rgx .prev{display:flex}.pcg .rgx .bubble small{display:block}.pcg .rgx .prev{min-height:36px}
+ .pcg .rgx .ctl .b{padding:10px 18px;font-size:16px}
+ .pcg .rgx .pile .stk{width:calc(42px*var(--kd));height:calc(59px*var(--kd))}.pcg .rgx .pile .stk .card{--cw:calc(42px*var(--kd))}.pcg .rgx .pile{font-size:13px}
+ /* ---- Azul: fabbriche in griglia grande a sinistra, la plancia a destra e il registro sotto ---- */
+ .pcg .azx{--tzp:clamp(24px,min((min(100vw,1900px)*.46 - 90px)/10.8,(100dvh - 280px)/7.4),72px);flex:1;min-height:0;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
+ .pcg .azL,.pcg .azR{min-width:0}.pcg .azR{display:flex;flex-direction:column;gap:8px;min-height:0}.pcg .azR .fx-side{flex:1}
+ .pcg .azx .az{margin:0 0 8px;padding:12px}.pcg .azR .az{margin:0}
+ .pcg .azfs{grid-template-columns:repeat(auto-fit,minmax(clamp(100px,7.5vw,150px),1fr));gap:14px}.pcg .azfa{width:100%;max-width:190px;justify-self:center;padding:10px;gap:6px;min-height:0}
+ .pcg .azcen{margin-top:12px;padding:10px;gap:8px;min-height:calc(46px*var(--kk))}.pcg .azcen .azp{width:calc(34px*var(--kk));height:calc(34px*var(--kk))}
+ .pcg .azb{--tz:var(--tzp)}.pcg .azb.mini{--tz:calc(var(--tzp)*.5)}.pcg .azb .azh{font-size:18px}.pcg .azb.mini .azh{font-size:13px}.pcg .azsc{font-size:16px}
+ .pcg .azx .bubble{margin-bottom:6px}.pcg .azx .bubble small,.pcg .azx .prev{display:block}.pcg .azx .prev{display:flex;min-height:34px}.pcg .azo{grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
 }
