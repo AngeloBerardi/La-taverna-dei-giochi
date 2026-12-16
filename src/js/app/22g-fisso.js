@@ -11,7 +11,7 @@ function fxSheetH(o){if(!ui.sheet)return'';const s=G;
  const body=ui.sheet==='players'?`<h3>Giocatori</h3><div class="fx-list">${o.players||''}</div>`:`<h3>Registro</h3><div class="fx-log">${(s.log||[]).slice().reverse().map(l=>`<div>${esc(l)}</div>`).join('')||'<small class="muted">Ancora niente.</small>'}</div>`;
  return`<div class="fx-sheet" data-a="fxsheet" data-v=""><div class="fx-card" onclick="event.stopPropagation()"><button class="ib fx-x" data-a="fxsheet" data-v="" aria-label="Chiudi">✕</button>${body}</div></div>`}
 function fixH(o){const tab=(k,ic,l)=>`<button class="fxt ${ui.sheet===k?'sel':''}" data-a="fxsheet" data-v="${k}"><i>${ic}</i>${l}</button>`;
- return`<div class="fx"><div class="fx-top">${hudH(o.title)}${o.chips?`<div class="tinfo fx-chips">${o.chips}</div>`:''}</div>${o.strip||''}<div class="fx-mid">${o.mid||''}</div><div class="fx-bot">${o.bot||''}<div class="err" role="alert">${esc(ui.err)}</div></div>${o.act?`<div class="fx-act">${o.act}</div>`:''}${o.hand?`<div class="fx-hand">${o.hand}</div>`:''}<nav class="fx-tabs">${tab('players','👥','Giocatori')}${tab('log','📜','Registro')}<button class="fxt" data-a="rules" data-v="${G.g}"><i>❓</i>Regole</button></nav></div>${fxSheetH(o)}${o.end||''}${rulesH()}${cfgH()}`}
+ return`<div class="fx"><div class="fx-top">${hudH(o.title)}${o.chips?`<div class="tinfo fx-chips">${o.chips}</div>`:''}</div>${o.strip||''}<div class="fx-mid">${o.mid||''}</div><div class="fx-bot">${o.bot||''}<div class="err" role="alert">${esc(ui.err)}</div></div>${o.act?`<div class="fx-act">${o.act}</div>`:''}<aside class="fx-side">${o.players?`<div class="fx-list">${o.players}</div>`:''}<h3>Registro</h3><div class="fx-log">${(G.log||[]).slice().reverse().map(l=>`<div>${esc(l)}</div>`).join('')||'<small class="muted">Ancora niente.</small>'}</div></aside>${o.hand?`<div class="fx-hand">${o.hand}</div>`:''}<nav class="fx-tabs">${tab('players','👥','Giocatori')}${tab('log','📜','Registro')}<button class="fxt" data-a="rules" data-v="${G.g}"><i>❓</i>Regole</button></nav></div>${fxSheetH(o)}${o.end||''}${rulesH()}${cfgH()}`}
 /* mano a ventaglio su una o due file: le carte si sovrappongono quanto serve per stare nella larghezza */
 function fanRowsH(cards,per){per=per||8;const rows=cards.length>per?[cards.slice(0,Math.ceil(cards.length/2)),cards.slice(Math.ceil(cards.length/2))]:[cards];
  return rows.map(r=>`<div class="fanrow">${r.join('')}</div>`).join('')}
@@ -20,8 +20,8 @@ function fanFit(){document.querySelectorAll('.fanrow').forEach(r=>{const k=[...r
 /* ADATTAMENTO ALLO SCHERMO: --k scala carte e pezzi in base allo spazio; i giochi non ancora migrati al layout fisso vengono rimpiccioliti (zoom) quanto basta per non scorrere, fino a un minimo leggibile */
 const FITMIN=.58;
 function adaptScreen(){const root=document.documentElement,app=document.getElementById('app');if(!app)return;
- const wide=innerWidth>=820||(innerWidth>innerHeight&&innerHeight<=520),k=Math.max(.7,Math.min(ui.tv?2.6:1.5,Math.min(innerHeight/760,innerWidth/(wide?700:390))));
- root.style.setProperty('--k',k.toFixed(3));root.classList.toggle('wide',wide);
+ const wide=innerWidth>=820||(innerWidth>innerHeight&&innerHeight<=520),pc=!ui.tv&&innerWidth>=1100&&innerHeight>=600,k=Math.max(.7,Math.min(ui.tv?2.6:pc?1.9:1.5,Math.min(innerHeight/(pc?700:760),innerWidth/(wide?700:390))));
+ root.style.setProperty('--k',k.toFixed(3));root.style.setProperty('--kc',(pc?k*1.6:k).toFixed(3));root.classList.toggle('wide',wide);
  app.style.zoom='';
  if(ui.screen==='game'&&G&&!fxOn()){const ov=()=>root.scrollHeight-innerHeight;
   if(ov()>2){let z=Math.max(FITMIN,Math.min(1,innerHeight/root.scrollHeight));app.style.zoom=z.toFixed(3);

@@ -33,3 +33,5 @@
 .fx .cdev{flex-direction:row;flex-wrap:wrap;margin-top:3px}.fx .cdc{flex:1 1 45%;padding:2px 6px;font-size:11px}
 .fx .ckbar{margin:0}.fx .cbtn{min-width:62px;padding:3px 6px}.fx .cbtn i{font-size:16px}
 .fx .ptable{margin:0}
+
+.fx-side{display:none}
