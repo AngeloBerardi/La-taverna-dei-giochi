@@ -4,6 +4,12 @@
    interno che si aprono dalla barra in fondo. */
 const FIXED=new Set(['fantasma','zucca','quiz','perudo','kittens','catan','pets','uno','trono','spie','accordi','briscola','island']);
 const fxOn=()=>ui.screen==='game'&&G&&FIXED.has(G.g);
+/* COMPUTER (≥1100 px): i giochi che non sono a layout fisso allargano la pagina (classe pcg su #app, CSS in 48-computer.css);
+   quelli impilati (tavolo, giocatori, comandi, mano) si dispongono su due colonne (pcs) e mostrano il registro a destra */
+const PCS=new Set(['scopa','burraco','machiavelli']),PCG=new Set([...PCS,'azul','regicide','regix']);
+const pcgOn=()=>ui.screen==='game'&&G&&!ui.tv&&PCG.has(G.g),pcsOn=()=>pcgOn()&&PCS.has(G.g);
+/* pannello del registro a destra (nascosto sotto i 1100 px) */
+const fxLogH=()=>`<aside class="fx-side"><h3>Registro</h3><div class="fx-log">${(G.log||[]).slice().reverse().map(l=>`<div>${esc(l)}</div>`).join('')||'<small class="muted">Ancora niente.</small>'}</div></aside>`,pcgSideH=()=>pcgOn()?fxLogH():'';
 /* striscia giocatori: f(i) → {b: badge, c: colore, out: eliminato} */
 function stripH(s,f){return`<div class="fx-strip n${Math.min(s.names.length,10)}">`+s.names.map((n,i)=>{const o=f(i)||{};
  return`<button class="fxp ${i===s.cur&&!s.over?'act':''} ${o.out?'out':''} ${o.trn?'trn':''}" style="--pc:${o.c||'var(--accent)'}" data-a="fxsheet" data-v="players" aria-label="${esc(n)}"><i>${o.out?'💥':esc((n[0]||'?').toUpperCase())}</i><small>${esc(n.slice(0,7))}</small>${o.b!=null&&o.b!==''?`<b>${o.b}</b>`:''}</button>`}).join('')+`</div>`}
@@ -23,7 +29,7 @@ function adaptScreen(){const root=document.documentElement,app=document.getEleme
  const wide=innerWidth>=820||(innerWidth>innerHeight&&innerHeight<=520),pc=!ui.tv&&innerWidth>=1100&&innerHeight>=600,k=Math.max(.7,Math.min(ui.tv?2.6:pc?1.9:1.5,Math.min(innerHeight/(pc?700:760),innerWidth/(wide?700:390))));
  root.style.setProperty('--k',k.toFixed(3));root.style.setProperty('--kc',(pc?k*1.6:k).toFixed(3));root.classList.toggle('wide',wide);
  app.style.zoom='';
- if(ui.screen==='game'&&G&&!fxOn()){const ov=()=>root.scrollHeight-innerHeight;
+ if(ui.screen==='game'&&G&&!fxOn()&&!(pcgOn()&&innerWidth>=1100&&innerHeight>=600)){const ov=()=>root.scrollHeight-innerHeight;
   if(ov()>2){let z=Math.max(FITMIN,Math.min(1,innerHeight/root.scrollHeight));app.style.zoom=z.toFixed(3);
    if(ov()>2){z=Math.max(FITMIN,z*innerHeight/root.scrollHeight);app.style.zoom=z.toFixed(3)}}}
  if(fxOn())fanFit()}

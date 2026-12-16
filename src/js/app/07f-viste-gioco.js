@@ -28,7 +28,7 @@ function renderOra(){
  if(RD.t){cancelAnimationFrame(RD.t);clearTimeout(RD.to);RD.t=0}RD.pend=false;
  if(typeof Soglia!=='undefined'){if(Soglia.serve()){RD.pend=true;Soglia.entra();return}if(Soglia.attesa){RD.pend=true;return}}
  applyTheme();const ae=document.activeElement,id=ae&&ae.id,app=$('#app');
- app.classList.toggle('fixed',fxOn());
+ app.classList.toggle('fixed',fxOn());app.classList.toggle('pcg',pcgOn());app.classList.toggle('pcs',pcsOn());
  const h=(ui.screen==='name'?nameH():ui.screen==='room'?roomH():ui.screen==='tv'?TV.lobbyH():gameH())+(ui.screen==='game'?chatDrawerH():'');
  const key=ui.screen+'|'+Plancia.attivo()+'|'+(G?G.g:'')+'|'+(ui.modal||'');
  if(h!==RD.html||!app.firstChild){
