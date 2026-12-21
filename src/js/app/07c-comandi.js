@@ -40,7 +40,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  case'resume':try{const o=JSON.parse(ST('rg-off'));R.offSeats=o.game.seats;ui.screen='game';G=null;fxDone=null;pushState(o.game.G,false)}catch(x){}return;
  case'rematch':return rematch();
  case'tolobby':return toLobby();
- case'askstop':if(R.on&&members().length>=2&&Voto.proponi('stop',G.g)){ui.cfg=false;return render()}ui.confirm=true;return render();case'nostop':ui.confirm=false;return render();
+ case'askstopx':ui.cfg=true;case'askstop':if(R.on&&members().length>=2&&Voto.proponi('stop',G.g)){ui.cfg=false;return render()}ui.confirm=true;return render();case'nostop':ui.confirm=false;return render();
  case'reveal':ui.shown=G.cur;Snd.play('deal');return render();
  case'story':ui.story=false;ST('rg-intro','1');render();if(G&&G.en&&ui.screen==='game')splash(G.en.c,true);return;
  case'm-story':ui.story=true;return render();
