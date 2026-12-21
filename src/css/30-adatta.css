@@ -14,5 +14,22 @@
  .fx-strip{grid-area:strip}.fx-mid{grid-area:mid}.fx-bot{grid-area:bot;align-self:end;max-height:none}.fx-act{grid-area:act}.fx-hand{grid-area:hand;align-self:end}.fx-tabs{grid-area:tabs}
  .fx-strip .fxp{max-width:90px}
 }
+/* computer (≥1100 px): il tavolo prende tutta la larghezza e la colonna di destra diventa il pannello dei giocatori, come sulle piattaforme di gioco da browser */
+@media (min-width:1100px) and (min-height:600px){
+ .wrap.fixed{max-width:min(1900px,100%);padding:8px 24px calc(8px + env(safe-area-inset-bottom,0px))}
+ .fx{grid-template-columns:minmax(0,1fr) clamp(380px,27vw,540px);grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto;grid-template-areas:"top top" "mid strip" "mid bot" "mid act" "mid side" "hand side" "tabs tabs";column-gap:18px;row-gap:8px}
+ .fx-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+ .fx-strip .fxp,.fx-strip.n8 .fxp,.fx-strip.n9 .fxp,.fx-strip.n10 .fxp{max-width:none;flex-direction:row;justify-content:flex-start;gap:8px;padding:6px 12px 6px 8px;border-bottom-width:4px}
+ .fx-strip .fxp i{width:30px;height:30px;font-size:15px;flex:none}.fx-strip .fxp small{font-size:14px}.fx-strip .fxp b{top:-7px;right:6px;font-size:12px;line-height:18px}
+ .fx-bot .bubble{font-size:17px}.fx-hand{align-self:end;justify-self:center;max-width:100%}
+ .fx .cwrap{border-radius:16px;border:12px solid #5b3a1e;box-shadow:inset 0 0 0 3px #c9a24a,inset 0 0 40px #000a,0 0 0 2px #1d1208,0 6px 18px #0009;background-clip:padding-box}
+ .fx:has(.fx-side .fx-list) .fx-strip{display:none}
+ .fx-mid{--k:var(--kc,1)}
+ .fx-mid:not(:has(.cwrap)){border:12px solid #5b3a1e;border-radius:16px;box-shadow:inset 0 0 0 3px #c9a24a,inset 0 0 60px #000b,0 0 0 2px #1d1208,0 6px 18px #0009;background:radial-gradient(ellipse at 50% 45%,#1f6a54,#124236 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:auto}
+ .fx-side{grid-area:side;display:flex;flex-direction:column;gap:6px;min-height:0;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:var(--panel)}
+ .fx-side h3{margin:0;font-size:14px;letter-spacing:.06em;color:var(--accent)}.fx-side .fx-list{flex:none;max-height:42%;overflow:auto}
+ .fx-side .fx-log{flex:1;min-height:0;overflow:auto;font-size:14px;display:flex;flex-direction:column;gap:3px}.fx-side .fx-log div{padding:2px 0;border-bottom:1px solid #ffffff12}
+ .fx-tabs .fxt:not([data-a=rules]){display:none}.fx-tabs{justify-content:flex-end}.fx-tabs .fxt{flex:none;min-width:140px}
+}
 @media (orientation:landscape) and (max-height:520px){.fx-top .hud .logo{display:none}.fx-bot .bubble .nar{display:none}.fx .cwrap{border-width:2px}}
 @media (min-width:820px){.fx-bot .bubble{font-size:16px}}
