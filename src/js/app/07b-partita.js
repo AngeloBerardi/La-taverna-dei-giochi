@@ -4,8 +4,6 @@ async function startGame(id,seats,opts){const S=seats||lobbySeats(),g=GAMES.find
  if(!g||!g.ok(S.length)){ui.err=g?g.name+' si gioca con '+g.range+' giocatori':'Gioco sconosciuto';return render()}
  if(R.on&&R.doc&&R.doc.phase==='play'&&!seats){ui.err='C’è già una partita in corso in questa stanza';return render()}
  if(g.check){const m=g.check(S,opts||defOpts(id));if(m){ui.err=m;return render()}}
- if(id==='ventura'&&VenStanza.chiedi(S,opts))return render();   // c'è una partita salvata: prima si sceglie (V1)
- if(id==='avventura'){try{await AvvStanza.prepara(S)}catch(e){ERR.n(e);ui.err='Non riesco a preparare la cronaca: riprova.';return render()}}   // capitolo, seme e l'eroe di chi avvia (A11)
  const o=opts||defOpts(id);if(id==='mindx')o.x=1;const s=ENG[id].newGame(S.length,S.map(x=>x.name),id==='rlegacy'?Object.assign({},o,{camp:RLV.campFor()}):o);s.g=id;s.gid=rid();ui.err='';
  if(isRG(id)&&ST('rg-intro')!=='1')ui.story=true;
  if(R.on){try{const e=await SYNC.esegui(R.ref,cur=>SYNC.partita(cur,{dopo:seats&&G?G.gid:null,patch:{phase:'play',game:id,opts:o,seats:S,s}}));
@@ -32,7 +30,7 @@ async function applyState(ns,own,rev){
 function turnNote(prev,ns){if(ns.sim||ns.over||!prev||prev.cur===ns.cur||isRG(ns.g)||ns.phase==='summary')return;
  if(isMine(ns.cur)){if(!multiLocal()&&R.on){say('Tocca a te!',1400);Snd.play('turn')}}else say('Tocca a '+ns.names[ns.cur],1400)}
 function intro(ns){if(isRG(ns.g)){if(!ui.story&&ns.en)splash(ns.en.c,true);return}
- const g=GAMES.find(x=>x.id===ns.g);banner(g.name.toUpperCase(),g.mode(ns.n));Snd.play('turn');setTimeout(()=>Snd.play('deal'),300)}
+ const g=GAMES.find(x=>x.id===ns.g);if(!g)return;banner(g.name.toUpperCase(),g.mode(ns.n));Snd.play('turn');setTimeout(()=>Snd.play('deal'),300)}
 async function dispatch(a){if(!myTurn()&&!(G&&G.g==='uno'&&a.t==='uno'&&G.miss!=null&&isMine(G.miss)&&!G.over&&!ui.busy&&!ui.anim)&&!(G&&G.g==='regix'&&a.t==='ward'&&RX.puoBastione(G,a.by)))return;if(G.sim&&a.seat==null)a.seat=viewer();const r=ENG[G.g].act(G,a);if(r.err){ui.err=r.err;Snd.play('err');return render()}
  if(G.g==='island'){(ui.ih=ui.ih||[]).push(JSON.stringify(G));if(ui.ih.length>200)ui.ih.shift()}
  ui.err='';if(['play','discard','meld','add'].includes(a.t))captureSel();ui.sel=[];ui.tsel=[];

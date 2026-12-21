@@ -10,7 +10,7 @@
 .chip,.ib{clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}.chip.on,.fl.on{background:linear-gradient(180deg,#f0c166,#cf8f2c);color:#4a2a08;text-shadow:0 1px 0 rgba(255,255,255,.4)}
 .modal .box,.panel,.tile,.acc-in,.sel{border-radius:4px}
 .tile .ti{display:inline-grid;place-items:center}
-#plancia{position:fixed;left:0;right:0;bottom:0;z-index:80;display:none;grid-template-columns:repeat(5,1fr);height:calc(64px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;background:repeating-linear-gradient(90deg,transparent 0 6px,rgba(0,0,0,.25) 6px 7px,transparent 7px 15px),#2a1b0f;border-top:3px solid #cf8f2c}
+#plancia{position:fixed;left:0;right:0;bottom:0;z-index:80;display:none;grid-template-columns:repeat(4,1fr);height:calc(64px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;background:repeating-linear-gradient(90deg,transparent 0 6px,rgba(0,0,0,.25) 6px 7px,transparent 7px 15px),#2a1b0f;border-top:3px solid #cf8f2c}
 .has-pl #plancia{display:grid}
 .cust-open #plancia,.cust-open #dock{display:none!important}/* Specchio/Guardaroba della lobby 3D: il pannello occupa il fondo */
 #plancia button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-right:1px solid rgba(0,0,0,.35);background:none;color:#d9bf92;font:700 11px var(--f-b);cursor:pointer;min-width:0}
@@ -36,7 +36,7 @@
 .has-dk #app{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px))}
 .has-dk .tvnext{display:none}
 
-/* Avventura, Amici e Profilo: le finestre diventano pagine intere, con la plancia sempre visibile */
+/* Amici e Profilo: le finestre diventano pagine intere, con la plancia sempre visibile */
 .pg .modal{background:var(--bg,#15100d);inset:0;padding:0 0 calc(64px + env(safe-area-inset-bottom,0px));place-items:start stretch;overflow:auto;z-index:92}
 /* le pagine della barra coprono tutto fino in fondo (sotto la barra): niente striscia della pagina di prima quando il browser cambia altezza
    (barra degli indirizzi che compare e scompare); la pagina di sotto resta al suo posto ma non si vede */
