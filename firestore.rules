@@ -477,6 +477,7 @@ service cloud.firestore {
                 || elo('harvest')
                 || elo('valle')
                 || elo('accordi')
+                || elo('forgia')
                 || elo('discesa')
                 || elo('perudo')
                 || elo('kittens')

@@ -6,7 +6,7 @@ Schede regole: ci sono per tutti i giochi implementati (Perudo, Exploding Kitten
 
 Backlog tecnico: PWA installabile e caricamento a richiesta di three.js, server di incontro proprio al posto dei broker pubblici.
 
-Candidati indicati dall'utente (da valutare dal rules-scout): Catan Big Box (e espansioni), Risiko, Monopoly, Dice Forge, Casting Shadows, altri solitari famosi. Giochi di carte da 40 carte: estetica piacentina.
+Candidati indicati dall'utente (da valutare dal rules-scout): Catan Big Box (e espansioni), Risiko, Monopoly, Dice Forge (fatto: «La Forgia dei Dadi», `docs/rules/forgia.md`), Casting Shadows, altri solitari famosi. Giochi di carte da 40 carte: estetica piacentina.
 
 | Gioco | Giocatori | Durata | Telefono (1-5) | Regole libere? | Stato |
 |---|---|---|---|---|---|
