@@ -35,6 +35,7 @@ Pareggio: vince chi ha messo più cubetti.
 - **Cubetti**: piccoli cubi traslucidi color ambra per gli animali; Folletti e Custodi con colori propri.
 - **Carte**: verticali, bordo chiaro; illustrazione piatta a campiture morbide (stile acquerello digitale) nella parte alta; in basso lo schema di esagoni colorati con l'altezza delle pile; lungo il bordo destro la colonna dei valori, con i cubetti appoggiati sopra che si tolgono uno alla volta.
 - **Da noi**: stessa disposizione e palette, motivi dei dischi e paesaggi delle carte disegnati da noi in SVG (nessuna illustrazione copiata), plance 3D low-poly sulla TV.
+- **Interfaccia**: computer (da 1100 x 600), come sulle piattaforme da browser: in alto il centro (5 spazi da 3 dischi) e la fila degli animali, sempre in vista; al centro la plancia personale grande con le carte del paesaggio a destra; a destra il pannello giocatori (mini-plancia, punti totali e per voce, si tocca per guardare il paesaggio), l'azione del turno in evidenza e il registro a blocchi per turno. Telefono (390 px): plancia, vassoio d'azione (centro, dischi, conferma) e carte a schede.
 - Foto di riferimento: pagine del gioco sul sito dell'editore (www.libellud.com) e foto dell'utente nella conversazione del 28 ottobre 2026 (non salvate nel repo).
 ## Varianti (opzione «Preparazione»)
 - **Custodi** (incluso nel base): al primo turno scegli 1 tra 2 Custodi. Il suo schema ospita un cubetto; se lo metti, a fine partita vale il suo obiettivo (10 Custodi nostri).
@@ -52,6 +53,9 @@ Preparazioni proposte (come quelle consigliate dall'espansione): Rifugi + lato A
 - Un disco preso che non entra da nessuna parte torna nella scatola a fine turno.
 - I Rifugi non sono fiume, monte né campo; per case e altri Rifugi conta il loro disco in cima. Ospitano solo cubetti animali.
 - Su una casella con un cubetto (animale o folletto) non si impila.
+
+## Equilibrio dei valori (dicembre 2026)
+Misura: massimo della traccia ÷ cubetti ÷ costo in dischi (ogni disco pesa quanto è raro nel sacchetto). La media è ~1,6; nove carte stavano fuori fascia (Falco, Airone, Stambecco, Aquila troppo generose; Picchio, Cinghiale, Farfalla, Riccio, Pipistrello troppo avare) e sono state portate dentro 1,4–1,85. `tests/test_accordi_equilibrio.js` blocca ogni nuova carta base fuori fascia. Gli schemi (habitat) non sono stati cambiati.
 
 ## Test del motore (3)
 `tests/test_accordi.js`: impilamento, 12 orientamenti degli schemi, punteggi su casi a mano per i lati A-D, Rifugi, Folletti, Custodi; 120 dischi conservati; partite in tutte le preparazioni da 1 a 4; errori; bot goloso batte il casuale.

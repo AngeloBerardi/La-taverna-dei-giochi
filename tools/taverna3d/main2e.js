@@ -343,7 +343,7 @@ function sceneLocanda3(){
         else if(typeof it==='number'&&S.boxes[it]){var b=S.boxes[it];S.cases[b.userData.cs].show(b.userData.pg);S.enterZoom(b.userData.cs);b.userData.tz=b.userData.z0+.9}
         else if(it==='ward'||it==='bath'){S.openCust(it)}
         else if(it==='exit'){me.rotation.y=PI/2;goArea('bosco')}
-        else if(it==null||it==='floor'){var nc=S.nearCase();if(nc>=0)S.enterZoom(nc);else if(Math.hypot(S.pos.x+9.6,S.pos.z-1.2)<2.6)S.fireZoom()}
+        else if(it==null||it==='floor'){if(Math.hypot(S.pos.x+9.6,S.pos.z-1.2)<2.6)S.fireZoom()}
         else if(S.acts[it]){if(it==='juke')me.rotation.y=PI/2;else if(it!=='dart'&&it!=='cat')me.rotation.y=PI;S.acts[it]()}}
       else{moving=true;var st=Math.min(L,7*dt);S.pos.add(d.multiplyScalar(st/L));if(!(S.pend==='T'&&L<1.4))pushOut();
         var ty=Math.atan2(d.x,d.z),dy=ty-me.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));me.rotation.y+=dy*Math.min(1,dt*14)}

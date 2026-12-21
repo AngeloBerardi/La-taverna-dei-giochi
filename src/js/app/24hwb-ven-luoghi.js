@@ -2,7 +2,7 @@
    Parte di `Ven` (24hw-ventura.js): legge stato e aiutanti da `Ven._`. Nomi e HTML come prima. CSS: css/39j*-ven-*.css. */
 const VenLuoghi=(()=>{
  const {CLS,D,TIPO,V,bt,faz,mio,mio2,n0,oggH,pannello,pips,riga,tu}=Ven._;
-  const {num,contoH,diploH,fondaH,sovranoH,passaH,coronaH,vittoriaH}=VenRegno;   // 24hwaa-ven-regno.js
+  const {num,contoH,diploH,fondaH,sovranoH,passaH,coronaH,vittoriaH,torneoH,fasiH}=VenRegno;   // 24hwaa-ven-regno.js
 
  // Icone delle merci: due toni (ottone e legno), disegnate per questo mercato
  const O='#f0c166',L='#8a5a2b',S='#3c2614',C='#f3e6c8',R='#b0463a',VD='#6f9a3c';
@@ -128,20 +128,4 @@ const VenLuoghi=(()=>{
   if(l.tipo==='citta'&&VEN.affari){const af=VEN.affari(s),ms=af.botteghe.some(b=>b.lid===l.id);T.push(tes('moneta','Affari','sub:affari',{s:ms?'Hai una bottega':'Botteghe e carovane',d:'Botteghe in città e carovane che commerciano per te'}))}
   if(!(l.tipo==='villaggio'&&!mio))T.push(tes('letto','Riposo','sub:term:riposa',{s:mio?'Gratis':VEN.costoRiposo(s,l)+' m',d:'Otto ore: metà dei feriti torna in piedi.'+(mio?'':' '+VEN.costoRiposo(s,l)+' monete.')}));
   return pannello(esc(l.nome),h+`<div class="vn-sr">${T.join('')}</div>`+(tnQui?torneoH(l):'')+`<div class="vn-fine">${bt('Riparti','fai:esci',{cls:'gold'})}</div>`,{chiudi:'fai:esci'})}
- // il torneo della città: iscrizione, turno, avversari col loro corredo, premio maturato
- function torneoH(l){const s=V.s,t=s.torneo,T=D.TORNEO,g=VEN.giorno(s),capi=VEN.capi(s),posta=capi.reduce((a,c)=>a+T.posta*c.liv,0);
-  if(t&&t.lid===l.id){const av=VEN.avversariTorneo(s,t.lid,t.giorno,t.turno,capi.length),mat=VEN.premioTorneo(t),fin=T.mol[2]*t.posta;
-   return riga(`<b>Torneo · ${esc(T.turni[t.turno])}</b><small>Duello ${t.turno+1} di 3, a piedi e senza arco: conta l'arma che porti. ${av.map(x=>esc(x.nome)+' ('+esc(x.corredo)+')').join(' · ')}</small>
-<small class="vn-bene">${mat?'Premio maturato '+mat+' monete.':'Nessun premio ancora.'} Vincere tutti e tre: ${fin} monete, ${T.fama[2]} fama e un oggetto di pregio.</small>`,
-    bt(ic('spada',16)+' In lizza','fai:lizza',{no:t.giorno!==g})+(mat?bt('Ritirati · '+mat,'fai:ritira'):bt('Ritirati','fai:ritira')))}
-  if(VEN.torneoOggi(s,l)){const usato=!!s.torneoUsato&&s.torneoUsato[l.id]===g;
-   return riga(`<b>Torneo di oggi</b><small>Tre duelli: sfidante, campione, gran campione. ${capi.length>1?'Scendete in lizza tutti insieme. ':''}Iscrizione ${posta} monete; i premi sono ${T.mol.map(m=>m+'×').join(', ')} l'iscrizione.</small>${usato?'<small class="vn-male">Hai già partecipato oggi.</small>':''}`,
-    bt('Iscriviti · '+posta,'fai:torneo',{cls:'gold',no:usato||VEN.TU(s).oro<posta}))}
-  const n=(7-(g+l.id)%7)%7;return riga(`<b>Torneo</b><small>Il prossimo si tiene qui ${esc(VEN.quando(n))}.</small>`,'')}
-
- // fasi dell'assedio (V5b): scale subito, breccia dopo i giorni di preparativi, porta con l'ariete
- function fasiH(){const a=VEN.assedioStato(V.s);if(!a)return'';const P=VEN.P,oro=VEN.TU(V.s).oro;
-  return riga('<b>Scale</b><small>Pronte. Si sale uno alla volta, sotto tiro.</small>','')+
-   riga(`<b>Breccia</b><small>${a.breccia?'Aperta: un tratto di muro è crollato.':'Tra '+a.oreBreccia+' ore. Paghe e viveri intanto corrono.'}</small>`,a.breccia?'':bt('Aspetta','scegli:attendi'))+
-   riga(`<b>Ariete</b><small>${a.ariete?'Pronto davanti alla porta.':'Pronto '+P.ARIETE_ORE+' ore dopo averlo costruito.'}</small>`,a.ariete?'':bt('Costruisci, '+P.ARIETE_ORO+' monete','scegli:ariete',{no:oro<P.ARIETE_ORO}))}
  return{truppaH,luogoH,num,contoH,diploH,fondaH,sovranoH,passaH,coronaH,vittoriaH,torneoH,fasiH}})();
