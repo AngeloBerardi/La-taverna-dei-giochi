@@ -21,6 +21,6 @@ const HUD={
   const schede=o.schede||[...(G.n>1?[['fxsheet','players','amici','Giocatori']]:[]),['fxsheet','log','diario','Registro'],['rules',G.g,'libro','Regole']];
   return`<div class="h2"><div class="h2-top">${hudH(o.titolo)}${o.fatti&&o.fatti.length?`<div class="h2-fatti">${o.fatti.map(x=>`<span>${x}</span>`).join('')}</div>`:''}</div>${o.posti||''}`
    +`<div class="h2-tav">${o.tavolo||''}</div>${o.scheda||''}${o.stato||''}<div class="err" role="alert">${esc(ui.err)}</div>`
-   +`<div class="h2-az">${o.azioni||''}</div>${o.mano?`<div class="handbox h2-mano">${o.mano}</div>`:''}<nav class="h2-tab">${schede.map(tab).join('')}</nav></div>`
+   +`<div class="h2-az">${o.azioni||''}</div>${o.mano?`<div class="handbox h2-mano">${o.mano}</div>`:''}<nav class="h2-tab">${schede.map(tab).join('')}</nav>${fxLogH()}</div>`
    +`${HUD.foglio(o)}${o.fine||''}${rulesH()}${cfgH()}`}
 };
