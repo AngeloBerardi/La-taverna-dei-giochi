@@ -53,6 +53,9 @@ Preparazioni proposte (come quelle consigliate dall'espansione): Rifugi + lato A
 - I Rifugi non sono fiume, monte né campo; per case e altri Rifugi conta il loro disco in cima. Ospitano solo cubetti animali.
 - Su una casella con un cubetto (animale o folletto) non si impila.
 
+## Equilibrio dei valori (dicembre 2026)
+Misura: massimo della traccia ÷ cubetti ÷ costo in dischi (ogni disco pesa quanto è raro nel sacchetto). La media è ~1,6; nove carte stavano fuori fascia (Falco, Airone, Stambecco, Aquila troppo generose; Picchio, Cinghiale, Farfalla, Riccio, Pipistrello troppo avare) e sono state portate dentro 1,4–1,85. `tests/test_accordi_equilibrio.js` blocca ogni nuova carta base fuori fascia. Gli schemi (habitat) non sono stati cambiati.
+
 ## Test del motore (3)
 `tests/test_accordi.js`: impilamento, 12 orientamenti degli schemi, punteggi su casi a mano per i lati A-D, Rifugi, Folletti, Custodi; 120 dischi conservati; partite in tutte le preparazioni da 1 a 4; errori; bot goloso batte il casuale.
 
