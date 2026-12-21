@@ -47,28 +47,6 @@ async function regolePartite(k,nuovo,vecchio){const m=k.match(/^partite\/([A-Z0-
     if(!(nuovo.uids.includes(uid)&&nuovo.uids.length===vecchio.uids.length+1&&nuovo.j===vecchio.j))throw denied();return}
   const par=await store.get('partite/'+m[1]);if(!par||!par.uids.includes(uid))throw denied();
   if(m[2]==='membri'&&nuovo!==null&&m[3]!=='u:'+uid)throw denied()}
-// regole simulate per gli eroi (specchio di firestore.rules)
-const COSTO={8:0,9:1,10:2,11:3,12:4,13:5,14:7,15:9};
-function regoleEroi(k,nuovo,vecchio){const m=k.match(/^players\/([^/]+)\/eroi\/(.+)$/);if(!m)return;if(m[1]!==me())throw denied();
-  if(nuovo===null)return;if(!['e1','e2','e3','e4','e5'].includes(m[2]))throw denied();
-  const b=nuovo.base||{};const ks=['for','des','cos','int','sag','car'];
-  if(ks.some(x=>COSTO[b[x]]===undefined)||ks.reduce((s,x)=>s+COSTO[b[x]],0)>27)throw denied();
-  if(!nuovo.nome||nuovo.nome.length>16||nuovo.liv<1||nuovo.liv>10)throw denied();
-  // oggetti (equipEroeOk, zainoEroeOk): id del catalogo nel posto giusto, zaino da 16, cintura da 3 consumabili
-  {const q=nuovo.equip,A=AOGG.OGG,sl={arma:'arma',scudo:'scudo',armatura:'armatura',acc1:'acc',acc2:'acc'};
-   if(!q||typeof q!=='object'||Array.isArray(q)||Object.keys(q).some(x=>!sl[x])||Object.entries(q).some(([x,i])=>i!=null&&!(A[i]&&A[i].slot===sl[x])))throw denied();
-   if(nuovo.zaino!==undefined&&(!Array.isArray(nuovo.zaino)||nuovo.zaino.length>16||nuovo.zaino.some(i=>!A[i])))throw denied();
-   if(nuovo.cintura!==undefined&&(!Array.isArray(nuovo.cintura)||nuovo.cintura.length>3||nuovo.cintura.some(i=>!A[i]||A[i].slot!=='cons')))throw denied()}
-  // scelte di poteri e talenti (scelteEroeOk): livelli 2..10 già raggiunti, id valido per quel livello
-  if(nuovo.scelte!==undefined){const sc=nuovo.scelte;if(!sc||typeof sc!=='object'||Array.isArray(sc))throw denied();
-   for(const [kk,v] of Object.entries(sc)){const L=Number(kk);if(!Number.isInteger(L)||String(L)!==kk||L<2||L>10||L>nuovo.liv)throw denied();
-    if(!(APOT.LIV_TALENTO.includes(L)?APOT.TAL[v]!==undefined:Object.keys(EROI.CLASSI).some(c=>APOT.opzioni(c,L).includes(v))))throw denied()}}
-  if(!vecchio){if(nuovo.liv!==1||nuovo.xp!==0||nuovo.oro!==20||'agg' in nuovo)throw denied();return}
-  if(nuovo.razza!==vecchio.razza||nuovo.classe!==vecchio.classe||JSON.stringify(nuovo.base)!==JSON.stringify(vecchio.base)||nuovo.creato!==vecchio.creato||nuovo.liv<vecchio.liv||nuovo.xp<vecchio.xp)throw denied();
-  // crescita limitata (guadagnoOk): +800 xp e +1000 oro per scrittura; chi guadagna porta agg = ora del server e aspetta 60 s dall'ultimo guadagno
-  if(nuovo.xp-vecchio.xp>800||nuovo.oro-vecchio.oro>1000)throw denied();
-  const senza=nuovo.xp===vecchio.xp&&nuovo.oro<=vecchio.oro&&nuovo.agg===vecchio.agg,con=nuovo.agg!==vecchio.agg&&typeof nuovo.agg==='number'&&Math.abs(nuovo.agg-Date.now())<3000&&Date.now()>(vecchio.agg||0)+60000;
-  if(!senza&&!con)throw denied();if(nuovo.agg!==undefined&&typeof nuovo.agg!=='number')throw denied()}
 export const getFirestore=a=>({});
 export const doc=(d,...s)=>({k:s.join('/'),c:s.slice(0,-1).join('/'),i:s[s.length-1]});
 export const collection=(d,...s)=>({c:s.join('/')});
@@ -78,14 +56,11 @@ export const limit=n=>({l:n});
 export const where=(f,op,v)=>({w:[f,op,v]});
 export const query=(col,...cs)=>({c:col.c,cs});
 const snapDoc=(r,v)=>({exists:()=>v!==null,data:()=>v===null?undefined:clone(v),id:r.i});
-export const getDoc=async r=>{const m=r.k.match(/^players\/([^/]+)\/eroi\//);if(m&&m[1]!==me())throw denied();return snapDoc(r,await store.get(r.k))};
-export const setDoc=async(r,d)=>{const v=stamp(clone(d));await regolePartite(r.k,v,await store.get(r.k));regoleEroi(r.k,v,await store.get(r.k));await store.put(r.k,v);window.__w.push(['set',r.k])};
-export const updateDoc=async(r,d)=>{const cur=(await store.get(r.k))||{},v={...cur,...stamp(clone(d))};await regolePartite(r.k,v,cur);regoleEroi(r.k,v,cur);await store.put(r.k,v);window.__w.push(['upd',r.k])};
-// writeBatch: le scritture si applicano in ordine e, se una è negata (regole simulate), si fermano; come l'SDK vero tutto o niente non è garantito, ma basta a provare il rientro
-export const writeBatch=db=>{const w=[],b={set:(r,d)=>{w.push(['s',r,d]);return b},update:(r,d)=>{w.push(['u',r,d]);return b},delete:r=>{w.push(['d',r]);return b},
- commit:async()=>{for(const[o,r,d]of w){if(o==='s')await setDoc(r,d);else if(o==='u')await updateDoc(r,d);else await deleteDoc(r)}}};return b};
-export const deleteDoc=async r=>{await regolePartite(r.k,null,await store.get(r.k));regoleEroi(r.k,null,null);await store.del(r.k);window.__w.push(['del',r.k])};
-export const getDocs=async q=>{const mq=q.c.match(/^players\/([^/]+)\/eroi$/);if(mq&&mq[1]!==me())throw denied();let rows=await store.list(q.c);
+export const getDoc=async r=>{return snapDoc(r,await store.get(r.k))};
+export const setDoc=async(r,d)=>{const v=stamp(clone(d));await regolePartite(r.k,v,await store.get(r.k));await store.put(r.k,v);window.__w.push(['set',r.k])};
+export const updateDoc=async(r,d)=>{const cur=(await store.get(r.k))||{},v={...cur,...stamp(clone(d))};await regolePartite(r.k,v,cur);await store.put(r.k,v);window.__w.push(['upd',r.k])};
+export const deleteDoc=async r=>{await regolePartite(r.k,null,await store.get(r.k));await store.del(r.k);window.__w.push(['del',r.k])};
+export const getDocs=async q=>{let rows=await store.list(q.c);
   for(const c of q.cs||[]){
    if(c.w){const[f,op,v]=c.w;rows=rows.filter(r=>op==='array-contains'?(r.d[f]||[]).includes(v):r.d[f]===v)}
    if(c.o){const[f,dir]=c.o;const v=d=>f.split('.').reduce((o,k)=>o==null?o:o[k],d);rows=rows.filter(r=>v(r.d)!=null);rows.sort((a,b)=>(dir==='desc'?-1:1)*((v(a.d)||0)-(v(b.d)||0)))}
