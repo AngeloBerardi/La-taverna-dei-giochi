@@ -58,7 +58,7 @@ Catalogo puro in `motori/22-bottega.js` (id `slot-nome`, prezzo, descrizione). I
 ## Rete
 **Un solo trasporto: il Realtime Database (`R.mode='rt'`, `app/24m-rete-rtdb.js`).** Stessa interfaccia `doc/collection/onSnapshot` di `R.db`, ma nessun telefono fa da host: lo stato sta nel database (`stanze/CODICE/d` stanza, `/m/DEV` membri, `/c/ID` chat, `/p/DEV` presenza con `onDisconnect`, `/pos/DEV` posizione del pupazzo 3D: camminare scrive solo qui e non ridisegna la pagina; `/dv/DEV` e `/k/UID` legano dispositivo e profilo alla stanza) e l'SDK riconnette e risincronizza da solo. Ogni documento è un testo JSON (`j`) perché RTDB toglie null e array vuoti. Regole: `database.rules.json` (da pubblicare, come `firestore.rules`).
 
-**Avvio.** `netInit0` prova il database 3 volte (12 s, poi 8 s, con pause); se non risponde resta **Offline** (`R.net='off'`, pulsante «riprova» nella Taverna) e riprova da sola quando torna la rete o l'app torna in primo piano (`retryNet`, `app/07a`). Nessun ripiego silenzioso: telefoni su trasporti diversi finivano in stanze diverse. PeerJS/MQTT (`?net=p2p`) e il database di Claude (`?net=db`) restano solo per prove.
+**Avvio.** `netInit0` prova il database 3 volte (12 s, poi 8 s, con pause); se non risponde resta **Offline** (`R.net='off'`, pulsante «riprova» nella Taverna) e riprova da sola quando torna la rete o l'app torna in primo piano (`retryNet`, `app/07a`). Nessun ripiego silenzioso: telefoni su trasporti diversi finivano in stanze diverse. PeerJS/MQTT (`?net=p2p`) restano solo per prove.
 
 **Le mosse sono atomiche** (`motori/35-sync.js`, `SYNC`). Ogni scrittura della stanza è una transazione (`RT.transactRoom`, `FsDb.transactRoom`) che decide sul documento *attuale*, non su quello che il telefono ricordava: `SYNC.mossa` accetta una mossa solo se la stanza è ancora alla versione (`rev`) da cui è partita (`base`, cioè `R.grev`, la versione dello stato che il telefono sta mostrando); altrimenti è un *conflitto* («un altro telefono ha mosso un attimo prima»), `risincronizza()` riprende lo stato vero e annulla ciò che era stato mostrato in anticipo. Nei giochi simultanei (`s.sim`, The Mind) la mossa porta il proprio posto e viene rigiocata sullo stato nuovo, quindi nessuna azione va persa. `SYNC.partita` (avvio e rivincita: una sola rivincita per partita) e `SYNC.lobby` (ritorno alla lobby della partita giusta) usano lo stesso meccanismo. Il telefono continua a mostrare subito il proprio risultato (animazioni), e il risultato scritto è proprio quello calcolato in locale (niente casualità rigiocata) tranne nel caso di conflitto. Dove il trasporto non ha transazioni (p2p) `SYNC.esegui` ricade su leggi-modifica-scrivi. La scrittura semplice `setRoom` serve solo a creare la stanza e non cancella mai una `rev` uguale o più recente. Test: `tests/test_sync.js` (database finto `tests/rtdb_finto.js` con la semantica vera delle transazioni, partite intere in parallelo) e lo scenario `mosse_simultanee` (due browser) in `tools/test-browser/`.
 
@@ -80,7 +80,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/04-mano.css` | 1 |  |
 | `css/05-menu.css` | 1 |  |
 | `css/06-effetti.css` | 9 |  |
-| `css/07-stanza-e-lobby.css` | 2 |  |
+| `css/07-stanza-e-lobby.css` | 1 |  |
 | `css/08-tavoli.css` | 2 |  |
 | `css/09-carte-napoletane.css` | 1 |  |
 | `css/10-burraco.css` | 2 |  |
@@ -91,7 +91,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/15-piacentine.css` | 1 |  |
 | `css/16-isola.css` | 4 |  |
 | `css/17-machiavelli.css` | 1 |  |
-| `css/18-lobby-falo.css` | 8 |  |
+| `css/18-lobby-falo.css` | 7 |  |
 | `css/19-lobby-iso.css` | 1 |  |
 | `css/20-lobby-campeggio-e-sala.css` | 15 |  |
 | `css/21-valle-selvaggia.css` | 2 |  |
@@ -119,7 +119,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/35-locandiere.css` | 1 |  |
 | `css/36-distanza.css` | 1 |  |
 | `css/37-schermo.css` | 2 |  |
-| `css/40-legno-ottone.css` | 17 |  |
+| `css/40-legno-ottone.css` | 16 |  |
 | `css/41-regicide-tv.css` | 6 |  |
 | `css/42-catan-tv.css` | 5 |  |
 | `css/43-tv-lowpoly.css` | 9 |  |
