@@ -37,7 +37,7 @@ const SCOPA={id:'scopa',name:'Scopa',ok:n=>n>=2&&n<=4,
  options(table,c){const v=VAL(c),single=table.filter(x=>VAL(x)===v);if(single.length)return single.map(x=>[x]);return subsets(table,v).filter(k=>k.length>1)},
  newGame(n,names,opts={}){const s={g:'scopa',n,names:names.slice(0,n),teams:teamsOf(n),target:+opts.target||11,scores:Array(teamsOf(n)).fill(0),round:0,dealer:n-1,log:[],ev:[],evn:0,over:null};SCOPA.deal(s);return s},
  deal(s){let d;do{d=shuffle(deck())}while(d.slice(-4).filter(c=>P(c).r==='R').length>=3);
-  s.round++;s.dealer=(s.dealer+1)%s.n;s.deck=d;s.table=[d.pop(),d.pop(),d.pop(),d.pop()];s.hands=Array.from({length:s.n},()=>[]);s.taken=Array.from({length:s.teams},()=>[]);s.scope=Array(s.teams).fill(0);s.lastCap=null;s.phase='play';s.res=null;
+  s.round++;s.dealer=(s.dealer+1)%s.n;s.deck=d;s.table=[d.pop(),d.pop(),d.pop(),d.pop()];s.hands=Array.from({length:s.n},()=>[]);s.taken=Array.from({length:s.teams},()=>[]);s.scope=Array(s.teams).fill(0);s.sc=s.scope.map(()=>[]);s.last=null;s.lastCap=null;s.phase='play';s.res=null;
   s.cur=(s.dealer+1)%s.n;SCOPA.give(s);L(s,'Mano '+s.round+': in tavola '+s.table.map(fmt).join(', '))},
  give(s){for(let k=0;k<3;k++)for(let i=0;i<s.n;i++){const p=(s.cur+i)%s.n;if(s.deck.length)s.hands[p].push(s.deck.pop())}},
  prim(cards){let t=0;for(const su of 'CDSB'){const b=Math.max(0,...cards.filter(c=>P(c).s===su).map(c=>PRIM[P(c).r]));if(!b)return 0;t+=b}return t},
@@ -55,9 +55,9 @@ const SCOPA={id:'scopa',name:'Scopa',ok:n=>n>=2&&n<=4,
   if(!take.length){if(opts.length)return{err:'Con questa carta devi prendere: la presa è obbligatoria'}}
   else{const key=k=>k.slice().sort().join();if(!opts.some(o=>key(o)===key(take)))return{err:VAL(c)&&s.table.some(x=>VAL(x)===VAL(c))?'Se c’è una carta uguale devi prendere quella':'La somma delle carte prese deve fare '+VAL(c)}}
   h.splice(h.indexOf(c),1);const tm=teamOf(s.n,s.cur);s.ev.push({t:'play',p:s.cur,c:[c],take});
-  if(take.length){s.table=s.table.filter(x=>!take.includes(x));s.taken[tm].push(c,...take);s.lastCap=tm;
+  if(take.length){s.table=s.table.filter(x=>!take.includes(x));s.taken[tm].push(c,...take);s.lastCap=tm;s.last={p:s.cur,c,take:take.slice()};
    const lastPlay=!s.deck.length&&s.hands.every(x=>!x.length);
-   if(!s.table.length&&!lastPlay){s.scope[tm]++;s.ev.push({t:'scopa',p:s.cur});L(s,s.names[s.cur]+' fa SCOPA con '+fmt(c)+'!')}else L(s,s.names[s.cur]+' prende '+take.map(fmt).join(', ')+' con '+fmt(c))}
+   if(!s.table.length&&!lastPlay){s.scope[tm]++;(s.sc=s.sc||s.scope.map(()=>[]))[tm].push(c);s.ev.push({t:'scopa',p:s.cur});L(s,s.names[s.cur]+' fa SCOPA con '+fmt(c)+'!')}else L(s,s.names[s.cur]+' prende '+take.map(fmt).join(', ')+' con '+fmt(c))}
   else{s.table.push(c);L(s,s.names[s.cur]+' cala '+fmt(c))}
   s.cur=(s.cur+1)%s.n;
   if(s.hands.every(x=>!x.length)){

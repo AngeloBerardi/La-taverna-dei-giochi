@@ -18,7 +18,10 @@ function partita(G,n,bots,R){IT.setRnd(R);let s=G.newGame(n,['a','b','c','d'].sl
  while(!s.over&&k++<5000){let a;if(s.phase==='summary')a={t:'next'};else{const b=bots[s.cur%bots.length];a=b?(G===BRIS?{t:'play',c:brisSmart(s)}:scopaSmart(s)):rnd(s,R,G)}
   const r=G.act(s,a);if(r.err)throw new Error(r.err+' '+JSON.stringify(a));s=r.s;
   if(s.phase!=='summary'&&!s.over){const tot=(s.deck||[]).length+s.hands.flat().length+(s.table||[]).length+(s.trick||[]).length+s.taken.flat().length;
-   if(tot!==(G===BRIS&&n===3?39:40))throw new Error('carte: '+tot)}}
+   if(tot!==(G===BRIS&&n===3?39:40))throw new Error('carte: '+tot);
+   /* per la vista: le carte delle scope (di traverso nel mazzetto) e l'ultima presa devono venire dalle prese vere */
+   if(G===SCOPA){s.sc.forEach((l,t)=>{if(l.length!==s.scope[t]||!l.every(c=>s.taken[t].includes(c)))throw new Error('scope: '+JSON.stringify(s.sc))});
+    if(s.last&&![s.last.c,...s.last.take].every(c=>s.taken[s.last.p%s.teams].includes(c)))throw new Error('ultima presa: '+JSON.stringify(s.last))}}}
  if(!s.over)throw new Error('senza fine');return s.over}
 const R=carica.rng(9);let ok=true;
 for(const [G,nome] of [[BRIS,'Briscola'],[SCOPA,'Scopa']])for(const n of [2,3,4]){let w=0,N=G===BRIS?400:150;
