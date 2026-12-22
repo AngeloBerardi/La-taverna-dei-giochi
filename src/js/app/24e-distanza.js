@@ -1,6 +1,6 @@
 /* ---- Partite a distanza: stanze salvate su Firestore, per giocare a turni anche a giorni di distanza ----
    FsDb ha la stessa interfaccia di R.db (doc/collection: get, set, delete, onSnapshot): il resto dell'app (stanza, lobby,
-   partita) non sa se sotto c'è il p2p o Firestore. Dati puri: motori/25-distanza.js. Regole: firestore.rules (`partite`). */
+   partita) non sa se sotto c'è il Realtime Database o Firestore. Dati puri: motori/25-distanza.js. Regole: firestore.rules (`partite`). */
 const FsDb={
  P(path){const a=path.split('/');if(a[0]!=='rooms')throw new Error('percorso non valido');a[0]='partite';if(a[2]==='members')a[2]='membri';return a},
  ref(path){return FB.m.F.doc(FB.db,...FsDb.P(path))},

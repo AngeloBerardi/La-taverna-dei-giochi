@@ -174,15 +174,15 @@ async def vendor_pg(ctx, url, wait=3500):
 def vendor_chiesti(pg): return sorted(re.findall(r'/vendor/([a-z]+)\.', ' '.join(pg.reqs)))
 
 async def sc_vendor_su_richiesta(b, srv):
-    # database (predefinito): niente librerie esterne né PeerJS né three.js
+    # database (predefinito): niente librerie esterne né three.js
     ctx = await new_context(b, srv.port, shared=Shared(), extra_init="localStorage.setItem('rg-lb','iso');window.__stubRt=true;"); pg = await vendor_pg(ctx, srv.url, 5000)
     check(await pg.evaluate('R.mode') == 'rt' and vendor_chiesti(pg) == [], f'database: nessuna libreria scaricata {vendor_chiesti(pg)}')
-    check(await pg.evaluate('!window.THREE && typeof Peer==="undefined"'), 'database: né THREE né Peer')
+    check(await pg.evaluate('!window.THREE'), 'database: THREE assente')
     check(not pg.errs, f'nessun errore JS {pg.errs[:1]}'); await ctx.close()
-    # p2p (solo prove, ?net=p2p): three.js non viene nemmeno scaricato, PeerJS sì (serve alla stanza)
-    ctx = await new_context(b, srv.port, extra_init="localStorage.setItem('rg-lb','iso');"); pg = await vendor_pg(ctx, srv.url + '?net=p2p')
-    check(vendor_chiesti(pg) == ['peerjs'], f'falò: scaricato solo peerjs {vendor_chiesti(pg)}')
-    check(await pg.evaluate('!window.THREE && typeof Peer!=="undefined"'), 'falò: THREE assente, Peer presente')
+    # lobby semplice (falò): three.js non viene nemmeno scaricato
+    ctx = await new_context(b, srv.port, extra_init="localStorage.setItem('rg-lb','iso');"); pg = await vendor_pg(ctx, srv.url)
+    check(vendor_chiesti(pg) == [], f'falò: nessuna libreria scaricata {vendor_chiesti(pg)}')
+    check(await pg.evaluate('!window.THREE'), 'falò: THREE assente')
     check(len(await pg.inner_html('#app')) > 500, 'falò: la lobby è disegnata')
     # passando alla lobby 3D dalle impostazioni, three.js viene caricato in quel momento
     gl = await pg.evaluate('VENDOR.gl()')
@@ -206,22 +206,16 @@ async def sc_vendor_guasto(b, srv):
     check(await pg.evaluate('!window.THREE'), 'three guasto: THREE assente')
     check(len(await pg.inner_html('#app')) > 500, 'three guasto: l\'app si disegna comunque')
     check(not [e for e in pg.errs if 'vendor' not in e], f'nessun errore JS imprevisto {pg.errs[:1]}'); await ctx.close()
-    # PeerJS non scaricabile: si usa il relay, l'app non si blocca
-    ctx = await new_context(b, srv.port, extra_init="localStorage.setItem('rg-lb','iso');")
-    await ctx.route('**/vendor/peerjs.*', lambda r: r.abort())
-    pg = await vendor_pg(ctx, srv.url + '?net=p2p', 5000)
-    check(len(await pg.inner_html('#app')) > 500, 'peerjs guasto: l\'app si disegna comunque')
-    check(not pg.errs, f'nessun errore JS {pg.errs[:1]}'); await ctx.close()
 
 async def sc_vendor_offline_e_cache(b, srv):
     ctx = await new_context(b, srv.port, name=None, sw=True, extra_init="localStorage.setItem('rg-lb','iso');")
-    pg = await vendor_pg(ctx, srv.url + '?net=p2p', 500)
+    pg = await vendor_pg(ctx, srv.url, 500)
     await pg.wait_for_function('navigator.serviceWorker.ready.then(()=>true)', timeout=15000); await pg.wait_for_timeout(1500)
     nomi = await pg.evaluate("caches.open('taverna-vendor').then(c=>c.keys()).then(k=>k.map(r=>new URL(r.url).pathname))")
-    check(len(nomi) == 3 and all(n.startswith('/vendor/') for n in nomi), f'le librerie sono nella cache dedicata {nomi}')
+    check(len(nomi) == 2 and all(n.startswith('/vendor/') for n in nomi), f'le librerie sono nella cache dedicata {nomi}')
     await pg.reload(); await pg.wait_for_timeout(800)
     await ctx.set_offline(True); await pg.reload(); await pg.wait_for_timeout(1500)
-    check(await pg.evaluate('VENDOR.load("peerjs").then(()=>typeof Peer!=="undefined",()=>false)'), 'offline: PeerJS arriva dalla cache')
+    check(await pg.evaluate('VENDOR.load("three").then(()=>!!window.THREE,()=>false)'), 'offline: three.js arriva dalla cache')
     await ctx.set_offline(False); await ctx.close()
 
 async def sc_account_email(b, srv):
@@ -460,7 +454,7 @@ async def sc_distanza_due_telefoni(b, srv):
     for p in (A, B): check(not p.errs, f'nessun errore JS {p.errs[:1]}')
     await ctxA.close(); await ctxB.close()
 
-async def telefono_rt(b, srv, sh, nome, seq, query='?net=rt', rt=True, wait=5000):
+async def telefono_rt(b, srv, sh, nome, seq, query='', rt=True, wait=5000):
     ctx = await new_context(b, srv.port, name=nome, shared=sh, extra_init=f"localStorage.setItem('__stubseq','{seq}');" + ('window.__stubRt=true;' if rt else ''))
     pg = await page(ctx, srv.url + query, wait); return ctx, pg
 
@@ -539,11 +533,11 @@ async def sc_stanze_database(b, srv):
     ctxB, B = await telefono_rt(b, srv, sh, 'Bruno', 2)
     await B.wait_for_function("R.mode==='rt'&&R.members.length>=2", timeout=30000); await A.wait_for_timeout(1200)
     check(await A.evaluate('R.members.length') == 2 and await B.evaluate('R.members.length') == 2, 'A e B si vedono nella stanza generale')
-    # stanza privata e invito con il link (porta con sé net=rt)
+    # stanza privata e invito con il link
     code = await A.evaluate("(async()=>{const c=await createRoom();await joinRoom(c);setRoomUrl(c);return c})()")
-    link = await A.evaluate("RT.link(location.origin+location.pathname+'?room='+R.code)")
-    check(len(code) == 4 and 'net=rt' not in link and 'room=' + code in link, f'A: stanza privata {code}, link {link.split("/")[-1]}')
-    ctxC, C = await telefono_rt(b, srv, sh, 'Carla', 3, '?room=' + code + '&net=rt')
+    link = await A.evaluate("TV.linkGioco()")
+    check(len(code) == 4 and 'room=' + code in link, f'A: stanza privata {code}, link {link.split("/")[-1]}')
+    ctxC, C = await telefono_rt(b, srv, sh, 'Carla', 3, '?room=' + code)
     await C.wait_for_function(f"R.mode==='rt'&&R.code==={code!r}&&R.members.length>=2", timeout=30000); await A.wait_for_timeout(1200)
     check(await A.evaluate('R.members.map(m=>m.name).sort()') == ['Ada', 'Carla'], 'C entra dal link e A la vede al tavolo')
     # la stanza non dipende da chi l'ha creata: A esce dalla pagina, C ci resta e B può entrare
@@ -575,21 +569,18 @@ async def sc_stanze_database(b, srv):
     check('stanze/' + code + '/m/' + devB in sh.d, 'B: rientra da sola tra i membri')
     # schermo comune: legge la stanza senza sedersi
     n_membri = len([k for k in sh.d if k.startswith('stanze/' + code + '/m/')])
-    ctxT, T = await telefono_rt(b, srv, sh, '', 4, '?tv=' + code + '&net=rt')
+    ctxT, T = await telefono_rt(b, srv, sh, '', 4, '?tv=' + code)
     await T.wait_for_function("ui.tv&&R.mode==='rt'&&R.doc", timeout=30000)
     check(await T.evaluate('[ui.tv,R.mode,R.code]') == [True, 'rt', code], 'TV: collegata alla stanza dal database')
     check(len([k for k in sh.d if k.startswith('stanze/' + code + '/m/')]) == n_membri, 'TV: non occupa un posto')
-    # senza ?net=rt resta tutto com'era; con il database irraggiungibile si ripiega
-    ctxD, D = await telefono_rt(b, srv, sh, 'Dino', 5, '?net=p2p')
-    check(await D.evaluate('R.mode') != 'rt', '?net=p2p esclude il database')
     ctxF, F = await telefono_rt(b, srv, sh, 'Fabio', 7, '')
     check(await F.evaluate('R.mode') == 'rt', 'predefinito: senza parametri si usa il database')
-    ctxE, E = await telefono_rt(b, srv, sh, 'Elsa', 6, '?net=rt', rt=False, wait=6000)
+    ctxE, E = await telefono_rt(b, srv, sh, 'Elsa', 6, '', rt=False, wait=6000)
     await E.wait_for_function("R.net==='off'", timeout=60000)  # 3 tentativi con pause prima di dichiarare Offline
     check(await E.evaluate('[R.mode,R.on,R.net]') == [None, False, 'off'], 'database irraggiungibile: Offline, nessun ripiego silenzioso su altri trasporti')
     check(await E.evaluate("document.querySelector('button.hm-st.off[data-a=retrynet]')!==null"), 'database irraggiungibile: pulsante per riprovare')
-    for p in (B, C, T, D, E, F): check(not p.errs, f'nessun errore JS {p.errs[:1]}')
-    for c in (ctxB, ctxC, ctxT, ctxD, ctxE, ctxF): await c.close()
+    for p in (B, C, T, E, F): check(not p.errs, f'nessun errore JS {p.errs[:1]}')
+    for c in (ctxB, ctxC, ctxT, ctxE, ctxF): await c.close()
     await ctxA.close()
 
 async def sc_schermo_tutti_i_giochi(b, srv):
@@ -764,7 +755,7 @@ async def sc_stato_connessione(b, srv):
 async def sc_schermo_condividi(b, srv):
     # dal telefono il link dello schermo comune si invia a un altro dispositivo con il foglio di condivisione
     ctx = await new_context(b, srv.port, extra_init="window.__sh=[];navigator.share=async d=>{window.__sh.push(d)};"); pg = await page(ctx, srv.url, 2500)
-    await pg.evaluate("(()=>{R.on=true;R.code='ABCD';R.mode='p2p';ui.tvm=true;render()})()"); await pg.wait_for_timeout(300)
+    await pg.evaluate("(()=>{R.on=true;R.code='ABCD';R.mode='rt';ui.tvm=true;render()})()"); await pg.wait_for_timeout(300)
     check(await pg.query_selector('.modal [data-a=tvshare]') is not None, 'Schermo comune: pulsante «Invia il link al PC o alla TV»')
     check('Trasmetti scheda' in await pg.inner_text('.modal'), 'Schermo comune: istruzioni per il Chromecast da PC')
     await pg.click('.modal [data-a=tvshare]'); await pg.wait_for_timeout(300)
@@ -781,7 +772,7 @@ async def sc_schermo_cast(b, srv):
     ctx = await new_context(b, srv.port, extra_init="localStorage.setItem('rg-castid','ABC12345');")
     await ctx.route('https://www.gstatic.com/cv/js/sender/v1/cast_sender.js*', lambda r: r.fulfill(content_type='text/javascript', body=sdk))
     pg = await page(ctx, srv.url, 2500)
-    await pg.evaluate("(()=>{R.on=true;R.code='ABCD';R.mode='p2p';ui.tvm=true;render()})()"); await pg.wait_for_timeout(300)
+    await pg.evaluate("(()=>{R.on=true;R.code='ABCD';R.mode='rt';ui.tvm=true;render()})()"); await pg.wait_for_timeout(300)
     # il pulsante dipende da https e Chrome: in prova lo si forza
     visibile = await pg.evaluate("TV.castId()")
     check(visibile == 'ABC12345', f'ID Cast letto dal telefono {visibile}')
@@ -796,9 +787,9 @@ async def sc_schermo_cast(b, srv):
     check(not pg.errs, f'nessun errore JS {pg.errs[:1]}'); await ctx.close()
     # ricevitore: riceve il codice e apre lo schermo comune a tutto schermo (da browser, senza Cast)
     ctx = await new_context(b, srv.port); pg = await ctx.new_page()
-    await pg.goto(f'{srv.url.split("?")[0].rstrip("/")}/receiver.html?tv=abcd&b=2'); await pg.wait_for_timeout(500)
+    await pg.goto(f'{srv.url.split("?")[0].rstrip("/")}/receiver.html?tv=abcd'); await pg.wait_for_timeout(500)
     src = await pg.evaluate("document.getElementById('f').getAttribute('src')")
-    check(src == '/?tv=ABCD&b=2', f'il ricevitore apre lo schermo comune {src}')
+    check(src == '/?tv=ABCD', f'il ricevitore apre lo schermo comune {src}')
     await pg.goto(f'{srv.url.split("?")[0].rstrip("/")}/receiver.html?tv=%3Cx%3E'); await pg.wait_for_timeout(300)
     check(await pg.evaluate("document.getElementById('f').hidden") is True, 'codice non valido: il ricevitore non apre nulla'); await ctx.close()
 
@@ -808,7 +799,7 @@ async def sc_mosse_simultanee(b, srv):
     ctxA, A = await telefono_rt(b, srv, sh, 'Ada', 1)
     await A.wait_for_function("R.mode==='rt'&&R.code==='PIAZZA'&&R.members.length>0", timeout=30000)
     code = await A.evaluate("(async()=>{const c=await createRoom();await joinRoom(c);setRoomUrl(c);return c})()")
-    ctxB, B = await telefono_rt(b, srv, sh, 'Bruno', 2, '?room=' + code + '&net=rt')
+    ctxB, B = await telefono_rt(b, srv, sh, 'Bruno', 2, '?room=' + code)
     await B.wait_for_function(f"R.mode==='rt'&&R.code==={code!r}&&R.members.length>=2", timeout=30000)
     await A.wait_for_function("R.members.length>=2", timeout=15000)
     # 1) The Mind: tutti toccano «Pronto» nello stesso istante, nessuno deve andare perso
@@ -847,7 +838,7 @@ async def sc_posizioni_separate(b, srv):
     ctxA, A = await telefono_rt(b, srv, sh, 'Ada', 1)
     await A.wait_for_function("R.mode==='rt'&&R.code==='PIAZZA'&&R.members.length>0", timeout=30000)
     code = await A.evaluate("(async()=>{const c=await createRoom();await joinRoom(c);setRoomUrl(c);return c})()")
-    ctxB, B = await telefono_rt(b, srv, sh, 'Bruno', 2, '?room=' + code + '&net=rt')
+    ctxB, B = await telefono_rt(b, srv, sh, 'Bruno', 2, '?room=' + code)
     await B.wait_for_function(f"R.mode==='rt'&&R.code==={code!r}&&R.members.length>=2", timeout=30000)
     await A.wait_for_function("R.members.length>=2", timeout=15000)
     await B.evaluate("window.__rn=0;const _r=render;render=function(){window.__rn++;return _r.apply(this,arguments)}")
@@ -1008,7 +999,7 @@ async def sc_regicide_legacy_due_telefoni(b, srv):
     ctxA, A = await telefono_rt(b, srv, sh, 'Ada', 11)
     await A.wait_for_function("R.mode==='rt'&&R.code&&R.members.length>0", timeout=30000)
     code = await A.evaluate("(async()=>{const c=await createRoom();await joinRoom(c);setRoomUrl(c);return c})()")
-    ctxB, B = await telefono_rt(b, srv, sh, 'Bruno', 12, '?room=' + code + '&net=rt')
+    ctxB, B = await telefono_rt(b, srv, sh, 'Bruno', 12, '?room=' + code)
     await B.wait_for_function("R.mode==='rt'&&R.members.length>=2", timeout=30000); await A.wait_for_timeout(1200)
     for p_ in (A, B): await p_.evaluate("(()=>{SP=.02;localStorage.removeItem('rl-camp')})()")
     await A.evaluate("startGame('rlegacy')"); await A.wait_for_timeout(3500)
