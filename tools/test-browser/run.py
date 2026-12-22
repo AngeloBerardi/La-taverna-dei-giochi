@@ -1158,7 +1158,7 @@ async def sc_tastiera(b, srv):
     await premi('2'); check(await pg.evaluate("ui.sel.length===1&&!!document.querySelector('[data-annulla]')"), 'briscola: 2 sceglie la seconda carta, compare Annulla')
     check(await pg.evaluate("[...document.querySelectorAll('#hand [data-k]')].map(e=>e.dataset.k).join('')") == '123' and await pg.evaluate("document.documentElement.classList.contains('tasti')"), 'i numeri si vedono sulle carte')
     await premi('Escape'); check(await pg.evaluate('ui.sel.length===0'), 'briscola: Esc lascia la scelta')
-    await premi('1', 'Enter'); await pg.wait_for_timeout(1500); check(await pg.evaluate('G.evn') > ev, 'briscola: 1 e Invio giocano la carta')
+    await premi('1', 'Enter'); await pg.wait_for_function(f'G.evn>{ev}', timeout=15000); check(True, 'briscola: 1 e Invio giocano la carta')
     await premi('r'); check(await pg.evaluate('!!ui.rules'), 'R apre le regole'); await premi('Escape'); check(await pg.evaluate('!ui.rules'), 'Esc le chiude')
     await premi('l'); check(await pg.evaluate("ui.sheet==='log'"), 'L apre il registro'); await premi('Escape')
     await premi('?'); check(await pg.evaluate("!!document.querySelector('#tasti dl')"), '? mostra le scorciatoie'); await premi('Escape'); check(await pg.evaluate("!document.querySelector('#tasti')"), 'Esc le chiude')
@@ -1279,6 +1279,65 @@ async def sc_armonie_e_cascata(b, srv):
         check(fine[0] and fine[1], f"{gid}: una partita intera dall'interfaccia arriva ai punti {fine}"); check(not p.errs, f'{gid}: nessun errore JS {p.errs[:2]}'); await cx.close()
     await intera('valle'); await intera('accordi')
 
+# tavoli di carte «pieni», per misurare la vista dove è più difficile: 8 combinazioni per parte a Burraco (con burraco pulito e sporco), 12 a Machiavelli
+BUR_PIENO = """()=>{const s=ENG.burraco.newGame(4,['Anna','Bartolomeo','Carla','Domenico'],{target:'2005'}),m=l=>BURR.validate(l),seq=(k,u,l)=>m(l.map(r=>k+r+u));s.g='burraco';s.gid='pieno';
+ const tutte=[...s.hands.flat(),...s.pozz.flat(),...s.disc,...s.deck];
+ s.melds=[[seq('a','H',['3','4','5','6','7','8','9','10','J']),seq('a','S',['3','4','5']),seq('b','C',['7','8','9','10','J','Q','K']),m(['aKH','bKH','aKS','bKS']),m(['aAH','aAS','bAS']),m(['a4D','b4D','a4C']),m(['aQH','bQH','aQD']),m(['a9D','b9D','a9S'])],
+  [m(['a10D','b10D','a10S','b10S','b10H','b10C','aX1']),seq('b','H',['3','4','5','6','7','8','9']),m(['a5D','b5D','a5C']),m(['aJS','bJS','aJD']),m(['a8D','b8D','a8S']),m(['a6D','b6D','a6C']),m(['a3D','b3D','a3C']),m(['aKD','bKD','aKC'])]];
+ const via=new Set(s.melds.flat().flatMap(x=>x.cards)),r=tutte.filter(c=>!via.has(c)).sort(),una=['b6S','bJH','b7S'];s.hands=[una.concat(r.filter(c=>!una.includes(c)).splice(0,8)),[],[],[]];
+ const q=r.filter(c=>!s.hands[0].includes(c));s.hands[1]=q.splice(0,5);s.hands[2]=q.splice(0,8);s.hands[3]=q.splice(0,3);s.disc=q.splice(0,12);s.deck=q;s.pozz=[];s.pozzTaken=[true,true];s.scores=[1240,985];s.cur=0;s.phase='play';s.ev=[];return{s,io:0}}"""
+MAC_PIENO = """()=>{let s;for(let g=1;g<40;g++){let x=g*77+5;MACH.setRnd(()=>{x=(x*1664525+1013904223)%4294967296;return x/4294967296});s=MACH.newGame(3,['Anna','Bartolomeo','Carla']);
+  for(let i=0;i<300&&!s.over&&s.table.length<12;i++){const r=MACH.suggest(s.table,s.hands[s.cur],30);s=MACH.act(s,r?{t:'play',table:r.table}:{t:'draw'}).s}if(!s.over&&s.table.length>=12)break}MACH.setRnd(Math.random);s.g='machiavelli';s.gid='pieno';s.ev=[];return{s,io:s.cur}}"""
+
+async def sc_tavoli_di_carte(b, srv):
+    """Briscola, Scopa, Burraco e Machiavelli: ultima presa, presa in due tocchi, combinazioni accese, trascinamento, annulla passo per passo, tavoli pieni nei due formati."""
+    for f in viste.FORMATI:
+        ctx, pg = await apri_vista(b, srv, f, touch=f == 'telefono'); ev = pg.evaluate; await ev('__rg.SP=.05')
+        async def apri(st): await pg.wait_for_function('!ui.anim&&!ui.busy', timeout=15000); await ev(viste.APRI, st); await pg.wait_for_timeout(120)
+        async def mossa(e0): await pg.wait_for_function(f'G.evn>{e0}&&!ui.anim&&!ui.busy', timeout=8000)
+        c = lambda q: f"(e=>{{if(!e)return 0;const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}})(document.querySelector({json.dumps(q)}))"
+        async def trascina(da, a, lento=0):
+            x, y = await ev(c(da)); u, w = await ev(c(a))
+            if f == 'computer':
+                await pg.mouse.move(x, y); await pg.mouse.down(); await pg.mouse.move(x + 14, y - 14); await pg.mouse.move(u, w, steps=4); k = await ev("document.querySelectorAll('.meta').length"); await pg.mouse.up()
+            else:
+                t = await ctx.new_cdp_session(pg); d = lambda n, *p: t.send('Input.dispatchTouchEvent', {'type': n, 'touchPoints': [{'x': i, 'y': j} for i, j in p]})
+                await d('touchStart', (x, y)); await pg.wait_for_timeout(lento); await d('touchMove', (x + 14, y - 14)); await d('touchMove', ((x + u) / 2, (y + w) / 2)); await d('touchMove', (u, w)); await pg.wait_for_timeout(40); k = await ev("document.querySelectorAll('.meta').length"); await d('touchEnd')
+            await pg.wait_for_timeout(120); return k
+        # Briscola: la carta trascinata finisce davanti al mio posto, il mazzetto mostra l'ultima presa, le coppie hanno due colori
+        await apri(viste.stato('briscola')); await ev("(()=>{const i=document.querySelector('.mzp:not([disabled])');i.click()})()"); await pg.wait_for_timeout(80)
+        check(await ev("document.querySelectorAll('.zcarte .card').length===G.n"), f"briscola {f}: un tocco sul mazzetto mostra l'ultima presa"); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(80)
+        check(await ev("!document.querySelector('.zf')"), f'briscola {f}: Esc chiude il foglio')
+        e0 = await ev('G.evn'); await trascina('#hand .card', '#trick', 600); await mossa(e0); check(True, f'briscola {f}: trascinare una carta la gioca')
+        await ev(viste.APRI, await ev(viste.MASSIMO, ['briscola', viste.NOMI])); r = await ev("[0,1,2,3].map(i=>[getComputedStyle(document.getElementById('av'+i)).backgroundColor,document.getElementById('pz'+i).closest('.br-p').className.match(/t\\d/)[0]].join())")
+        check(r[0] == r[2] and r[1] == r[3] and r[0] != r[1], f'briscola {f}: le due coppie si riconoscono dal colore {r}')
+        # Scopa: presa unica in due tocchi; più prese, una scelta per ognuna; scope in vista
+        st = await ev("()=>{const s=IT.SCOPA.newGame(4,['Anna','Bartolomeo','Carla','Domenico']);s.g='scopa';s.gid='sc';s.cur=0;s.hands[0]=['7D','RC','4S'];s.table=['3C','4B','2S','5D','6B','1C'];s.taken=[['5B','5C','1B','1D'],['3D','3S']];s.scope=[1,1];s.sc=[['5B'],['3D']];s.last={p:3,c:'3D',take:['3S']};s.ev=[];return{s,io:0}}")
+        await apri(st); check(await ev("document.querySelectorAll('.mzt .card').length===2"), f'scopa {f}: le scope stanno di traverso nei mazzetti')
+        await ev("document.querySelector('#hand [data-v=\"7D\"]').click()"); await pg.wait_for_timeout(80); check(await ev("document.querySelectorAll('[data-a=prendi]').length===IT.SCOPA.options(G.table,'7D').length&&document.querySelectorAll('.tslot.can').length>3"), f'scopa {f}: una scelta per ogni presa possibile')
+        m = viste.problemi(await ev(viste.MISURE)); check(not m, f'scopa {f}: con le scelte aperte tutto resta in vista {m}'); await pg.keyboard.press('Escape')
+        e0 = await ev('G.evn'); await ev("document.querySelector('#hand [data-v=\"4S\"]').click()"); await pg.wait_for_timeout(60); check(await ev(f"G.evn==={e0}&&document.querySelectorAll('.tslot.tsel').length===1"), f'scopa {f}: primo tocco, la presa si illumina')
+        await ev("document.querySelector('#hand [data-v=\"4S\"]').click()"); await mossa(e0); check(await ev("G.taken[0].includes('4B')&&G.last.take[0]==='4B'"), f'scopa {f}: secondo tocco, presa fatta')
+        # Burraco pieno
+        await apri(await ev(BUR_PIENO)); m = viste.problemi(await ev(viste.MISURE)); check(not m, f'burraco {f}: 8 combinazioni per parte, mano, scarti e comandi in vista {m}')
+        r = await ev("(()=>{const q=[...document.querySelectorAll('.bband.noi .bm')],b=document.querySelector('.bband.noi').getBoundingClientRect();return[q.length,q.filter(e=>{const r=e.getBoundingClientRect();return r.bottom<=b.bottom+1&&r.right<=b.right}).length,document.querySelectorAll('.bm.bp').length,document.querySelectorAll('.bm.bs').length]})()")
+        check(r == [8, 8, 3, 1], f'burraco {f}: tutte le nostre combinazioni intere, burraco pulito e sporco distinti {r}')
+        await ev("document.querySelector('#hand [data-v=b6S]').click()"); await pg.wait_for_timeout(80); check(await ev("[...document.querySelectorAll('.bm.can')].map(e=>e.id).join()==='bm0_1'"), f'burraco {f}: si accende solo la combinazione che accetta la carta')
+        e0 = await ev('G.evn'); await ev("document.querySelector('.bm.can').click()"); await mossa(e0); check(await ev("G.melds[0][1].cards.length===4"), f'burraco {f}: un tocco la attacca')
+        e0 = await ev('G.evn'); k = await trascina('#hand [data-v=b7S]', '#bm0_1'); await mossa(e0); check(k == 2 and await ev("G.melds[0][1].cards.length===5"), f'burraco {f}: trascinata sulla combinazione (mete {k})')
+        e0 = await ev('G.evn'); await trascina('#hand [data-v=bJH]', '#bdisc'); await mossa(e0); check(await ev("G.disc[G.disc.length-1]==='bJH'&&G.cur===1"), f'burraco {f}: trascinata sugli scarti')
+        await ev("document.querySelector('.bband.loro .bm').click()"); await pg.wait_for_timeout(80); check(await ev("document.querySelectorAll('.zcarte .card').length>=3"), f'burraco {f}: un tocco ingrandisce la combinazione'); await ev("(()=>{ui.z=null;render()})()")
+        # Machiavelli pieno
+        await apri(await ev(MAC_PIENO)); m = viste.problemi(await ev(viste.MISURE)); r = await ev("(()=>{const w=[...document.querySelectorAll('.mmh .card')].map(e=>e.offsetWidth),t=document.querySelector('.mach').getBoundingClientRect();return[document.querySelectorAll('.mm').length,Math.min(...w),[...document.querySelectorAll('.mm')].every(e=>e.getBoundingClientRect().right<=t.right)]})()")
+        check(not m and r[0] >= 12 and r[1] >= 44 and r[2], f'machiavelli {f}: 12 combinazioni con carte di almeno 44 px, mano e comandi in vista {r} {m}')
+        t0 = await ev('JSON.stringify([ui.mt,ui.mh])'); await ev("document.querySelector('#mtab [data-a=mc]').click()"); await pg.wait_for_timeout(50); await ev("document.querySelector('.mnuova').click()"); await pg.wait_for_timeout(50)
+        check(await ev("document.querySelectorAll('.mm.bad .mmx').length>=1&&(!document.querySelector('[data-a=mgo]')||document.querySelector('[data-a=mgo]').disabled)"), f'machiavelli {f}: ciò che non è valido è in rosso e non si conferma'); t1 = await ev('JSON.stringify([ui.mt,ui.mh])')
+        await ev("document.querySelector('.mnuova').scrollIntoView({block:'nearest'})"); k = await trascina('#hand [data-a=mc]', '.mnuova'); check(k >= 12 and await ev("ui.mst.length===2"), f'machiavelli {f}: carta trascinata dalla mano (mete {k})')
+        await pg.keyboard.press('Control+z'); await pg.wait_for_timeout(50); check(await ev('JSON.stringify([ui.mt,ui.mh])') == t1, f'machiavelli {f}: annulla un passo'); await pg.keyboard.press('Control+z'); await pg.wait_for_timeout(50)
+        check(await ev('JSON.stringify([ui.mt,ui.mh])') == t0, f"machiavelli {f}: ancora, e il tavolo è com'era")
+        e0 = await ev('G.evn'); await pg.keyboard.press('d'); await mossa(e0); check(True, f'machiavelli {f}: D pesca')
+        check(not pg.errs, f'{f}: nessun errore JS {pg.errs[:2]}'); await ctx.close()
+
 async def sc_passa_il_telefono(b, srv):
     # due o più giocatori sullo stesso telefono: ogni gioco con informazioni segrete ha il pulsante per scoprirle (prima, in tre giochi, la partita restava ferma)
     ctx, pg = await apri_vista(b, srv, 'telefono')
@@ -1293,7 +1352,7 @@ async def sc_mani_a_ventaglio(b, srv):
     ctx = await new_context(b, srv.port); pg = await page(ctx, srv.url, 2500)
     for gid, n in (('briscola', 2), ('scopa', 2), ('burraco', 2), ('saboteur', 3), ('gang', 3)):
         r = await pg.evaluate("""async([gid,n])=>{const S=Array.from({length:n},(_,i)=>({dev:i?'altro'+i:ME.dev,k:'m',name:'G'+i}));await startGame(gid,S);await Q;await new Promise(r=>setTimeout(r,400));
-          const h=document.querySelector('#hand,.uhand');return h?[h.querySelectorAll('.card,.ucard,[data-a=sel],[data-v]').length,/^[A-Z0-9]+$/.test(h.innerText.replace(/\\s/g,''))&&h.innerText.length>6]:[0,false]}""", [gid, n])
+          const h=document.querySelector('#hand,.uhand');return h?[h.querySelectorAll('.card,.ucard,[data-a=sel],[data-v]').length,!h.querySelector('.card svg')&&/^[A-Z0-9]+$/.test(h.innerText.replace(/\\s/g,''))&&h.innerText.length>6]:[0,false]}""", [gid, n])
         check(r[0] > 0 and not r[1], f'{gid}: la mano mostra carte disegnate ({r[0]})')
         if gid == 'burraco':
             bad = await pg.evaluate("[...document.querySelectorAll('#bdisc .card b')].filter(b=>getComputedStyle(b).backgroundImage!=='none').length")
