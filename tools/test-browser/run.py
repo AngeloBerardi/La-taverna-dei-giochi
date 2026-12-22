@@ -3,10 +3,10 @@
   npm run build && python3 tools/test-browser/run.py            # tutti
   python3 tools/test-browser/run.py firebase                    # solo gli scenari il cui nome contiene "firebase"
 Firebase è simulato (stub.py): nessuna rete, nessun dato vero. Esce con codice 1 se qualcosa fallisce."""
-import asyncio, contextvars, json, os, re, shutil, socket, subprocess, sys, tempfile, time
+import asyncio, contextvars, json, os, random, re, shutil, socket, subprocess, sys, tempfile, time
 from playwright.async_api import async_playwright
 sys.path.insert(0, os.path.dirname(__file__))
-import stub
+import stub, viste
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 DIST = os.path.join(ROOT, 'dist')
@@ -1031,7 +1031,7 @@ async def sc_hud_comune(b, srv):
               return{fasce:['.h2-top','.h2-tav','.h2-st','.h2-az','.h2-tab'].every(x=>q(x)),scroll:d.scrollWidth<=innerWidth&&d.scrollHeight<=innerHeight,
                 ottone:document.querySelectorAll('.h2 .b.play,.h2 .b.gold').length,emoji:/\\p{Extended_Pictographic}/u.test(document.querySelector('.h2').innerText),
                 ordine:R(st).bottom<=R(az).top+1&&R(az).bottom<=R(tab).top+1,dentro:[...az.children].every(x=>R(x).left>=0&&R(x).right<=innerWidth+1),
-                tocco:[...document.querySelectorAll('.h2-tab button,.h2 .hud .ib,.h2-az button')].every(x=>R(x).height>=40),
+                tocco:[...document.querySelectorAll('.h2-tab button,.h2 .hud .ib,.h2-az button')].filter(x=>x.offsetParent).every(x=>R(x).height>=40),
                 libero:!sel||!btn||R(sel).top>=R(btn).bottom-6}}""", [gid, n])
             check(r['fasce'] and r['ordine'], f'{gid} {n}g {w}x{h}: le fasce ci sono e sono in ordine ({r})')
             check(r['scroll'] and r['dentro'], f'{gid} {n}g {w}x{h}: niente scorrimento, comandi dentro lo schermo')
@@ -1042,12 +1042,120 @@ async def sc_hud_comune(b, srv):
         check(r['righe'] == 4 and r['ottone'] == 1 and r['scroll'], f'home {w}x{h}: un solo ottone, quattro righe, niente scorrimento laterale ({r})')
         check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
 
+async def sc_viste(b, srv):
+    """Ogni gioco, telefono e computer, a metà partita e col massimo dei giocatori: la pagina non scorre né sborda, mano, comandi e nomi si vedono interi, testi ≥ 11 px.
+    ECCEZIONI: ciò che un'onda successiva deve ancora sistemare (docs/schede/giochi/); ogni lavoro accorcia l'elenco, e un'eccezione che non serve più fa fallire la prova."""
+    ECCEZIONI = {('forgia', 'testo'), ('accordi', 'testo'), ('azul', 'testo'), ('regix', 'testo')}
+    usate = set(); ids = list(viste.POSTI)
+    async def gruppo(lista):
+        ctx = await new_context(b, srv.port, name='Anna'); pg = await page(ctx, srv.url, 2500)
+        manca = await pg.evaluate("GAMES.map(g=>g.id)")
+        for gid in lista:
+            for caso, st in (('partita', viste.stato(gid)), ('massimo', await pg.evaluate(viste.MASSIMO, [gid, viste.NOMI]))):
+                for f in viste.FORMATI:
+                    await viste.formato(pg, f); await pg.evaluate(viste.APRI, st); m = await pg.evaluate(viste.MISURE); p = viste.problemi(m)
+                    for k in [k for k in p if (gid, k) in ECCEZIONI]: usate.add((gid, k)); del p[k]
+                    check(not p, f'{gid} {caso} {f}: {"tutto in vista" if not p else p}')
+        check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close(); return manca
+    r = await asyncio.gather(*[gruppo(ids[i::3]) for i in range(3)])
+    senza = [g for g in r[0] if g not in viste.POSTI]
+    check(not senza, f'ogni gioco ha il suo stato di prova in stati/ (mancano {senza}: viste.py stati <gioco>)')
+    check(usate == ECCEZIONI, f'nessuna eccezione di troppo {sorted(ECCEZIONI - usate)}')
+
+async def apri_vista(b, srv, f='computer', **k):
+    ctx = await new_context(b, srv.port, name='Anna', **k); pg = await page(ctx, srv.url, 2500); await viste.formato(pg, f); return ctx, pg
+
+async def sc_tastiera(b, srv):
+    # un turno senza mouse in ogni gioco: Invio, Esc, numeri, frecce; il fuoco sopravvive ai ridisegni
+    ctx, pg = await apri_vista(b, srv)
+    async def premi(*tasti):
+        for t in tasti: await pg.keyboard.press(t); await pg.wait_for_timeout(60)
+    st = viste.stato('briscola'); await pg.evaluate(viste.APRI, st); ev = await pg.evaluate('G.evn')
+    await premi('2'); check(await pg.evaluate("ui.sel.length===1&&!!document.querySelector('[data-annulla]')"), 'briscola: 2 sceglie la seconda carta, compare Annulla')
+    check(await pg.evaluate("[...document.querySelectorAll('#hand [data-k]')].map(e=>e.dataset.k).join('')") == '123' and await pg.evaluate("document.documentElement.classList.contains('tasti')"), 'i numeri si vedono sulle carte')
+    await premi('Escape'); check(await pg.evaluate('ui.sel.length===0'), 'briscola: Esc lascia la scelta')
+    await premi('1', 'Enter'); await pg.wait_for_timeout(1500); check(await pg.evaluate('G.evn') > ev, 'briscola: 1 e Invio giocano la carta')
+    await premi('r'); check(await pg.evaluate('!!ui.rules'), 'R apre le regole'); await premi('Escape'); check(await pg.evaluate('!ui.rules'), 'Esc le chiude')
+    await premi('l'); check(await pg.evaluate("ui.sheet==='log'"), 'L apre il registro'); await premi('Escape')
+    await premi('?'); check(await pg.evaluate("!!document.querySelector('#tasti dl')"), '? mostra le scorciatoie'); await premi('Escape'); check(await pg.evaluate("!document.querySelector('#tasti')"), 'Esc le chiude')
+    await pg.evaluate("(()=>{ui.cfg=true;ui.confirm=true;render()})()"); await premi('Enter'); check(await pg.evaluate("ui.screen==='game'&&!!G"), 'Invio non interrompe mai la partita'); await premi('Escape'); check(await pg.evaluate('!ui.modal'), 'Esc chiude le impostazioni')
+    # tutti i giochi dove tocca a me: numeri, frecce, Invio portano a una mossa vera
+    fermi = []
+    for gid in viste.POSTI:
+        await pg.wait_for_function('!ui.anim&&!ui.busy', timeout=15000); await pg.evaluate("__rg.SP=.02"); st = viste.stato(gid)
+        await pg.evaluate(viste.APRI, st)
+        if not await pg.evaluate('myTurn()'): continue
+        ok = False; e0 = await pg.evaluate('G.evn')
+        caso = random.Random(3)
+        for giro in range(220):
+            if gid == 'spie': await pg.evaluate("(()=>{ui.spw='zenzero';const e=document.getElementById('spw');if(e)e.value='zenzero'})()")
+            await pg.keyboard.press(caso.choice(['Enter'] * 5 + list('12345') + ['ArrowUp', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'ArrowDown'])); await pg.wait_for_timeout(12)
+            if await pg.evaluate(f"!G||G.evn!=={e0}"): ok = True; break
+        if not ok: fermi.append(gid)
+    check(not fermi, f'da tastiera si arriva a una mossa in ogni gioco (fermi: {fermi})')
+    check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
+
+async def sc_ultima_mossa_e_volo(b, srv):
+    # dopo una mossa dell'avversario i pezzi cambiati restano segnati, i posti dicono che cosa ha fatto, e niente resta appeso in volo
+    ctx, pg = await apri_vista(b, srv)
+    r = await pg.evaluate("""async(giochi)=>{const out={};const vola=window.volaNodi;for(const[gid,n,mosse]of giochi){ui.sel=[];const S=Array.from({length:n},(_,i)=>({dev:i===n-1?ME.dev:'x'+i,k:'m',name:['Anna','Bruno','Carla','Dario'][i]}));
+      let k=5;const vero=Math.random;Math.random=()=>{k=(k*1664525+1013904223)%4294967296;return k/4294967296};await startGame(gid,S);await Q;Math.random=vero;__rg.SP=.05;let v=0,seg=0,ult='';const app=document.getElementById('fx'),oss=new MutationObserver(m=>{v+=m.reduce((t,x)=>t+x.addedNodes.length,0)});oss.observe(app,{childList:true});
+      for(const m of mosse){const a=typeof m==='string'?(0,eval)('('+m+')')(G):m;const q=ENG[gid].act(G,a);if(q.err){out[gid]='ERR '+q.err;break}pushState(q.s,false);await Q;await new Promise(r=>setTimeout(r,220))}
+      for(let t=0;t<30&&document.querySelector('#fx>[style*=fixed]');t++)await new Promise(r=>setTimeout(r,100));
+      oss.disconnect();out[gid]=out[gid]||{segnati:document.querySelectorAll('#app .ultima').length,ult:(document.querySelector('.h2-p em')||{}).textContent||'',volati:v,appesi:document.querySelectorAll('#fx>[style*=fixed]').length,nascosti:document.querySelectorAll('head style:not([id])').length&&[...document.querySelectorAll('head style')].filter(s=>/^#app :is/.test(s.textContent)).length}}return out}""",
+      [['briscola', 2, ["s=>({t:'play',c:s.hands[s.cur][0]})"]], ['scopa', 2, ["s=>{const c=s.hands[s.cur][0],o=IT.SCOPA.options(s.table,c);return{t:'play',c,take:o[0]||[]}}"]],
+       ['azul', 2, ["s=>({t:'take',src:0,color:s.factories[0][0],line:4})"]], ['harvest', 2, ["s=>{const f={t:'place',src:'farm',x:0,y:0};return f}"]],
+       ['uno', 3, ["s=>{const c=UNO.canPlay(s,s.cur)[0];return c&&c[0]!=='W'?{t:'play',c}:{t:'draw'}}"]], ['perudo', 3, ["s=>({t:'bid',q:2,f:3})"]],
+       ['machiavelli', 2, ["s=>({t:'draw'})"]], ['valle', 2, ["s=>{const[q,r]=VALLE.spots(s,s.cur)[0];return{t:'place',tile:0,tok:0,q,r,rot:0}}"]],
+       ['burraco', 2, ["s=>({t:'draw',from:'deck'})", "s=>({t:'discard',c:s.hands[s.cur][0]})"]], ['mind', 2, ["s=>({t:'ready',seat:0})", "s=>({t:'ready',seat:1})", "s=>({t:'play',seat:0})"]],
+       ['pets', 2, ["s=>({t:'play',w:'d',card:s.drawn})"]] , ['saboteur', 3, ["s=>({t:'pass',c:s.hands[s.cur][0]})"]]])
+    senza_segno = {'machiavelli', 'valle', 'pets', 'saboteur', 'mind'}
+    for gid, v in r.items():
+        if isinstance(v, str): check(gid == 'pets', f'{gid}: mossa di prova valida ({v})'); continue
+        check(gid in senza_segno or v['segnati'] > 0, f'{gid}: ultima mossa segnata sul tavolo ({v})')
+        check(v['appesi'] == 0 and not v['nascosti'], f'{gid}: nessun pezzo appeso dopo il volo ({v})')
+    check(sum(1 for v in r.values() if not isinstance(v, str) and v['volati'] > 0) >= 8, f"i pezzi volano in quasi tutti i giochi ({ {k: v['volati'] for k, v in r.items() if not isinstance(v, str)} })")
+    check('gioca' in r['briscola']['ult'], f"briscola: il posto dice l'ultima azione ({r['briscola']['ult']})")
+    check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
+
+async def sc_lente_e_conferma(b, srv):
+    # computer: fermarsi su una carta la ingrandisce; telefono: tenerla premuta la ingrandisce e non la gioca
+    ctx, pg = await apri_vista(b, srv); await pg.evaluate(viste.APRI, viste.stato('uno')); q = await pg.evaluate("(()=>{const r=document.querySelector('.uhand .uc').getBoundingClientRect();return[r.left+12,r.top+r.height/2]})()")
+    await pg.mouse.move(*q); await pg.wait_for_timeout(800)
+    r = await pg.evaluate("(()=>{const l=document.querySelector('.lente');if(!l)return null;const a=l.getBoundingClientRect(),c=l.firstElementChild.getBoundingClientRect();return[c.width,a.left>=0&&a.right<=innerWidth&&a.top>=0&&a.bottom<=innerHeight]})()")
+    check(r and r[0] > 180 and r[1], f'computer: carta grande di fianco, dentro lo schermo {r}')
+    await pg.mouse.move(5, 5); await pg.wait_for_timeout(100); check(await pg.evaluate("!document.querySelector('.lente')"), 'togliendo il mouse sparisce')
+    # anteprima e conferma: Valle del Raccolto
+    await pg.evaluate(viste.APRI, viste.stato('harvest')); e0 = await pg.evaluate('G.evn')
+    await pg.evaluate("document.querySelectorAll('.hmarket .mk')[1].click()"); await pg.evaluate("document.querySelector('.hcell.tgt.empty').click()"); await pg.wait_for_timeout(100)
+    check(await pg.evaluate(f"G.evn==={e0}&&!!document.querySelector('.hcell.dove .hc2')&&!document.querySelector('[data-conferma]').disabled"), 'raccolto: la mossa si vede in anteprima e non è ancora inviata')
+    await pg.keyboard.press('Escape'); check(await pg.evaluate("!ui.hdove&&!!ui.hsel"), 'raccolto: Esc toglie il posto ma non la carta')
+    await pg.evaluate("document.querySelector('.hcell.tgt.empty').click()"); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300); check(await pg.evaluate('G.evn') > e0, 'raccolto: Invio conferma')
+    check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
+    ctx, pg = await apri_vista(b, srv, 'telefono', touch=True); await pg.evaluate(viste.APRI, viste.stato('briscola'))
+    c = await ctx.new_cdp_session(pg); q = await pg.evaluate("(()=>{const r=document.querySelector('#hand .card').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]})()")
+    await c.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': q[0], 'y': q[1]}]}); await pg.wait_for_timeout(700)
+    check(await pg.evaluate("!!document.querySelector('.lente')"), 'telefono: tenendo premuto la carta si ingrandisce')
+    await c.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(200)
+    check(await pg.evaluate("!document.querySelector('.lente')&&ui.sel.length===0"), 'telefono: lasciando si chiude e la carta non è scelta')
+    await pg.touchscreen.tap(*q); await pg.wait_for_timeout(200); check(await pg.evaluate('ui.sel.length===1'), 'telefono: un tocco breve la sceglie')
+    check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
+
+async def sc_passa_il_telefono(b, srv):
+    # due o più giocatori sullo stesso telefono: ogni gioco con informazioni segrete ha il pulsante per scoprirle (prima, in tre giochi, la partita restava ferma)
+    ctx, pg = await apri_vista(b, srv, 'telefono')
+    for gid in ('spie', 'zucca', 'fantasma', 'briscola', 'scopa', 'burraco', 'machiavelli', 'uno', 'pets', 'kittens', 'trono', 'perudo', 'saboteur', 'azul'):
+        r = await pg.evaluate("""async([gid,n])=>{const S=Array.from({length:n},(_,i)=>({dev:ME.dev,k:i?'g'+i:'m',name:'G'+i}));await startGame(gid,S);await Q;const c=needCover(),b=document.querySelector('[data-a=reveal]');if(c&&b){b.click();await new Promise(r=>setTimeout(r,60))}
+          const o=[c,!!b,myTurn()];G=null;R.offSeats=null;ui.screen='room';render();return o}""", [gid, viste.POSTI[gid]])
+        check(not r[0] or (r[1] and r[2]), f'{gid}: si passa il telefono e si gioca {r}')
+    check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
+
 async def sc_mani_a_ventaglio(b, srv):
     # fanH (mano a ventaglio con le carte disegnate) non deve essere coperta da fanRowsH del layout fisso
     ctx = await new_context(b, srv.port); pg = await page(ctx, srv.url, 2500)
     for gid, n in (('briscola', 2), ('scopa', 2), ('burraco', 2), ('saboteur', 3), ('gang', 3)):
         r = await pg.evaluate("""async([gid,n])=>{const S=Array.from({length:n},(_,i)=>({dev:i?'altro'+i:ME.dev,k:'m',name:'G'+i}));await startGame(gid,S);await Q;await new Promise(r=>setTimeout(r,400));
-          const h=document.querySelector('#hand,.uhand');return h?[h.querySelectorAll('.card,.ucard,[data-a=sel],[data-v]').length,/^[A-Z0-9]+$/.test(h.innerText.replace(/\s/g,''))&&h.innerText.length>6]:[0,false]}""", [gid, n])
+          const h=document.querySelector('#hand,.uhand');return h?[h.querySelectorAll('.card,.ucard,[data-a=sel],[data-v]').length,/^[A-Z0-9]+$/.test(h.innerText.replace(/\\s/g,''))&&h.innerText.length>6]:[0,false]}""", [gid, n])
         check(r[0] > 0 and not r[1], f'{gid}: la mano mostra carte disegnate ({r[0]})')
         if gid == 'burraco':
             bad = await pg.evaluate("[...document.querySelectorAll('#bdisc .card b')].filter(b=>getComputedStyle(b).backgroundImage!=='none').length")

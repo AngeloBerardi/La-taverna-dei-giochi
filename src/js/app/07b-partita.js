@@ -23,9 +23,9 @@ async function risincronizza(){try{const sn=await R.ref.get();if(!sn.exists)retu
 function coverCheck(prev,ns){if(multiLocal()&&prev&&prev.cur!==ns.cur)ui.shown=-1}
 async function applyState(ns,own,rev){
  const ev=ns.ev||[],prev=G,isNew=!G||G.gid!==ns.gid,fresh=isNew||fxDone===null||ns.evn===fxDone||!ev.length||ui.screen!=='game';
- if(fresh){G=ns;if(rev!=null)R.grev=rev;fxDone=ns.evn;if(isNew){ui.ih=[];seen.h=null;seen.p=new Set();seen.e=null;prevRank=null;ui.shown=-1;ui.sel=[];ui.tsel=[]}else coverCheck(prev,ns);render();if(isNew&&ns.evn===0&&ui.screen==='game')intro(ns);cap=null;return}
+ if(fresh){G=ns;Ultima.aggiorna(ns);if(rev!=null)R.grev=rev;fxDone=ns.evn;if(isNew){ui.ih=[];seen.h=null;seen.p=new Set();seen.e=null;prevRank=null;ui.shown=-1;ui.sel=[];ui.tsel=[]}else coverCheck(prev,ns);render();if(isNew&&ns.evn===0&&ui.screen==='game')intro(ns);cap=null;return}
  ui.anim=true;render();const F=FX[ns.g];let cx={};
- try{if(F.pre)cx=await F.pre(prev,ns,own)||{};cap=null;G=ns;if(rev!=null)R.grev=rev;fxDone=ns.evn;coverCheck(prev,ns);render();await F.run(prev,ns,own,cx)}
+ try{if(F.pre)cx=await F.pre(prev,ns,own)||{};const volo=prepara(prev,ns,own);cap=null;G=ns;Ultima.aggiorna(ns);if(rev!=null)R.grev=rev;fxDone=ns.evn;coverCheck(prev,ns);render();/* la mia mossa non mi fa aspettare: il pezzo arriva mentre già posso continuare */const v=parti(volo,own);if(!own)await v;await F.run(prev,ns,own,cx)}
  finally{cap=null;ui.viewEn=null;ui.view=null;ui.anim=false;render();turnNote(prev,ns)}}
 function turnNote(prev,ns){if(ns.sim||ns.over||!prev||prev.cur===ns.cur||isRG(ns.g)||ns.phase==='summary')return;
  if(isMine(ns.cur)){if(!multiLocal()&&R.on){say('Tocca a te!',1400);Snd.play('turn')}}else say('Tocca a '+ns.names[ns.cur],1400)}

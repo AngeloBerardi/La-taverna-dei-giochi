@@ -1,0 +1,6 @@
+/* ---- Scopa ---- */
+.felt.scopa{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px}.felt.scopa .deckbox{align-self:flex-start}
+.felt.scopa .table{flex:1 1 0;min-height:0;width:100%;gap:10px;align-content:center;padding:10px 0 0}.felt.scopa .tslot .card{--cw:var(--cel,54px)}
+@media (min-width:1100px) and (min-height:600px){
+ .felt.scopa{flex-direction:row;padding:20px;gap:26px}.felt.scopa .deckbox{align-self:center}.felt.scopa .table{height:100%}
+}

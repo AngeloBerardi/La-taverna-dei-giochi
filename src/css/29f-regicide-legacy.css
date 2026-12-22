@@ -15,7 +15,7 @@
 .rl-trk small{font:800 8px var(--f-b);letter-spacing:.08em;color:#efe8ff;writing-mode:vertical-rl;transform:rotate(180deg)}
 .rl-rul{position:relative;flex:1;width:14px;min-height:90px;border-radius:3px;background:repeating-linear-gradient(0deg,#efe8ff 0 1px,transparent 1px 10%),#2a2340;border:1px solid #6b5d8f}
 .rl-rul i{position:absolute;left:50%;transform:translate(-50%,50%);width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe7a0,#d9a83a 55%,#9a6a14);border:2px solid #fff3c4;box-shadow:0 2px 4px rgba(0,0,0,.5);display:grid;place-items:center;transition:bottom .6s ease}
-.rl-rul b{font:900 10px/1 var(--f-d);color:#3a2408}
+.rl-rul b{font:900 11px/1 var(--f-d);color:#3a2408}
 .rl-foe .rl-st{background:rgba(248,246,240,.92);border-radius:8px;padding:7px 8px;color:#2e2a26}
 .rl-foe .rl-mods{color:#6b4a8f}.rl-foe .rl-prog i{background:rgba(0,0,0,.14)}.rl-foe .rl-enm{color:#2e2a26}.rl-foe .rl-stats{color:#4a4458}.rl-foe .rl-str{background:#3b3157;color:#fff}
 .rl-en{flex:none}
@@ -76,3 +76,14 @@
 .rltv-en b{font:700 2.8vh/1.1 Georgia,serif}.rltv-en span{display:flex;gap:6px;align-items:center}
 .rltv-rel{display:flex;flex-wrap:wrap;gap:6px;margin:1vh 0}
 .rltv-flat{display:flex;gap:3vw;align-items:center;justify-content:center;height:100%}.rltv-flat .card.rlc.xl{--cw:min(30vh,18vw)}.rltv-flat .card.rlc.sm{--cw:min(11vh,6.4vw)}
+/* guscio comune: nemico, pile e campo riempiono il tavolo; la mano sotto */
+.h2 .rl{flex:1;min-height:0;max-width:none;padding:0;overflow-y:auto;scrollbar-width:none}.h2 .rlA{display:flex;flex-direction:column;gap:8px}.h2 .rl .rl-field{flex:1;min-height:74px;padding:6px}.rl-stato{flex:none;padding:0 10px;display:flex;flex-direction:column;gap:4px}.rl-stato .prev{min-height:24px}
+.h2 .hand .card.rlc{--cw:66px}.g-rlegacy.prep .rl{max-width:620px;margin:0 auto}.rl-trk small,.rl-mc small,.rl-mat small{font-size:11px}
+@media (max-width:819px){.h2 .rl-foe{padding:7px 6px}.h2 .card.rlc.xl{--cw:96px}}
+@media (min-width:1100px) and (min-height:600px){
+ .rl-stato{padding:0}
+ .h2 .rlA{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px}.h2 .rlA>.rl-foe,.h2 .rlA>.rl-rules,.h2 .rlA>.rl-zona{grid-column:1}.h2 .rlA>.rl-piles{grid-column:2;grid-row:1/4;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:center;max-height:100%}.h2 .rl-field{min-height:0;overflow:hidden}
+ .h2.g-rlegacy:not(.prep) .rl{overflow:hidden;border:12px solid #5b3a1e;border-radius:16px;box-shadow:inset 0 0 0 3px #c9a24a,0 0 0 2px #1d1208;background:radial-gradient(ellipse at 50% 40%,#3f5a34,#22331d 80%);padding:14px}
+ .h2 .card.rlc.xl{--cw:clamp(104px,16vh,210px)}.h2 .hand .card.rlc{--cw:clamp(84px,13vh,150px)}.h2 .rl-field .card.rlc.sm{--cw:clamp(46px,7.6vh,100px)}.h2 .card.rlc.mini{--cw:clamp(34px,5vh,64px)}
+ .rl-enm{font-size:26px}.rl-hp{height:28px}.rl-hp b{font-size:18px;line-height:28px}.rl-stats{font-size:16px}.rl-str b{font-size:26px}.rl-rule{font-size:14px}
+}

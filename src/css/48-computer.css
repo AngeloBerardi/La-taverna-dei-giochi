@@ -1,60 +1,32 @@
-/* ---- COMPUTER (≥1100 px): giochi non a layout fisso. Il tavolo sta a sinistra nella cornice in legno e ottone (30-adatta.css),
-   giocatori, comandi e registro a destra; carte e pezzi crescono con --k. Sotto i 1100 px non cambia nulla. ----
-   pcg = pagina larga (Scopa, Burraco, Machiavelli, Azul, Regicide); pcs = i giochi impilati su due colonne; .h2 = HUD comune (Briscola, Isola). */
+/* ---- COMPUTER (≥1100 px): regole comuni a tutti i giochi; quelle di un gioco stanno nel suo file. Il tavolo sta a sinistra nella cornice in legno
+   e ottone (30-adatta.css); posti, stato, comandi e registro a destra; la mano sotto il tavolo. La pagina è alta quanto lo schermo e non scorre mai:
+   il registro scorre dentro di sé. Sotto i 1100 px non cambia nulla.
+   .h2 = HUD comune; .fx = primo guscio (fixH); .pcg = Regicidio, Regicidio X e Azulejos. ---- */
 @media (min-width:1100px) and (min-height:600px){
  .wrap.pcg,.wrap.fixed:has(.h2){max-width:min(1900px,100%);padding:8px 24px calc(8px + env(safe-area-inset-bottom,0px))}
- .wrap.pcg{min-height:100dvh}
- .h2,.pcs,.pcg{--kk:calc(var(--k,1)*1.35);--kd:calc(var(--k,1)*1.45);--col:clamp(380px,27vw,540px)}
- .h2 .fx-side,.pcg .fx-side{overflow:hidden}.pcg .fx-side h3,.h2 .fx-side h3{font-size:16px}
- .pcg .bubble,.pcs .bubble{padding:8px 14px;font-size:18px}.pcg .bubble .nar{font-size:14px}
- .pcg .players,.pcs .mpls{flex-direction:column;flex-wrap:nowrap;align-items:stretch}.pcg .pl{flex:none;padding:6px 14px 6px 6px}.pcg .pl .av{width:38px;height:38px}.pcg .pl span.n{font-size:17px}
- .pcg .mpls .chip{font-size:15px;padding:6px 12px}
+ .wrap.pcg{height:100dvh;min-height:0;overflow:hidden}
+ .h2,.pcg{--kk:calc(var(--k,1)*1.35);--kd:calc(var(--k,1)*1.45);--col:clamp(380px,27vw,540px)}
+ .h2 .fx-side,.pcg .fx-side{overflow:hidden;min-height:0}.pcg .fx-side h3,.h2 .fx-side h3{font-size:16px}
+ .pcg .bubble{padding:8px 14px;font-size:18px}.pcg .bubble .nar{font-size:14px}
  .pcg .handbox{background:none}
+ /* posti in colonna */
+ .h2-posti{grid-template-columns:minmax(0,1fr);border:1px solid rgba(245,205,150,.16)}.h2-posti.due{grid-template-columns:1fr 1fr}
+ .h2-posti .h2-p,.h2-posti.q1 .h2-p,.h2-posti.q2 .h2-p{grid-template-areas:"av nome pt" "av sub pt" "av ult pt";grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;row-gap:1px;min-height:54px;padding:6px 14px}
+ .h2-posti.due .h2-p{column-gap:8px;padding:4px 8px;min-height:50px}.h2-p.act{box-shadow:inset 5px 0 0 #f0c166}
+ .h2-posti .h2-av,.h2-posti.q1 .h2-av,.h2-posti.q2 .h2-av{width:36px;height:36px;font-size:18px}.h2-posti.due .h2-av{width:26px;height:26px;font-size:14px}
+ .h2-posti .h2-n>b,.h2-posti.q1 .h2-n>b,.h2-posti.q2 .h2-n>b{font-size:16px;align-self:end}.h2-posti.due .h2-n>b{font-size:14px}.h2-posti.due .h2-n>small{font-size:12px}.h2-n>small{font-size:13px;gap:0 10px}
+ .h2-n>em{grid-area:ult;display:block;font:italic 600 12px/1.25 var(--f-b);color:#a8967c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.h2-pt{font-size:26px}.h2-posti.due .h2-pt{font-size:19px}
  /* pile e mazzi dei tavoli classici: crescono con lo schermo */
- .h2 .pile .stk,.pcs .pile .stk{width:calc(42px*var(--kd));height:calc(59px*var(--kd))}.h2 .pile .stk .card,.pcs .pile .stk .card{--cw:calc(42px*var(--kd))}
- .h2 .pile,.pcs .pile{font-size:calc(11px*var(--k,1)*1.1)}.h2 .pile>b,.pcs .pile>b{min-width:30px;height:30px;font-size:16px;line-height:26px;border-radius:15px}
- .h2 .trumpc .card,.pcs .trumpc .card{--cw:calc(46px*var(--kd))}
- /* ---- HUD comune (.h2): tavolo a sinistra con la mano sotto; a destra posti, stato, comandi, registro e barra dei fogli ---- */
- .h2{display:grid;grid-template-columns:minmax(0,1fr) var(--col);grid-template-rows:auto auto auto auto auto auto minmax(0,1fr) auto auto;grid-template-areas:"top top" "tav posti" "tav sch" "tav st" "tav err" "tav az" "tav side" "mano side" "mano tab";column-gap:18px;row-gap:8px}
- .h2-top{grid-area:top;padding:0 6px 0 4px}.h2-posti{grid-area:posti;grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:minmax(0,1fr);border:1px solid rgba(245,205,150,.16)}
- .h2-tav{grid-area:tav;padding:0}.h2>.isk{grid-area:sch;margin:0}.h2-st{grid-area:st}.h2>.err{grid-area:err}.h2-az{grid-area:az}.h2-mano{grid-area:mano;align-self:end}.h2-tab{grid-area:tab;height:54px}
- .h2-p{height:60px;padding:0 14px;gap:12px;border-right:0;border-bottom:1px solid rgba(0,0,0,.4)}.h2-p:last-child{border-bottom:0}.h2-p.act{box-shadow:inset 5px 0 0 #f0c166}
- .h2-av{width:38px;height:38px;font-size:19px}.h2-n b{font-size:17px}.h2-n small{font-size:13px}
- .h2-st>b{font-size:22px}.h2-nar{white-space:normal;font-size:14px}.h2-az .b.play{max-width:none}
- .h2 .fx-side{background:#1d1510;border:1px solid rgba(245,205,150,.16);border-radius:0}.h2 .fx-side h3{font:800 20px var(--f-d);letter-spacing:0;color:#f0d9ae}.h2 .fx-log{font:600 14px/1.35 var(--f-b);color:#d9c8ad}
- .h2 .hand{min-height:0;padding:34px 4px 16px}.h2 .hand .card{--cw:clamp(90px,14.5vh,170px)}
- .h2 .felt.brisc{flex-direction:row;gap:0;padding:0 5%}.h2 .felt.brisc .deckbox{position:static;flex:none}.h2 .felt.brisc .trick{flex:1;min-height:0;gap:clamp(16px,3vw,56px)}
- .h2 .felt.brisc .tc{font-size:15px;gap:8px}.h2 .felt.brisc .tc .card{--cw:clamp(100px,19vh,210px)}
- .wrap .h2 .igrid{--cz:min((100vw - var(--col) - 150px)/6,(100dvh - 250px)/8.28)}
- /* ---- giochi impilati (.pcs): tavolo e mano a sinistra; giocatori, comandi e registro a destra ---- */
- .wrap.pcs{display:grid;grid-template-columns:minmax(0,1fr) var(--col);grid-template-rows:auto repeat(8,auto) minmax(0,1fr) auto;column-gap:18px;row-gap:8px;align-content:start}
- .pcs>*{grid-column:2}.pcs>.hud{grid-column:1/-1;grid-row:1}.pcs>.felt,.pcs>.mach,.pcs>.pc-t{grid-column:1;grid-row:2/11}.pcs>.handbox{grid-column:1;grid-row:11;align-self:end;position:static}.pcs>.fx-side{grid-row:10}
- .pcs .felt,.pcs .mach{margin:0;gap:24px;padding:20px}.pcs .felt .table{flex:1;gap:14px}.pcs .tslot .card{--cw:calc(54px*var(--kk)*1.2)}
- .pcs .hand{min-height:0;padding:34px 4px 16px}.pcs .hand .card{--cw:clamp(90px,14vh,170px)}.pcs .hand.many{flex-wrap:nowrap}.pcs .hand.many .card{--cw:clamp(64px,9vh,110px)}.pcs .hand.many .slot{margin-left:calc(clamp(64px,9vh,110px)*-.27)}.pcs .hand.many .slot:first-child{margin-left:0}
- .pcs .fx-side{min-height:0}
- /* Burraco: combinazioni degli avversari in alto, mazzo e scarti al centro, le nostre in basso */
- .pcs>.pc-t{display:flex;flex-direction:column;gap:10px}.pc-t>.team{flex:1 1 0;min-height:0;overflow:auto;padding:10px 14px}.pc-t>.felt{flex:none;min-height:0;padding:14px 20px}
- .pc-t .th{font-size:17px}.pc-t .melds{gap:calc(12px*var(--kk));padding-top:calc(10px*var(--kk))}.meld .card{--cw:calc(34px*var(--kk))}.meld .card+.card{margin-left:calc(-19px*var(--kk))}.btag{font-size:11px}
- .dfan{height:calc(59px*var(--kd))}.dfan .card{--cw:calc(40px*var(--kd))}.dfan .card+.card{margin-left:calc(-26px*var(--kd))}
- /* Machiavelli: le combinazioni a griglia sul tavolo */
- .pcs .mach{display:flex;flex-direction:column;overflow:auto}.pcs .mtab{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(300px*var(--kk)),1fr));gap:12px;align-content:start}
- .pcs .mm{padding:8px 12px}.pcs .mmh .card{--cw:calc(36px*var(--kk))}.pcs .mmh .card+.card{margin-left:calc(-14px*var(--kk))}.pcs .mmv{font-size:22px}.pcs .mhand .card{--cw:calc(40px*var(--kk))}
- /* ---- Regicide: nemico e campo di battaglia nella cornice a sinistra, giocatori e registro a destra, la mano sotto a tutta larghezza ---- */
- .pcg .rgx{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) var(--col);grid-template-rows:minmax(0,1fr) auto;gap:10px 18px;align-items:stretch}
- .pcg .rgA{gap:10px;padding:12px;align-items:stretch}.pcg .rgB{display:flex;flex-direction:column;gap:10px;min-height:0}.pcg .rgB .fx-side{flex:1}
- .pcg .rgx .card.xl{--cw:clamp(100px,22vh,240px)}.pcg .rgx .hand .card{--cw:clamp(64px,12vh,125px)}.pcg .rgx .hand{padding:24px 4px 22px}.pcg .rgx .slot.sel{transform:translateY(-22px) scale(1.08)}
- .pcg .rgx .arena3{grid-template-columns:minmax(90px,1fr) auto minmax(90px,1fr);gap:18px}.pcg .rgx .side{gap:20px}
- .pcg .rgx .battle{min-height:calc(56px*var(--kk));padding:8px}.pcg .rgx .battle .card.sm{--cw:calc(40px*var(--kk))}
- .pcg .rgx .nameplate em,.pcg .rgx .nameplate .hpbar{display:block}.pcg .rgx .nameplate{max-width:420px}.pcg .rgx .nameplate .rib{font-size:22px}
- .pcg .rgx .bubble small,.pcg .rgx .prev{display:flex}.pcg .rgx .bubble small{display:block}.pcg .rgx .prev{min-height:36px}
- .pcg .rgx .ctl .b{padding:10px 18px;font-size:16px}
- .pcg .rgx .pile .stk{width:calc(42px*var(--kd));height:calc(59px*var(--kd))}.pcg .rgx .pile .stk .card{--cw:calc(42px*var(--kd))}.pcg .rgx .pile{font-size:13px}
- /* ---- Azul: fabbriche in griglia grande a sinistra, la plancia a destra e il registro sotto ---- */
- .pcg .azx{--tzp:clamp(24px,min((min(100vw,1900px)*.46 - 90px)/10.8,(100dvh - 280px)/7.4),72px);flex:1;min-height:0;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
- .pcg .azL,.pcg .azR{min-width:0}.pcg .azR{display:flex;flex-direction:column;gap:8px;min-height:0}.pcg .azR .fx-side{flex:1}
- .pcg .azx .az{margin:0 0 8px;padding:12px}.pcg .azR .az{margin:0}
- .pcg .azfs{grid-template-columns:repeat(auto-fit,minmax(clamp(100px,7.5vw,150px),1fr));gap:14px}.pcg .azfa{width:100%;max-width:190px;justify-self:center;padding:10px;gap:6px;min-height:0}
- .pcg .azcen{margin-top:12px;padding:10px;gap:8px;min-height:calc(46px*var(--kk))}.pcg .azcen .azp{width:calc(34px*var(--kk));height:calc(34px*var(--kk))}
- .pcg .azb{--tz:var(--tzp)}.pcg .azb.mini{--tz:calc(var(--tzp)*.5)}.pcg .azb .azh{font-size:18px}.pcg .azb.mini .azh{font-size:13px}.pcg .azsc{font-size:16px}
- .pcg .azx .bubble{margin-bottom:6px}.pcg .azx .bubble small,.pcg .azx .prev{display:block}.pcg .azx .prev{display:flex;min-height:34px}.pcg .azo{grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+ .h2 .pile .stk{width:calc(42px*var(--kd));height:calc(59px*var(--kd))}.h2 .pile .stk .card{--cw:calc(42px*var(--kd))}
+ .h2 .pile{font-size:calc(11px*var(--k,1)*1.1)}.h2 .pile>b{min-width:30px;height:30px;font-size:16px;line-height:26px;border-radius:15px}
+ .h2 .trumpc .card{--cw:calc(46px*var(--kd))}
+ /* ---- HUD comune (.h2) ---- */
+ .h2{grid-template-columns:minmax(0,1fr) var(--col);column-gap:18px;row-gap:8px}.h2-dx{gap:8px}
+ .h2-top{padding:0 6px 0 4px}
+ .h2-tav{padding:0;gap:8px}.h2-sch{padding:0}.h2-tab{height:54px}.h2-az{margin-top:0}
+ .h2-st>b{font-size:22px}.h2-cosa{font-size:16px}.h2-nar{white-space:normal;font-size:14px}.h2-az .b.play,.cfb-b .b.play{max-width:none}.cfb-t{font-size:15px}
+ .h2-tab .s-log,.h2-tab .s-players{display:none}.h2-tab .s-tasti{display:flex}.fx-tabs .s-tasti{display:flex!important}
+ .h2 .fx-side{flex:1 1 90px;background:#1d1510;border:1px solid rgba(245,205,150,.16);border-radius:0}.h2 .fx-side h3{font:800 20px var(--f-d);letter-spacing:0;color:#f0d9ae}.h2 .fx-log{font:600 14px/1.35 var(--f-b);color:#d9c8ad}
+ .h2 .hand{min-height:0;padding:30px 4px 14px}.h2 .hand .card{--cw:clamp(90px,14.5vh,170px)}
+ .h2 .hand.many{flex-wrap:nowrap}.h2 .hand.many .card{--cw:clamp(64px,10vh,120px)}.h2 .hand.many .slot{margin-left:calc(clamp(64px,10vh,120px)*-.27)}.h2 .hand.many .slot:first-child{margin-left:0}
 }

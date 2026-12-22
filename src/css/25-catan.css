@@ -60,3 +60,4 @@
 .cximp-h{display:flex;justify-content:space-between;align-items:center}.cximp-h span{display:flex;align-items:center;gap:4px;font-weight:900}
 .cximp-p{display:flex;gap:4px}.cximp-p i{flex:1;height:10px;border-radius:4px;background:#0003;border:1px solid #0005}.cximp-p i.f{background:var(--tk)}.cximp-p i.m{outline:2px dotted var(--tk);outline-offset:1px}
 .cxkn{display:flex;flex-direction:column;gap:6px;width:100%}.cxkn .b{width:100%}
+@media (max-width:819px){.g-catan .q4 .h2-n>small>i:nth-of-type(n+3),.g-catan .q3 .h2-n>small>i:nth-of-type(n+4){display:none}}

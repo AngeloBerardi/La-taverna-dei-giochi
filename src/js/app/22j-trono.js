@@ -7,7 +7,7 @@ function thH(){const s=G,v=viewer(),cover=needCover(),mine=myTurn()&&!cover&&!s.
  const key=s.gid+':'+s.evn;if(ui.tk2!==key){ui.tk2=key;ui.tm=null;ui.tj=null}
  const st=THRONE.status(s),can=a=>!THRONE.act(s,a).err;
  const chips=`<span class="chip">Mazzo ${s.deck.length}</span><span class="chip">Scarti ${s.discard.length}</span>`;
- const strip=stripH(s,i=>({b:THRONE.score(s,i),trn:false}));
+ const strip=stripH(s,i=>({b:THRONE.score(s,i),sotto:'punti'}));
  const pl=s.names.map((n,i)=>`<div class="pl ${i===s.cur&&!s.over?'act':''}"><div class="av">${esc(n[0]||'?')}</div><span class="n">${esc(n)}${seatTag(i)}</span><span class="hc">${THRONE.score(s,i)} pt</span></div>`).join('');
  /* fila corrente */
  const last=s.row.length-1,eff=THRONE.curVal(s),prv=THRONE.prevVal(s);
@@ -16,7 +16,7 @@ function thH(){const s=G,v=viewer(),cover=needCover(),mine=myTurn()&&!cover&&!s.
  /* mazzetti di tutti */
  const stk=s.names.map((n,i)=>{const ts=THRONE.TYPES.filter(t=>THRONE.cnt(s,i,t)).sort((a,b)=>THRONE.VAL[b]-THRONE.VAL[a]);
   const tg=ui.tm&&mine?`data-tgp="${i}"`:'';
-  return`<div class="tpl ${i===p&&!s.over?'act':''}"><div class="tpn">${esc(n)}<span>${THRONE.score(s,i)}</span></div><div class="tst">${ts.map(t=>{const big=THRONE.largest(s,i,t),ok=ui.tm&&mine&&can(ui.tm==='swap'?{t:'swap',to:i,take:t}:{t:'destroy',p:i,type:t});
+  return`<div data-m="tr${i}" class="tpl ${i===p&&!s.over?'act':''}"><div class="tpn">${esc(n)}<span>${THRONE.score(s,i)}</span></div><div class="tst">${ts.map(t=>{const big=THRONE.largest(s,i,t),ok=ui.tm&&mine&&can(ui.tm==='swap'?{t:'swap',to:i,take:t}:{t:'destroy',p:i,type:t});
    return tcH(t,{cls:'mini '+(big?'big ':'')+(s.used[i][t]&&big?'spent ':'')+(ui.tm&&mine?(ok?'tgt':'dim'):''),n:THRONE.cnt(s,i,t),attrs:ui.tm&&mine&&ok?`data-a="ttg" data-v="${i}:${t}" role="button" tabindex="0"`:''})}).join('')||'<small class="muted">nessun mazzetto</small>'}</div></div>`}).join('');
  const mid=`<div class="tmid"><div class="tfila">${rowH}${stT}${s.row.length>1||s.mod?`<small class="muted">${s.row.length}/5 carte${s.mod?' · modifica '+(s.mod>0?'+':'')+s.mod:''}</small>`:''}</div><div class="tpls">${stk}</div></div>`;
  /* comandi */
@@ -48,7 +48,7 @@ function thH(){const s=G,v=viewer(),cover=needCover(),mine=myTurn()&&!cover&&!s.
   hand=`<div class="hlabel">I tuoi mazzetti · ${THRONE.score(s,v)} punti</div><div class="thand">${fanRowsH(ts.map(t=>tcH(t,{cls:'hnd '+(THRONE.largest(s,v,t)?'big ':'')+(s.used[v][t]&&THRONE.largest(s,v,t)?'spent':''),n:THRONE.cnt(s,v,t)})),8)||'<small class="muted">Nessun mazzetto: raccogli qualche carta</small>'}</div>`}
  const win=s.over?s.over.wins:null;
  const end=s.over&&!ui.anim?`<div class="modal late" style="--late:${(.6*SP).toFixed(2)}s"><div class="box endbox win"><div class="crown">👑</div><h2>Vince ${win.map(i=>esc(s.names[i])).join(' e ')}!</h2><div class="scores">${s.names.map((n,i)=>`<div class="${win.includes(i)?'w':''}"><span>${esc(n)}</span><b>${s.over.scores[i]}</b><small>pt</small></div>`).join('')}</div><div class="col"><button class="b play" data-a="rematch">Rivincita</button><button class="b disc" data-a="tolobby">Torna alla stanza</button></div></div></div>`:'';
- return fixH({title:GN('trono'),chips,strip,mid,bot:bub+`<div class="ctl kctl">${ctl}</div>`,hand:hand?`<div class="tmine">${hand}</div>`:'',players:pl,end})}
+ return fixH({title:GN('trono'),chips,strip,mid:`<div class="mis tr" data-misura="pieno:1.7">${mid}</div>`,bot:bub+`<div class="ctl kctl">${ctl}</div>`,hand:hand?`<div class="tmine">${hand}</div>`:'',players:pl,end})}
 function thClick(a,v){const s=G;if(!myTurn())return;
  if(a==='treveal')return dispatch({t:'reveal'});
  if(a==='tcollect')return dispatch({t:'collect'});

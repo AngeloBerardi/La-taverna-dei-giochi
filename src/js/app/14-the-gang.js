@@ -3,28 +3,31 @@ const GCOL=['w','y','o','r'];
 function gcardH(id,o={}){if(id==='JX')return`<div class="card X jx ${o.cls||''}" ${o.attrs||''}><div class="ix"><span>J</span><i>★</i></div><div class="ix r"><span>J</span><i>★</i></div><div class="art" style="--su:#7a3cff">${ART.J}<em>★</em></div></div>`;return cardH(id,{...o,nofoil:true})}
 function chipH(r,star,o={}){return`<div class="gchip c${GCOL[r]} ${o.dk?'dk':''} ${o.cls||''}" ${o.attrs||''}><b>${star}</b><i>${'★'.repeat(Math.min(star,6))}</i></div>`}
 function gangH(){const s=G,v=viewer(),cover=needCover(),mine=myTurn(),r=s.round,row=s.chips[r];
- const vaults=[0,1,2].map(i=>`<span class="vault ${i<s.vaults?'open':''}" title="Caveau">${i<s.vaults?'◉':'◎'}</span>`).join(''),alarms=Array.from({length:s.maxAlarm},(_,i)=>`<span class="alarm ${i<s.alarms?'on':''}" title="Allarme">${i<s.alarms?'🚨':'◌'}</span>`).join('');
+ const vaults=[0,1,2].map(i=>`<span class="vault ${i<s.vaults?'open':''}" title="Caveau">${i<s.vaults?'◉':'◎'}</span>`).join(''),alarms=Array.from({length:s.maxAlarm},(_,i)=>`<span class="alarm ${i<s.alarms?'on':''}" title="Allarme">${i<s.alarms?'●':'◌'}</span>`).join('');
  const cards=[...s.chal.map(c=>`<button class="gc chal" data-a="gcard" data-v="c${c}">⚠ ${esc(GANG.CHAL[c].n)}</button>`),s.spec?`<button class="gc spec ${s.used?'used':''}" data-a="gcard" data-v="s${s.spec}">✦ ${esc(GANG.SPEC[s.spec].n)}${s.used?' (usato)':''}</button>`:''].join('');
- const top=`<div class="heist"><div class="hv">${vaults}</div><div class="hn">Colpo ${s.heist}<small>${GANG.RND_N[r]} · gettoni ${GANG.COL[r]}</small></div><div class="ha">${alarms}</div></div>${cards?`<div class="gcs">${cards}</div>`:''}`;
  const info=[...s.info.map(t=>`<div>${esc(t)}</div>`),...(v>=0?s.priv[v].map(t=>`<div class="pv">🔒 ${esc(t)}</div>`):[])].join('');
- const board=`<div class="board" id="board">${[0,1,2,3,4].map(i=>s.board[i]?`<div class="bslot">${gcardH(s.board[i],{cls:seen.p.has(s.board[i])?'':'flip'})}</div>`:'<div class="bslot empty"></div>').join('')}</div>`;seen.p=new Set(s.board);
+ const board=`<div class="board" id="board">${[0,1,2,3,4].map(i=>s.board[i]?`<div class="bslot">${gcardH(s.board[i],{cls:seen.p.has(s.board[i])?'':'flip'})}</div>`:`<div class="bslot empty"><small>${i<3?'Flop':i<4?'Turn':'River'}</small></div>`).join('')}</div>`;seen.p=new Set(s.board);
  const can=mine&&s.phase==='chips';
- const center=`<div class="center" id="gcenter">${row.map((o,i)=>o<0?chipH(r,i+1,{dk:GANG.locked(s,r,i+1),attrs:`id="gc${i+1}" ${can?`data-a="take" data-v="${i+1}" role="button" tabindex="0"`:''}`,cls:can?'can':''}):`<div class="gchip ghost"></div>`).join('')}</div>`;
- const felt=`<div class="felt gang">${board}${center}</div>`;
- const pl=`<div class="gplayers" id="players">${s.names.map((n,i)=>{const hist=[0,1,2,3].map(k=>{const st=s.chips[k].indexOf(i)+1;if(k>r||!st)return`<span class="gslot"></span>`;if(s.hidden[k]&&k<r)return`<span class="gslot">?</span>`;
-   const isCur=k===r,steal=isCur&&can&&i!==s.cur&&!GANG.locked(s,r,st);return chipH(k,st,{cls:(isCur?'cur ':'old ')+(steal?'can':''),dk:GANG.locked(s,k,st)&&k<3,attrs:isCur?`id="pc${i}" ${steal?`data-a="take" data-v="${st}" role="button" tabindex="0"`:''}`:''})}).join('');
-  return`<div class="gp ${i===s.cur&&!s.over&&s.phase!=='summary'?'act':''}"><div class="av" id="av${i}">${esc(n[0]||'?')}</div><span class="n">${esc(n)}${seatTag(i)}${s.muscle===i?' 💪':''}</span><div class="hist">${hist}</div></div>`}).join('')}</div>`;
- let bub='',ctl='',extra='';
- if(s.phase==='chips'){bub=bubbleH(s,'Prendi un gettone: più stelle = mano più forte. Puoi rubarlo a un altro o passare se la classifica ti convince.',null);
-  if(mine){const has=row.indexOf(s.cur)>=0;ctl=`<button class="b disc" data-a="gpass" ${has?'':'disabled'}>${has?'Passo':'Prendi un gettone'}</button>${s.spec&&!s.used&&GANG.SPEC[s.spec].use?`<button class="b gold sm" data-a="gspec">Usa ${esc(GANG.SPEC[s.spec].n)}</button>`:''}`;
+ /* al centro tutti i gettoni del giro: quelli presi mostrano di chi sono e, se si può, si rubano da lì */
+ const center=`<div class="center" id="gcenter">${row.map((o,i)=>{const st=i+1,lk=GANG.locked(s,r,st),ok=can&&!lk&&o!==s.cur;
+   return`<div class="gcs1 ${o>=0?'preso':''}">${chipH(r,st,{dk:lk,cls:ok?'can':'',attrs:`${o<0?`id="gc${st}"`:''} ${ok?`data-a="take" data-v="${st}" role="button" tabindex="0" aria-label="Gettone da ${st}${o>=0?' di '+esc(s.names[o]):''}"`:''}`})}<small>${o>=0?esc(s.names[o]):'&nbsp;'}</small></div>`}).join('')}</div>`;
+ const tav=`<div class="gtav">${board}${center}</div>`;
+ const storia=i=>`<span class="hist">${[0,1,2,3].map(k=>{const st=s.chips[k].indexOf(i)+1;if(k>r||!st)return'<span class="gslot"></span>';if(s.hidden[k]&&k<r)return'<span class="gslot">?</span>';
+   return chipH(k,st,{cls:k===r?'cur':'old',dk:GANG.locked(s,k,st)&&k<3,attrs:k===r?`id="pc${i}"`:''})}).join('')}</span>`;
+ const pl=HUD.posti({names:s.names,cur:s.phase==='summary'?-1:s.cur,over:s.over,log:s.log},i=>({sotto:storia(i),ris:s.muscle===i?[['pugnale','','Muscoli']]:[]}));
+ let bub=HUD.stato(s),ctl='',extra='';
+ if(s.phase==='chips'){bub=HUD.stato(s,'Prendi un gettone: più stelle = mano più forte. Puoi rubarlo a un altro o passare se la classifica ti convince.',mine?(row.indexOf(s.cur)>=0?'Prendi un altro gettone o passa':'Prendi un gettone dal centro'):'');
+  if(mine){const has=row.indexOf(s.cur)>=0;ctl=`<button class="b play" data-a="gpass" ${has?'':'disabled'}>Passo</button>${s.spec&&!s.used&&GANG.SPEC[s.spec].use?`<button class="b sm" data-a="gspec">Usa ${esc(GANG.SPEC[s.spec].n)}</button>`:''}`;
    if(ui.gspec)extra=specPanel(s)}}
- else if(s.phase==='hack')bub=bubbleH(s,'Hacker: tocca la carta da scartare.',null);
- else if(s.phase==='coord')bub=bubbleH(s,'Coordinatore: tocca la carta da passare a sinistra.',null);
- else if(s.phase==='guess'){const g=s.guess,kind=g.kind==='both'?(g.done.retina==null?'retina':'finger'):g.kind;bub=bubbleH(s,`Decidete insieme: ${kind==='retina'?'quale valore ha sicuramente':'che combinazione ha'} ${esc(s.names[g.top])} (rosso più alto)?`,`La squadra deve indovinare la ${kind==='retina'?'scansione retina':'impronta'} di ${esc(s.names[g.top])}`);
+ else if(s.phase==='hack')bub=HUD.stato(s,'',mine?'Hacker: tocca la carta da scartare':'');
+ else if(s.phase==='coord')bub=HUD.stato(s,'',mine?'Coordinatore: tocca la carta da passare a sinistra':'');
+ else if(s.phase==='guess'){const g=s.guess,kind=g.kind==='both'?(g.done.retina==null?'retina':'finger'):g.kind;bub=HUD.stato(s,'',`Decidete insieme: ${kind==='retina'?'quale valore ha sicuramente':'che combinazione ha'} ${esc(s.names[g.top])} (rosso più alto)?`);
   if(mine)extra=`<div class="guess">${kind==='retina'?['2','3','4','5','6','7','8','9','10','J','Q','K','A'].map(x=>`<button class="b sm" data-a="gguess" data-v="retina|${x}">${x}</button>`).join(''):GANG.CAT.slice(0,9).map((x,i)=>`<button class="b sm" data-a="gguess" data-v="finger|${i}">${x}</button>`).join('')}</div>`}
- const hand=cover?coverH(s.cur):v>=0?`<div class="gpocket">${fanH(s.hands[v],gcardH,{mine:mine&&['hack','coord','chips'].includes(s.phase)})}<button class="b sm" data-a="hguide">Guida alle mani</button>${s.board.length?`<span class="chip hl">Ora hai: ${GANG.CAT[GANG.handOf(s,v)[0]]}</span>`:''}</div>`:'';
+ const hand=cover?coverH(s.cur):v>=0?fanH(s.hands[v],gcardH,{mine:mine&&(['hack','coord'].includes(s.phase)||!!ui.gspec)}):'';
+ if(v>=0&&!cover)ctl+=`<button class="h2-txt" data-a="hguide">${s.board.length?'Hai: '+GANG.CAT[GANG.handOf(s,v)[0]]:'Guida alle mani'}</button>`;
  const sum=s.phase==='summary'&&!ui.anim?gangSummary(s):'';
- return`${hudH(GN('gang'))}${top}${info?`<div class="ginfo">${info}</div>`:''}${felt}${pl}${bub}${extra}<div class="ctl">${ctl}</div><div class="err" role="alert">${esc(ui.err)}</div><div class="handbox">${hand}</div>${sum}${ui.gcard?gcardModal():''}${ui.hguide?handGuide():''}${rulesH()}${cfgH()}`}
+ return HUD.html({titolo:GN('gang'),fatti:[`Colpo <b>${s.heist}</b>`,`${GANG.RND_N[r]} · gettoni <b>${GANG.COL[r]}</b>`,`Caveau <b class="hv">${vaults}</b>`,`Allarmi <b class="ha">${alarms}</b>`],posti:pl,
+  tavolo:`${cards?`<div class="gcs">${cards}</div>`:''}<div class="felt gang">${pienoH(tav,2.6)}</div>`,scheda:(info?`<div class="ginfo">${info}</div>`:'')+extra,stato:bub,azioni:ctl,mano:hand,fine:sum+(ui.gcard?gcardModal():'')+(ui.hguide?handGuide():'')})}
 function specPanel(s){const id=s.spec,me=s.cur;let body='';
  if(id===1)body=`<p>Tocca una tua carta, poi scegli a chi mostrarla in segreto.</p><div class="row">${s.names.map((n,i)=>i===me?'':`<button class="b sm" data-a="gdo" data-v="${i}" ${ui.sel.length===1?'':'disabled'}>A ${esc(n)}</button>`).join('')}</div>`;
  else if(id===4)body=`<p>Scegli un valore: annuncerai quante carte di quel valore hai.</p><div class="guess">${['2','3','4','5','6','7','8','9','10','J','Q','K','A'].map(x=>`<button class="b sm" data-a="gdo" data-v="${x}">${x}</button>`).join('')}</div>`;

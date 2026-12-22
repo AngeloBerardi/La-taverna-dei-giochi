@@ -16,7 +16,7 @@ function fantasmaMapH(s,opts){const v=viewer(),seeGhost=s.over||v===0,dest=opts.
  F.FERRY.forEach(f=>{const[a,b]=fpos(f[1]*F.W+f[0]),[c,e]=fpos(f[3]*F.W+f[2]),mx=(a+c)/2,my=(b+e)/2;o+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${e}" stroke="#0b0b10" stroke-width="5" stroke-dasharray="2 8" stroke-linecap="round"/><g transform="translate(${mx} ${my})"><rect x="-17" y="-10" width="34" height="20" rx="6" fill="#0b0b10" stroke="#fff" stroke-width="1.5"/><path d="M-9 3H9L6 7H-6ZM0-7V2M0-7L6 0H0" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g>`});
  /* stazioni: cartello con il numero; sotto, i mezzi che ci passano (bus verde, metro rossa, traghetto nero) */
  for(let i=0;i<F.N;i++){const[x,y]=fpos(i),dd=dest.find(z=>z.to===i),bus=F.isBus(i),met=F.isMetro(i),fer=F.isFerry(i);
-  o+=`<g ${dd?`data-a="fmove" data-v="${i}" class="fd" role="button" tabindex="0" aria-label="Vai in ${i+1}"`:''}>`+
+  o+=`<g data-m="n${i}" ${dd?`data-a="fmove" data-v="${i}" class="fd" role="button" tabindex="0" aria-label="Vai in ${i+1}"`:''}>`+
    `<circle cx="${x}" cy="${y}" r="${dd?16:14}" fill="#fff8e1" stroke="${dd?'#fff':met?FTC.metro:bus?FTC.bus:'#6b5b3a'}" stroke-width="${dd?4:met||bus?4:2.4}"/>`+
    (met&&bus?`<circle cx="${x}" cy="${y}" r="10.5" fill="none" stroke="${FTC.bus}" stroke-width="3"/>`:'')+
    `<text x="${x}" y="${y+4.6}" class="fn">${i+1}</text>`+
@@ -24,7 +24,7 @@ function fantasmaMapH(s,opts){const v=viewer(),seeGhost=s.over||v===0,dest=opts.
    (dd?`<circle cx="${x}" cy="${y}" r="22" fill="none" stroke="#fff" stroke-width="3" class="fp"/>`:'')+`</g>`}
  if(s.last&&!seeGhost){const[x,y]=fpos(s.last.pos);o+=`<g class="fl"><circle cx="${x}" cy="${y}" r="22" fill="#b79cff33" stroke="#b79cff" stroke-width="4" stroke-dasharray="6 4"/><text x="${x}" y="${y-26}" class="fn w">visto al round ${s.last.round}</text></g>`}
  if(seeGhost){const[x,y]=fpos(s.pos[0]);o+=`<g class="fg"><circle cx="${x}" cy="${y-2}" r="17" fill="#8a6fd0" stroke="#fff" stroke-width="3.5"/><text x="${x}" y="${y+4}" class="fn w">F</text></g>`}
- for(let i=1;i<s.n;i++){const[x,y]=fpos(s.pos[i]);o+=`<g class="ft ${i===s.cur&&!s.over?'act':''}"><circle cx="${x}" cy="${y-3}" r="${i===s.cur&&!s.over?17:15}" fill="${FAC[(i-1)%5]}" stroke="#fff" stroke-width="3.5"/><text x="${x}" y="${y+3}" class="fn w">${esc((s.names[i][0]||'?').toUpperCase())}</text></g>`}
+ for(let i=1;i<s.n;i++){const[x,y]=fpos(s.pos[i]);o+=`<g data-m="d${i}" class="ft ${i===s.cur&&!s.over?'act':''}"><circle cx="${x}" cy="${y-3}" r="${i===s.cur&&!s.over?17:15}" fill="${FAC[(i-1)%5]}" stroke="#fff" stroke-width="3.5"/><text x="${x}" y="${y+3}" class="fn w">${esc((s.names[i][0]||'?').toUpperCase())}</text></g>`}
  return o+`</svg>`}
 /* leggenda dei mezzi + zoom */
 const fleg=()=>`<div class="fleg"><span><i style="background:${FTC.taxi}"></i>Taxi</span><span><i style="background:${FTC.bus}"></i>Bus</span><span><i style="background:${FTC.metro}"></i>Metro</span><span><i style="background:#0b0b10"></i>Traghetto · solo nero</span><span class="fzb"><button class="b sm" data-a="fzoom" data-v="-1" aria-label="Riduci la mappa">−</button><button class="b sm" data-a="fzoom" data-v="1" aria-label="Ingrandisci la mappa">+</button></span></div>`;
@@ -37,7 +37,7 @@ function fantasmaH(){if(ui.tv)return fantasmaTVH();const s=G,v=viewer(),cover=ne
  const mv=mine&&(ph==='ghost'||ph==='det')?FANTASMA.moves(s,cur):[];
  const toMap={};mv.forEach(m=>{(toMap[m.to]=toMap[m.to]||[]).push(m.tk)});const dest=Object.keys(toMap).map(k=>({to:+k}));
  const chips=`<span class="chip pal">Round ${s.round}/${FANTASMA.ROUNDS}</span><span class="chip">${ph==='ghost'?'Muove il Fantasma':'Muovono i detective'}</span>${s.dbl?'<span class="chip">Doppia mossa</span>':''}${v!=null&&!cover?`<span class="chip role" style="border-color:${v?FAC[(v-1)%5]:'#8a6fd0'}">${v?'Sei un detective':'Sei il Fantasma'}</span>`:''}`;
- const strip=stripH(s,i=>({c:i?FAC[(i-1)%5]:'#8a6fd0',b:i?s.tk[i].taxi+'·'+s.tk[i].bus+'·'+s.tk[i].metro:'F'}));
+ const strip=stripH(s,i=>({c:i?FAC[(i-1)%5]:'#8a6fd0',sotto:i?'':'Fantasma ',ris:[['<i class="ftk" style="background:'+FTC.taxi+'"></i>',s.tk[i].taxi,'taxi'],['<i class="ftk" style="background:'+FTC.bus+'"></i>',s.tk[i].bus,'bus'],['<i class="ftk" style="background:'+FTC.metro+'"></i>',s.tk[i].metro,'metro'],...(i?[]:[['<i class="ftk" style="background:#0b0b10"></i>',s.tk[0].black,'biglietti neri']])]}));
  const pl=s.names.map((n,i)=>`<div class="pl ${i===cur&&!s.over?'act':''}"><div class="av" style="background:${i?FAC[(i-1)%5]:'#8a6fd0'}">${esc(n[0]||'?')}</div><span class="n">${esc(n)}${seatTag(i)}</span><span class="hc">${i===0?'Fantasma · taxi '+s.tk[0].taxi+' bus '+s.tk[0].bus+' metro '+s.tk[0].metro+' nero '+s.tk[0].black+' doppie '+s.tk[0].dbl:'Detective · taxi '+s.tk[i].taxi+' bus '+s.tk[i].bus+' metro '+s.tk[i].metro}</span></div>`).join('');
  const trail=`<div class="ftr">${s.trail.map((t,i)=>`<i class="${FANTASMA.REVEAL.includes(i+1)?'rv':''}" style="background:${FTC[t]}" title="Round ${i+1}">${i+1}</i>`).join('')||'<small class="muted">Il Fantasma non si è ancora mosso.</small>'}</div>`;
  const t=s.tk[cur];let ctl='',hint='';
@@ -50,7 +50,7 @@ function fantasmaH(){if(ui.tv)return fantasmaTVH();const s=G,v=viewer(),cover=ne
  const hidden=cover?'<div class="zcard" style="--zc:#8a6fd0"><small>Passa il telefono</small><b>Il Fantasma si nasconde: nessun altro guardi lo schermo.</b></div>':'';
  const z=FZ[ui.fz??1];if(!cover)fantasmaScroll(s);
  const mapHtml=cover?hidden:`<div class="fmw"><div class="fmi" style="width:${z*100}%">${fantasmaMapH(s,{dest:ui.fsel==null?dest:[]})}</div></div>${fleg()}`;
- return fixH({title:GN('fantasma'),chips,strip,mid:mapHtml,bot:trail+bub+`<div class="ctl kctl">${ctl}</div>`,players:pl,end})}
+ return fixH({title:GN('fantasma'),chips,strip,mid:mapHtml,bot:trail+bub+`<div class="ctl kctl">${ctl}</div>`,hand:cover?coverH(s.cur):'',players:pl,end})}
 function fantasmaClick(a,v){const s=G;if(a==='fzoom'){ui.fz=Math.max(0,Math.min(FZ.length-1,(ui.fz??1)+ +v));ui.fscr=null;return render()}if(!myTurn())return;
  if(a==='fmove'){const to=+v,opts=FANTASMA.moves(s,s.cur).filter(m=>m.to===to);if(!opts.length)return;
   if(opts.length===1)return dispatch({t:'move',to,tk:opts[0].tk});ui.fsel=to;return render()}

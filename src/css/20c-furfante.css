@@ -1,0 +1,12 @@
+/* Il Furfante: carte coi semi, stanza, arma, vita */
+.mcd.sc{color:#1b1b1b}.mcd.sc.D,.mcd.sc.H{color:#c0392b}.mcd.sc i{font-style:normal;font-size:30px;line-height:1}.mcd.sc small{position:absolute;bottom:4px;font-size:10px;opacity:.7}.mcd.sc.sm{width:64px;height:88px}.mcd.sc.sm b{font-size:26px}.mcd.sc.sm i{font-size:20px}
+.mcd.sc.C,.mcd.sc.S{background:linear-gradient(160deg,#ece1c4,#d6c79d)}.mcd.sc.H{background:linear-gradient(160deg,#fbe8e0,#efc3b5)}.mcd.sc.D{background:linear-gradient(160deg,#fbf0d6,#efd79a)}
+.sroom{display:flex;gap:8px;justify-content:center;padding:8px 2px;flex-wrap:wrap}.sroom .mcd{width:78px;height:108px}.sroom .mcd.can{cursor:pointer}.sroom .mcd.sel{outline:3px solid var(--gold,#f7c948);transform:translateY(-8px)}
+.slife{text-align:center;font-size:22px;padding:4px}.slife b{font-size:34px;color:#e8574a}.sbar{height:8px;border-radius:5px;background:#0006;margin:4px 30px;overflow:hidden}.sbar i{display:block;height:100%;background:linear-gradient(90deg,#c0392b,#e8574a)}
+.swp{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px}.slab{font-size:12px;opacity:.7}.swc{display:flex;gap:8px;align-items:center}.swc.empty{opacity:.6;font-size:14px;border:2px dashed var(--line);padding:10px 16px;border-radius:10px}.sstack{display:flex;gap:2px;flex-wrap:wrap;max-width:240px}
+.mcd.sc.xs small{display:none}.mcd.sc.xs i{font-size:12px}.mcd.sc.xs b{font-size:14px}
+.stav{display:flex;flex-direction:column;align-items:center;gap:6px;width:350px}.stav .sroom{flex-wrap:nowrap}.stav .slab{opacity:.85}.g-scoundrel .slife{padding:0}.mcd.sc small{font-size:11px;opacity:.85}
+@media (min-width:1100px) and (min-height:600px){
+ .stav{width:auto;display:grid;grid-template-columns:auto auto;grid-template-areas:"arma lab" "arma stanza";column-gap:30px;align-items:center}.stav .swp{grid-area:arma;min-width:130px}.stav>.slab{grid-area:lab;text-align:center}.stav .sroom{grid-area:stanza}
+ .g-scoundrel .h2-tav{padding:16px;background:radial-gradient(ellipse at 50% 40%,#3d3528,#1f1a14 80%);border:12px solid #5b3a1e;border-radius:16px;box-shadow:inset 0 0 0 3px #c9a24a,0 0 0 2px #1d1208}
+}

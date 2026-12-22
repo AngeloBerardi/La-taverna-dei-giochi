@@ -26,3 +26,10 @@
 .dtog{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:44px;padding:6px 10px;border-radius:10px;border:2px solid #05081c;background:#ffffff10;color:inherit;font:inherit;cursor:pointer}
 .dtog small{font-size:11px;opacity:.85}.dtog.on{background:#2fa65b33;border-color:#2fa65b}
 @media (prefers-reduced-motion:reduce){.datk{animation:none}}
+.h2 .dwrap{flex:1 1 0;min-height:0;margin:0}.h2 .dgrid{height:100%;width:auto;max-width:100%}.dst small,.dst em{font-size:11px}.g-discesa .h2-sch{display:flex;flex-direction:column;gap:3px}.g-discesa .h2-sch>*{margin:0}
+.g-discesa .dhp{font-size:15px}.g-discesa .ddice{margin:4px 0 8px}
+.h2.prep .h2-tav{justify-content:flex-start;overflow:auto;padding-bottom:10px}
+@media (min-width:1100px) and (min-height:600px){
+ .g-discesa:not(.prep) .h2-tav{padding:14px;background:#120d0a;border:12px solid #5b3a1e;border-radius:16px;box-shadow:inset 0 0 0 3px #c9a24a,0 0 0 2px #1d1208}
+ .g-discesa .ddie svg{width:64px;height:64px}.g-discesa .dhp{font-size:20px}.dst b{font-size:19px}.dst small,.dst em{font-size:12px}.dmi{font-size:14px}.g-discesa.prep .dsetup{max-width:760px;margin:0 auto;width:100%}
+}

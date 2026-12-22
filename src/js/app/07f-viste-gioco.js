@@ -8,7 +8,13 @@ function endH(){const s=G;if(!s.over||ui.anim)return'';let body='';
  else{const tn=t=>esc(IT.teamName(s,t)),w=s.over.win;body=`<div class="crown">${ic(w==null?'stretta':'coppa',44)}</div><h2>${w==null?'Pareggio!':'Vince '+tn(w)+'!'}</h2><div class="scores">${s.over.scores.map((v,t)=>`<div class="${t===w?'w':''}"><span>${tn(t)}</span><b>${v}</b></div>`).join('')}</div>${s.g==='briscola'?'<p class="muted">Su 120 punti totali</p>':''}`}
  const win=iWon(s);
  return`<div class="modal late" style="--late:${(.6*SP).toFixed(2)}s"><div class="box endbox ${isRG(s.g)?(s.over.win?'win':'lose'):'win'}">${body}<div class="col"><button class="b play" data-a="rematch">Rivincita</button><button class="b disc" data-a="tolobby">Torna alla stanza</button></div></div></div>`}
-function playersH(s,{teams=false,extra}={}){return`<div class="players" id="players">${s.names.map((n,i)=>`<div class="pl ${i===s.cur&&!s.over?'act':''} ${teams?'t'+(i%2):''}"><div class="av" id="av${i}">${esc(n[0]||'?')}</div><span class="n">${esc(n)}${seatTag(i)}</span><span class="hc">${s.hands[i].length}🂠</span></div>`).join('')}${extra||''}</div>`}
+/* CONFERMA / ANNULLA con anteprima: o = {testo: che cosa succede, punti: numero o [[nome,variazione]…], si: [azione, valore, etichetta], no: [azione, valore]|null, spento}.
+   Un solo ottone; Invio conferma, Esc annulla (22gb-tastiera.js). */
+const deltaH=n=>`<b class="cfb-d ${n>0?'su':n<0?'giu':''}">${n>0?'+':n<0?'−':''}${Math.abs(n)}</b>`;
+function confermaH(o){const p=o.punti==null?'':Array.isArray(o.punti)?o.punti.map(([n,d])=>`<span>${esc(n)} ${deltaH(d)}</span>`).join(''):`<span>${deltaH(o.punti)} ${Math.abs(o.punti)===1?'punto':'punti'}</span>`;
+ return`<div class="cfb">${o.testo||p?`<div class="cfb-t">${o.testo?`<span>${o.testo}</span>`:''}${p}</div>`:''}<div class="cfb-b">${o.no?`<button class="b cfb-no" data-annulla data-a="${o.no[0]}" data-v="${o.no[1]??''}">Annulla</button>`:''}<button class="b play" data-conferma data-a="${o.si[0]}" data-v="${o.si[1]??''}" ${o.spento?'disabled':''}>${o.si[2]}</button></div></div>`}
+function playersH(s,{teams=false,extra}={}){return HUD.posti(s,i=>({sotto:carteTxt(s.hands[i].length),t:teams?i%2:null}),extra)}
+const carteTxt=n=>n+(n===1?' carta':' carte');
 function fanH(cards,rend,{mine,dv,many}={}){const owner=viewer(),n=cards.length,same=seen.h&&seen.h.owner===owner,prevIds=new Set(same?seen.h.ids:[]),now=Date.now()/1000;
  const h=`<div class="hand ${many?'many':''}" id="hand">${cards.map((c,i)=>{const mid=(n-1)/2,rot=many?0:(i-mid)*(rend===icardH?1.7:n>6?3.2:4),ty=many?0:Math.pow(Math.abs(i-mid),2)*1.8,isNew=seen.h!==null&&!prevIds.has(c);
   return`<div class="slot ${ui.sel.includes(c)?'sel':''}" style="--rot:${rot}deg;--ty:${ty}px">${rend(c,{cls:(mine?'':'off ')+(isNew?'deal ':(many?'':'fl8 ')),style:`--fd:-${((now+i*.43)%3.6).toFixed(2)}s`,attrs:`data-a="sel" data-v="${c}" tabindex="0" role="button"`,dv:dv?dv(c):0,nofoil:many})}</div>`}).join('')||'<span class="muted">Nessuna carta in mano</span>'}</div>`;
@@ -29,7 +35,7 @@ function renderOra(){
  if(RD.t){cancelAnimationFrame(RD.t);clearTimeout(RD.to);RD.t=0}RD.pend=false;
  if(typeof Soglia!=='undefined'){if(Soglia.serve()){RD.pend=true;Soglia.entra();return}if(Soglia.attesa){RD.pend=true;return}}
  applyTheme();const ae=document.activeElement,id=ae&&ae.id,app=$('#app');
- app.classList.toggle('fixed',fxOn());app.classList.toggle('pcg',pcgOn());app.classList.toggle('pcs',pcsOn());
+ app.classList.toggle('fixed',fxOn());app.classList.toggle('pcg',pcgOn());
  const h=(ui.screen==='name'?nameH():ui.screen==='room'?roomH():ui.screen==='tv'?TV.lobbyH():gameH())+(ui.screen==='game'?chatDrawerH():'');
  const key=ui.screen+'|'+Plancia.attivo()+'|'+(G?G.g:'')+'|'+(ui.modal||'');
  if(h!==RD.html||!app.firstChild){
@@ -53,7 +59,7 @@ function fitHand(h){const sl=[...h.children].filter(x=>x.classList.contains('slo
  let ov=cw-Math.min(cw+8,(R-L-cw)/(n-1));h.style.setProperty('--ov',ov+'px');
  for(let k=0;k<2;k++){let a=1e9,b=-1e9;sl.forEach(x=>{const q=x.getBoundingClientRect();a=Math.min(a,q.left);b=Math.max(b,q.right)});
   const fuori=Math.max(0,L-a)+Math.max(0,b-R);if(fuori<1)break;ov+=fuori/(n-1)+.5;h.style.setProperty('--ov',ov+'px')}}
-function afterRender(){Crocevia.dopo();adaptScreen();{const x=ui.screen==='game'&&G&&G.g==='regix',d=document.documentElement.dataset;d.rx=x?'1':'';d.rxs=x&&G.en?P((ui.viewEn||G.en).c).s:''}if(ui.tv)TV.panel();LP.away();if(!(ui.tv&&ui.screen==='game'&&G&&G.g==='catan'))CTV.hide();if(!(ui.tv&&ui.screen==='game'&&G&&isRG(G.g)))RTV3.hide();const u3=lob3()&&(ui.screen==='room'||ui.screen==='name');Plancia.draw();if(u3)L3D.show(ui.screen);else{L3D.hide();if(ui.lobby!=='hall'&&(ui.screen==='room'||ui.screen==='name'))tvIso()}const h=$('#hand');
+function afterRender(){Crocevia.dopo();adaptScreen();Ultima.applica();Tasti.dopo();{const x=ui.screen==='game'&&G&&G.g==='regix',d=document.documentElement.dataset;d.rx=x?'1':'';d.rxs=x&&G.en?P((ui.viewEn||G.en).c).s:''}if(ui.tv)TV.panel();LP.away();if(!(ui.tv&&ui.screen==='game'&&G&&G.g==='catan'))CTV.hide();if(!(ui.tv&&ui.screen==='game'&&G&&isRG(G.g)))RTV3.hide();const u3=lob3()&&(ui.screen==='room'||ui.screen==='name');Plancia.draw();if(u3)L3D.show(ui.screen);else{L3D.hide();if(ui.lobby!=='hall'&&(ui.screen==='room'||ui.screen==='name'))tvIso()}const h=$('#hand');
  if(h&&!h.classList.contains('many'))fitHand(h);
  if(h){const deals=[...h.querySelectorAll('.card.deal')];if(deals.length&&!RM){const t=ctr(G&&isRG(G.g)?'#ptav':'#deck');deals.forEach((c,i)=>{const r=c.getBoundingClientRect();if(c.animate)c.animate([{transform:`translate(${t.x-(r.left+r.width/2)}px,${t.y-(r.top+r.height/2)}px) scale(.45) rotate(-25deg)`,opacity:.3},{transform:'none',opacity:1}],{duration:520*Math.max(SP,.1),delay:i*90*SP,easing:'cubic-bezier(.2,1.2,.4,1)',fill:'backwards'});if(i<6)setTimeout(()=>Snd.play('deal'),i*90*SP)})}}
  if(G&&isRG(G.g)&&G.en&&ui.screen==='game'){const en=ui.viewEn||G.en;if(seen.e&&seen.e!==en.c&&!RM){const b=$('#boss');if(b&&b.animate)b.animate([{transform:'translateY(-60px) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:600*SP,easing:'cubic-bezier(.2,1.3,.4,1)'})}seen.e=en.c}}

@@ -22,3 +22,7 @@
 .sumt tr.w td{color:var(--good)}.nuggets{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
 .nug{width:64px;height:64px;border-radius:50%;border:3px solid #6a4a00;background:radial-gradient(circle at 35% 30%,#fff1a0,#e2a828 60%,#8a5a00);color:#4a3000;font:900 13px var(--f-d);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(0,0,0,.4)}.nug b{font-size:20px}.nug[disabled]{cursor:default;filter:saturate(.6)}
 button.chip{cursor:pointer}
+/* le caselle prendono la misura dal riquadro (--cel) */
+.g-saboteur .mine{flex:1;min-height:0;max-height:none;display:grid;place-content:safe center;padding:6px}.cell{width:var(--cel,34px)}
+.h2 .srole{padding:5px 12px;border-radius:0}.h2-n .brk{font-size:13px}
+@media (max-width:819px){.g-saboteur .hand .card{--cw:58px}.h2 .srole b{font-size:16px}}

@@ -26,3 +26,12 @@
 .gsum.ok{border-color:#ffd34d}.gsum.ko{border-color:#d42a2a}.gsum .sd{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid var(--line);animation:tin .5s both;animation-delay:var(--d)}.gsum .sd .n{width:70px;font-weight:800;overflow:hidden;text-overflow:ellipsis}.gsum .sd em{margin-left:auto;font:italic 700 13px var(--f-d);color:var(--accent)}
 .gsum .sd.bad{background:rgba(212,42,42,.25);border-radius:8px}.gsum .why{color:var(--bad);font-weight:800}.board2{justify-content:center;margin-bottom:6px}
 .gcardbox{text-align:center}.gcardbox.chal{border-color:#d42a2a}.gcardbox.spec{border-color:#2f7fd6}.gnum{font:800 12px var(--f-d);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+/* tavolo misurato sul riquadro; i gettoni presi mostrano di chi sono */
+.h2 .felt.gang{padding:10px;flex-wrap:nowrap}.gtav{display:flex;flex-direction:column;gap:12px;align-items:center;padding:4px 6px}.gtav .bslot .card{--cw:58px}.gtav .bslot.empty{width:58px;display:grid;place-items:center;color:rgba(255,255,255,.5)}.bslot small{font:700 11px var(--f-b)}
+.gcs1 .gchip i{font-size:11px;letter-spacing:-2px;max-width:42px}.gcs1{display:flex;flex-direction:column;align-items:center;gap:2px}.gcs1 small{max-width:58px;font:700 11px/1.1 var(--f-b);color:#e8dcc0;text-align:center;overflow-wrap:anywhere}.gcs1.preso .gchip:not(.can){opacity:.45}.gchip.can{box-shadow:0 0 0 3px #6fe39a,0 3px 0 3px rgba(0,0,0,.5)}
+.h2-n .hist{gap:2px}.h2-n .hist .gchip,.h2-n .hist .gchip.cur{width:20px;height:20px;border-width:1.5px}.h2-n .hist .gchip b{font-size:11px}.h2-n .gslot{width:14px;height:14px;border-width:1px;font-size:11px}
+.h2 .hv,.h2 .ha{display:inline;font-size:15px;letter-spacing:2px}.h2 .alarm.on{color:#ff5a45;animation:none}.h2 .ginfo{border-radius:0}
+@media (max-width:819px){.g-gang .hand .card{--cw:78px}}
+@media (min-width:1100px) and (min-height:600px){
+ .h2-n .hist .gchip,.h2-n .hist .gchip.cur{width:30px;height:30px}.h2-n .hist .gchip b{font-size:14px}.h2-n .gslot{width:24px;height:24px}
+}

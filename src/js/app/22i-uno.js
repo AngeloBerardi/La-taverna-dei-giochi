@@ -14,7 +14,7 @@ const uSort=h=>h.slice().sort((a,b)=>UORD.indexOf(a[0])-UORD.indexOf(b[0])||(a[1
 function unoH(){const s=G,v=viewer(),cover=needCover(),mine=myTurn()&&!cover&&!s.over,ph=s.phase,top=s.discard[s.discard.length-1];
  const key=s.gid+':'+s.evn,fresh=ui.uk!==key;if(fresh){ui.uk=key;ui.ucs=null;ui.udbl=null;ui.uuno=false}
  const chips=`<span class="chip">Colore <i class="ucd" style="background:${UCOL[s.color]}"></i> ${UNO.CN[s.color]}</span><span class="chip">${s.dir===1?'↻ orario':'↺ antiorario'}</span><span class="chip">Mazzo ${s.deck.length}</span>${s.pend?`<span class="chip pal">Accumulo +${s.pend}</span>`:''}${s.edi==='stack'?'<span class="chip">Accumulo attivo</span>':''}${s.sw?'<span class="chip">Sette-Zero</span>':''}`;
- const strip=stripH(s,i=>({b:s.hands[i].length,c:s.hands[i].length===1?'#d8342c':undefined}));
+ const strip=stripH(s,i=>({b:s.hands[i].length,sotto:s.miss===i?'senza ULTIMA!':s.hands[i].length===1?'ULTIMA!':'carte',c:s.hands[i].length===1?'#d8342c':undefined}));
  const pl=s.names.map((n,i)=>`<div class="pl ${i===s.cur&&!s.over?'act':''}"><div class="av">${esc(n[0]||'?')}</div><span class="n">${esc(n)}${seatTag(i)}</span><span class="hc">${s.hands[i].length} carte${s.miss===i?' · senza ULTIMA!':s.hands[i].length===1?' · ULTIMA!':''}</span></div>`).join('');
  const mid=`<div class="utable"><div class="upile">${ubackH()}<span>${s.deck.length}</span></div><div class="uturn" style="--uc:${UCOL[s.color]}"><div class="ucol"></div>${ucardH(top,{cls:'big'+(fresh&&!ui.anim?' land':''),style:'--t:'+(((s.evn*37)%13)-6)+'deg'})}<span class="uarr">${s.dir===1?'↻':'↺'}</span></div></div>`;
  let ctl='',hint='';
@@ -43,7 +43,7 @@ function unoH(){const s=G,v=viewer(),cover=needCover(),mine=myTurn()&&!cover&&!s
  else if(v>=0)hand=`<div class="uhand">${fanRowsH(uSort(h).map(c=>{const can=mine&&(ph==='play'||ph==='pass')&&UNO.playable(s,c)&&(ph!=='pass'||c===s.drawn);return ucardH(c,{cls:(can?'can ':'dim ')+(ui.ucs===c||ui.udbl===c?'sel':''),attrs:`data-a="ucard" data-v="${c}" role="button" tabindex="0"`})}),10)}</div>`;
  const end=s.over&&!ui.anim?`<div class="modal late" style="--late:${(.6*SP).toFixed(2)}s"><div class="box endbox win"><div class="crown">${ic('corona',40)}</div><h2>Vince ${esc(s.names[s.over.win])}!</h2><div class="scores">${s.names.map((n,i)=>`<div class="${i===s.over.win?'w':''}"><span>${esc(n)}</span><b>${s.over.scores[i]}</b><small>${i===s.over.win?'punti presi':s.hands[i].length+' carte'}</small></div>`).join('')}</div><div class="col"><button class="b play" data-a="rematch">Rivincita</button><button class="b disc" data-a="tolobby">Torna alla stanza</button></div></div></div>`:'';
  const bub=s.over||ui.anim?`<div class="bubble"><span class="nar">${esc(s.log[s.log.length-1]||'')}</span>&nbsp;</div>`:`<div class="bubble ${mine?'me':''}"><span class="nar">${esc(s.log[s.log.length-1]||'')}</span>${mine?`<b>${esc(s.names[s.cur])}</b>, tocca a te!`:`Tocca a <b>${esc(s.names[s.cur])}</b><span class="dots"></span>`}${(mine||late)&&hint?`<small>${hint}</small>`:''}${ui.busy?'<small>invio mossa…</small>':''}</div>`;
- return fixH({title:GN('uno'),chips,strip,mid,bot:bub+`<div class="ctl kctl">${ctl}</div>`,hand,players:pl,end})}
+ return fixH({title:GN('uno'),chips,strip,mid:pienoH(mid,1.9),bot:bub+`<div class="ctl kctl">${ctl}</div>`,hand,players:pl,end})}
 function unoClick(a,v){const s=G;
  if(a==='ulate')return dispatch({t:'uno'});
  if(!myTurn())return;

@@ -5,13 +5,13 @@ const pcardH=(v,o={})=>{const k=PPI[v];return`<div class="pc ${o.cls||''}" style
 function petsH(){const s=G,v=viewer(),cover=needCover(),mine=myTurn()&&!cover&&!s.over,ph=s.phase,res=s.res,al=PETS.alive(s);
  const key=s.gid+':'+s.evn;if(ui.pk2!==key){ui.pk2=key;ui.pw=null;ui.pt=null;ui.pn=null;ui.pins=null}
  const chips=`<span class="chip">Round ${s.round}</span><span class="chip">🪙 si vince a ${s.target}</span><span class="chip">Mazzo ${s.deck.length}</span>`;
- const strip=stripH(s,i=>({b:(s.tok[i]?'🪙'+s.tok[i]:'')+(s.shield[i]&&s.hands[i]!=null?'🛡':''),out:s.hands[i]==null,trn:!!s.shield[i]}));
+ const strip=stripH(s,i=>({b:s.tok[i],sotto:s.hands[i]==null?'eliminato':s.shield[i]?'protetto':s.tok[i]===1?'gettone':'gettoni',out:s.hands[i]==null,trn:!!s.shield[i]}));
  const pl=s.names.map((n,i)=>`<div class="pl ${i===s.cur&&!s.over?'act':''} ${s.hands[i]==null?'out':''}"><div class="av">${esc(n[0]||'?')}</div><span class="n">${esc(n)}${seatTag(i)}</span><span class="hc">🪙${s.tok[i]}${s.shield[i]&&s.hands[i]!=null?' 🛡':''}${s.hands[i]==null?' ✕':''}</span></div>`).join('');
  /* tavolo: carte giocate a faccia in su di ciascuno */
  let mid;
  if(ph==='round'&&res){mid=`<div class="ptab round">${s.names.map((n,i)=>{const c=res.reveal?res.reveal[i]:(res.hands[i]!=null?res.hands[i]:res.out[i]),w=res.win.includes(i);
    return`<div class="pcell ${w?'win':''} ${res.hands[i]==null&&!(res.reveal&&res.reveal[i]!=null)?'out':''}"><div class="pcn">${esc(n)}${w?' 🪙':''}</div><div class="pcr">${c!=null?pcardH(c,{cls:'mini'}):'<small class="muted">—</small>'}</div></div>`}).join('')}</div>`}
- else mid=`<div class="ptab">${s.names.map((n,i)=>`<div class="pcell ${s.hands[i]==null?'out':''} ${i===s.cur&&!s.over?'act':''}"><div class="pcn">${esc(n)}${s.shield[i]&&s.hands[i]!=null?' 🛡':''}</div><div class="pcr">${s.played[i].map(c=>pcardH(c,{cls:'mini'})).join('')}${s.out[i]!=null?pcardH(s.out[i],{cls:'mini x'}):''}${!s.played[i].length&&s.out[i]==null?'<small class="muted">nessuna carta giocata</small>':''}</div></div>`).join('')}</div>`;
+ else mid=`<div class="ptab">${s.names.map((n,i)=>`<div data-m="pt${i}" class="pcell ${s.hands[i]==null?'out':''} ${i===s.cur&&!s.over?'act':''}"><div class="pcn">${esc(n)}${s.shield[i]&&s.hands[i]!=null?' 🛡':''}</div><div class="pcr">${s.played[i].map(c=>pcardH(c,{cls:'mini'})).join('')}${s.out[i]!=null?pcardH(s.out[i],{cls:'mini x'}):''}${!s.played[i].length&&s.out[i]==null?'<small class="muted">nessuna carta giocata</small>':''}</div></div>`).join('')}</div>`;
  let ctl='',hint=s.over||ph==='round'?'':'Hai due carte: giocane una, tieni l’altra.',hand='';
  if(cover)hand=coverH(s.cur);
  else if(v>=0&&s.hands[v]!=null){

@@ -8,3 +8,6 @@ Per un nuovo scenario aggiungi una funzione `async def sc_nome(b, srv)` in `run.
 
 ## Più telefoni
 `Shared` (in `run.py`) è un archivio Firestore condiviso tra più contesti del browser: ogni contesto è un telefono (uid scelto con `localStorage.__stubseq`). Lo stub imita anche le regole delle `partite` (entrare, scrivere, eliminare). La suite intera dura ~2 min (4 scenari in parallelo, `PARALLELO=1` per uno alla volta; per scenari: `run.py distanza`). Nei test la lobby è il falò (`rg-lb=iso`): il 3D in software rallenta troppo.
+
+## Viste dei giochi (telefono e computer)
+`run.py viste` apre ogni gioco a 390×844 e 1366×768, a metà partita (`stati/<id>.json`) e col massimo dei giocatori, e controlla scorrimento, sbordi, mano, comandi, nomi e dimensione dei testi. Un gioco nuovo: aggiungilo a `POSTI` in `viste.py` e lancia `viste.py stati <id>`. Scatti: `viste.py scatti CARTELLA [id…]` (`MASSIMO=1` anche col massimo dei giocatori).

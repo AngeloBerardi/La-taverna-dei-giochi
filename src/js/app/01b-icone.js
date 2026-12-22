@@ -1,5 +1,6 @@
 /* ---- Icone a tratto (SVG, currentColor): al posto delle emoji nell'interfaccia ---- */
 const ICONE={
+ tasti:'<rect x="2" y="6" width="20" height="12"/><path d="M5.5 10h1M9 10h1M12.5 10h1M16 10h1.5M6.5 14h11"/>',
  incudine:'<path d="M3 7h14c0 2 2 3 4 3-1 2-3 3-6 3h-3l1 4h3v3H6v-3h3l1-4H9C6 13 4 11 3 7z"/>',
  armatura:'<path d="M8 3L3 7l3 4 2-1v11h8V10l2 1 3-4-5-4c-1 2-5 2-8 0z"/>',pozione:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8"/>',
  libro:'<path d="M12 6c-2-2-5-2-8-1v13c3-1 6-1 8 1 2-2 5-2 8-1V5c-3-1-6-1-8 1zM12 6v13"/>',indietro:'<path d="M8 5L3 10l5 5M3 10h11a5 5 0 0 1 0 10h-3"/>',

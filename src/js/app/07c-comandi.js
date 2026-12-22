@@ -53,6 +53,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  case'dist':case'distx':case'distnew':case'distjoin':case'distgo':case'distdel':case'distcopy':case'distexit':case'distnot':return Dist.act(a,v);
  case'fxsheet':ui.sheet=(!v||ui.sheet===v)?null:v;return render();
  case'mus':Snd.setMus(!Snd.mus);return render();case'sfx':Snd.setSfx(!Snd.sfx);return render();
+ case'annulla':ui.sel=[];ui.tsel=[];ui.err='';Snd.play('unsel');return render();
+ case'tasti':return Tasti.mostra(true);
  case'next':return dispatch({t:'next'});
  }
  if(G&&ui.screen==='game')gameClick(a,v);
@@ -61,4 +63,4 @@ document.addEventListener('change',e=>{const id=e.target.id;if(id==='cs'){pstyle
  if(id==='fc'){fc=e.target.checked;ST('rg-fc',fc?'1':'0');applyTheme()}
  if(id&&id.startsWith('opt-')){ui.opts[id.slice(4)]=e.target.value}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){const id=e.target.id;if(id==='myname')$('[data-a=setname]')?.click();if(id==='gname')$('[data-a=addguest]')?.click();if(id==='jc')$('[data-a=join]')?.click();if(id==='cmsg')chatSend()}
- if((e.key==='Enter'||e.key===' ')&&['sel','tsel','meld','avedit'].includes(e.target.dataset?.a)){e.preventDefault();e.target.click()}});
+ if((e.key==='Enter'||e.key===' ')&&e.target.dataset?.a==='avedit'){e.preventDefault();e.target.click()}});
