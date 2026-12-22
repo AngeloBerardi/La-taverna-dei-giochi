@@ -83,7 +83,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/09-carte-napoletane.css` | 1 |  |
 | `css/10-burraco.css` | 5 |  |
 | `css/11-tabelle-punti.css` | 1 |  |
-| `css/12-the-gang.css` | 6 |  |
+| `css/12-the-gang.css` | 10 |  |
 | `css/13-saboteur-la-miniera.css` | 4 |  |
 | `css/14-azul.css` | 12 |  |
 | `css/15-piacentine.css` | 1 |  |
@@ -92,7 +92,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/18-lobby-falo.css` | 7 |  |
 | `css/19-lobby-iso.css` | 1 |  |
 | `css/20-lobby-campeggio-e-sala.css` | 9 |  |
-| `css/20a-mente.css` | 2 |  |
+| `css/20a-mente.css` | 10 |  |
 | `css/20b-raccolto.css` | 3 |  |
 | `css/20c-furfante.css` | 2 |  |
 | `css/21-valle-selvaggia.css` | 8 |  |
@@ -186,7 +186,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/07a-rete-stanza.js` | 7 | netInit, netInit0, retryNet, unsubAll, enterHub, enterHub0, netErr |
 | `js/app/07b-partita.js` | 5 | defOpts, startGame, rematch, toLobby, Q, pushState, risincronizza |
 | `js/app/07c-comandi.js` | 7 |  |
-| `js/app/07d-regole.js` | 46 | RULES |
+| `js/app/07d-regole.js` | 47 | RULES |
 | `js/app/07d-viste-comuni.js` | 5 | lob3, seen, hudH, rulesH, cfgH, pausaH, storyH |
 | `js/app/07e-lobby-falo.js` | 26 | TVC, TVG, tvInfo, TVB, TVPX, tvExt, AVC |
 | `js/app/07f-viste-gioco.js` | 11 | coverH, iWon, endH, deltaH, confermaH, playersH, carteTxt |
@@ -198,7 +198,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/12d-lobby-3d-guscio.js` | 1 | L3D |
 | `js/app/12e-soglia.js` | 1 | Soglia |
 | `js/app/13-regicide.js` | 10 | pileH, RGV, SEMETXT, regicideH, regClick, regPre |
-| `js/app/14-the-gang.js` | 11 | GCOL, gcardH, chipH, gangH, specPanel, gcardModal, handGuide |
+| `js/app/14-the-gang.js` | 13 | GCOL, gcardH, GSTELLA, gStelle, chipH, gIco, GPOSTI |
 | `js/app/15-saboteur.js` | 11 | SEP, tileSVG, SAI, SAN, sabCardH, sabTargets, sabotH |
 | `js/app/16-azul.js` | 15 | AZC, azT, azFirst, azBoard, azSegno, azSel, azProva |
 | `js/app/17-isola-arte.js` | 10 | ISD, OLN, SH, EL, PA, LN, EY |
@@ -208,7 +208,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/18a-tavolo-carte.js` | 7 | SQT, primoQ, stretto, mazzettoH, manoRigheH, cartaMax, Foglio |
 | `js/app/19-machiavelli.js` | 9 | mWork, mOrig, mPasso, mTogli, mSposta, mCardH, mOrdina |
 | `js/app/19a-burraco.js` | 11 | bcardH, burPunti, burOrdina, burMete, burTipo, burMeldH, burFasciaH |
-| `js/app/20-the-mind.js` | 6 | MCOL, mcardH, mindH, mindClick, MIFX |
+| `js/app/20-the-mind.js` | 10 | MCOL, mcardH, mStella, MBruc, mPila, mPosti, mindH |
 | `js/app/21-harvest-valley.js` | 6 | HPC, hcardH, harvH, harvMossa, harvEnd, harvClick, HVFX |
 | `js/app/22-scoundrel.js` | 3 | SSY, scardH, scoundH, sclClick, SCFXX |
 | `js/app/22b-valle-selvaggia.js` | 15 | VHC, VPC, VGOAL, vPix, vEdgeTri, vHexPts, vTileSVG |
@@ -228,6 +228,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22gc-lente.js` | 3 | Lente |
 | `js/app/22gd-mosse.js` | 9 | mCd, mS, isXY, RGMOSSA, MIMOSSA, MOSSE, prepara |
 | `js/app/22ge-catan-plancia.js` | 7 | CZ, czQui, czSu, czT, cVol, cTratti, cDiff |
+| `js/app/22gf-mosse-banda-mente.js` | 2 | gVolo |
 | `js/app/22h-pets.js` | 8 | PPI, PTX, pcardH, petsH, petsClick, PTFX |
 | `js/app/22i-uno.js` | 10 | UCOL, USVG, USYM, UORD, ucardH, ubackH, uSort |
 | `js/app/22j-trono.js` | 9 | TCI, TTX, tcH, tcBack, thH, thClick, THFX |

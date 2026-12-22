@@ -1,6 +1,6 @@
 # mind — La Mente
 
-Taglia: **piccolo** · Onda: **2D** · Stato: traccia (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
+Taglia: **piccolo** · Onda: **2D** · Stato: **fatta** (dicembre 2026; prova `run.py banda_e_menti`)
 
 ## Scopo
 La tensione del silenzio: pochi elementi, grandi, al centro.
@@ -27,3 +27,4 @@ La tensione del silenzio: pochi elementi, grandi, al centro.
 - src/js/app/20-the-mind.js
 - nuovo src/css/file della Mente (regole oggi in `20-lobby-campeggio-e-sala.css`, spostate dall’onda 0)
 - tests/test_mind.js
+- src/js/app/22gf-mosse-banda-mente.js (voli, ultima mossa, tasti delle Menti; sostituisce le righe `gang`, `mind`, `mindx` di `22gd-mosse.js`)

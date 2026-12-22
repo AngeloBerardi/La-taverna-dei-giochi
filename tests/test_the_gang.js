@@ -31,4 +31,11 @@ for(const mode of ['base','avanzata','pro','maestro'])for(let g=0;g<40;g++)parti
 console.log('fuzz in tutte le modalità: ok');
 for(const n of [3,4,5]){let ws=0,wr=0;const N=40;for(let g=0;g<N;g++){if(partita(n,'base',smart,R).win)ws++;if(partita(n,'base',rnd,R).win)wr++}
  console.log('The Gang',n,'giocatori: squadra di bot',ws+'/'+N,'casuale',wr+'/'+N);if(ws<=wr)ok=false}
+// storia dei gettoni (s.tk, s.mv): chi ha un gettone ha sempre una voce, chi lo ruba ricorda a chi; i gettoni liberi non ne hanno
+{let s=G.newGame(3,['a','b','c'],{}),p=s.cur;const fai=a=>{const r=G.act(s,a);if(r.err)throw new Error(r.err);s=r.s};
+ fai({t:'take',star:1});fai({t:'take',star:2});const q=(p+1)%3;fai({t:'take',star:2});const k=s.tk[0][1];if(!k||k.da!==q||k.m!==3||s.chips[0][1]!==(p+2)%3){ok=false;console.log('FAIL storia del furto',k)}
+ fai({t:'take',star:3});if(s.tk[0][0]!==null||!s.tk[0][2]||s.tk[0][2].da!==-1){ok=false;console.log('FAIL gettone lasciato',s.tk[0])}
+ // le partite salvate prima (senza storia) continuano
+ const v=JSON.parse(JSON.stringify(s));delete v.tk;delete v.mv;const r=G.act(v,{t:'take',star:1});if(r.err||r.s.chips[0][0]!==v.cur){ok=false;console.log('FAIL partita salvata prima')}
+ for(let g=0;g<60;g++){G.setRnd(R);let x=G.newGame(3+g%4,['a','b','c','d','e','f'].slice(0,3+g%4),{});for(let i=0;i<60&&!x.over;i++){const y=G.act(x,rnd(x,R));if(y.s)x=y.s;x.chips.forEach((w,j)=>w.forEach((o,h)=>{if((o>=0)!==!!x.tk[j][h])throw new Error('storia dei gettoni sbagliata')}))}}}
 console.log(ok?'ALL OK':'FALLITO');process.exit(ok?0:1)

@@ -1412,6 +1412,36 @@ async def sc_mani_a_ventaglio(b, srv):
         await pg.evaluate("(()=>{G=null;ui.screen='room';R.offSeats=null})()")
     check(not pg.errs, f'mani: nessun errore JS {pg.errs[:1]}'); await ctx.close()
 
+async def sc_banda_e_menti(b, srv):
+    """La Banda: un tocco prende o ruba il gettone, che vola; niente Passo spento. Le Menti: la carta è il pulsante, tasti, carte bruciate 2 s, direzioni con le frecce."""
+    for f in viste.FORMATI:
+        ctx, pg = await apri_vista(b, srv, f); ev = pg.evaluate
+        await ev(viste.APRI, viste.stato('gang')); e0 = await ev('G.evn')
+        check(await ev("!document.querySelector('[data-a=gpass]')&&/Tocca/.test(document.querySelector('.h2-cosa').textContent)"), f'banda {f}: senza gettone niente Passo spento, la frase dice che cosa toccare')
+        check(await ev("document.querySelectorAll('.gtav .gp').length===G.n&&Math.min(...[...document.querySelectorAll('.gchip.can')].map(e=>e.getBoundingClientRect().width))>=44"), f'banda {f}: un posto per giocatore, gettoni di almeno 44 px')
+        await ev("(()=>{window.__v=0;new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.querySelector&&n.querySelector('.gchip')&&n.style.position==='fixed')window.__v++}))).observe(document.getElementById('fx'),{childList:true})})()")
+        q = await ev("(()=>{const e=document.querySelector('.gps .gchip.can'),r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,+e.dataset.v,G.cur]})()")
+        await pg.mouse.click(q[0], q[1]); await pg.wait_for_timeout(1200)
+        check(await ev(f"G.evn>{e0}&&G.chips[G.round][{q[2] - 1}]==={q[3]}"), f'banda {f}: un tocco sul gettone di un compagno lo ruba')
+        check(await ev("window.__v>0&&!document.querySelector('#fx>[style*=fixed]')"), f'banda {f}: il gettone vola e niente resta appeso')
+        for gid in ('mind', 'mindx'):
+            await ev(viste.APRI, viste.stato(gid)); await ev("(()=>{let s=G;for(let i=0;i<s.n;i++){const r=MIND.act(s,{t:'ready',seat:i});if(r.s)s=r.s}s.ev=[];G=s;render()})()"); await pg.wait_for_timeout(150)
+            check(await ev(f"document.querySelector('.h2-tav').offsetHeight>=innerHeight*.5&&document.querySelectorAll('.mpila').length==={1 if gid == 'mind' else 2}"), f'{gid} {f}: il centro occupa almeno metà altezza')
+            check(await ev("[...document.querySelectorAll('.mhand .can')].every(e=>e.getBoundingClientRect().width>=62)&&!document.querySelector('.h2-az .b.play')"), f'{gid} {f}: la carta è il pulsante, grande, e non c’è un doppione')
+            if gid == 'mindx': check(await ev("[...document.querySelectorAll('.mhand .mcd,.mpila')].every(e=>e.querySelector('.mfr'))"), f'mindx {f}: una freccia su ogni carta e ogni pila')
+        # errore: chi gioca la carta più alta brucia quelle degli altri, che restano accanto al loro posto anche se intanto si tocca «pronto»
+        await ev(viste.APRI, viste.stato('mind')); r = await ev("""async()=>{let s=G;for(let i=0;i<s.n;i++){const r=MIND.act(s,{t:'ready',seat:i});if(r.s)s=r.s}s.lives=3;s.ev=[];G=s;fxDone=s.evn;render();
+          const p=s.hands.map((h,i)=>[h[0]||0,i]).sort((a,b)=>b[0]-a[0])[0][1],x=MIND.act(s,{t:'play',seat:p}),e=x.s.ev.find(q=>q.t==='err');const t0=Date.now();pushState(x.s,false);await Q;const y=MIND.act(G,{t:'ready',seat:e.lower[0].p});pushState(y.s,false);await Q;
+          while(Date.now()-t0<2100)await new Promise(r=>setTimeout(r,50));const giusto=e.lower.every(l=>[...document.querySelectorAll(`[data-m=ms${l.p}] .m-err .mcd b`)].some(b=>+b.textContent===l.c));while(Date.now()-t0<6000)await new Promise(r=>setTimeout(r,50));return[giusto,document.querySelectorAll('.m-err').length]}""")
+        check(r[0] and r[1] == 0, f'mente {f}: carte bruciate visibili per 2 secondi accanto a chi le aveva, poi spariscono {r}')
+        if f == 'computer':
+            pronti = "(()=>{let s=G;for(let i=0;i<s.n;i++){const r=MIND.act(s,{t:'ready',seat:i});if(r.s)s=r.s}s.ev=[];s.stars=1;G=s;fxDone=s.evn;render()})()"
+            for gid, tasto, tipo in (('mind', 'Space', 'play'), ('mind', 'f', 'stop'), ('mind', 's', 'starq'), ('mindx', '1', 'play'), ('mindx', '2', 'play')):
+                await ev(viste.APRI, viste.stato(gid)); await ev(pronti); atteso = await ev(f"(()=>{{const e=document.querySelector('.mhand [data-k=\"{2 if tasto == '2' else 1}\"] b');return e?e.textContent:''}})()")
+                await pg.keyboard.press(tasto); await pg.wait_for_timeout(150)
+                check(await ev(f"G.ev.some(e=>e.t==='{tipo}'&&(e.t!=='play'||String(MIND.num(e.c))==='{atteso}'))"), f'{gid}: il tasto {tasto} fa {tipo}'); await pg.wait_for_function('!ui.anim&&!ui.busy', timeout=15000)
+        check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
+
 async def sc_bottega_dorso(b, srv):
     """T5: l'anteprima del dorso classico in bottega non cambia quando se ne indossa un altro."""
     ctx = await new_context(b, srv.port); pg = await page(ctx, srv.url)

@@ -1,6 +1,6 @@
 # mindx — La Mente Estrema
 
-Taglia: **piccolo** · Onda: **2D** · Stato: traccia (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
+Taglia: **piccolo** · Onda: **2D** · Stato: **fatta** (dicembre 2026; prova `run.py banda_e_menti`)
 
 ## Scopo
 Come La Mente, con le due pile crescente e decrescente inconfondibili.
@@ -24,3 +24,4 @@ Come La Mente, con le due pile crescente e decrescente inconfondibili.
 ## File
 - src/js/app/20-the-mind.js (stesso agente di `mind.md`)
 - tests/test_mind.js
+- src/js/app/22gf-mosse-banda-mente.js (voli, ultima mossa, tasti delle Menti; sostituisce le righe `gang`, `mind`, `mindx` di `22gd-mosse.js`)

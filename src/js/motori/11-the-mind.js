@@ -33,7 +33,7 @@ function act(st,a){const s=JSON.parse(JSON.stringify(st));if(s.over&&a.t!=='x')r
  const p=a.seat;
  if(a.t==='ready'){if(s.phase!=='ready')return{err:'Non serve'};if(!(p>=0&&p<s.n))return{err:'Posto non valido'};s.ready[p]=true;E(s,{t:'ready',p});if(s.ready.every(Boolean)){s.phase='play';E(s,{t:'go'});L(s,'Via!')}return ok()}
  if(a.t==='unready'){if(s.phase!=='ready')return{err:'Non serve'};s.ready[p]=false;return ok()}
- if(a.t==='stop'){if(s.phase!=='play')return{err:'Non puoi fermare adesso'};s.phase='ready';s.ready=Array(s.n).fill(false);E(s,{t:'stop',p});L(s,nm(s,p)+' dice STOP: ricalibratevi');return ok()}
+ if(a.t==='stop'){if(s.phase!=='play')return{err:'Non puoi fermare adesso'};s.phase='ready';s.ready=Array(s.n).fill(false);E(s,{t:'stop',p});L(s,nm(s,p)+' ferma il gioco: ricalibratevi');return ok()}
  if(a.t==='next'){if(s.phase!=='summary'||s.over)return{err:'Non serve'};s.level++;s.mx=Math.max(s.mx,s.level);deal(s);E(s,{t:'level',lvl:s.level});L(s,'Livello '+s.level+(s.blind?' (carte coperte: '+(s.blind==='wr'?'tutte':s.blind==='w'?'bianche':'rosse')+')':''));return ok()}
  if(a.t==='star'){if(s.phase!=='play')return{err:'Lo shuriken si propone durante il gioco'};if(s.stars<=0)return{err:'Non avete shuriken'};s.phase='starvote';s.star={by:p,v:Array(s.n).fill(null)};s.star.v[p]=a.pick||(s.x?'w':'n');E(s,{t:'starq',p});L(s,nm(s,p)+' propone di usare uno shuriken');return ok()}
  if(a.t==='starvote'){if(s.phase!=='starvote')return{err:'Nessuna proposta'};if(!(p>=0&&p<s.n))return{err:'Posto non valido'};

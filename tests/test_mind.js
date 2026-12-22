@@ -28,5 +28,10 @@ s.hands=[['w49'],[]];s.wp.pop();s.wp.push({c:'w48',p:0,h:true});
 let r=M.act(s,{t:'play',seat:0,col:'w'});ck(!r.err,'blind play');console.log('ex1 lives',3,'->',r.s.lives,r.s.phase);ck(r.s.lives===2,'ex1 one life');
 s=M.newGame(2,['a','b'],{x:true});s.level=4;s.blind='w';s.lives=4;s.hands=[['w37'],[]];s.wp=[2,13,11,28,44,42].map(c=>({c:'w'+c,p:0,h:true}));s.phase='play';
 r=M.act(s,{t:'play',seat:0,col:'w'});console.log('ex2 lives 4 ->',r.s.lives);ck(r.s.lives===2,'ex2 two lives');
+// conservazione delle carte: mani + pile + scartate = tutte quelle date, dopo ogni mossa; gli eventi dicono di chi erano le carte bruciate
+for(const x of [false,true]){let q=99;const R=()=>{q=(q*1664525+1013904223)%4294967296;return q/4294967296};M.setRnd(R);for(let g=0;g<30;g++){const n=2+g%3;let z=M.newGame(n,['a','b','c','d'].slice(0,n),{x}),k=0;while(!z.over&&k++<900){
+ const seat=Math.floor(R()*n),a=z.phase==='ready'?{t:'ready',seat}:z.phase==='summary'?{t:'next'}:z.phase==='starvote'?{t:'starvote',seat,...(R()<.2?{yes:false}:{pick:x?'wr'[seat%2]:'n'})}:R()<.05?{t:'star',seat,pick:x?'w':'n'}:{t:'play',seat,col:x?(R()<.5?'w':'r'):'n'};
+ const o=M.act(z,a);if(o.err)continue;const pr=z;z=o.s;const c=[...z.hands.flat(),...z.wp.map(e=>e.c),...z.rp.map(e=>e.c),...z.burn.map(e=>e.c)];ck(c.length===n*z.level&&new Set(c).size===c.length,'carte conservate '+c.length+'/'+n*z.level);
+ for(const e of z.ev)if(e.t==='err'||e.t==='star')for(const b of e.lower||e.cards)ck(pr.hands[b.p].includes(b.c),'carta bruciata accanto a chi la aveva')}ck(z.over,'bot casuale: la partita finisce')}}
 console.log(fails?'FAILS '+fails:'ALL OK');
 process.exit(fails?1:0)

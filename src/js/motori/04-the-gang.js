@@ -3,7 +3,7 @@ let RND=Math.random;const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math
 const clone=o=>JSON.parse(JSON.stringify(o));const RK=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 const P=c=>({r:c.slice(0,-1),s:c.slice(-1)==='X'?'':c.slice(-1),v:RK.indexOf(c.slice(0,-1))+2});
 const SYM={H:'♥',D:'♦',C:'♣',S:'♠',X:''};const fmt=c=>{const p=P(c);return p.r+(SYM[c.slice(-1)]||'')};
-const COL=['bianco','giallo','arancio','rosso'],RND_N=['Pre-Flop','Flop','Turn','River'];
+const COL=['bianco','giallo','arancio','rosso'],COLP=['bianchi','gialli','arancio','rossi'],RND_N=['Pre-Flop','Flop','Turn','River'];
 const CAT=['Carta alta','Coppia','Doppia coppia','Tris','Scala','Colore','Full','Poker','Scala colore','Scala reale'];
 const CHAL=[null,{n:'Accesso rapido',d:'Niente gettoni bianchi: si parte dal Flop.'},{n:'Sensori di rumore',d:'I gettoni da 1 stella (rounds 1-3) sono bloccati: una volta presi non cambiano più proprietario.'},
  {n:'Rilevatore di movimento',d:'Se al Flop esce una figura (J, Q, K), chi ha il gettone bianco da 1 stella cambia le sue carte.'},
@@ -35,7 +35,7 @@ const chal=(s,id)=>s.chal.includes(id);
 function deck(){const d=[];for(const s of 'HDCS')for(const r of RK)d.push(r+s);return d}
 function newHeist(s){s.heist++;s.dealer=(s.dealer+1)%s.n;s.deck=shuffle(deck());s.board=[];const k=chal(s,10)?3:2;
  s.hands=Array.from({length:s.n},()=>[]);for(let i=0;i<k;i++)for(let p=0;p<s.n;p++)s.hands[p].push(s.deck.pop());
- s.chips=[0,1,2,3].map(()=>Array(s.n).fill(-1));s.hidden=[false,false,false,false];s.info=[];s.priv=Array.from({length:s.n},()=>[]);s.used=false;s.muscle=-1;s.res=null;s.guess=null;s.hack=null;s.coord=null;
+ s.chips=[0,1,2,3].map(()=>Array(s.n).fill(-1));s.hidden=[false,false,false,false];s.mv=0;s.tk=[0,1,2,3].map(()=>Array(s.n).fill(null));s.info=[];s.priv=Array.from({length:s.n},()=>[]);s.used=false;s.muscle=-1;s.res=null;s.guess=null;s.hack=null;s.coord=null;
  s.round=0;s.passes=0;s.cur=(s.dealer+1)%s.n;s.phase='chips';
  L(s,'Colpo '+s.heist+': carte distribuite');E(s,{t:'deal'});
  if(s.spec===3)s.info.push('Investitore: '+s.names.map((x,p)=>x+' '+s.hands[p].filter(c=>'JQK'.includes(P(c).r)).length).join(', ')+' figure');
@@ -53,7 +53,7 @@ function endRound(s){s.passes=0;const r=s.round;E(s,{t:'roundEnd',r});
  if(r===0){s.round=1;reveal(s,3);flopChecks(s)}
  else if(r===1){if(chal(s,5)){reveal(s,2);s.round=3}else{reveal(s,1);s.round=2}}
  else if(r===2){reveal(s,1);s.round=3}
- s.cur=(s.dealer+1)%s.n;L(s,'Round '+RND_N[s.round]+': gettoni '+COL[s.round])}
+ s.cur=(s.dealer+1)%s.n;L(s,'Round '+RND_N[s.round]+': gettoni '+COLP[s.round])}
 function showdown(s){const order=[...Array(s.n).keys()].sort((a,b)=>s.chips[3].indexOf(a)-s.chips[3].indexOf(b));
  const sc=order.map(p=>handOf(s,p));let ok=true,bad=-1;
  const cmp=(i,j)=>{const a=sc[i],b=sc[j];if(a[0]===b[0]&&(order[i]===s.muscle||order[j]===s.muscle)&&order[i]!==order[j])return order[i]===s.muscle?1:-1;return cmpA(a,b)};
@@ -75,7 +75,7 @@ function startNext(s){s.chal=s.perm.slice();s.spec=null;const nx=s.next||{};
  if(s.mode==='maestro'){s.mchal=s.mchal.slice().sort((a,b)=>a-b);s.mchal.shift();if(nx.chal)s.mchal.push(nx.chal);s.chal=s.mchal.slice()}
  else{if(nx.chal&&!s.chal.includes(nx.chal))s.chal.push(nx.chal);if(nx.spec)s.spec=nx.spec}
  s.next=null;newHeist(s)}
-const GANG={id:'gang',name:'La Banda',ok:n=>n>=3&&n<=6,P,fmt,best,handOf,CAT,CHAL,SPEC,COL,RND_N,locked,
+const GANG={id:'gang',name:'La Banda',ok:n=>n>=3&&n<=6,P,fmt,best,handOf,CAT,CHAL,SPEC,COL,COLP,RND_N,locked,
  newGame(n,names,opts={}){const mode=opts.mode||'base';const s={g:'gang',n,names:names.slice(0,n),mode,heist:0,dealer:n-1,vaults:0,alarms:0,maxAlarm:mode==='maestro'?2:3,
   cdeck:[1,2,3,4,5,6,7,8,9,10],sdeck:[1,2,3,4,5,6,7,8,9,10],cdrawn:0,sdrawn:0,perm:[],chal:[],spec:null,mchal:[],log:[],ev:[],evn:0,over:null,teams:1};
   if(mode==='pro'||mode==='maestro'){s.cdeck=s.cdeck.filter(x=>x!==1)}
@@ -99,8 +99,8 @@ const GANG={id:'gang',name:'La Banda',ok:n=>n>=3&&n<=6,P,fmt,best,handOf,CAT,CHA
   if(a.t==='take'){const star=a.star|0;if(star<1||star>s.n)return{err:'Gettone non valido'};const row=s.chips[r],own=row[star-1];
    if(own===p)return{err:'Quel gettone è già tuo'};if(own>=0&&locked(s,r,star))return{err:'Quel gettone è bloccato: non cambia più proprietario'};
    const mine=row.indexOf(p);if(mine>=0&&locked(s,r,mine+1))return{err:'Il tuo gettone è bloccato: non puoi cambiarlo'};
-   if(mine>=0)row[mine]=-1;row[star-1]=p;s.passes=0;E(s,{t:'take',p,star,from:own,r});L(s,nm(s,p)+(own>=0?' ruba a '+nm(s,own):' prende')+' il gettone '+COL[r]+' da '+star+'★');nextP();return done()}
-  if(a.t==='pass'){if(s.chips[r].indexOf(p)<0)return{err:'Prima prendi un gettone'};s.passes++;E(s,{t:'pass',p});nextP();
+   if(mine>=0){row[mine]=-1;if(s.tk)s.tk[r][mine]=null}row[star-1]=p;s.passes=0;s.mv=(s.mv||0)+1;if(s.tk)s.tk[r][star-1]={m:s.mv,da:own};E(s,{t:'take',p,star,from:own,r});L(s,nm(s,p)+(own>=0?' ruba a '+nm(s,own):' prende')+' il gettone '+COL[r]+' da '+star+'★');nextP();return done()}
+  if(a.t==='pass'){if(s.chips[r].indexOf(p)<0)return{err:'Prima prendi un gettone'};s.passes++;s.mv=(s.mv||0)+1;E(s,{t:'pass',p});nextP();
    if(s.passes>=s.n&&s.chips[r].every(x=>x>=0))endRound(s);return done()}
   if(a.t==='spec'){const id=s.spec;if(!id||s.used||!SPEC[id].use)return{err:'Nessuno specialista da usare'};
    if(id===1){if(!(a.to>=0&&a.to<s.n&&a.to!==p)||!s.hands[p].includes(a.c))return{err:'Scegli carta e destinatario'};s.priv[a.to].push(nm(s,p)+' ti mostra: '+fmt(a.c));s.info.push('Informatore: '+nm(s,p)+' ha mostrato una carta a '+nm(s,a.to))}
