@@ -6,8 +6,8 @@ const manifest = JSON.parse(fs.readFileSync(path.join(root, 'src/manifest.json')
 // librerie esterne (src/js/vendor/): non nella pagina ma in dist/vendor/<nome>.<hash>.js, caricate da VENDOR.load
 const NOMI = { '09-peerjs.js': 'peerjs', '09c-three.min.js': 'three', '12c-lobby-3d.js': 'lobby3d' }; // lobby3d: generato da tools/taverna3d, caricato a richiesta (guscio in app/12d-lobby-3d-guscio.js)
 const vendor = {};
+fs.rmSync(path.join(root, 'dist'), { recursive: true, force: true }); // dist si rifà da zero: niente file di versioni vecchie
 fs.mkdirSync(path.join(root, 'dist/vendor'), { recursive: true });
-for (const f of fs.readdirSync(path.join(root, 'dist/vendor'))) fs.rmSync(path.join(root, 'dist/vendor', f));
 let html = manifest.map(f => {
   const src = fs.readFileSync(path.join(root, f), 'utf8');
   const nome = NOMI[path.basename(f)];
@@ -29,11 +29,10 @@ const copDir = path.join(root, 'assets/copertine');
 const cops = fs.existsSync(copDir) ? fs.readdirSync(copDir).filter(n => /^[a-z0-9]+\.webp$/.test(n)).map(n => n.replace('.webp', '')) : [];
 if (!html.includes('/*COPIMG*/[]')) throw new Error('segnaposto /*COPIMG*/[] non trovato (app/07-nucleo.js)');
 html = html.replace('/*COPIMG*/[]', JSON.stringify(cops));
-fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(root, 'dist/index.html'), html);
-// asset statici (immagini, audio) copiati così come sono
+// asset statici (immagini, font) copiati così come sono, senza i README
 const assets = path.join(root, 'assets');
-if (fs.existsSync(assets)) fs.cpSync(assets, path.join(root, 'dist/assets'), { recursive: true });
+if (fs.existsSync(assets)) fs.cpSync(assets, path.join(root, 'dist/assets'), { recursive: true, filter: f => !f.endsWith('.md') });
 // PWA: manifest, icone e service worker nella radice (il service worker deve stare in /). __BUILD__ = hash della pagina.
 const pwa = path.join(root, 'src/pwa');
 if (fs.existsSync(pwa)) {

@@ -669,7 +669,12 @@ def leggi_qr(png):
     import cv2, numpy as np
     img = cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_GRAYSCALE)
     img = cv2.copyMakeBorder(img, 30, 30, 30, 30, cv2.BORDER_CONSTANT, value=255)
-    return cv2.QRCodeDetector().detectAndDecode(img)[0]
+    # il lettore di OpenCV ogni tanto non aggancia un QR buono (dipende dal codice stanza, casuale): si riprova ingrandito e con il secondo lettore
+    for det in (cv2.QRCodeDetector(), cv2.QRCodeDetectorAruco()):
+        for k in (1, 2, 0.75, 1.5):
+            testo = det.detectAndDecode(cv2.resize(img, None, fx=k, fy=k, interpolation=cv2.INTER_NEAREST))[0]
+            if testo: return testo
+    return ''
 
 async def sc_schermo_comune(b, srv):
     sh = Shared()
