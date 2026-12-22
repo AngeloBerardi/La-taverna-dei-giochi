@@ -48,6 +48,12 @@ let n2=P.act(r.s,{t:'next'});assert(!n2.err);assert.strictEqual(n2.s.pal,1,'pali
 assert(P.valid(n2.s,2,3)===null&&n2.s.bid===null,'chi apre sceglie il valore');
 n2.s.cur=1;let b1=P.act(n2.s,{t:'bid',q:1,f:4});assert(!b1.err);assert(P.act(b1.s,{t:'bid',q:2,f:5}).err,'nel palifico non si cambia valore');assert(!P.act(b1.s,{t:'bid',q:2,f:4}).err);
 
+// --- storia delle dichiarazioni del round: cresce a ogni rilancio, riparte da zero
+P.setRnd(()=>.5);s=P.newGame(3,['a','b','c']);assert.strictEqual(JSON.stringify(s.bids),JSON.stringify([]));const h0=s.cur;s=P.act(s,{t:'bid',q:2,f:3}).s;s=P.act(s,{t:'bid',q:3,f:3}).s;
+assert.strictEqual(JSON.stringify(s.bids),JSON.stringify([{q:2,f:3,p:h0},{q:3,f:3,p:(h0+1)%3}]));s=P.act(s,{t:'dudo'}).s;assert.strictEqual(s.bids.length,2,'la rivelazione le mostra ancora');s=P.act(s,{t:'next'}).s;assert.strictEqual(JSON.stringify(s.bids),JSON.stringify([]));
+// stati salvati prima della storia
+const vecchio=P.newGame(2,['a','b']);delete vecchio.bids;assert.strictEqual(P.act(vecchio,{t:'bid',q:1,f:2}).s.bids.length,1);
+
 // --- partite complete: terminano, i dadi si conservano
 function stima(s,me){const mine=s.hands[me],others=P.total(s)-mine.length;let best=null;
  const lik=(q,f)=>{const own=mine.filter(d=>d===f||(d===1&&f!==1&&s.pal==null)).length;const p=f===1||s.pal!=null?1/6:1/3;return own+others*p-q};

@@ -53,7 +53,7 @@ function pesca(s,cat){const id=CATS[cat].id;
  const c=DOMANDE.CATS[Math.floor(RND()*DOMANDE.CATS.length)],bank=DOMANDE.Q[c.id],r=pick(bank,'q'+c.id),o=shuffle(r.slice(1).map((t,j)=>({t,ok:j===0})));
  return{cat,t:r[0],o:o.map(x=>x.t),a:o.findIndex(x=>x.ok)}}
 function nextTurn(s){s.cur=perf(s,(s.sq[s.cur]+1)%nsq(s));s.ev.push({t:'turn',p:s.cur});begin(s)}
-function resolve(s,ok){const p=s.cur,c=s.card,fin=s.final;s.ev.push({t:'result',p,ok});
+function resolve(s,ok,k){const p=s.cur,c=s.card,fin=s.final;s.ev.push(k==null?{t:'result',p,ok}:{t:'result',p,ok,k,a:c.a});
  if(fin){if(ok){const w=members(s,s.sq[p]);s.over={win:p,winners:w,scores:s.pos.slice(),why:'finale'};s.phase='end';s.ev.push({t:'over',p});L(s,tn(s,p)+' supera la prova finale e vince!');s.card=null;return}
   L(s,tn(s,p)+' non supera la prova finale: riprova al prossimo giro');s.card=null;s.who=-1;s.final=false;s.cur=perf(s,(s.sq[p]+1)%nsq(s));s.ev.push({t:'turn',p:s.cur});begin(s);return}
  if(ok){const d=1+Math.floor(RND()*6),from=s.pos[p],to=Math.min(GOAL,from+d);members(s,s.sq[p]).forEach(i=>{s.pos[i]=to});s.ev.push({t:'roll',p,d},{t:'move',p,from,to});L(s,tn(s,p)+' ci riesce: dado '+d+(to===GOAL?' e arriva al traguardo':''))}
@@ -65,7 +65,7 @@ function act(st,a){const s=clone(st);if(s.over)return fail('Partita finita');s.e
  if(a.t==='pick'){if(s.phase!=='pick')return fail('Non adesso');if(!(a.cat>=0&&a.cat<NC))return fail('Prova non valida');const who=s.who;s.cur=who;s.final=true;s.cat=a.cat;s.phase='draw';L(s,'Prova finale per '+tn(s,who)+': '+CATS[a.cat].n);s.evn++;return{s}}
  if(a.t==='draw'){if(s.phase!=='draw')return fail('Non adesso');s.card=pesca(s,s.cat);s.phase='play';s.ev.push({t:'draw',p:s.cur,cat:s.cat});L(s,nm(s,s.cur)+' pesca una carta di '+CATS[s.cat].n);s.evn++;return{s}}
  if(a.t==='result'){if(s.phase!=='play')return fail('Non adesso');if(s.card.o)return fail('Rispondi alla domanda');resolve(s,!!a.ok);s.evn++;return{s}}
- if(a.t==='answer'){if(s.phase!=='play'||!s.card.o)return fail('Non adesso');if(!(a.k>=0&&a.k<s.card.o.length))return fail('Scegli una risposta');resolve(s,a.k===s.card.a);s.evn++;return{s}}
+ if(a.t==='answer'){if(s.phase!=='play'||!s.card.o)return fail('Non adesso');if(!(a.k>=0&&a.k<s.card.o.length))return fail('Scegli una risposta');resolve(s,a.k===s.card.a,a.k);s.evn++;return{s}}
  return fail('Azione non valida adesso')}
 return{newGame,act,setRnd:f=>{RND=f},members,tn,CATS,NC,PATH,GOAL,JOLLY,sq,MIMO,DISEGNO,CANTO,PAROLE_W,INDOVINELLI}})();
 if(typeof module!=='undefined')module.exports=ZUCCA;

@@ -53,4 +53,7 @@ console.log('zucca OK',w);
  // squadre non valide: si torna a una squadra per posto
  assert.strictEqual(Z.newGame(3,['a','b','c'],{squads:[0,0,0]}).sq.join(),'0,1,2');
  assert.strictEqual(Z.newGame(3,['a','b','c'],{squads:[0,2,2]}).sq.join(),'0,1,2')}
+/* Cultura: l'evento dice risposta data e risposta giusta; le altre prove no */
+{let s=Z.newGame(2,['a','b']);s.cat=4;s.phase='draw';s=A(s,{t:'draw'});const k=(s.card.a+1)%4,e=A(s,{t:'answer',k}).ev[0];assert(e.t==='result'&&e.k===k&&e.a===s.card.a&&!e.ok);
+ s=Z.newGame(2,['a','b']);s.cat=0;s.phase='draw';s=A(s,{t:'draw'});assert(!('k' in A(s,{t:'result',ok:true}).ev[0]))}
 console.log('zucca squadre ok');
