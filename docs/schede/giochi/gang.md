@@ -1,6 +1,6 @@
 # gang — La Banda
 
-Taglia: **medio** · Onda: **2D** · Stato: traccia (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
+Taglia: **medio** · Onda: **2D** · Stato: **fatta** (dicembre 2026; prova `run.py banda_e_menti`)
 
 ## Scopo
 Il colpo si segue su un tavolo da poker, non in una colonna.
@@ -27,3 +27,4 @@ Il colpo si segue su un tavolo da poker, non in una colonna.
 - src/js/app/14-the-gang.js
 - src/css/12-the-gang.css
 - tests/test_the_gang.js
+- src/js/app/22gf-mosse-banda-mente.js (voli, ultima mossa, tasti delle Menti; sostituisce le righe `gang`, `mind`, `mindx` di `22gd-mosse.js`)
