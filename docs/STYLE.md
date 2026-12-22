@@ -12,7 +12,7 @@ Aggiornata dal `game-hud-designer`. Decisioni già prese dall'utente:
 - Riferimenti per l'HUD (non da copiare): Hearthstone, Slay the Spire, Balatro, Diablo, Valheim.
 
 ## HUD comune delle partite (novembre 2026)
-Scheletro unico in `app/22ga-hud.js` (`HUD.html`) e `css/47-hud.css` (prefisso `h2-`). Oggi lo usano Briscola e L'isola dei predatori (`HUD2`); gli altri giochi passano qui uno alla volta.
+Scheletro unico in `app/22ga-hud.js` (`HUD.html`) e `css/47-hud.css` (prefisso `h2-`). Oggi lo usano Briscola e L'isola dei predatori; gli altri giochi passano qui uno alla volta.
 - **Fasce fisse, senza scorrimento**: titolo e icone · una riga di fatti (testo, non chip) · posti · tavolo (prende lo spazio che resta) · una riga di stato · comandi · mano · barra dei fogli (Giocatori, Registro, Regole).
 - **Tre livelli di pulsante**: un solo ottone per schermata (`.b.play`), legno per i secondari (`.b`), testo sottolineato per il resto (`.h2-txt`).
 - **Niente cornici**: l'ottone segna solo chi è di turno e l'azione principale. Un solo sfondo caldo e fermo (niente gradiente che gira, niente lucciole).

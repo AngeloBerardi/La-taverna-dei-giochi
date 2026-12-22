@@ -11,7 +11,6 @@ const TVB={regix:{mm:[300,80],k:'flat',c:['#6e1f2c','#2a0a10','#e9c46a']},rlegac
  harvest:{mm:[150,42],k:'box',c:['#6aa33a','#35601a','#f2c230']},azul:{mm:[265,80],k:'flat',c:['#f3efe6','#b9b2a2','#2c5fb0'],ink:'#1d3f7a'},valle:{mm:[254,70],k:'flat',c:['#2f7a6a','#163f36','#e0c95a']},accordi:{mm:[265,70],k:'flat',c:['#2a5f8e','#123352','#eab73b']},
  island:{mm:[128,12],k:'wallet',c:['#3aa39a','#1d5c56','#f2c230']},scoundrel:{mm:[92,22],k:'deck',c:['#2a2a30','#101014','#c8262f']},discesa:{mm:[118,25],k:'box',c:['#4d3490','#24164a','#f2c230']}};
 const TVPX=.85;
-const TVP=[['#c8262f','#8e1b22','#2f8a5b','#1f6a43'],['#2c7fd6','#123f7a','#e2b13c','#a67d12'],['#7d55c7','#40287a','#d8402f','#8e1b22'],['#e8742c','#9a4a12','#3f8fe0','#1d5aa0'],['#2fa65b','#17603a','#c8434a','#8e1b22'],['#e8b83a','#a67d12','#7d55c7','#40287a'],['#d85a9a','#8a2a5a','#2f8a5b','#1f6a43'],['#5cc8d8','#1d6a7a','#e8742c','#9a4a12']];
 const tvExt=c=>{let a=[];for(let i=1;i<=6;i++)a.push(i+'px -'+i+'px 0 '+c);a.push('12px 5px 12px rgba(0,0,0,.55)');return a.join(',')};
 const AVC=[['#c8262f','#8e1b22'],['#2c7fd6','#123f7a'],['#2fa65b','#17603a'],['#7d55c7','#40287a'],['#e8742c','#9a4a12'],['#e8b83a','#a67d12'],['#d85a9a','#8a2a5a'],['#5cc8d8','#1d6a7a'],['#3a3a44','#1a1a22'],['#f3efe6','#a8a090']];
 const AVS=['#f2c29b','#d9a074','#a8693e','#6b4226'],AVT=['Berretto','Corona','Cappuccio','Elmo','Capelli','Cappello da mago'];

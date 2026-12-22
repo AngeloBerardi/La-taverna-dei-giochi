@@ -2,8 +2,7 @@
    Ogni partita ha le stesse fasce, sempre nello stesso posto e senza scorrimento: titolo e icone, una riga di fatti, i posti,
    il tavolo (prende lo spazio che resta), una riga di stato, i comandi, la mano e la barra dei fogli (Giocatori, Registro, Regole).
    Regole: un solo pulsante in ottone per schermata, legno per i secondari, testo per il resto; cornice solo a chi è di turno.
-   I giochi passano qui uno alla volta: basta metterli in HUD2 e disegnare la vista con HUD.html (guida in docs/STYLE.md). */
-const HUD2=new Set(['briscola','island']);
+   I giochi passano qui uno alla volta: basta disegnare la vista con HUD.html (guida in docs/STYLE.md). */
 const HUD={
  /* posti: f(i) → {sotto: testo sotto il nome, t: squadra 0/1} */
  posti(s,f){return`<div class="h2-posti" id="players">${s.names.map((n,i)=>{const o=f(i)||{};

@@ -183,14 +183,14 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/07c-comandi.js` | 7 |  |
 | `js/app/07d-regole.js` | 43 | RULES |
 | `js/app/07d-viste-comuni.js` | 4 | lob3, seen, hudH, rulesH, cfgH, pausaH, storyH |
-| `js/app/07e-lobby-falo.js` | 26 | TVC, TVG, tvInfo, TVB, TVPX, TVP, tvExt |
+| `js/app/07e-lobby-falo.js` | 26 | TVC, TVG, tvInfo, TVB, TVPX, tvExt, AVC |
 | `js/app/07f-viste-gioco.js` | 10 | coverH, iWon, endH, playersH, fanH, bubbleH, gameH |
 | `js/app/08-relay-mqtt.js` | 7 | MQ, mqConnect, mqRid |
 | `js/app/09-rete-p2p.js` | 11 | P2P, p2pPeerOpts, p2pParent, p2pClone, p2pSnap, p2pNotify, p2pApply |
 | `js/app/10-carte-piacentine.js` | 4 | pstyle, PSU, PSC, psv, pfig |
 | `js/app/11-carte-napoletane.js` | 12 | NAP |
 | `js/app/12b-lobby-diorama.js` | 17 | ISO, N, PAL, SPR, FIX, EMO, STUMPS |
-| `js/app/12c-lobby-3d.js` | 177 |  |
+| `js/app/12c-lobby-3d.js` | 165 |  |
 | `js/app/12d-lobby-3d-guscio.js` | 1 | L3D |
 | `js/app/12e-soglia.js` | 1 | Soglia |
 | `js/app/13-regicide.js` | 8 | pileH, regicideH, regClick, regPre |
@@ -199,8 +199,8 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/16-azul.js` | 8 | AZC, azT, azFirst, azBoard, azulH, azSummary, azClick |
 | `js/app/17-isola-arte.js` | 10 | ISD, OLN, SH, EL, PA, LN, EY |
 | `js/app/17a-isola-scene.js` | 8 | IP, IL, ISCENA, isleArt, ISOLA_D, isleSfondo, isleNuota |
-| `js/app/17b-isola-scene2.js` | 16 | IC, IOM, ISPEC |
-| `js/app/18-isola.js` | 10 | itop, KK, iEye, IBG, IBGW, IVAL, isleCard |
+| `js/app/17b-isola-scene2.js` | 16 | IC, IOM |
+| `js/app/18-isola.js` | 10 | itop, IBG, IBGW, isleCard, EATS, isleBig, islandH |
 | `js/app/19-machiavelli.js` | 6 | mWork, mOrig, mRemove, mCompact, mCardH, machH, machSummary |
 | `js/app/20-the-mind.js` | 6 | MCOL, mcardH, mindH, mindClick, MIFX |
 | `js/app/21-harvest-valley.js` | 5 | HPC, hcardH, harvH, harvEnd, harvClick, HVFX |
@@ -215,7 +215,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22f4-catan-tavolo.js` | 26 | CTV, SEA_Y, T, TEX, mul, hex2, shade |
 | `js/app/22f5-catan-tv.js` | 4 | CTVP, catanTVstato, catanTVH |
 | `js/app/22g-fisso.js` | 5 | FIXED, fxOn, PCS, pcgOn, fxLogH, stripH, fxSheetH |
-| `js/app/22ga-hud.js` | 3 | HUD2, HUD |
+| `js/app/22ga-hud.js` | 3 | HUD |
 | `js/app/22h-pets.js` | 8 | PPI, PTX, pcardH, petsH, petsClick, PTFX |
 | `js/app/22i-uno.js` | 10 | UCOL, USVG, USYM, UORD, ucardH, ubackH, uSort |
 | `js/app/22j-trono.js` | 9 | TCI, TTX, tcH, tcBack, thH, thClick, THFX |

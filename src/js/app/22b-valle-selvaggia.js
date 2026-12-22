@@ -1,5 +1,5 @@
 /* ================= VALLE SELVAGGIA ================= */
-const VHC={M:'#8f9aa8',F:'#2f7d4a',P:'#c9b44a',W:'#5aa3a0',R:'#3d74c9'},VHD={M:'#5f6874',F:'#1d5532',P:'#93822e',W:'#3a7471',R:'#28508f'};
+const VHC={M:'#8f9aa8',F:'#2f7d4a',P:'#c9b44a',W:'#5aa3a0',R:'#3d74c9'};
 const VHI={M:'🏔️',F:'🌲',P:'🌾',W:'🪷',R:'🌊'};
 const VAI={o:'🐻',a:'🦌',s:'🐟',f:'🦅',v:'🦊'},VPC=['#e8574a','#3a8fe6','#f2c230','#b06be0'];
 const VGOAL={o:'Coppie: 4 / 11 / 19 / 27 per 1-4 coppie isolate',a:'File dritte: 2 / 5 / 9 / 13 per lunghezza 1-4',s:'Corsi senza bivi: 2 / 4 / 7 / 11 / 15 / 20 / 26',f:'Falchi isolati: 2 / 5 / 8 / 11 / 14 / 18 / 22 / 26',v:'Volpe: 1 punto per ogni specie diversa accanto'};

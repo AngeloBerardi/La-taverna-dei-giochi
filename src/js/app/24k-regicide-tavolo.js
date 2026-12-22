@@ -5,7 +5,7 @@
 const RTV3=(()=>{
 let T=null,K=null,S=null,failed=false,loading=null,tick0=0,pcs=null,key='',prev=new Set(),anims=[],pulses=[],fit=null,built=false;
 const TEX={},GL={H:'♥',D:'♦',C:'♣',S:'♠'},SUC={H:'#d9604f',D:'#e08a3c',C:'#4f9a6a',S:'#5d72c2'},RK={J:'#a9c8e8',Q:'#e8b3d0',K:'#f0d58a'};
-const CW=1,CH=1.4,TRAY_Y=.12;
+const CW=1,CH=1.4;
 const lin=c=>'#'+[1,3,5].map(i=>Math.round(255*Math.pow(parseInt(c.slice(i,i+2),16)/255,2.2)).toString(16).padStart(2,'0')).join('');
 const M=(c,o)=>K.mat(lin(c),o);
 const hsh=c=>{let h=7;for(let i=0;i<c.length;i++)h=(h*31+c.charCodeAt(i))|0;return Math.abs(h)};
@@ -67,7 +67,6 @@ function stackM(n,tilt){const g=new T.Group();if(!n){const r=new T.Mesh(slab(.01
  if(tilt){const c=backM(1);c.position.set(.2,h+.006,.12);c.rotation.y=.35;g.add(c)}return g}
 function tower(col,tall){const g=new T.Group(),m=M(col,{roughness:.6}),d=M(K.shade(col,-.25),{roughness:.6});
  const b=new T.Mesh(new T.CylinderGeometry(.34,.4,.34*tall,8),m);b.position.y=.17*tall;const t=new T.Mesh(new T.ConeGeometry(.42,.34,8),d);t.position.y=.34*tall+.17;g.add(b,t);g.traverse(o=>{o.castShadow=true});return g}
-function pawn(col){const g=new T.Group(),m=K.mat(col,{roughness:.5,flatShading:false});const b=new T.Mesh(new T.CylinderGeometry(.14,.2,.34,12),m),h=new T.Mesh(new T.SphereGeometry(.15,12,10),m);h.position.y=.34;b.position.y=.17;g.add(b,h);g.traverse(o=>{o.castShadow=true});return g}
 /* ---------- tavolo (si costruisce una volta) ---------- */
 function buildTable(){const t=new T.Group(),wood=K.woodTex();
  const floor=new T.Mesh(new T.PlaneGeometry(90,90),new T.MeshStandardMaterial({map:wood,roughness:.9}));floor.rotation.x=-Math.PI/2;floor.position.y=-.02;floor.receiveShadow=true;t.add(floor);
