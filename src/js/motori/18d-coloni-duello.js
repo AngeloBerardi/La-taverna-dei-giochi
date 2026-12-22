@@ -158,7 +158,6 @@ function doPlay(s,a){const me=s.cur,P=s.p[me],h=s.hands[me],id=h[a.i];if(id==nul
   else return E('Carta non giocabile');
   s.disc.push(...h.splice(a.i,1));L(s,nm(s,me)+' gioca '+cardName(id));s.ev.push({t:'card',p:me,id});return null}
  const c=P.cols[a.col];if(!c||(a.side!=='top'&&a.side!=='bot'))return E('Scegli un posto');
- if(cd.big&&!c)return E('Posto non valido');
  if(cd.uniq&&has(P,id))return E('Ne hai già una');
  const k=freeSlot(c,a.side);if(k<0)return E('Quel lato è pieno');
  const pl=plan(P,cd.cost);if(!pl)return E('Non hai le risorse per '+cd.n);
@@ -180,9 +179,9 @@ function act(st,a){if(st.over)return E('Partita finita');if(!a||!a.t)return E('A
  if(ph==='choose'){if(a.t!=='sel')return E('Scegli una regione');r=doSel(s,a)}
  else if(ph==='roll'){
   if(a.t==='roll')roll(s,die(),die()-1);
-  else if(a.t==='play'){const i=s.hands[me].indexOf('veggente');if(a.i!==i&&s.hands[me][a.i]!=='veggente')return E('Prima del tiro si gioca solo il Veggente');
+  else if(a.t==='play'){if(s.hands[me][a.i]!=='veggente')return E('Prima del tiro si gioca solo il Veggente');
    const n=+a.n;if(!Number.isInteger(n)||n<1||n>6)return E('Scegli un numero da 1 a 6');
-   const k=s.hands[me][a.i]==='veggente'?a.i:i;s.disc.push(...s.hands[me].splice(k,1));L(s,nm(s,me)+' gioca il Veggente');roll(s,n,die()-1)}
+   s.disc.push(...s.hands[me].splice(a.i,1));L(s,nm(s,me)+' gioca il Veggente');roll(s,n,die()-1)}
   else return E('Tira i dadi')}
  else if(ph==='main'){
   if(a.t==='build')r=doBuild(s,a);

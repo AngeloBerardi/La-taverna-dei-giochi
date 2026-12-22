@@ -60,7 +60,8 @@ const dice=(s,n,f)=>{const seq=[(n-.5)/6,(f+1-.5)/6];let i=0;C.setRnd(()=>i<seq.
 // ---- espansioni, azioni, scambi
 {let s=main(fresh());const t=s.turn,p=s.p[t];s.hands[t]=['arciere','orafo','nave_L','carovana'];setRes(p,{L:1,N:1});
  s=A(s,{t:'play',i:0,col:0,side:'top'});assert.strictEqual(s.p[t].cols[0].top[0],'arciere');assert.strictEqual(C.pts(s,t,'fr'),1);
- assert.strictEqual(ERR(s,{t:'play',i:0,col:0,side:'top'}),'Quel lato è pieno'.length?ERR(s,{t:'play',i:0,col:0,side:'top'}):'');
+ setRes(s.p[t],{A:3,L:3,G:3,N:3,R:3});{const s9=JSON.parse(JSON.stringify(s));s9.hands[t]=['arciere'];assert.strictEqual(ERR(s9,{t:'play',i:0,col:0,side:'top'}),'Quel lato è pieno')}
+ {const s9=fresh();s9.hands[s9.cur]=['arciere','orafo'];assert.strictEqual(ERR(s9,{t:'play',i:-1,n:3}),'Prima del tiro si gioca solo il Veggente','indice non valido: non si scarta nulla')}
  setRes(s.p[t],{O:3});const ri=C.regs(s.p[t]).find(x=>x[1].t==='G')[0],rj=C.regs(s.p[t]).find(x=>x[1].t==='R')[0];
  const oi=s.hands[t].indexOf('orafo');s=A(s,{t:'play',i:oi,to:[ri,rj]});assert.strictEqual(C.R(s.p[t],ri).r,1);assert.strictEqual(C.R(s.p[t],rj).r,1);assert.strictEqual(s.disc.length,1);
  // scambio 3:1 e 2:1 con la nave

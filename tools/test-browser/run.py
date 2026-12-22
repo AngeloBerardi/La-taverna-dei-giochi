@@ -1143,7 +1143,38 @@ async def sc_coloni_duello(b, srv):
     await pg.click('[data-a=cdskip]'); await pg.wait_for_timeout(600)
     check(await stato("s.turn===1&&s.phase==='roll'"), 'saltando lo scambio il turno passa all’avversario')
     check(not await pg.evaluate("/undefined|NaN/.test(document.body.innerText)"), 'nessun testo vuoto o NaN')
+    # computer: principati affiancati dentro il tavolo, carte con la descrizione, tasto Esci in alto a destra
+    await pg.set_viewport_size({'width': 1366, 'height': 768}); await pg.wait_for_timeout(900)
+    pc = await pg.evaluate("(()=>{const r=q=>document.querySelector(q).getBoundingClientRect(),m=r('.fx-mid'),a=r('.dqside.me .dqb'),o=r('.dqside.op .dqb'),x=r('.fx-top [data-a=leave],.fx-top .ib:last-of-type');return[a.right<=o.left+1,a.top>=m.top-1&&a.bottom<=m.bottom+1&&o.bottom<=m.bottom+1,document.documentElement.scrollHeight<=innerHeight+2,x.right>innerWidth-80&&x.top<80]})()")
+    check(all(pc), f'computer: affiancati, dentro il tavolo, senza scorrimento, Esci in alto a destra ({pc})')
+    # schermo basso: un principato alla volta, con il tasto per guardare l'avversario
+    await pg.set_viewport_size({'width': 390, 'height': 667}); await pg.evaluate("render()"); await pg.wait_for_timeout(700)
+    n = await pg.evaluate("document.querySelectorAll('.dqb').length"); await pg.click('[data-a=cdsee]'); await pg.wait_for_timeout(500)
+    check(n == 1 and await pg.evaluate("document.querySelector('.dqsee').textContent==='Torna al tuo'"), 'telefono basso: un principato, si può guardare l’altro')
+    await pg.evaluate("gameClick('cdinfo','fonderia')"); await pg.wait_for_timeout(500)
+    check(await pg.evaluate("!!document.querySelector('.dqbig')"), 'la scheda di una carta si apre e si legge')
+    await pg.evaluate("gameClick('cdinfox')"); await pg.evaluate("ui.tv=true;render()"); await pg.wait_for_timeout(700)
+    check(await pg.evaluate("!!document.querySelector('.dqtv')&&!document.querySelector('.dqc')"), 'schermo comune: i due principati e nessuna mano')
     check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
+
+async def sc_coloni_duello_online(b, srv):
+    """I Coloni: il Duello in stanza con due telefoni (database simulato): parte su entrambi, le mosse passano, ognuno vede la sua mano."""
+    sh = Shared()
+    ctxA, A = await telefono_rt(b, srv, sh, 'Ada', 1)
+    await A.wait_for_function("R.mode==='rt'&&R.members.length>0", timeout=30000)
+    ctxB, B = await telefono_rt(b, srv, sh, 'Bruno', 2)
+    await B.wait_for_function("R.mode==='rt'&&R.members.length>=2", timeout=30000); await A.wait_for_timeout(1200)
+    await A.evaluate("startGame('coloniduello')"); await A.wait_for_timeout(5000)
+    check(await A.evaluate('G&&G.g') == 'coloniduello' and await B.evaluate('G&&G.g') == 'coloniduello', 'la partita parte su entrambi i telefoni')
+    primo, altro = (A, B) if await A.evaluate('isMine(G.cur)') else (B, A)
+    check(not await primo.evaluate("!!document.querySelector('.cdr')"), 'la chat della stanza resta chiusa finché non la si apre')
+    await primo.click('[data-a=cdroll]', timeout=8000)
+    await altro.wait_for_timeout(3000)
+    check(await altro.evaluate("!!G.dice&&G.phase!=='roll'"), 'il tiro arriva all’avversario')
+    mani = [await p.evaluate("[viewer(),[...document.querySelectorAll('.dqhand .dqc b')].map(e=>e.textContent).join(),G.hands[viewer()].map(id=>CDUEL.CARDS[id].n).join()]") for p in (A, B)]
+    check(mani[0][0] != mani[1][0] and all(m[1] == m[2] for m in mani), f'ognuno vede la propria mano ({[m[0] for m in mani]})')
+    check(not A.errs and not B.errs, f'nessun errore JS {(A.errs + B.errs)[:2]}')
+    await ctxA.close(); await ctxB.close()
 
 SCENARI = [v for k, v in sorted(globals().items()) if k.startswith('sc_')]
 

@@ -40,7 +40,7 @@ const RULES={
 <li><b>Tiro:</b> a inizio turno si tirano il <b>dado numerato</b> (ogni regione con quel numero guadagna 1 risorsa, 2 se accanto alla sua fabbrica) e il <b>dado evento</b>: banditi, commercio, festa, raccolto abbondante o una carta evento.</li>
 <li><b>Banditi:</b> chi ha più di 7 risorse perde quelle di lana e oro (i magazzini le proteggono).</li>
 <li><b>Azioni, in qualsiasi ordine:</b> tocca una strada libera per costruirla (1 legno, 2 argilla); tocca la strada in fondo per fondare una <b>colonia</b> (legno, argilla, grano, lana, +2 regioni); tocca una colonia per farla <b>città</b> (3 roccia, 2 grano); gioca carte dalla mano su un posto libero sopra o sotto una colonia; <b>scambia</b> 3 risorse uguali con 1 a scelta (2 con la nave giusta).</li>
-<li><b>Carte:</b> edifici (abbazia, mercato, sala, magazzino, ponte, fabbriche), navi, eroi (forza, abilità, commercio) e azioni (Veggente prima del tiro, Orafo, Carovana, Trasloco, Cartografo).</li>
+<li><b>Carte:</b> edifici (abbazia, mercato, sala, magazzino, ponte, fabbriche), navi, eroi (forza, abilità, commercio) e azioni (Veggente prima del tiro, Orafo, Carovana, Trasloco, Cartografo). Tocca una carta sul tavolo o il nome dell’evento per leggerne l’effetto.</li>
 <li><b>Punti:</b> colonia 1, città 2, segno del <b>comando</b> 1 (3 o più punti forza e più dell’avversario), segno del <b>commercio</b> 1 (stessa regola).</li>
 <li><b>Fine turno:</b> si pesca fino al limite (3 carte, +1 per ogni punto progresso), poi, se vuoi, scambi una carta o paghi 2 risorse per guardare un mazzo.</li></ul>`,
  perudo:`<p>Gioco di bluff con i dadi (tradizione peruviana). Ognuno ha un <b>bicchiere con 5 dadi</b> che solo lui vede. Vince l’ultimo giocatore che ha ancora dei dadi.</p>

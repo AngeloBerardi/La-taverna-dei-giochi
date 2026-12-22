@@ -99,6 +99,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/23-scaffale-scatole.css` | 4 |  |
 | `css/24-gattini.css` | 3 |  |
 | `css/25-catan.css` | 9 |  |
+| `css/25b-coloni-duello.css` | 9 |  |
 | `css/26-fisso.css` | 4 |  |
 | `css/27-pets.css` | 2 |  |
 | `css/28-uno.css` | 4 |  |
@@ -150,7 +151,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/motori/18-catan.js` | 32 | CATAN, RND, clone, EXT, X, XS, RES |
 | `js/motori/18b-catan-marinai.js` | 8 | DIRS, key, dist, split, SC, landOf, tryGen |
 | `js/motori/18c-catan-cek.js` | 21 | K, TR, LV, KN, PC, HAND, F |
-| `js/motori/18d-coloni-duello.js` | 24 | CDUEL, RND, die, clone, shuffle, TY, TN |
+| `js/motori/18d-coloni-duello.js` | 23 | CDUEL, RND, die, clone, shuffle, TY, TN |
 | `js/motori/19-pets.js` | 8 | PETS, RND, clone, COUNTS, NAMES, TARGET, L |
 | `js/motori/20-uno.js` | 10 | UNO, RND, clone, COLORS, col, pts, L |
 | `js/motori/21-trono.js` | 10 | THRONE, RND, clone, TYPES, VAL, NAMES, MANIP |
@@ -215,7 +216,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22f3-catan-cek.js` | 12 | CTK, cekE, cekKn, cekAct, cekTrack, cekDie, cekCanKnNew |
 | `js/app/22f4-catan-tavolo.js` | 26 | CTV, SEA_Y, T, TEX, mul, hex2, shade |
 | `js/app/22f5-catan-tv.js` | 4 | CTVP, catanTVstato, catanTVH |
-| `js/app/22f6-coloni-duello.js` | 16 | CDS_SHORT, cduMe, cduCost, cduStat, cduTargets, cduSize, cduBoard |
+| `js/app/22f6-coloni-duello.js` | 23 | CDS_SHORT, cduMe, cduCost, cduStat, cduP, CDS_LAND, cduHouse |
 | `js/app/22g-fisso.js` | 5 | FIXED, fxOn, PCS, pcgOn, fxLogH, stripH, fxSheetH |
 | `js/app/22ga-hud.js` | 3 | HUD |
 | `js/app/22h-pets.js` | 8 | PPI, PTX, pcardH, petsH, petsClick, PTFX |
