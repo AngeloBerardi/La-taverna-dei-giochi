@@ -5,7 +5,7 @@ html:has(.h2,.hm) .embers{display:none}
 .wrap.fixed:has(.h2){padding:0;gap:0;max-width:560px}
 .h2{display:flex;flex-direction:column;flex:1;min-height:0;color:#f3e3cf}
 /* .h2-dx raccoglie ciò che sul computer sta nella colonna di destra; sul telefono non esiste e le fasce si ordinano da sole */
-.h2-dx{display:contents}.h2-dx>.h2-posti{order:1}.h2-tav{order:2}.h2-sch,.h2>.isk{order:3}.h2-st,.rl-stato{order:4}.h2 .err{order:5}.h2-az{order:6}.h2-mano,.h2 .fx-side{order:7}.h2-tab{order:8}
+.h2-dx{display:contents}.h2-dx>.h2-posti{order:1}.h2-tav{order:2}.h2-sch,.h2>.isk{order:3}.h2-st{order:4}.h2 .err{order:5}.h2-az{order:6}.h2-mano,.h2 .fx-side{order:7}.h2-tab{order:8}
 .h2-top{flex:none;padding:4px 6px 0 14px}
 .h2 .hud{min-height:44px;gap:0}.h2 .hud .logo{font:800 22px/1 var(--f-d);color:#f0d9ae;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .h2 .hud .logo.lung{font-size:17px}
@@ -62,7 +62,6 @@ html:has(.h2,.hm) .embers{display:none}
 .h2-fg{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
 .h2-fc{position:relative;width:100%;max-width:560px;max-height:70dvh;overflow-y:auto;background:#1d1510;border-top:3px solid #cf8f2c;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));color:#f3e3cf}
 .h2-fc h3{margin:0 0 8px;font:800 22px var(--f-d);color:#f0d9ae}.h2-x{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;color:#b8a68d;cursor:pointer}
-.h2-r{display:flex;align-items:center;gap:12px;min-height:54px;border-bottom:1px solid rgba(245,205,150,.12)}.h2-r .g{display:flex;flex-direction:column;min-width:0}.h2-r b{font:800 15px var(--f-b)}.h2-r small{font:600 12px var(--f-b);color:#b8a68d}
 .h2-log{display:flex;flex-direction:column;font:600 13px/1.35 var(--f-b);color:#d9c8ad}.h2-log div{padding:6px 0;border-bottom:1px solid rgba(245,205,150,.1)}
 @media (max-height:700px){.h2-p{min-height:42px}.h2-st{min-height:44px}.h2-st>b{font-size:16px}.h2-az{min-height:50px}.h2 .hand{padding-top:22px}.h2-cosa{font-size:13px}}
 /* ---- ULTIMA MOSSA (Ultima, 06-effetti.js): un contorno chiaro sui pezzi cambiati, fermo, finché non si muove di nuovo ---- */

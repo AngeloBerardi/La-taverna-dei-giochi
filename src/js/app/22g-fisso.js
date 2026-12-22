@@ -1,23 +1,17 @@
 /* ================= LAYOUT FISSO (nessuno scorrimento) =================
-   La pagina occupa esattamente lo schermo, per tutti i giochi. Tre gusci: HUD.html (22ga-hud.js) è quello a cui si arriva; fixH qui sotto
-   è il primo, ancora in uso in nove giochi; Regicidio e Regicidio X hanno la loro disposizione (classe pcg). Posti, registro,
-   tastiera, misura e ultima mossa sono gli stessi in tutti e tre. */
-const FIXED=new Set(['azul','fantasma','zucca','quiz','perudo','kittens','catan','coloniduello','pets','uno','trono','spie','accordi','forgia','briscola','island']);
-['gang','saboteur','mind','mindx','harvest','valle','discesa','scoundrel','scopa','burraco','machiavelli','rlegacy'].forEach(g=>FIXED.add(g));
-const fxOn=()=>ui.screen==='game'&&G&&FIXED.has(G.g);
-/* COMPUTER (≥1100 px): i Regicidi allargano la pagina (classe pcg su #app, CSS in 48-computer.css) e mostrano il registro a destra */
-const PCG=new Set(['regicide','regix']);
-const pcgOn=()=>ui.screen==='game'&&G&&!ui.tv&&PCG.has(G.g);
+   La pagina occupa esattamente lo schermo, per tutti i giochi. Il guscio è HUD.html (22ga-hud.js); fixH qui sotto è il primo guscio e lo usa
+   ancora solo il Duello dei Coloni. Posti, registro, tastiera, misura e ultima mossa sono gli stessi in tutti e due. */
+const fxOn=()=>ui.screen==='game'&&!!G&&!!VIEW[G.g];
 /* pannello del registro a destra (nascosto sotto i 1100 px) */
 const fxLogRows=()=>(G.log||[]).slice().reverse().map(l=>`<div>${esc(l)}</div>`).join('')||'<small class="muted">Ancora niente.</small>';
-const fxLogH=()=>`<aside class="fx-side"><h3>Registro</h3><div class="fx-log">${fxLogRows()}</div></aside>`,pcgSideH=()=>pcgOn()?fxLogH():'';
+const fxLogH=()=>`<aside class="fx-side"><h3>Registro</h3><div class="fx-log">${fxLogRows()}</div></aside>`;
 /* striscia giocatori: f(i) → {b: punti o carte, c: colore, out: eliminato, trn: segnalato, sotto, ris, tocco…}; il disegno è quello di HUD.posti */
 function stripH(s,f){return`<div class="fx-strip">${HUD.posti(s,i=>{const o=f(i)||{};return{punti:o.b,...o}})}</div>`}
 function fxSheetH(o){if(!ui.sheet)return'';
  const body=ui.sheet==='players'?`<h3>Giocatori</h3><div class="fx-list">${o.players||''}</div>`:`<h3>Registro</h3><div class="fx-log">${fxLogRows()}</div>`;
- return`<div class="fx-sheet" data-a="fxsheet" data-v=""><div class="fx-card" onclick="event.stopPropagation()"><button class="ib fx-x" data-a="fxsheet" data-v="" aria-label="Chiudi">${ic('x',18)}</button>${body}</div></div>`}
+ return`<div class="fx-sheet" data-a="fxsheet" data-v=""><div class="fx-card"><button class="ib fx-x" data-a="fxsheet" data-v="" aria-label="Chiudi">${ic('x',18)}</button>${body}</div></div>`}
 function fixH(o){const tab=(k,ic_,l)=>`<button class="fxt ${ui.sheet===k?'sel':''}" data-a="fxsheet" data-v="${k}">${ic(ic_,18)}${l}</button>`;
- return`<div class="fx g-${G.g}"><div class="fx-top">${hudH(o.title)}${o.chips?`<div class="tinfo fx-chips">${o.chips}</div>`:''}</div>${o.strip||''}<div class="fx-mid">${o.mid||''}</div><div class="fx-bot">${o.bot||''}<div class="err" role="alert">${esc(ui.err)}</div></div>${o.act?`<div class="fx-act">${o.act}</div>`:''}<aside class="fx-side">${o.players&&!/h2-posti/.test(o.strip||'')?`<div class="fx-list">${o.players}</div>`:''}<h3>Registro</h3><div class="fx-log">${fxLogRows()}</div></aside>${o.hand?`<div class="fx-hand">${o.hand}</div>`:''}<nav class="fx-tabs">${tab('players','amici','Giocatori')}${tab('log','diario','Registro')}<button class="fxt" data-a="rules" data-v="${G.g}">${ic('libro',18)}Regole</button><button class="fxt s-tasti" data-a="tasti">${ic('tasti',18)}Tasti</button></nav></div>${fxSheetH(o)}${o.end||''}${rulesH()}${cfgH()}`}
+ return`<div class="fx g-${G.g}"><div class="fx-top">${hudH(o.title)}${o.chips?`<div class="tinfo fx-chips">${o.chips}</div>`:''}</div>${o.strip||''}<div class="fx-mid">${o.mid||''}</div><div class="fx-bot">${o.bot||''}<div class="err" role="alert">${esc(ui.err)}</div></div><aside class="fx-side">${o.players&&!/h2-posti/.test(o.strip||'')?`<div class="fx-list">${o.players}</div>`:''}<h3>Registro</h3><div class="fx-log">${fxLogRows()}</div></aside>${o.hand?`<div class="fx-hand">${o.hand}</div>`:''}<nav class="fx-tabs">${tab('players','amici','Giocatori')}${tab('log','diario','Registro')}<button class="fxt" data-a="rules" data-v="${G.g}">${ic('libro',18)}Regole</button><button class="fxt s-tasti" data-a="tasti">${ic('tasti',18)}Tasti</button></nav></div>${fxSheetH(o)}${o.end||''}${rulesH()}${cfgH()}`}
 /* mano a ventaglio su una o due file: le carte si sovrappongono quanto serve per stare nella larghezza */
 function fanRowsH(cards,per){per=per||8;const rows=cards.length>per?[cards.slice(0,Math.ceil(cards.length/2)),cards.slice(Math.ceil(cards.length/2))]:[cards];
  return rows.map(r=>`<div class="fanrow">${r.join('')}</div>`).join('')}
@@ -40,13 +34,8 @@ const Misura={
 };
 /* riquadro pronto: contenuto che riempie lo spazio (max = ingrandimento massimo) */
 const pienoH=(h,max=2.4,cls='')=>`<div class="mis ${cls}" data-misura="pieno:${max}"><div>${h}</div></div>`;
-/* ADATTAMENTO ALLO SCHERMO: --k scala carte e pezzi in base allo spazio; i giochi con la loro disposizione (Regicidi) vengono rimpiccioliti (zoom) quanto basta per non scorrere */
-const FITMIN=.58;
-function adaptScreen(){const root=document.documentElement,app=document.getElementById('app');if(!app)return;
+/* ADATTAMENTO ALLO SCHERMO: --k scala carte e pezzi in base allo spazio */
+function adaptScreen(){const root=document.documentElement;
  const wide=innerWidth>=820||(innerWidth>innerHeight&&innerHeight<=520),pc=!ui.tv&&innerWidth>=1100&&innerHeight>=600,k=Math.max(.7,Math.min(ui.tv?2.6:pc?1.9:1.5,Math.min(innerHeight/(pc?700:760),innerWidth/(wide?700:390))));
  root.style.setProperty('--k',k.toFixed(3));root.style.setProperty('--kc',(pc?k*1.6:k).toFixed(3));root.classList.toggle('wide',wide);
- app.style.zoom='';
- if(ui.screen==='game'&&G&&!fxOn()&&!(pcgOn()&&innerWidth>=1100&&innerHeight>=600)){const ov=()=>root.scrollHeight-innerHeight;
-  if(ov()>2){let z=Math.max(FITMIN,Math.min(1,innerHeight/root.scrollHeight));app.style.zoom=z.toFixed(3);
-   if(ov()>2){z=Math.max(FITMIN,z*innerHeight/root.scrollHeight);app.style.zoom=z.toFixed(3)}}}
- if(ui.screen==='game'&&G){if(fxOn())fanFit();Misura.tutto()}}
+ if(fxOn()){fanFit();Misura.tutto()}}

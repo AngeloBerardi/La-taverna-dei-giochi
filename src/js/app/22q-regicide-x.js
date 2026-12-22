@@ -105,7 +105,5 @@ const RX={
 };
 const titolo=c=>(G&&G.g==='regix'?RX.TITLES:TITLES)[c]||'';
 const motto=c=>(G&&G.g==='regix'?RX.QUOTES:QUOTES)[c]||'';
-/* Regicidio e Regicidio X usano il guscio comune (HUD.html): pagina fissa, niente disposizione propria */
-['regicide','regix'].forEach(g=>{FIXED.add(g);PCG.delete(g)});
 /* ultima mossa: solo le carte appena giocate, non tutto il campo */
 MOSSE.regicide=MOSSE.regix={segna:e=>e.t==='play'?e.c.map(c=>`#played [data-c="${c}"]`):e.t==='disc'?'#pdisc .stk':e.t==='next'?'#boss .frame':null};

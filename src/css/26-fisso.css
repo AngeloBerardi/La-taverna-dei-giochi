@@ -10,7 +10,7 @@
 .fx-bot{flex:none;display:flex;flex-direction:column;gap:4px;max-height:46%;overflow-y:auto;scrollbar-width:none}.fx-bot::-webkit-scrollbar{display:none}
 .fx-bot .bubble{padding:5px 10px;font-size:14px}.fx-bot .bubble .nar{font-size:12px;margin-bottom:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fx-bot .bubble small{font-size:12px}
 .fx-bot .err:empty{display:none}.fx-bot .ctl{margin:0}
-.fx-hand{flex:none;padding-bottom:2px}.fx-act{flex:none}.fx-act .ctl{margin:0}
+.fx-hand{flex:none;padding-bottom:2px}
 .fx-tabs{display:flex;gap:6px;flex:none}
 .fxt{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 4px;min-height:44px;border-radius:0;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:800 12px var(--f-b);cursor:pointer}.fxt i{font-style:normal;font-size:15px}.fxt.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .fx-sheet{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
@@ -22,7 +22,5 @@
 .fanrow{display:flex;justify-content:center;padding-top:2px}.fanrow>*{flex:none;margin-left:calc(var(--ov,0px)*-1);transition:transform .15s}.fanrow>*:first-child{margin-left:0}.fanrow>.sel,.fanrow>.up{transform:translateY(-12px);z-index:3}
 .fanrow+.fanrow{margin-top:-30px}
 @media (max-height:700px){.fx-top .hud .logo{font-size:15px}.fx-bot .bubble{font-size:13px}.fxt{padding:3px 4px}}
-.fx .khand{display:block}.fx .khand .kc{width:58px}
-.fx .ptable{margin:0}
 
 .fx-side{display:none}

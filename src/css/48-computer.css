@@ -1,14 +1,11 @@
 /* ---- COMPUTER (≥1100 px): regole comuni a tutti i giochi; quelle di un gioco stanno nel suo file. Il tavolo sta a sinistra nella cornice in legno
    e ottone (30-adatta.css); posti, stato, comandi e registro a destra; la mano sotto il tavolo. La pagina è alta quanto lo schermo e non scorre mai:
    il registro scorre dentro di sé. Sotto i 1100 px non cambia nulla.
-   .h2 = HUD comune; .fx = primo guscio (fixH); .pcg = Regicidio e Regicidio X. ---- */
+   .h2 = HUD comune; .fx = primo guscio (fixH, solo il Duello dei Coloni). ---- */
 @media (min-width:1100px) and (min-height:600px){
- .wrap.pcg,.wrap.fixed:has(.h2){max-width:min(1900px,100%);padding:8px 24px calc(8px + env(safe-area-inset-bottom,0px))}
- .wrap.pcg{height:100dvh;min-height:0;overflow:hidden}
- .h2,.pcg{--kk:calc(var(--k,1)*1.35);--kd:calc(var(--k,1)*1.45);--col:clamp(380px,27vw,540px)}
- .h2 .fx-side,.pcg .fx-side{overflow:hidden;min-height:0}.pcg .fx-side h3,.h2 .fx-side h3{font-size:16px}
- .pcg .bubble{padding:8px 14px;font-size:18px}.pcg .bubble .nar{font-size:14px}
- .pcg .handbox{background:none}
+ .wrap.fixed:has(.h2){max-width:min(1900px,100%);padding:8px 24px calc(8px + env(safe-area-inset-bottom,0px))}
+ .h2{--kk:calc(var(--k,1)*1.35);--kd:calc(var(--k,1)*1.45);--col:clamp(380px,27vw,540px)}
+ .h2 .fx-side{overflow:hidden;min-height:0}
  /* posti in colonna */
  .h2-posti{grid-template-columns:minmax(0,1fr);border:1px solid rgba(245,205,150,.16)}.h2-posti.due{grid-template-columns:1fr 1fr}
  .h2-posti .h2-p,.h2-posti.q1 .h2-p,.h2-posti.q2 .h2-p{grid-template-areas:"av nome pt" "av sub pt" "av ult pt";grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;row-gap:1px;min-height:54px;padding:6px 14px}
