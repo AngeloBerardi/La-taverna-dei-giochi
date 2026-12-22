@@ -1279,6 +1279,52 @@ async def sc_armonie_e_cascata(b, srv):
         check(fine[0] and fine[1], f"{gid}: una partita intera dall'interfaccia arriva ai punti {fine}"); check(not p.errs, f'{gid}: nessun errore JS {p.errs[:2]}'); await cx.close()
     await intera('valle'); await intera('accordi')
 
+async def sc_sabotatori(b, srv):
+    """Sabotatori: miniera intera all'inizio, galleria in due tocchi, verso scelto da sé e Ruota, bersagli, meta guardata solo da chi ha la mappa, pizzico, mouse e tastiera."""
+    ctx, pg = await apri_vista(b, srv, 'telefono', touch=True); st = viste.stato('saboteur'); io = st['io']; copia = lambda: json.loads(json.dumps(st)); fermo = lambda: pg.wait_for_function('!ui.anim&&!ui.busy', timeout=9000)
+    DENTRO = """(()=>{const m=document.querySelector('.mine').getBoundingClientRect(),v=['0_0','8_-2','8_0','8_2'].map(k=>document.getElementById('cell'+k).getBoundingClientRect());return[v.every(r=>r.left>=m.left&&r.right<=m.right&&r.top>=m.top&&r.bottom<=m.bottom),Math.round(v[0].width)]})()"""
+    nuovo = await pg.evaluate(viste.MASSIMO, ['saboteur', viste.NOMI])
+    for f, w in (('telefono', 34), ('computer', 64)):
+        await viste.formato(pg, f); await pg.evaluate(viste.APRI, nuovo); r = await pg.evaluate(DENTRO); check(r[0] and r[1] >= w, f'{f}: partenza e tre mete visibili a inizio partita {r}')
+    # due tocchi: carta, casella
+    await viste.formato(pg, 'telefono'); x = copia(); x['s']['hands'][io] = ['P006', 'A041', 'A042', 'A065', 'A059', 'P022']; await pg.evaluate(viste.APRI, x); e0 = await pg.evaluate('G.evn')
+    check(await pg.evaluate("document.querySelectorAll('.cell.imb').length>3&&!document.querySelector('.cell.hot')"), 'prima di scegliere si vedono gli imbocchi aperti')
+    await pg.tap('#hand [data-v="P006"]'); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("""(()=>{const q=document.querySelector('.sruota');if(!q)return null;const a=q.getBoundingClientRect(),h=[...document.querySelectorAll('.cell.hot')];return{lato:a.width,caselle:h.length,anteprime:h.filter(c=>c.querySelector('.ghost svg')).length,
+      giusti:h.every(c=>{const[x,y]=c.dataset.v.split(',').map(Number);return SAB.placements(G,'P006').some(p=>p.x===x&&p.y===y&&p.r===sabVerso(sabCaselle(G,'P006').get(c.dataset.v)))})}})()""")
+    check(r and r['lato'] >= 43 and r['caselle'] == r['anteprime'] > 3 and r['giusti'], f'scelta la carta: caselle valide con la tessera già nel verso giusto, Ruota accanto ({r})')
+    g0 = await pg.evaluate("document.querySelector('.grid').innerHTML"); await pg.tap('.sruota'); await pg.wait_for_timeout(120); check(await pg.evaluate("document.querySelector('.grid').innerHTML") != g0 and await pg.evaluate('ui.srot===1'), 'Ruota gira le anteprime')
+    # tocco impreciso, tra due caselle: vale la più vicina
+    v = await pg.evaluate("(()=>{const c=[...document.querySelectorAll('.cell.hot')].sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top)[0],r=c.getBoundingClientRect();return[c.dataset.v,r.left+r.width/2,r.top-7]})()")
+    await pg.touchscreen.tap(v[1], v[2]); await pg.wait_for_function(f'G.evn>{e0}', timeout=6000); await fermo()
+    check(await pg.evaluate("v=>G.board[v]&&G.board[v].id==='P006'", v[0]), 'due tocchi, anche imprecisi: la galleria è posata'); check(await pg.evaluate("document.querySelectorAll('.mine .ultima').length===1"), 'resta segnata come ultima mossa')
+    r = await pg.evaluate("(async()=>{const m=()=>{render.ora();return Math.round(document.querySelector('.mine').offsetHeight)},a=m();ui.sel=[G.hands[G.cur][0]];const b=m();ui.sel=[];ui.anim=true;const c=m();ui.anim=false;render.ora();return[a,b,c]})()"); check(max(r) - min(r) <= 1, f'la miniera non cambia misura scegliendo o durante la mossa {r}')
+    # azioni: figure diverse, bersagli, carta non giocabile più scura
+    x = copia(); x['s']['hands'][io] = ['A041', 'A044', 'A047', 'A050', 'A056', 'A059']; x['s']['broken'] = [{}, {'pick': True, 'lamp': True}, {}, {}, {}]; x['s']['broken'][io] = {'cart': True}; await pg.evaluate(viste.APRI, x)
+    r = await pg.evaluate("({fig:new Set([...document.querySelectorAll('#hand .azione')].map(e=>e.innerHTML)).size,scure:document.querySelectorAll('#hand .nog').length,emoji:/\\p{Extended_Pictographic}/u.test(document.getElementById('app').innerText),rotti:document.querySelectorAll('.h2-dx .h2-posti .sat.rotto').length})")
+    check(r == {'fig': 6, 'scure': 0, 'emoji': False, 'rotti': 3}, f'sei azioni, sei figure; attrezzi rotti sul posto di ognuno ({r})')
+    await pg.evaluate("G.broken=G.names.map(()=>({}));render()"); check(await pg.evaluate("document.querySelectorAll('#hand .nog').length") == 2, 'senza attrezzi rotti le due Ripara sono più scure'); await pg.evaluate(viste.APRI, x)
+    await pg.tap('#hand [data-v="A056"]'); await pg.tap('.h2-p.tgt >> nth=0'); await pg.wait_for_timeout(100); check(await pg.evaluate("document.querySelectorAll('.h2-az [data-a=sfixt]').length") == 2, 'riparazione doppia: si sceglie l’attrezzo')
+    await pg.tap('.h2-az [data-v="lamp"]'); await pg.wait_for_function('G.broken[1].lamp===false', timeout=6000); await fermo(); check(True, 'riparata la lanterna')
+    # mappa: chi l'ha giocata vede la meta, gli altri no
+    await pg.evaluate(viste.APRI, x); await pg.tap('#hand [data-v="A059"]'); await pg.tap('.cell.sbircia >> nth=0'); await pg.wait_for_function("document.querySelectorAll('.cell.visto').length===1&&!ui.anim", timeout=9000); check(True, 'la meta guardata resta riconoscibile per chi ha la mappa')
+    y = await pg.evaluate("({s:JSON.parse(JSON.stringify(G)),io:(G.cur+1)%5,opts:{}})"); y['s']['gid'] = 'altro'; y['io'] = (io + 2) % 5; await pg.evaluate(viste.APRI, y); check(await pg.evaluate("!document.querySelector('.cell.visto')"), 'gli altri vedono la meta coperta')
+    # pizzico e trascinamento
+    await pg.evaluate(viste.APRI, x); c = await ctx.new_cdp_session(pg); f = lambda *p: [{'x': a, 'y': q, 'id': i} for i, (a, q) in enumerate(p)]
+    for t, p in (('touchStart', f((170, 330), (220, 330))), ('touchMove', f((150, 330), (240, 330))), ('touchMove', f((110, 330), (280, 330))), ('touchEnd', [])): await c.send('Input.dispatchTouchEvent', {'type': t, 'touchPoints': p}); await pg.wait_for_timeout(40)
+    await pg.wait_for_timeout(400); k, x0 = await pg.evaluate('[SZ.k,SZ.x]')
+    for t, p in (('touchStart', f((250, 330))), ('touchMove', f((220, 330))), ('touchMove', f((180, 330))), ('touchEnd', [])): await c.send('Input.dispatchTouchEvent', {'type': t, 'touchPoints': p}); await pg.wait_for_timeout(40)
+    check(k > 1.5 and await pg.evaluate('SZ.x') > x0, f'due dita ingrandiscono, un dito sposta ({k:.2f})'); await pg.wait_for_timeout(400); await pg.tap('[data-a=szoom]'); check(await pg.evaluate('SZ.k===1') and (await pg.evaluate(DENTRO))[0], 'Vista intera torna a tutta la miniera')
+    check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
+    # computer: mouse e tastiera
+    ctx, pg = await apri_vista(b, srv); x = copia(); x['s']['hands'][io] = ['P006', 'A041', 'A042', 'A065', 'A059', 'P022']; await pg.evaluate(viste.APRI, x)
+    await pg.hover('#hand [data-v="P006"]'); check(await pg.evaluate("document.querySelectorAll('.cell.dove').length>3&&!ui.sel.length"), 'passando su una carta si accendono i posti dove va'); await pg.mouse.move(5, 5)
+    await pg.keyboard.press('1'); check(await pg.evaluate("ui.sel[0]==='P006'"), '1 sceglie la prima carta'); await pg.keyboard.press('r'); check(await pg.evaluate('ui.srot===1&&!ui.rules'), 'R ruota')
+    await pg.click('.cell.hot >> nth=0', button='right'); check(await pg.evaluate('ui.srot===0'), 'il tasto destro ruota'); await pg.keyboard.press('Escape'); check(await pg.evaluate('!ui.sel.length'), 'Esc annulla')
+    await pg.keyboard.press('r'); check(await pg.evaluate("ui.rules==='saboteur'"), 'senza una galleria scelta R apre le regole'); await pg.keyboard.press('Escape'); e0 = await pg.evaluate('G.evn'); n0 = await pg.evaluate('Object.keys(G.board).length')
+    await pg.keyboard.press('1'); await pg.keyboard.press('ArrowRight'); await pg.keyboard.press('Enter'); await pg.wait_for_function(f'G.evn>{e0}', timeout=6000); await pg.wait_for_function('!ui.anim', timeout=9000); check(await pg.evaluate('Object.keys(G.board).length') == n0 + 1, 'un turno intero da tastiera: numero, freccia, Invio')
+    check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
+
 async def sc_passa_il_telefono(b, srv):
     # due o più giocatori sullo stesso telefono: ogni gioco con informazioni segrete ha il pulsante per scoprirle (prima, in tre giochi, la partita restava ferma)
     ctx, pg = await apri_vista(b, srv, 'telefono')

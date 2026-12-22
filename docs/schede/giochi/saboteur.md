@@ -1,6 +1,6 @@
 # saboteur — Sabotatori
 
-Taglia: **grande** · Onda: **3A** · Stato: traccia (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
+Taglia: **grande** · Onda: **3A** · Stato: **fatta** (dicembre 2026; com'è la schermata: `docs/rules/saboteur.md`)
 
 ## Scopo
 La miniera è il gioco: deve vedersi tutta, con i tre filoni, e le mosse possibili devono saltare all’occhio.
@@ -30,6 +30,6 @@ La miniera è il gioco: deve vedersi tutta, con i tre filoni, e le mosse possibi
 - Valgono i criteri comuni di `00-piano.md`; `npm run verifica` e il test del gioco passano.
 
 ## File
-- src/js/app/15-saboteur.js
+- src/js/app/15-saboteur.js (vista), 15a-saboteur-disegni.js, 15b-saboteur-miniera.js (zoom, mouse, tastiera)
 - src/css/13-saboteur-la-miniera.css
-- tests/test_saboteur.js
+- tests/test_saboteur.js, scenario `sabotatori` in tools/test-browser/run.py
