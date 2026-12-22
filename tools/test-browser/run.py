@@ -1200,6 +1200,81 @@ async def sc_render_stabile(b, srv):
     check(st == [0, False, True], f'finita l\'attesa: velo tolto, ridisegno ripreso {st}')
     check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
 
+async def sc_coloni_duello(b, srv):
+    """I Coloni: il Duello: vista a 390 px, nessuno scroll, tocchi sul tavolo (carta e posto, strada, colonia, città, scambio, fine azioni, pesca, scambio di carta)."""
+    ctx = await new_context(b, srv.port); pg = await page(ctx, srv.url)
+    await pg.evaluate("async()=>{await startGame('coloniduello',[{dev:ME.dev,k:'m',name:'Tester'},{dev:'altro',k:'m',name:'Bruno'}]);await Q;await new Promise(r=>setTimeout(r,4200));ui.anim=false;render()}")
+    async def metti(js):
+        # js riceve una copia dello stato (s) e il motore (C): lo modifica, poi si ridisegna
+        await pg.evaluate("async(js)=>{const s=JSON.parse(JSON.stringify(G)),C=CDUEL;(new Function('s','C',js))(s,C);pushState(s);await Q;await new Promise(r=>setTimeout(r,500));ui.anim=false;render()}", js)
+    async def stato(js): return await pg.evaluate(f"(()=>{{const s=G,C=CDUEL;return {js}}})()")
+    base = "s.turn=s.cur=0;s.phase='main';s.pend=[];for(const[,r]of C.regs(s.p[0]))r.r=0;"
+    sx = await pg.evaluate("[document.documentElement.scrollWidth<=innerWidth,!!document.querySelector('.dqb'),document.querySelectorAll('.dqr').length]")
+    check(sx[0] and sx[1] and sx[2] == 12, f'tavolo disegnato senza scroll, 12 regioni ({sx})')
+    await metti(base + "s.hands[0]=['arciere','veggente'];for(const[,r]of C.regs(s.p[0]))if(r.t==='L'||r.t==='N')r.r=1;")
+    await pg.click('.dqc[data-v="0"]'); await pg.wait_for_timeout(200)
+    hot = await pg.evaluate("document.querySelectorAll('.dqslot.dqhot').length")
+    check(hot >= 2, f'una carta da giocare evidenzia i posti liberi ({hot})')
+    await pg.click('.dqslot.dqhot'); await pg.wait_for_timeout(700)
+    check(await stato("s.p[0].cols.some(c=>c.top.includes('arciere')||c.bot.includes('arciere'))&&s.hands[0].length===1"), 'toccando il posto la carta entra in gioco e lascia la mano')
+    await metti(base + "for(const[,r]of C.regs(s.p[0])){if(r.t==='L')r.r=1;if(r.t==='A')r.r=2}")
+    await pg.click('.dqroad.ghost.dqhot'); await pg.wait_for_timeout(700)
+    check(await stato("s.p[0].rl||s.p[0].rr"), 'toccando il lato libero si costruisce la strada')
+    await metti(base + "s.p[0].rr=true;for(const[,r]of C.regs(s.p[0])){if(['L','A','G','N'].includes(r.t))r.r=1}")
+    await pg.click('.dqroad.built.dqhot'); await pg.wait_for_timeout(700)
+    check(await stato("s.p[0].cols.length===3&&s.p[0].rt.length===4"), 'toccando la strada in fondo nasce una colonia con 2 regioni nuove')
+    await metti(base + "for(const[,r]of C.regs(s.p[0])){if(r.t==='R')r.r=3;if(r.t==='G')r.r=2}")
+    await pg.click('.dqs.dqhot'); await pg.wait_for_timeout(700)
+    check(await stato("s.p[0].cols.some(c=>c.c===2)&&C.vp(s,0)===4"), 'toccando una colonia affordable diventa città (4 punti)')
+    big = await pg.evaluate("[document.documentElement.scrollWidth<=innerWidth,document.documentElement.scrollHeight<=innerHeight+2]")
+    check(all(big), f'anche con città il layout resta nello schermo ({big})')
+    await metti(base + "const l=C.regs(s.p[0]).find(x=>x[1].t==='L');l[1].r=3;")
+    await pg.click('[data-a=cdtrm]'); await pg.click('[data-a=cdtr][data-v=L]'); await pg.wait_for_timeout(200)
+    await pg.click('.dqr.dqhot'); await pg.wait_for_timeout(700)
+    check(await stato("C.nres(s.p[0])===1"), 'scambio 3:1: tocco il tipo e poi la regione che riceve')
+    await metti(base + "s.hands[0]=['arciere'];")
+    await pg.click('[data-a=cdfin]'); await pg.wait_for_timeout(500)
+    check(await stato("s.phase==='draw'"), 'fine azioni porta alla pesca')
+    await pg.click('.dqstack:not([disabled])'); await pg.wait_for_timeout(600)
+    check(await stato("s.hands[0].length===2"), 'toccando un mazzo si pesca')
+    await pg.click('.dqstack:not([disabled])'); await pg.wait_for_timeout(600)
+    check(await stato("s.phase==='exch'&&s.hands[0].length===3"), 'raggiunto il limite parte lo scambio facoltativo')
+    await pg.click('[data-a=cdskip]'); await pg.wait_for_timeout(600)
+    check(await stato("s.turn===1&&s.phase==='roll'"), 'saltando lo scambio il turno passa all’avversario')
+    check(not await pg.evaluate("/undefined|NaN/.test(document.body.innerText)"), 'nessun testo vuoto o NaN')
+    # computer: principati affiancati dentro il tavolo, carte con la descrizione, tasto Esci in alto a destra
+    await pg.set_viewport_size({'width': 1366, 'height': 768}); await pg.wait_for_timeout(900)
+    pc = await pg.evaluate("(()=>{const r=q=>document.querySelector(q).getBoundingClientRect(),m=r('.fx-mid'),a=r('.dqside.me .dqb'),o=r('.dqside.op .dqb'),x=r('.fx-top [data-a=leave],.fx-top .ib:last-of-type');return[a.right<=o.left+1,a.top>=m.top-1&&a.bottom<=m.bottom+1&&o.bottom<=m.bottom+1,document.documentElement.scrollHeight<=innerHeight+2,x.right>innerWidth-80&&x.top<80]})()")
+    check(all(pc), f'computer: affiancati, dentro il tavolo, senza scorrimento, Esci in alto a destra ({pc})')
+    # schermo basso: un principato alla volta, con il tasto per guardare l'avversario
+    await pg.set_viewport_size({'width': 390, 'height': 667}); await pg.evaluate("render()"); await pg.wait_for_timeout(700)
+    n = await pg.evaluate("document.querySelectorAll('.dqb').length"); await pg.click('[data-a=cdsee]'); await pg.wait_for_timeout(500)
+    check(n == 1 and await pg.evaluate("document.querySelector('.dqsee').textContent==='Torna al tuo'"), 'telefono basso: un principato, si può guardare l’altro')
+    await pg.evaluate("gameClick('cdinfo','fonderia')"); await pg.wait_for_timeout(500)
+    check(await pg.evaluate("!!document.querySelector('.dqbig')"), 'la scheda di una carta si apre e si legge')
+    await pg.evaluate("gameClick('cdinfox')"); await pg.evaluate("ui.tv=true;render()"); await pg.wait_for_timeout(700)
+    check(await pg.evaluate("!!document.querySelector('.dqtv')&&!document.querySelector('.dqc')"), 'schermo comune: i due principati e nessuna mano')
+    check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
+
+async def sc_coloni_duello_online(b, srv):
+    """I Coloni: il Duello in stanza con due telefoni (database simulato): parte su entrambi, le mosse passano, ognuno vede la sua mano."""
+    sh = Shared()
+    ctxA, A = await telefono_rt(b, srv, sh, 'Ada', 1)
+    await A.wait_for_function("R.mode==='rt'&&R.members.length>0", timeout=30000)
+    ctxB, B = await telefono_rt(b, srv, sh, 'Bruno', 2)
+    await B.wait_for_function("R.mode==='rt'&&R.members.length>=2", timeout=30000); await A.wait_for_timeout(1200)
+    await A.evaluate("startGame('coloniduello')"); await A.wait_for_timeout(5000)
+    check(await A.evaluate('G&&G.g') == 'coloniduello' and await B.evaluate('G&&G.g') == 'coloniduello', 'la partita parte su entrambi i telefoni')
+    primo, altro = (A, B) if await A.evaluate('isMine(G.cur)') else (B, A)
+    check(not await primo.evaluate("!!document.querySelector('.cdr')"), 'la chat della stanza resta chiusa finché non la si apre')
+    await primo.click('[data-a=cdroll]', timeout=8000)
+    await altro.wait_for_timeout(3000)
+    check(await altro.evaluate("!!G.dice&&G.phase!=='roll'"), 'il tiro arriva all’avversario')
+    mani = [await p.evaluate("[viewer(),[...document.querySelectorAll('.dqhand .dqc b')].map(e=>e.textContent).join(),G.hands[viewer()].map(id=>CDUEL.CARDS[id].n).join()]") for p in (A, B)]
+    check(mani[0][0] != mani[1][0] and all(m[1] == m[2] for m in mani), f'ognuno vede la propria mano ({[m[0] for m in mani]})')
+    check(not A.errs and not B.errs, f'nessun errore JS {(A.errs + B.errs)[:2]}')
+    await ctxA.close(); await ctxB.close()
+
 SCENARI = [v for k, v in sorted(globals().items()) if k.startswith('sc_')]
 
 async def main():

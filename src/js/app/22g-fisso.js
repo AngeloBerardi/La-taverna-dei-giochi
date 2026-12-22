@@ -2,7 +2,7 @@
    La pagina occupa esattamente lo schermo, per tutti i giochi. Tre gusci: HUD.html (22ga-hud.js) è quello a cui si arriva; fixH qui sotto
    è il primo, ancora in uso in dodici giochi; Regicidio, Regicidio X e Azulejos hanno la loro disposizione (classe pcg). Posti, registro,
    tastiera, misura e ultima mossa sono gli stessi in tutti e tre. */
-const FIXED=new Set(['fantasma','zucca','quiz','perudo','kittens','catan','pets','uno','trono','spie','accordi','forgia','briscola','island']);
+const FIXED=new Set(['fantasma','zucca','quiz','perudo','kittens','catan','coloniduello','pets','uno','trono','spie','accordi','forgia','briscola','island']);
 ['gang','saboteur','mind','mindx','harvest','valle','discesa','scoundrel','scopa','burraco','machiavelli','rlegacy'].forEach(g=>FIXED.add(g));
 const fxOn=()=>ui.screen==='game'&&G&&FIXED.has(G.g);
 /* COMPUTER (≥1100 px): Azulejos e i Regicidi allargano la pagina (classe pcg su #app, CSS in 48-computer.css) e mostrano il registro a destra */

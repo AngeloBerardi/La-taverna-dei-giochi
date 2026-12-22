@@ -25,7 +25,7 @@ function bubbleH(s,mineTxt,waitTxt){if(s.over||ui.anim)return`<div class="bubble
 function gameH(){if(!G)return hudH()+'<p class="muted" style="text-align:center">Caricamento…</p>';if(!VIEW[G.g])return hudH()+'<p class="muted" style="text-align:center">Questa partita è di un gioco che non c’è più nella Taverna.</p><div class="row" style="justify-content:center"><button class="b gold" data-a="tolobby">Torna al tavolo</button></div>';
  return VIEW[G.g]()}
 /* musica di sottofondo: gioco -> traccia (quelli non elencati usano 'it', i giochi a simulazione 'gang') */
-const MUSICA={rlegacy:'rleg',gang:'gang',saboteur:'mine',azul:'azul',island:'island',machiavelli:'mach',valle:'valle',accordi:'accordi',forgia:'forgia',discesa:'disc',trono:'trono',spie:'spie',quiz:'quiz',zucca:'zucca',fantasma:'fantasma',uno:'uno',pets:'pets',catan:'cata',kittens:'kitt',perudo:'peru'};
+const MUSICA={rlegacy:'rleg',gang:'gang',saboteur:'mine',azul:'azul',island:'island',machiavelli:'mach',valle:'valle',accordi:'accordi',forgia:'forgia',discesa:'disc',trono:'trono',spie:'spie',quiz:'quiz',zucca:'zucca',fantasma:'fantasma',uno:'uno',pets:'pets',catan:'cata',coloniduello:'cduel',kittens:'kitt',perudo:'peru'};
 const traccia=()=>(!(ui.screen==='game'&&G&&!G.over)?'menu':isRG(G.g)?(G.en?P(G.en.c).r:'menu'):MUSICA[G.g]||(G.sim?'gang':'it'));
 /* render: il primo ridisegno di un fotogramma è subito (chi legge il DOM subito dopo lo trova pronto); i successivi nello stesso fotogramma
    (risposte asincrone che arrivano insieme: profilo, eroi, salvataggi, librerie) si fondono in uno solo, e se l'HTML è identico a quello già
