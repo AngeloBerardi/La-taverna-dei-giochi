@@ -1,69 +1,73 @@
-/* ================= BEHIND THE THRONE (vista) ================= */
-const TCI={king:['👑','#b8860b','#fff3b0'],queen:['👸','#8e2a6b','#f4c2e3'],general:['⚔️','#a32a2a','#f3b9b9'],jester:['🃏','#2a8a5a','#bdf0d3'],judge:['⚖️','#3a4fa8','#c3cdf5'],assassin:['🗡️','#3b3f4a','#c9ccd6'],prophet:['🔮','#6a3aa8','#d9c4f5'],minstrel:['🎻','#b8641f','#f5d3b0'],alchemist:['⚗️','#1f8a8a','#b3ecec']};
-const TTX={king:'Non scambi se in fila hai meno carte dei Re che hai.',queen:'Non distruggi se in fila hai al massimo tante carte quante le tue Regine.',general:'Una volta per turno: −3 alla carta.',jester:'Una volta per turno: ±1 alla carta.',judge:'Ripeti un potere già usato (anche di un mazzetto non tuo).',assassin:'Una volta per turno: −2 alla carta.',prophet:'Guardi la prima carta del mazzo.',minstrel:'Se hai il Menestrello più grosso, si scambia solo lui.',alchemist:'Se hai l’Alchimista più grosso, si distrugge solo lui.'};
-const tcH=(t,o={})=>{const k=TCI[t];return`<div class="tc ${o.cls||''}" style="--tc:${k[1]};--tl:${k[2]}" ${o.attrs||''}><b class="tn">${THRONE.VAL[t]}</b><div class="tw"><i>${k[0]}</i></div><span class="tt">${THRONE.NAMES[t]}</span>${o.txt?`<small class="tx">${TTX[t]}</small>`:''}<b class="tn r">${THRONE.VAL[t]}</b>${o.n!=null?`<em class="tcn">×${o.n}</em>`:''}</div>`};
-const tcBack=(cls)=>`<div class="tc back ${cls||''}"><i>♛</i></div>`;
+/* ================= DIETRO IL TRONO =================
+   Al centro la fila in corso con cinque posti e, accanto al mazzo, fin dove si può pescare e quanto si rischia. Attorno i mazzetti degli altri,
+   in basso i miei. Scambio e distruzione: si tocca una carta, si vede come cambiano i punti, si conferma. */
+const TCI={king:['#a87a10','#fbe9a8'],queen:['#8e2a6b','#f4cbe4'],general:['#a32a2a','#f6c4bc'],jester:['#1f7a4c','#bff0d2'],judge:['#33479a','#cad3f8'],assassin:['#353a48','#c4c9d6'],prophet:['#5a3a9a','#dccbf6'],minstrel:['#a8541a','#f8d8b4'],alchemist:['#17706e','#b8eeea']};
+const TTX={king:'Non scambi se in fila hai meno carte dei tuoi Re.',queen:'Non distruggi se in fila non hai più carte delle tue Regine.',general:'Una volta a turno: −3 alla carta.',jester:'Una volta a turno: +1 o −1 alla carta.',judge:'Ripeti un tuo potere già usato.',assassin:'Una volta a turno: −2 alla carta.',prophet:'Una volta a turno guardi la prima carta del mazzo.',minstrel:'Chi scambia con te può prendere solo lui.',alchemist:'Chi ti colpisce può distruggere solo lui.'};
+const tcH=(t,o={})=>{const k=TCI[t];return`<div class="tkc ${o.cls||''}" style="--tc:${k[0]};--tl:${k[1]}" data-lente ${o.attrs||''} aria-label="${THRONE.NAMES[t]}, vale ${THRONE.VAL[t]}${o.n!=null?`, ${o.n} carte`:''}. ${TTX[t]}"><b class="tn">${THRONE.VAL[t]}</b><i>${TART.svg(t)}</i><span>${THRONE.NAMES[t]}</span>${o.n!=null?`<em class="${o.n>1?'ok':''}">×${o.n}</em>`:''}</div>`};
+const tcBack=cls=>`<div class="tkc back ${cls||''}"><i>${ic('corona',40)}</i></div>`;
+/* fin dove si può pescare: valore stampato dell'ultima carta, più ciò che i miei poteri possono togliere. La composizione del mazzo si ricava
+   da ciò che è sul tavolo e negli scarti, quindi il rischio non svela nulla; l'ordine resta segreto. */
+function tRischio(s){const n=s.row.length,m=s.deck.length?s.deck:s.discard,ult=n?THRONE.VAL[s.row[n-1]]:null,max=ult==null?9:Math.min(9,ult+THRONE.maxReduce(s,s.cur));
+ return{ult,max,fine:m.includes('END'),carte:m.length,pc:m.length?Math.round(m.filter(t=>t!=='END'&&THRONE.VAL[t]>max).length/m.length*100):0}}
+const tMie=(s,i)=>THRONE.TYPES.filter(t=>THRONE.cnt(s,i,t));
+const tLegH=s=>THRONE.TYPES.map(t=>`<div class="tlr"><i style="--tc:${TCI[t][0]};--tl:${TCI[t][1]}">${TART.svg(t)}</i><b>${THRONE.VAL[t]}</b><span><em>${THRONE.NAMES[t]}</em><small>${TTX[t]}</small></span></div>`).join('');
 function thH(){const s=G,v=viewer(),cover=needCover(),mine=myTurn()&&!cover&&!s.over,ph=s.phase,p=s.cur;
  const key=s.gid+':'+s.evn;if(ui.tk2!==key){ui.tk2=key;ui.tm=null;ui.tj=null}
- const st=THRONE.status(s),can=a=>!THRONE.act(s,a).err;
- const chips=`<span class="chip">Mazzo ${s.deck.length}</span><span class="chip">Scarti ${s.discard.length}</span>`;
- const strip=stripH(s,i=>({b:THRONE.score(s,i),sotto:'punti'}));
- const pl=s.names.map((n,i)=>`<div class="pl ${i===s.cur&&!s.over?'act':''}"><div class="av">${esc(n[0]||'?')}</div><span class="n">${esc(n)}${seatTag(i)}</span><span class="hc">${THRONE.score(s,i)} pt</span></div>`).join('');
- /* fila corrente */
- const last=s.row.length-1,eff=THRONE.curVal(s),prv=THRONE.prevVal(s);
- const rowH=`<div class="trow">${s.row.length?s.row.map((c,i)=>`<div class="tslot">${tcH(c,{cls:'mid'})}<small class="tv ${i===last&&s.mod?'m':''}">${i===last?eff:THRONE.VAL[c]}</small></div>`).join(''):`<div class="trow0">${tcBack('mid')}<small>Pesca per iniziare la fila</small></div>`}</div>`;
- const stT=!s.row.length?'':st==='bust'?'<b class="tb bad">Troppo alta! Abbassala o rinuncia</b>':st==='eq'?'<b class="tb eq">Pari! Puoi distruggere una carta</b>':`<b class="tb">Più bassa o pari della precedente${prv!=null?' ('+prv+')':''}</b>`;
- /* mazzetti di tutti */
- const stk=s.names.map((n,i)=>{const ts=THRONE.TYPES.filter(t=>THRONE.cnt(s,i,t)).sort((a,b)=>THRONE.VAL[b]-THRONE.VAL[a]);
-  const tg=ui.tm&&mine?`data-tgp="${i}"`:'';
-  return`<div data-m="tr${i}" class="tpl ${i===p&&!s.over?'act':''}"><div class="tpn">${esc(n)}<span>${THRONE.score(s,i)}</span></div><div class="tst">${ts.map(t=>{const big=THRONE.largest(s,i,t),ok=ui.tm&&mine&&can(ui.tm==='swap'?{t:'swap',to:i,take:t}:{t:'destroy',p:i,type:t});
-   return tcH(t,{cls:'mini '+(big?'big ':'')+(s.used[i][t]&&big?'spent ':'')+(ui.tm&&mine?(ok?'tgt':'dim'):''),n:THRONE.cnt(s,i,t),attrs:ui.tm&&mine&&ok?`data-a="ttg" data-v="${i}:${t}" role="button" tabindex="0"`:''})}).join('')||'<small class="muted">nessun mazzetto</small>'}</div></div>`}).join('');
- const mid=`<div class="tmid"><div class="tfila">${rowH}${stT}${s.row.length>1||s.mod?`<small class="muted">${s.row.length}/5 carte${s.mod?' · modifica '+(s.mod>0?'+':'')+s.mod:''}</small>`:''}</div><div class="tpls">${stk}</div></div>`;
- /* comandi */
- let ctl='',hint='';
+ const st=THRONE.status(s),prova=a=>{const r=THRONE.act(s,a);return r.err?null:r.s},can=a=>!!prova(a),r=tRischio(s),last=s.row.length-1,eff=THRONE.curVal(s);
+ /* carta toccabile per scambio o distruzione */
+ const mossa=(m,i,t)=>m==='swap'?{t:'swap',to:i,take:t}:{t:'destroy',p:i,type:t},puo=(i,t)=>mine&&ui.tm&&can(mossa(ui.tm,i,t));
+ const mazzetti=i=>tMie(s,i).map(t=>{const big=THRONE.largest(s,i,t),ok=puo(i,t);
+  return tcH(t,{cls:(big?'forte ':'')+(s.used[i][t]&&big?'usato ':'')+(ui.tm&&mine?(ok?'tgt ':'no ')+(ui.tj===i+':'+t?'sel':''):''),n:THRONE.cnt(s,i,t),attrs:ok?`data-a="ttg" data-v="${i}:${t}" role="button" tabindex="0"`:''})}).join('');
+ const posto=i=>GIRO.posto(s,i,{nota:`<b class="tpt">${THRONE.score(s,i)}</b> punti`,corpo:`<div class="tst">${mazzetti(i)||'<small class="tnes">nessun mazzetto</small>'}</div>`});
+ const fila=`<div class="trow${st==='bust'?' bust':st==='eq'?' pari':''}">${Array.from({length:5},(_,k)=>k<=last?`<div class="tslot${k===last?' ora':''}">${tcH(s.row[k])}${k===last&&s.mod?`<strong>${THRONE.VAL[s.row[k]]} → ${eff}</strong>`:''}</div>`:`<div class="tslot vuoto"><span>${k===last+1&&!s.over?(r.ult==null?'?':'≤ '+r.ult):''}</span></div>`).join('')}</div>`;
+ const vede=s.peek&&s.peek.p===v&&s.peek.card&&s.peek.card!=='END';
+ const dice=st==='bust'?`<b class="ko">Troppo alta: ${eff} su ${THRONE.prevVal(s)}</b><small>abbassala con un potere o rinuncia</small>`:last>=4?'<b>Fila completa</b><small>raccogli o scambia</small>'
+  :last<0?`<b>La prima carta va sempre bene</b><small>poi ognuna deve essere più bassa o pari</small>`:`<b>Puoi pescare fino a <u>${r.ult}</u></b><small>${r.max>r.ult?`fino a ${r.max} con i poteri · `:''}<span class="tris${r.pc>=40?' alto':''}">rischio ${r.pc}%</span></small>`;
+ const centro=`<div class="tmid">${fila}<div class="tpes"><div class="tmazzo">${vede?tcH(s.peek.card):tcBack()}<span>${s.deck.length}</span></div><div class="tdice">${vede?`<b>In cima: ${THRONE.NAMES[s.peek.card]} (${THRONE.VAL[s.peek.card]})</b>`:s.peek&&s.peek.p===v?'<b class="ko">In cima: Fine del regno</b>':dice}${r.fine?`<small class="tfin">Fine del regno nel mazzo: 1 su ${r.carte}</small>`:''}</div></div></div>`;
+ let scheda='',cosa='';const az=[],P=GIRO.passa(s);
  if(mine&&ph==='turn'){
-  const pw=[];
-  if(s.row.length){
-   ['general','assassin'].forEach(k=>{if(THRONE.avail(s,p,k))pw.push(`<button class="b sm gold" data-a="tpow" data-v="${k}">${THRONE.NAMES[k]} −${k==='general'?3:2}</button>`)});
-   if(THRONE.avail(s,p,'jester'))pw.push(`<button class="b sm gold" data-a="tpow" data-v="jester||1">Giullare +1</button><button class="b sm gold" data-a="tpow" data-v="jester||-1">Giullare −1</button>`)}
-  if(THRONE.avail(s,p,'prophet')&&!s.peek)pw.push(`<button class="b sm gold" data-a="tpow" data-v="prophet">🔮 Guarda il mazzo</button>`);
-  if(THRONE.avail(s,p,'judge')&&s.row.length){const vs=['general','assassin','jester','prophet'].filter(k=>THRONE.largest(s,p,k)&&s.used[p][k]);
-   vs.forEach(k=>{if(k==='jester')pw.push(`<button class="b sm gold" data-a="tpow" data-v="judge|jester|1">⚖️ Giullare +1</button><button class="b sm gold" data-a="tpow" data-v="judge|jester|-1">⚖️ Giullare −1</button>`);else pw.push(`<button class="b sm gold" data-a="tpow" data-v="judge|${k}">⚖️ ripeti ${THRONE.NAMES[k]}</button>`)})}
-  if(s.peek&&s.peek.p===v)hint=`In cima al mazzo: <b>${THRONE.NAMES[s.peek.card]} (${THRONE.VAL[s.peek.card]})</b>`;
-  const main=[`<button class="b play" data-a="treveal" ${can({t:'reveal'})?'':'disabled'}>Pesca</button>`,
-   `<button class="b gold" data-a="tcollect" ${can({t:'collect'})?'':'disabled'}>Raccogli</button>`,
-   `<button class="b gold ${ui.tm==='swap'?'sel':''}" data-a="tmode" data-v="swap" ${s.row.length&&st!=='bust'?'':'disabled'}>Scambia</button>`,
-   st==='eq'&&!s.destroyed?`<button class="b gold ${ui.tm==='destroy'?'sel':''}" data-a="tmode" data-v="destroy">Distruggi</button>`:'',
-   s.row.length?`<button class="b disc" data-a="tgive">Rinuncia</button>`:''];
-  ctl=`<div class="tbtn">${main.join('')}</div>${pw.length?`<div class="tbtn">${pw.join('')}</div>`:''}`;
-  if(ui.tm)hint=(ui.tm==='swap'?'Scambio: dai la fila a un avversario e prendi una sua carta. Tocca la carta che vuoi.':'Distruzione: tocca una carta sul tavolo da eliminare.');
- }else if(mine&&ph==='overflow'){const q=s.pend.need[0];
-  hint=`Hai già 5 mazzetti: ${q.count>1?q.count+' carte di ':'una carta di '}<b>${THRONE.NAMES[q.type]}</b> non ci stanno. Scarta qualcosa.`;
-  ctl=`<div class="tbtn"><button class="b disc" data-a="tdrop" data-v="${q.type}">Scarta le nuove (${THRONE.NAMES[q.type]})</button></div><div class="hlabel">…oppure scarta un mazzetto</div><div class="tbtn">${Object.keys(s.stacks[p]).map(t=>`<button class="b sm gold" data-a="tdrop" data-v="${t}">${THRONE.NAMES[t]} ×${s.stacks[p][t]}</button>`).join('')}</div>`}
- const bub=s.over||ui.anim?`<div class="bubble"><span class="nar">${esc(s.log[s.log.length-1]||'')}</span>&nbsp;</div>`:`<div class="bubble ${mine?'me':''}"><span class="nar">${esc(s.log[s.log.length-1]||'')}</span>${mine?`<b>${esc(s.names[p])}</b>, tocca a te!`:`Tocca a <b>${esc(s.names[p])}</b><span class="dots"></span>`}${mine&&hint?`<small>${hint}</small>`:''}${ui.busy?'<small>invio mossa…</small>':''}</div>`;
- /* i miei mazzetti, grandi, con il potere */
- let hand='';
- if(cover)hand=coverH(s.cur);
- else if(v>=0){const ts=THRONE.TYPES.filter(t=>THRONE.cnt(s,v,t)).sort((a,b)=>THRONE.VAL[b]-THRONE.VAL[a]);
-  hand=`<div class="hlabel">I tuoi mazzetti · ${THRONE.score(s,v)} punti</div><div class="thand">${fanRowsH(ts.map(t=>tcH(t,{cls:'hnd '+(THRONE.largest(s,v,t)?'big ':'')+(s.used[v][t]&&THRONE.largest(s,v,t)?'spent':''),n:THRONE.cnt(s,v,t)})),8)||'<small class="muted">Nessun mazzetto: raccogli qualche carta</small>'}</div>`}
- const win=s.over?s.over.wins:null;
- const end=s.over&&!ui.anim?`<div class="modal late" style="--late:${(.6*SP).toFixed(2)}s"><div class="box endbox win"><div class="crown">👑</div><h2>Vince ${win.map(i=>esc(s.names[i])).join(' e ')}!</h2><div class="scores">${s.names.map((n,i)=>`<div class="${win.includes(i)?'w':''}"><span>${esc(n)}</span><b>${s.over.scores[i]}</b><small>pt</small></div>`).join('')}</div><div class="col"><button class="b play" data-a="rematch">Rivincita</button><button class="b disc" data-a="tolobby">Torna alla stanza</button></div></div></div>`:'';
- return fixH({title:GN('trono'),chips,strip,mid:`<div class="mis tr" data-misura="pieno:1.7">${mid}</div>`,bot:bub+`<div class="ctl kctl">${ctl}</div>`,hand:hand?`<div class="tmine">${hand}</div>`:'',players:pl,end})}
-function thClick(a,v){const s=G;if(!myTurn())return;
+  if(ui.tm){const no=['tmode',''],n=ui.tm==='swap';cosa=n?'Dai la fila a un altro e prendi una sua carta: quale?':'Pari! Tocca la carta da distruggere';
+   if(ui.tj){const[q,t]=ui.tj.split(':'),x=prova(mossa(ui.tm,+q,t)),d=i=>THRONE.score(x,i)-THRONE.score(s,i),l=[...new Set([p,+q])];
+    if(x)az.push(confermaH({testo:n?`${THRONE.NAMES[t]} per ${s.row.length===1?'una carta':s.row.length+' carte'}`:`${THRONE.NAMES[t]} di ${esc(s.names[q])}`,punti:l.map(i=>[s.names[i],d(i)]),si:['tok','',n?'Scambia':'Distruggi'],no}))}
+   else az.push(confermaH({si:['tok','',n?'Scambia':'Distruggi'],no,spento:true}))}
+  else{const pw=[],B=(d,t,x)=>`<button class="b" data-a="tpow" data-v="${d}">${t}<b>${x}</b></button>`,nome=THRONE.NAMES;
+   if(s.row.length){['general','assassin'].forEach(k=>{if(THRONE.avail(s,p,k))pw.push(B(k,nome[k],k==='general'?'−3':'−2'))});if(THRONE.avail(s,p,'jester'))pw.push(B('jester||-1','Giullare','−1'),B('jester||1','Giullare','+1'))}
+   if(THRONE.avail(s,p,'prophet')&&!s.peek)pw.push(B('prophet','Profeta','guarda'));
+   if(THRONE.avail(s,p,'judge')&&s.row.length)['general','assassin','jester','prophet'].filter(k=>THRONE.largest(s,p,k)&&s.used[p][k]&&!(k==='prophet'&&s.peek)).forEach(k=>k==='jester'?pw.push(B('judge|jester|-1','Giudice','−1'),B('judge|jester|1','Giudice','+1')):pw.push(B('judge|'+k,'Giudice',k==='prophet'?'guarda':k==='general'?'−3':'−2')));
+   if(pw.length)scheda=`<div class="tpw">${pw.join('')}</div>`;
+   const rac=s.row.length&&st!=='bust'?prova({t:'collect'}):null,piu=rac?THRONE.score(rac,p)-THRONE.score(s,p):0,pesca=can({t:'reveal'}),scambi=s.row.length&&st!=='bust'&&s.names.some((_,i)=>i!==p&&tMie(s,i).some(t=>can(mossa('swap',i,t)))),distr=st==='eq'&&!s.destroyed&&s.names.some((_,i)=>tMie(s,i).some(t=>can(mossa('destroy',i,t))));
+   cosa=st==='bust'?'La carta è troppo alta':st==='eq'&&distr?'Pari! Puoi distruggere una carta sul tavolo':!s.row.length?'Pesca per cominciare la fila':pesca?'Pesca ancora o fermati':'Raccogli la fila o scambiala';
+   if(st==='bust')az.push('<button class="b play" data-a="tgive">Rinuncia alla fila</button>');
+   else{az.push(`<button class="b${pesca?' play':''}" data-a="treveal" data-tasto="spazio" ${pesca?'':'disabled'}>Pesca${GIRO.tasto('Spazio')}</button>`,`<button class="b${pesca?'':' play'}" data-a="tcollect" ${rac?'data-conferma':'disabled'}>Raccogli${piu>0?` +${piu}`:''}${GIRO.tasto('Invio')}</button>`,`<button class="b" data-a="tmode" data-v="swap" ${scambi?'':'disabled'}>Scambia</button>`);
+    if(distr)az.push('<button class="b" data-a="tmode" data-v="destroy">Distruggi</button>')}}}
+ else if(mine&&ph==='overflow'){const q=s.pend.need[0];cosa=`Hai già 5 mazzetti: ${q.count>1?q.count+' carte':'una carta'} di ${THRONE.NAMES[q.type]} non ci ${q.count>1?'stanno':'sta'}`;
+  scheda=`<div class="gsc"><span>Scarta un mazzetto per fare posto</span></div><div class="tpw">${tMie(s,p).map((t,k)=>`<button class="b" data-a="tdrop" data-v="${t}" data-k="${k+1}">${THRONE.NAMES[t]}<b>×${s.stacks[p][t]}</b></button>`).join('')}</div>`;az.push(`<button class="b play" data-a="tdrop" data-v="${q.type}">Scarta ${THRONE.NAMES[q.type]}</button>`)}
+ else if(!s.over&&!cover&&ph==='overflow')cosa='sceglie che cosa scartare';
+ const posti=HUD.posti(s,i=>({punti:THRONE.score(s,i),sotto:'punti'}));
+ const tavolo=`<div class="quadro gtavolo tpan"><aside class="gleg tleg">${tLegH(s)}</aside>${GIRO.html(s,{io:v,posto,centro,sopra:1})}</div>`;
+ const mano=v>=0&&!cover?`<div class="thand" data-m="gp${v}">${tMie(s,v).length?mazzetti(v):'<p class="kfuori">I tuoi mazzetti staranno qui: valgono da due carte in su.</p>'}</div>`:'';
+ const win=s.over?s.over.wins:[];
+ let fine=GIRO.fine(s,s.over?`Vince ${win.map(i=>esc(s.names[i])).join(' e ')}!`:'','È uscita la Fine del regno.',s.over?s.names.map((n,i)=>[n,s.over.scores[i],'punti',win.includes(i)]):null);
+ if(ui.tinf)fine+=GIRO.foglio('tinfo','I personaggi',`<div class="tleg">${tLegH(s)}</div><p class="pspi">I poteri valgono per chi ha il mazzetto più grosso di quel personaggio (bordo dorato).</p>`);
+ return HUD.html({titolo:GN('trono'),fatti:[`mazzo <b>${s.deck.length}</b>`,`scarti <b>${s.discard.length}</b>`,`fila <b>${s.row.length}</b>/5`,...(mine&&ph==='turn'&&s.row.length&&!ui.tm&&st!=='bust'?['<button class="h2-txt" data-a="tgive">Rinuncia alla fila</button>']:[])],posti,tavolo,scheda:cover?'':scheda,stato:cover?P.stato:HUD.stato(s,'',cosa),azioni:cover?P.azioni:az.join(''),mano,fine,schede:GIRO.schede(['tinfo','apri','diario','Personaggi'])})}
+function thClick(a,v){
+ if(a==='tinfo'){ui.tinf=!!v&&!ui.tinf;return render()}
+ if(!myTurn())return;
  if(a==='treveal')return dispatch({t:'reveal'});
  if(a==='tcollect')return dispatch({t:'collect'});
  if(a==='tgive')return dispatch({t:'giveup'});
- if(a==='tmode'){ui.tm=ui.tm===v?null:v;Snd.play('sel');return render()}
- if(a==='ttg'){const[q,t]=v.split(':'),m=ui.tm;ui.tm=null;return dispatch(m==='swap'?{t:'swap',to:+q,take:t}:{t:'destroy',p:+q,type:t})}
+ if(a==='tmode'){if(!v&&ui.tj)ui.tj=null;else{ui.tm=v||null;ui.tj=null}Snd.play('sel');return render()}
+ if(a==='ttg'){ui.tj=ui.tj===v?null:v;Snd.play('sel');return render()}
+ if(a==='tok'){if(!ui.tj)return;const[q,t]=ui.tj.split(':');return dispatch(ui.tm==='swap'?{t:'swap',to:+q,take:t}:{t:'destroy',p:+q,type:t})}
  if(a==='tdrop')return dispatch({t:'drop',type:v});
  if(a==='tpow'){const[k,via,d]=v.split('|');if(k==='judge'){const x={t:'use',k:'judge',via};if(d)x.d=+d;return dispatch(x)}
   const x={t:'use',k};if(d)x.d=+d;return dispatch(x)}}
 const THFX={async pre(){return{}},async run(prev,ns){for(const e of ns.ev){
   if(e.t==='reveal'){Snd.play('deal');await W(260)}
-  else if(e.t==='bust'){Snd.play('err');await W(500)}
-  else if(e.t==='power'){Snd.play('sel');await W(240)}
-  else if(e.t==='destroy'){Snd.play('boom');await W(500)}
+  else if(e.t==='bust'){Snd.play('err');GIRO.scritta(prev.cur,'la fila salta');await W(600)}
+  else if(e.t==='power'){Snd.play('sel');GIRO.scritta(e.p,THRONE.NAMES[e.k],'gold');await W(240)}
+  else if(e.t==='destroy'){Snd.play('boom');GIRO.scritta(e.q,'−1 '+THRONE.NAMES[e.c]);await W(500)}
   else if(e.t==='swap'){Snd.play('whoosh');await W(360)}
-  else if(e.t==='collect'){Snd.play('draw');await W(300)}
-  else if(e.t==='reshuffle'){Snd.play('draw');await W(300)}}
+  else if(e.t==='collect'){Snd.play('draw');GIRO.scritta(e.p,'+'+e.n+(e.n>1?' carte':' carta'),'gold');await W(300)}
+  else if(e.t==='reshuffle'){Snd.play('draw');say('Si rimescolano gli scarti: ora c’è anche la Fine del regno');await W(300)}}
   endFx(ns)}};

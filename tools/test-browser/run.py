@@ -1288,6 +1288,53 @@ async def sc_passa_il_telefono(b, srv):
         check(not r[0] or (r[1] and r[2]), f'{gid}: si passa il telefono e si gioca {r}')
     check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
 
+async def sc_tavoli_di_festa(b, srv):
+    # Ultima Carta, Gattini, Bestie, Trono: mani leggibili, scelte annullabili, tasti propri, bersagli
+    ctx, pg = await apri_vista(b, srv, 'telefono')
+    async def apri(gid, muta, f='telefono'):
+        await pg.wait_for_function('!ui.anim&&!ui.busy', timeout=15000); await viste.formato(pg, f); await pg.evaluate("['uk','kk','pk2','tk2'].forEach(k=>ui[k]=null);__rg.SP=.02")
+        st = await pg.evaluate("([st,m])=>{(0,eval)('('+m+')')(st.s);st.io=st.s.cur;return st}", [viste.stato(gid), muta]); await pg.evaluate(viste.APRI, st)
+    async def fatto(cond, msg):
+        await aspetta(pg, cond, 8000); check(await pg.evaluate(cond), msg)
+    tocca = lambda s: pg.evaluate("s=>{const e=document.querySelector(s);if(!e)throw new Error('manca '+s);e.click()}", s)
+    # il punto dato (frazione di larghezza e altezza) di ogni carta non è coperto da un'altra
+    SCOPERTE = """([sel,x,y])=>[...document.querySelectorAll(sel)].filter(e=>{const r=e.getBoundingClientRect(),p=document.elementFromPoint(r.left+r.width*x,r.top+r.height*y);return!p||!e.contains(p)}).length"""
+    q15 = "s=>{s.hands[s.cur]=['R1','R5','R9','RD','Y2','Y7','YS','G0','G4','GV','B3','B8','B6','WW','WF'];s.discard.push('R4');s.color='R'}"
+    k10 = "s=>{s.phase='play';s.pend=null;s.hands[s.cur]=['defuse#1','nope#1','attack#1','favor#1','cat1#1','cat1#2','cat5#1','shuffle#1','future#1','skip#1']}"
+    for f in viste.FORMATI:
+        await apri('uno', q15, f); check(await pg.evaluate(SCOPERTE, ['.uhand .uc', .5, .45]) == 0 and await pg.evaluate("document.querySelectorAll('.uhand .uc').length") == 15, f'ultima carta {f}: con 15 carte ogni valore al centro è scoperto')
+        await apri('kittens', k10, f); n = await pg.evaluate("[...document.querySelectorAll('.khand .kc>b')].filter(b=>{const r=b.getBoundingClientRect(),t=document.createRange();t.selectNodeContents(b);const q=t.getBoundingClientRect(),p=document.elementFromPoint(q.right-1,q.top+q.height/2);return q.width>r.width+1||q.height>r.height+1||!p||!b.parentElement.contains(p)}).map(b=>b.textContent)")
+        check(n == [], f'gattini {f}: con 10 carte ogni nome è intero {n}')
+    # gattini: scegliere ingrandisce, i bersagli si accendono, Esc annulla, il favore si può pagare con qualsiasi carta
+    await tocca('.khand [data-v="favor#1"]'); check(await pg.evaluate("!!document.querySelector('.kscelte .kc.txt p')&&document.querySelectorAll('.h2-p.tgt').length===3"), 'gattini: la carta scelta mostra il testo e i bersagli')
+    await pg.keyboard.press('Escape'); check(await pg.evaluate("!ui.ksel.length"), 'gattini: Esc annulla la scelta')
+    await apri('kittens', "s=>{const b=(s.cur+1)%4;s.phase='nope';s.hands[s.cur]=['nope#1','skip#3'];s.pend={k:'nope',eff:{k:'skip'},by:b,n:0,q:[s.cur],cards:['skip#2']};s.discard.push('skip#2');s.turner=b}", 'computer')
+    await pg.keyboard.press('n'); await fatto("G.log.some(l=>l.includes('NIET'))", 'gattini: N gioca il Niet')
+    await apri('kittens', "s=>{const b=(s.cur+1)%4;s.phase='favor';s.hands[s.cur]=['defuse#1'];s.pend={k:'favor',from:b,to:s.cur};s.turner=b}"); await tocca('[data-a=ksel]'); await tocca('[data-a=kgive]'); await fatto("G.phase==='play'&&G.hands[G.cur].includes('defuse#1')", 'gattini: si può cedere anche il Disinnesco')
+    await apri('kittens', "s=>{s.phase='play';s.pend=null;s.hands[s.cur]=['cat1#1','cat1#2','cat1#3'];s.hands[(s.cur+1)%4]=['skip#1']}"); io = await pg.evaluate('G.cur')
+    for v in ('cat1#1', 'cat1#2', 'cat1#3'): await tocca(f'.khand [data-v="{v}"]')
+    await tocca('.knomi [data-v=skip]'); await tocca(f'.gsc [data-v="{(io + 1) % 4}"]'); await aspetta(pg, f"G.hands[{io}].includes('skip#1')||G.phase==='nope'", 5000); check(await pg.evaluate("G.log.some(l=>l.includes('3 gatti uguali'))"), 'gattini: tris, nome e bersaglio')
+    # ultima carta: U grida, il jolly chiede il colore, P pesca, il bersaglio di un +2 si vede
+    await apri('uno', "s=>{s.hands[s.cur]=['R1','WW'];s.discard.push('R4');s.color='R';s.miss=null}", 'computer'); io = await pg.evaluate('G.cur')
+    await pg.keyboard.press('u'); await tocca('.uhand [data-v=WW]'); check(await pg.evaluate("ui.uuno&&document.querySelectorAll('.ucb').length===4"), 'ultima carta: U prenota il grido, il jolly chiede il colore')
+    await tocca('.ucb[data-v=B]'); await fatto(f"G.color==='B'&&G.hands[{io}].length===1&&G.miss==null", 'ultima carta: jolly blu con il grido')
+    await apri('uno', "s=>{s.hands[s.cur]=['Y1','Y2'];s.discard.push('R4');s.color='R'}", 'computer'); await pg.keyboard.press('p'); await fatto(f"G.log.some(l=>/pesca una carta/.test(l))&&G.hands[{io}].length===3", 'ultima carta: P pesca')
+    await apri('uno', "s=>{s.hands[s.cur]=['RD','R1','R2'];s.discard.push('R4');s.color='R';s.dir=1}", 'computer'); await pg.evaluate("window.__sc=[];const f=GIRO.scritta;window.__f=f;GIRO.scritta=(i,t,c)=>{__sc.push([i,t]);return f(i,t,c)};0"); await tocca('.uhand [data-v=RD]')
+    await aspetta(pg, '__sc.length', 5000); r = await pg.evaluate("[__sc[0],[...document.querySelectorAll(GIRO.sel(__sc[0][0]))].some(e=>e.getBoundingClientRect().width>0)]"); check(r == [[(io + 1) % 4, '+2'], True], f'ultima carta: il +2 compare sul posto di chi lo subisce {r}'); await pg.evaluate('GIRO.scritta=__f')
+    # bestie: carta, bersaglio, numero e tre passi indietro; il promemoria conta le copie uscite
+    await apri('pets', "s=>{s.hands=s.hands.map(h=>h==null?5:h);s.out=s.out.map(()=>null);s.shield=s.shield.map(()=>false);s.hands[s.cur]=1;s.drawn=4}", 'computer')
+    await pg.keyboard.press('1'); check(await pg.evaluate("ui.pw==='h'&&document.querySelectorAll('.gposto.tgt').length===3"), 'bestie: 1 sceglie la carta e accende i bersagli')
+    await pg.keyboard.press('1'); check(await pg.evaluate("ui.pt!=null&&document.querySelectorAll('.pnum .b').length===10"), 'bestie: poi il numero da indovinare'); await pg.keyboard.press('5')
+    check(await pg.evaluate("ui.pn===5&&!document.querySelector('[data-conferma]').disabled"), 'bestie: 5 è il numero')
+    for k in range(3): await pg.keyboard.press('Escape')
+    check(await pg.evaluate('ui.pw==null&&ui.pt==null&&ui.pn==null'), 'bestie: Esc torna indietro di un passo alla volta')
+    r = await pg.evaluate("[...document.querySelectorAll('.pleg .plr')].reduce((t,e)=>t+e.querySelectorAll('u i:not(.on)').length,0)===[...G.played.flat(),...G.out.filter(c=>c!=null),...G.aside.up].length"); check(r, 'bestie: il promemoria segna le copie uscite')
+    # trono: fin dove si può pescare, conferma dello scambio con i punti, spazio pesca
+    await apri('trono', "s=>{s.row=['king','jester'];s.stacks=[{},{},{}];s.stacks[(s.cur+1)%3]={queen:2,minstrel:1}}", 'computer'); check(await pg.evaluate("document.querySelector('.tdice u').textContent==='6'&&/rischio \\d+%/.test(document.querySelector('.tdice').textContent)"), 'trono: «fino a 6» e il rischio')
+    await tocca('[data-v=swap]'); await tocca('[data-a=ttg]'); n = await pg.evaluate("[document.querySelector('.cfb').textContent,G.evn]"); await pg.keyboard.press('Escape'); await pg.keyboard.press('Escape'); check(await pg.evaluate('!ui.tm&&!ui.tj') and 'Menestrello' in n[0], f'trono: scambio in anteprima e annullato {n}')
+    await pg.keyboard.press(' '); await fatto(f"G.evn>{n[1]}", 'trono: la barra spaziatrice pesca')
+    check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
+
 async def sc_mani_a_ventaglio(b, srv):
     # fanH (mano a ventaglio con le carte disegnate) non deve essere coperta da fanRowsH del layout fisso
     ctx = await new_context(b, srv.port); pg = await page(ctx, srv.url, 2500)

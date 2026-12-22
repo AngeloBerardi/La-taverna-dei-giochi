@@ -1,6 +1,6 @@
 # kittens — Gattini al Botto
 
-Taglia: **medio** · Onda: **2C** · Stato: traccia (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
+Taglia: **medio** · Onda: **2C** · Stato: **fatta** (dicembre 2026; tavolo comune in `22gf-giro.js` e `24a-giro.css`) (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
 
 ## Scopo
 Mano leggibile, pila degli scarti e «Niet» a portata immediata.

@@ -1,6 +1,6 @@
 # uno — Ultima Carta
 
-Taglia: **medio** · Onda: **2C** · Stato: traccia (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
+Taglia: **medio** · Onda: **2C** · Stato: **fatta** (dicembre 2026; tavolo comune in `22gf-giro.js` e `24a-giro.css`) (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
 
 ## Scopo
 Pila grande, mano giocabile evidente, avversari con il ventaglio coperto.
