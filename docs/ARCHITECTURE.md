@@ -99,7 +99,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/22-discesa-tascabile.css` | 4 |  |
 | `css/23-scaffale-scatole.css` | 4 |  |
 | `css/24-gattini.css` | 3 |  |
-| `css/25-catan.css` | 9 |  |
+| `css/25-catan.css` | 22 |  |
 | `css/25b-coloni-duello.css` | 10 |  |
 | `css/26-fisso.css` | 3 |  |
 | `css/27-pets.css` | 2 |  |
@@ -185,7 +185,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/07a-rete-stanza.js` | 7 | netInit, netInit0, retryNet, unsubAll, enterHub, enterHub0, netErr |
 | `js/app/07b-partita.js` | 5 | defOpts, startGame, rematch, toLobby, Q, pushState, risincronizza |
 | `js/app/07c-comandi.js` | 7 |  |
-| `js/app/07d-regole.js` | 45 | RULES |
+| `js/app/07d-regole.js` | 46 | RULES |
 | `js/app/07d-viste-comuni.js` | 4 | lob3, seen, hudH, rulesH, cfgH, pausaH, storyH |
 | `js/app/07e-lobby-falo.js` | 26 | TVC, TVG, tvInfo, TVB, TVPX, tvExt, AVC |
 | `js/app/07f-viste-gioco.js` | 11 | coverH, iWon, endH, deltaH, confermaH, playersH, carteTxt |
@@ -211,9 +211,9 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22c-discesa-tascabile.js` | 14 | DMEA, DSN, DPIP, ddieH, dMonIcon, dGridH, dStatsH |
 | `js/app/22d-perudo.js` | 6 | PDP, dieH, peruDefault, peruH, peruClick, PEFX |
 | `js/app/22e-gattini.js` | 12 | KST, KORD, kcardH, kSort, kEffTxt, kittH, kittClick |
-| `js/app/22f-catan.js` | 8 | CPC, CTC, CKC, CRN, CRG, resI, CDV |
-| `js/app/22f2-catan-mano.js` | 19 | CXUI, cxs, cScr, CKEYS, cName, costH, CMODE |
-| `js/app/22f3-catan-cek.js` | 12 | CTK, cekE, cekKn, cekAct, cekTrack, cekDie, cekCanKnNew |
+| `js/app/22f-catan.js` | 15 | CPC, CTC, CKC, CRN, CRG, resI, CDV |
+| `js/app/22f2-catan-mano.js` | 30 | CXUI, cxs, cScr, CKEYS, cName, cNN, costH |
+| `js/app/22f3-catan-cek.js` | 13 | CTK, cekE, cekKn, cekAct, cekTrack, cekDie, cKnG |
 | `js/app/22f4-catan-tavolo.js` | 26 | CTV, SEA_Y, T, TEX, mul, hex2, shade |
 | `js/app/22f5-catan-tv.js` | 4 | CTVP, catanTVstato, catanTVH |
 | `js/app/22f6-coloni-duello.js` | 25 | CDS_SHORT, cduMe, cduCost, cduStat, cduP, CDS_LAND, cduHouse |
@@ -222,6 +222,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22gb-tastiera.js` | 8 | Tasti |
 | `js/app/22gc-lente.js` | 3 | Lente |
 | `js/app/22gd-mosse.js` | 11 | mCd, mS, isXY, RGMOSSA, MIMOSSA, MOSSE, mAc |
+| `js/app/22ge-catan-plancia.js` | 7 | CZ, czQui, czSu, czT, cVol, cTratti, cDiff |
 | `js/app/22h-pets.js` | 8 | PPI, PTX, pcardH, petsH, petsClick, PTFX |
 | `js/app/22i-uno.js` | 10 | UCOL, USVG, USYM, UORD, ucardH, ubackH, uSort |
 | `js/app/22j-trono.js` | 9 | TCI, TTX, tcH, tcBack, thH, thClick, THFX |
