@@ -14,11 +14,10 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  case'ppre':return Prep.preset(v);case'pmix':return Prep.mescola();case'pok':return Prep.conferma();case'pcanc':return Prep.annulla();
  case'cfgall':ui.cfgAll=true;return render();
  case'vsi':return Voto.rispondi(true);case'vno':return Voto.rispondi(false);
- case'join':{R.jt=(R.jt||0)+1;const c=(($('#plc')||$('#jc'))?.value||'').trim().toUpperCase();if(c.length<3){ui.err='Inserisci il codice della stanza';return render()}if(!R.on){ui.err='Le stanze online non sono disponibili in questa visualizzazione';return render()}
-  if(R.mode==='p2p'){try{ui.err='';R.db=await p2pJoin(c);ST('rg-role','guest')}catch(x){ui.err=netErr(x);return render()}}
+ case'join':{const c=(($('#plc')||$('#jc'))?.value||'').trim().toUpperCase();if(c.length<3){ui.err='Inserisci il codice della stanza';return render()}if(!R.on){ui.err='Le stanze online non sono disponibili in questa visualizzazione';return render()}
   try{const sn=await R.db.doc('rooms/'+c).get();if(!sn.exists){ui.err='Stanza '+c+' non trovata';return render()}const d=sn.data();if(d.phase==='play'&&!(d.seats||[]).some(x=>x.dev===ME.dev)){ui.err='In quella stanza c’è una partita in corso: riprova quando tornano alla stanza'}
    await joinRoom(c);setRoomUrl(c);say('Sei nella stanza '+c)}catch(x){ui.err=netErr(x);render()}return}
- case'genroom':if(!R.on)return;setRoomUrl(null);ui.err='';try{if(R.mode==='p2p'){await p2pGeneral()}else{await joinRoom(GENROOM)}say('Sei nella stanza generale')}catch(x){ui.err=netErr(x);render()}return;
+ case'genroom':if(!R.on)return;setRoomUrl(null);ui.err='';try{await joinRoom(GENROOM);say('Sei nella stanza generale')}catch(x){ui.err=netErr(x);render()}return;
  case'retrynet':return retryNet();
  case'emo':{const[e,k]=v.split('|');const m=R.mine.emo=R.mine.emo||{};m[k||'m']={e,t:Date.now()};await saveMine();tvLater();return}
  case'ek':ui.ek=v;return render();
@@ -35,8 +34,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  case'tvcat':{ui.cat=v;render();const t=document.querySelector('.gl-tabs .on');if(t&&t.scrollIntoView)t.scrollIntoView({block:'nearest',inline:'center'});return}
  case'tvpick':ui.pick=v;return render();
  case'pickx':ui.pick=null;return render();
- case'newroom':if(!R.on)return;R.jt=(R.jt||0)+1;try{const c=R.mode==='p2p'?await p2pCreate():await createRoom();await joinRoom(c);setRoomUrl(c);say('Stanza privata '+c+': condividi il codice')}catch(x){ui.err=netErr(x);render()}return;
- case'copy':{const url=RT.link(location.origin+location.pathname+(isGen()?(R.mode==='p2p'&&P2P.tr==='mq'?'?b='+MQ.bi:''):(R.mode==='fs'?'?dist=':'?room=')+R.code+(R.mode==='p2p'&&P2P.tr==='mq'?'&b='+MQ.bi:''))),txt=isGen()?'Vieni a giocare alla Taverna dei Giochi!':'Siediti al mio tavolo alla Taverna dei Giochi! Codice stanza: '+R.code;if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'La Taverna dei Giochi',text:txt,url});return}catch(x){if(x&&x.name==='AbortError')return}}try{await navigator.clipboard.writeText(txt+' '+url);say('Invito copiato: incollalo ai tuoi amici')}catch(x){say('Codice: '+R.code)}return}
+ case'newroom':if(!R.on)return;try{const c=await createRoom();await joinRoom(c);setRoomUrl(c);say('Stanza privata '+c+': condividi il codice')}catch(x){ui.err=netErr(x);render()}return;
+ case'copy':{const url=location.origin+location.pathname+(isGen()?'':(R.mode==='fs'?'?dist=':'?room=')+R.code),txt=isGen()?'Vieni a giocare alla Taverna dei Giochi!':'Siediti al mio tavolo alla Taverna dei Giochi! Codice stanza: '+R.code;if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'La Taverna dei Giochi',text:txt,url});return}catch(x){if(x&&x.name==='AbortError')return}}try{await navigator.clipboard.writeText(txt+' '+url);say('Invito copiato: incollalo ai tuoi amici')}catch(x){say('Codice: '+R.code)}return}
  case'resume':try{const o=JSON.parse(ST('rg-off'));R.offSeats=o.game.seats;ui.screen='game';G=null;fxDone=null;pushState(o.game.G,false)}catch(x){}return;
  case'rematch':return rematch();
  case'tolobby':return toLobby();
@@ -54,6 +53,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  case'dist':case'distx':case'distnew':case'distjoin':case'distgo':case'distdel':case'distcopy':case'distexit':case'distnot':return Dist.act(a,v);
  case'fxsheet':ui.sheet=(!v||ui.sheet===v)?null:v;return render();
  case'mus':Snd.setMus(!Snd.mus);return render();case'sfx':Snd.setSfx(!Snd.sfx);return render();
+ case'annulla':ui.sel=[];ui.tsel=[];ui.err='';Snd.play('unsel');return render();
+ case'tasti':return Tasti.mostra(true);
  case'next':return dispatch({t:'next'});
  }
  if(G&&ui.screen==='game')gameClick(a,v);
@@ -62,4 +63,4 @@ document.addEventListener('change',e=>{const id=e.target.id;if(id==='cs'){pstyle
  if(id==='fc'){fc=e.target.checked;ST('rg-fc',fc?'1':'0');applyTheme()}
  if(id&&id.startsWith('opt-')){ui.opts[id.slice(4)]=e.target.value}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){const id=e.target.id;if(id==='myname')$('[data-a=setname]')?.click();if(id==='gname')$('[data-a=addguest]')?.click();if(id==='jc')$('[data-a=join]')?.click();if(id==='cmsg')chatSend()}
- if((e.key==='Enter'||e.key===' ')&&['sel','tsel','meld','avedit'].includes(e.target.dataset?.a)){e.preventDefault();e.target.click()}});
+ if((e.key==='Enter'||e.key===' ')&&e.target.dataset?.a==='avedit'){e.preventDefault();e.target.click()}});

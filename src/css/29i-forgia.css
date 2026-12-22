@@ -88,3 +88,4 @@
  .fg-dice{gap:.6em}.fg-owns{flex-wrap:nowrap;overflow-x:auto}.fg-bh b{font-size:1.2em}
 }
 @media (prefers-reduced-motion:reduce){.fg-cell.rolled .fg-face{animation:none}}
+.h2-n .fgr{font-size:12px}.h2-n .fgr>*{width:13px;height:13px}

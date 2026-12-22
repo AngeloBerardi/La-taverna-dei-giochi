@@ -44,10 +44,11 @@ function acBoardSVG(s,p,o){o=o||{};const b=s.pl[p],ks=Object.keys(b.cells),W=o.W
   if(rifK.has(k))cellsG+=`<polygon points="${acHex(X,Y,z*.8)}" fill="none" stroke="${rifK.get(k)?'#f7c948':'#f7c94888'}" stroke-width="2.4" stroke-dasharray="${rifK.get(k)?'0':'5 3'}"/>`;
   if(tgt.has(k))cellsG+=`<polygon points="${acHex(X,Y,z*.86)}" fill="${pv?'#ffd36b88':'#ffd36b44'}" stroke="#e8860f" stroke-width="${pv?4:2.6}" class="${pv?'':'ac-glow'}"/>`;
   const st=cell.s+(pv?o.prev.c:''),sh=st.length*h;
-  if(st)piles+=`<ellipse cx="${f1(X+z*.05)}" cy="${f1(Y+h+ry*.15)}" rx="${f1(rx*1.08)}" ry="${f1(ry*1.05)}" fill="#00000040"/>`+acStack(cell.s,X,Y,rx,ry,h)+(pv?`<g class="ac-ghost">${acDisc(o.prev.c,X,Y-cell.s.length*h,rx,ry,h,1)}</g>`:'');
+  if(st||cell.a||cell.w)piles+=`<g data-m="${p}:${k}">`;if(st)piles+=`<ellipse cx="${f1(X+z*.05)}" cy="${f1(Y+h+ry*.15)}" rx="${f1(rx*1.08)}" ry="${f1(ry*1.05)}" fill="#00000040"/>`+acStack(cell.s,X,Y,rx,ry,h)+(pv?`<g class="ac-ghost">${acDisc(o.prev.c,X,Y-cell.s.length*h,rx,ry,h,1)}</g>`:'');
   if(st.length>=2)piles+=`<g class="ac-hgt"><circle cx="${f1(X+rx*.98)}" cy="${f1(Y-sh+h*.5)}" r="${f1(z*.19)}" fill="#2a1b0f" stroke="#f6ecd2" stroke-width="1.4"/><text x="${f1(X+rx*.98)}" y="${f1(Y-sh+h*.5+z*.085)}" font-size="${f1(z*.25)}" font-weight="800" text-anchor="middle" fill="#f6ecd2">${st.length}</text></g>`;
   if(cell.a)piles+=acCube(X-(cell.w?z*.2:0),Y-sh+z*.02,z*.2,cell.a==='s'?'s':'a');
   if(cell.w)piles+=acCube(X+(cell.a?z*.2:0),Y-sh+z*.02,z*.18,'w');
+  if(st||cell.a||cell.w)piles+='</g>';
   if(tgt.has(k))taps+=`<polygon data-a="${o.act}" data-v="${k}" role="button" aria-label="Casella" class="ac-tap" points="${acHex(X,Y-sh*.5,z*.95)}" fill="transparent"/>`;
   if(cub.has(k)){const mx=X-rx*.85,my=Y-sh-ry*.2;marks+=`<g data-a="accubek" data-v="${k}" role="button" aria-label="Metti un cubetto" class="ac-mark"><circle cx="${f1(mx)}" cy="${f1(my)}" r="${f1(z*.3)}" fill="#2a1b0fcc" stroke="#ffc35a" stroke-width="2"/>${acCube(mx,my+z*.02,z*.15,cub.get(k).some(x=>x.k==='w')&&!cub.get(k).some(x=>x.k!=='w')?'w':'a')}</g>`}
   if(pv&&o.prev.d)marks+=`<g class="ac-delta"><rect x="${f1(X-z*.62)}" y="${f1(Y-sh-h-z*.62)}" width="${f1(z*1.24)}" height="${f1(z*.42)}" rx="${f1(z*.2)}" fill="${o.prev.d>0?'#2f7d3a':'#5a3a20'}" stroke="#f6ecd2" stroke-width="1.2"/><text x="${f1(X)}" y="${f1(Y-sh-h-z*.31)}" font-size="${f1(z*.3)}" font-weight="800" text-anchor="middle" fill="#fff">${o.prev.d>0?'+':''}${o.prev.d}</text></g>`}
@@ -122,7 +123,7 @@ function acPickH(s,me){if(!ui.ack)return'';const L=acCubeMap(s,me).get(ui.ack)||
 const acIco=k=>k==='a'||k==='w'||k==='s'?`<svg viewBox="-9 -10 18 20" width="14" height="14" aria-hidden="true">${acCube(0,0,7,k)}</svg>`:k==='f'?'<i class="ac-rico"></i>':`<svg viewBox="0 0 20 16" width="16" height="13" aria-hidden="true">${acDisc(k,10,6,8,5.6,4,0)}</svg>`;
 /* centro: uno spazio per ogni gruppo di 3 dischi; live = si può scegliere adesso */
 function acSlotSVG(sl){return`<svg viewBox="0 8 64 40" aria-hidden="true"><ellipse cx="32" cy="30" rx="30" ry="16" fill="#3b2616" stroke="#c9973b" stroke-width="1.5"/><ellipse cx="32" cy="30" rx="25.5" ry="12.6" fill="#22150a"/>${sl?sl.map((c,j)=>acDisc(c,[18,46,32][j],[25,25,34][j]-6,11.5,11.5*AC_DS,6,1)).join(''):''}</svg>`}
-function acCentreH(s,live){return`<div class="ac-centre" style="--n:${s.slots.length}">${s.slots.map((sl,i)=>`<button class="ac-slot ${sl?'':'empty'}${live&&sl?' go':''}" ${sl&&live?`data-a="actake" data-v="${i}"`:'disabled'} aria-label="${sl?(live?'Prendi ':'Spazio con ')+sl.map(c=>ACC.CN[c]).join(', '):'Spazio vuoto'}">${acSlotSVG(sl)}</button>`).join('')}</div>`}
+function acCentreH(s,live){return`<div class="ac-centre" style="--n:${s.slots.length}">${s.slots.map((sl,i)=>`<button data-m="sl${i}" class="ac-slot ${sl?'':'empty'}${live&&sl?' go':''}" ${sl&&live?`data-a="actake" data-v="${i}"`:'disabled'} aria-label="${sl?(live?'Prendi ':'Spazio con ')+sl.map(c=>ACC.CN[c]).join(', '):'Spazio vuoto'}">${acSlotSVG(sl)}</button>`).join('')}</div>`}
 /* registro che racconta: un blocco per turno, col nome a colori e i dischi presi come dischi; il più recente in alto */
 function acLogH(s){const inv={};for(const c in ACC.CN)inv[ACC.CN[c]]=c;const nms=s.names.map((n,i)=>[n,i]).sort((a,b)=>b[0].length-a[0].length),B=[];let cur=null,t=0;
  (s.log||[]).forEach(l=>{

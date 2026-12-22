@@ -2,14 +2,12 @@
 // R.net: 'prova' mentre si cerca la rete (può durare ~20 s), poi 'ok' o 'off'; la Taverna lo mostra e, se è 'off', permette di riprovare
 async function netInit(){if(R.tried)return;try{await netInit0()}finally{R.net=R.on?'ok':'off'}}
 /* Il trasporto delle stanze è UNO: il Realtime Database (R.mode='rt'). Se non risponde si riprova con calma (3 tentativi) e poi si resta
-   «Offline» con il pulsante per riprovare (e un nuovo tentativo da solo quando torna la rete): niente ripiego silenzioso su altri
-   trasporti, che davano stanze diverse a telefoni diversi. PeerJS/MQTT (?net=p2p) restano solo per prove. */
-async function netInit0(){R.tried=true;const nq=new URLSearchParams(location.search).get('net');
+   «Offline» con il pulsante per riprovare (e un nuovo tentativo da solo quando torna la rete). */
+async function netInit0(){R.tried=true;
  ME.dev=ST('rg-dev')||('d'+rid()+rid());ST('rg-dev',ME.dev);
- if(nq==='p2p'){if(await VENDOR.prova('peerjs',8000)&&await p2pProbe()){R.mode='p2p';R.on=true}return}
  for(let k=0;k<3;k++){
   if(await RT.prova(k?8000:12000)){R.mode='rt';R.db=RT;R.on=true;return}
-  if(!RT.attivo()||navigator.onLine===false)break;
+  if(navigator.onLine===false)break;
   await new Promise(r=>setTimeout(r,1500*(k+1)))}}
 function retryNet(){R.tried=false;R.on=false;R.mode=null;R.net='prova';ui.err='';return enterHub()}
 /* tornata la rete (o l'app in primo piano) mentre si è Offline fuori partita: si riprova da soli */
@@ -20,30 +18,12 @@ function unsubAll(){R.un.forEach(f=>{try{f()}catch(e){ERR.n(e)}});R.un=[]}
 function enterHub(){return R.hub=enterHub0()}
 async function enterHub0(){setTimeout(()=>FB.start(),1500);if(!R.tried)R.net='prova';ui.screen='room';ui.err='';R.mine.name=ME.name;render();await netInit();if(R.mode==='fs')return;
  if(!R.on){try{const o=JSON.parse(ST('rg-off')||'null');if(o&&o.mine)R.mine={...o.mine,name:ME.name}}catch(e){ERR.n(e)}render();return}
- if(R.mode==='p2p'){try{await p2pEnter()}catch(e){ui.err=netErr(e);render()}return}
  try{let code=ST('rg-room');
   code=GENROOM;
   if(INV&&INV!==GENROOM){try{if((await R.db.doc('rooms/'+INV).get()).exists)code=INV;else ui.err='Non trovo il falò '+INV}catch(e){ERR.n(e)}}
   const sn=await R.db.doc('rooms/'+code).get();if(!sn.exists)await R.db.doc('rooms/'+code).set({host:ME.dev,t:Date.now(),phase:'lobby',game:null,opts:{},seats:[],s:null,rev:0});
   await joinRoom(code)}catch(e){ui.err=netErr(e);render()}}
-async function p2pCreate(){for(let i=0;i<6;i++){const c=newCode();try{R.db=await p2pHost(c,false);ST('rg-role','host');await R.db.doc('rooms/'+c).set({host:ME.dev,t:Date.now(),phase:'lobby',game:null,opts:{},seats:[],s:null,rev:0});return c}catch(e){if(e.code!=='unavailable-id')throw e}}throw new Error('nessun codice libero')}
-async function p2pEnter(){
- if(INV&&INV!==GENROOM){
-  /* invito: l'host può essere in background (foglio di condivisione, altra app). Si riprova con calma, senza creare stanze di ripiego,
-     finché non risponde (max ~75 s). Un'azione manuale (join, nuova stanza, riprova) interrompe l'attesa. */
-  const tok=R.jt=(R.jt||0)+1,t0=Date.now(),strict=new URLSearchParams(location.search).has('b');let k=0;
-  while(R.jt===tok&&Date.now()-t0<75000){
-   try{R.db=await p2pJoin(INV,8000,strict);if(R.jt!==tok)return;ST('rg-role','guest');ui.err='';await joinRoom(INV);return}
-   catch(e){if(R.jt!==tok)return;if(e&&e.code==='nolib')break;if(!k++){ui.err='Mi collego alla stanza '+INV+'… l’host deve avere la pagina aperta.';render()}await new Promise(r=>setTimeout(r,1200))}}
-  if(R.jt!==tok)return;
-  ui.err='Non trovo la stanza '+INV+': chi l’ha creata deve avere la pagina aperta. Ti porto nella stanza generale.';setRoomUrl(null)}
- await p2pGeneral()}
-/* stanza generale: entra se qualcuno la ospita, altrimenti la ospiti tu */
-async function p2pGeneral(){const c=GENROOM;
- for(let k=0;k<3;k++){try{R.db=await p2pJoin(c,4000);ST('rg-role','guest');ui.err='';await joinRoom(c);return}catch(e){ERR.n(e)}
-  try{R.db=await p2pHost(c,true,null,true);ST('rg-role','host');if(!(await R.db.doc('rooms/'+c).get()).exists)await R.db.doc('rooms/'+c).set({host:ME.dev,t:Date.now(),phase:'lobby',game:null,opts:{},seats:[],s:null,rev:0});ui.err='';await joinRoom(c);return}catch(e){if(e.code!=='unavailable-id')throw e}}
- throw Object.assign(new Error('Stanza generale non raggiungibile'),{code:'timeout'})}
-const netErr=e=>e&&e.code==='PERMISSION_DENIED'?'Il database rifiuta la scrittura: le regole non sono pubblicate o non sono aggiornate.':e&&e.code==='conflitto'?'Un altro telefono ha mosso un attimo prima: riprova.':e&&e.code==='broker'?'Il server di incontro non è raggiungibile: controlla la connessione.':e&&(e.code==='peer-unavailable'||e.code==='timeout'||e.code==='close')&&R.mode==='p2p'?'Stanza non trovata: controlla il codice (l’host deve avere la pagina aperta).':e&&e.code==='invalid_argument'?'Non hai il permesso di scrivere in questa pagina: chiedi al proprietario di condividerla come Contributor.':'Errore di rete: '+(e&&(e.message||e.code)||e);
+const netErr=e=>e&&e.code==='PERMISSION_DENIED'?'Il database rifiuta la scrittura: le regole non sono pubblicate o non sono aggiornate.':e&&e.code==='conflitto'?'Un altro telefono ha mosso un attimo prima: riprova.':e&&e.code==='invalid_argument'?'Non hai il permesso di scrivere in questa pagina: chiedi al proprietario di condividerla come Contributor.':'Errore di rete: '+(e&&(e.message||e.code)||e);
 async function createRoom(){for(let i=0;i<6;i++){const c=newCode(),ref=R.db.doc('rooms/'+c);const sn=await ref.get();if(!sn.exists){await ref.set({host:ME.dev,t:Date.now(),phase:'lobby',game:null,opts:{},seats:[],s:null,rev:0});return c}}throw new Error('nessun codice libero')}
 async function joinRoom(code,spett){const old=R.code;unsubAll();
  if(old&&old!==code){try{await R.db.doc('rooms/'+old+'/members/'+ME.dev).delete()}catch(e){ERR.n(e)}}

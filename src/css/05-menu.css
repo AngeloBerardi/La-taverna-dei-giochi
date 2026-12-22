@@ -3,3 +3,4 @@
 .title p{margin:6px 0 0;color:var(--muted);font:italic 700 15px var(--f-d)}
 .big{width:100%;font-size:19px;padding:15px}
 .code{font:900 44px var(--f-d);letter-spacing:.28em;color:var(--accent);text-align:center}
+.hlabel{text-align:center;font-size:12px;opacity:.8;margin-top:4px}

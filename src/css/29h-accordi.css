@@ -131,7 +131,7 @@
 /* ---- computer (come 30-adatta.css: da 1100 x 600): tavolo a sinistra, pannelli a destra ---- */
 @media (min-width:1100px) and (min-height:600px){
  .fx:has(.ac-table){grid-template-columns:minmax(0,1fr) clamp(380px,27vw,520px);grid-template-rows:auto minmax(0,auto) auto auto minmax(120px,1fr);grid-template-areas:"top top" "mid pl" "mid bot" "mid act" "mid log"}
- .fx:has(.ac-table) .fx-tabs{grid-area:top;justify-self:end;align-self:center;z-index:3}.fx:has(.ac-table) .fx-chips{margin-right:156px}
+ .fx:has(.ac-table) .fx-tabs{grid-area:top;justify-self:end;align-self:center;z-index:3}.fx:has(.ac-table) .fx-chips{margin-right:170px}.fx:has(.ac-table) .fx-tabs{margin-right:150px}.fx:has(.ac-table) .fx-tabs .s-tasti{display:none!important}
  .fx:has(.ac-table)>.ac-pls,.fx:has(.ac-table)>.ac-pts,.fx:has(.ac-table)>.ac-goals,.fx:has(.ac-table) .fx-hand{display:none}
  .fx:has(.ac-table) .fx-side,.fx:has(.ac-table) .fx-side .fx-list{display:contents}
  .fx:has(.ac-table) .fx-side>h3,.fx:has(.ac-table) .fx-side>.fx-log{display:none}

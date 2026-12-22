@@ -3,10 +3,10 @@
   npm run build && python3 tools/test-browser/run.py            # tutti
   python3 tools/test-browser/run.py firebase                    # solo gli scenari il cui nome contiene "firebase"
 Firebase è simulato (stub.py): nessuna rete, nessun dato vero. Esce con codice 1 se qualcosa fallisce."""
-import asyncio, contextvars, json, os, re, shutil, socket, subprocess, sys, tempfile, time
+import asyncio, contextvars, json, os, random, re, shutil, socket, subprocess, sys, tempfile, time
 from playwright.async_api import async_playwright
 sys.path.insert(0, os.path.dirname(__file__))
-import stub
+import stub, viste
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 DIST = os.path.join(ROOT, 'dist')
@@ -174,15 +174,15 @@ async def vendor_pg(ctx, url, wait=3500):
 def vendor_chiesti(pg): return sorted(re.findall(r'/vendor/([a-z]+)\.', ' '.join(pg.reqs)))
 
 async def sc_vendor_su_richiesta(b, srv):
-    # database (predefinito): niente librerie esterne né PeerJS né three.js
+    # database (predefinito): niente librerie esterne né three.js
     ctx = await new_context(b, srv.port, shared=Shared(), extra_init="localStorage.setItem('rg-lb','iso');window.__stubRt=true;"); pg = await vendor_pg(ctx, srv.url, 5000)
     check(await pg.evaluate('R.mode') == 'rt' and vendor_chiesti(pg) == [], f'database: nessuna libreria scaricata {vendor_chiesti(pg)}')
-    check(await pg.evaluate('!window.THREE && typeof Peer==="undefined"'), 'database: né THREE né Peer')
+    check(await pg.evaluate('!window.THREE'), 'database: THREE assente')
     check(not pg.errs, f'nessun errore JS {pg.errs[:1]}'); await ctx.close()
-    # p2p (solo prove, ?net=p2p): three.js non viene nemmeno scaricato, PeerJS sì (serve alla stanza)
-    ctx = await new_context(b, srv.port, extra_init="localStorage.setItem('rg-lb','iso');"); pg = await vendor_pg(ctx, srv.url + '?net=p2p')
-    check(vendor_chiesti(pg) == ['peerjs'], f'falò: scaricato solo peerjs {vendor_chiesti(pg)}')
-    check(await pg.evaluate('!window.THREE && typeof Peer!=="undefined"'), 'falò: THREE assente, Peer presente')
+    # lobby semplice (falò): three.js non viene nemmeno scaricato
+    ctx = await new_context(b, srv.port, extra_init="localStorage.setItem('rg-lb','iso');"); pg = await vendor_pg(ctx, srv.url)
+    check(vendor_chiesti(pg) == [], f'falò: nessuna libreria scaricata {vendor_chiesti(pg)}')
+    check(await pg.evaluate('!window.THREE'), 'falò: THREE assente')
     check(len(await pg.inner_html('#app')) > 500, 'falò: la lobby è disegnata')
     # passando alla lobby 3D dalle impostazioni, three.js viene caricato in quel momento
     gl = await pg.evaluate('VENDOR.gl()')
@@ -206,22 +206,16 @@ async def sc_vendor_guasto(b, srv):
     check(await pg.evaluate('!window.THREE'), 'three guasto: THREE assente')
     check(len(await pg.inner_html('#app')) > 500, 'three guasto: l\'app si disegna comunque')
     check(not [e for e in pg.errs if 'vendor' not in e], f'nessun errore JS imprevisto {pg.errs[:1]}'); await ctx.close()
-    # PeerJS non scaricabile: si usa il relay, l'app non si blocca
-    ctx = await new_context(b, srv.port, extra_init="localStorage.setItem('rg-lb','iso');")
-    await ctx.route('**/vendor/peerjs.*', lambda r: r.abort())
-    pg = await vendor_pg(ctx, srv.url + '?net=p2p', 5000)
-    check(len(await pg.inner_html('#app')) > 500, 'peerjs guasto: l\'app si disegna comunque')
-    check(not pg.errs, f'nessun errore JS {pg.errs[:1]}'); await ctx.close()
 
 async def sc_vendor_offline_e_cache(b, srv):
     ctx = await new_context(b, srv.port, name=None, sw=True, extra_init="localStorage.setItem('rg-lb','iso');")
-    pg = await vendor_pg(ctx, srv.url + '?net=p2p', 500)
+    pg = await vendor_pg(ctx, srv.url, 500)
     await pg.wait_for_function('navigator.serviceWorker.ready.then(()=>true)', timeout=15000); await pg.wait_for_timeout(1500)
     nomi = await pg.evaluate("caches.open('taverna-vendor').then(c=>c.keys()).then(k=>k.map(r=>new URL(r.url).pathname))")
-    check(len(nomi) == 3 and all(n.startswith('/vendor/') for n in nomi), f'le librerie sono nella cache dedicata {nomi}')
+    check(len(nomi) == 2 and all(n.startswith('/vendor/') for n in nomi), f'le librerie sono nella cache dedicata {nomi}')
     await pg.reload(); await pg.wait_for_timeout(800)
     await ctx.set_offline(True); await pg.reload(); await pg.wait_for_timeout(1500)
-    check(await pg.evaluate('VENDOR.load("peerjs").then(()=>typeof Peer!=="undefined",()=>false)'), 'offline: PeerJS arriva dalla cache')
+    check(await pg.evaluate('VENDOR.load("three").then(()=>!!window.THREE,()=>false)'), 'offline: three.js arriva dalla cache')
     await ctx.set_offline(False); await ctx.close()
 
 async def sc_account_email(b, srv):
@@ -317,8 +311,10 @@ async def sc_home_crocevia(b, srv):
     check(await pg.query_selector('.hm-hero.cv-on canvas.hm-cv') is not None, 'lobby 3D: il canvas del crocevia è nella scena')
     check(await pg.evaluate("['cammino','idle'].includes(Crocevia.st.mode)"), 'l\'omino arriva al crocevia')
     if os.environ.get('SCATTA'): await pg.wait_for_function("Crocevia.st.mode==='idle'", timeout=60000); await pg.screenshot(path=os.environ['SCATTA'], timeout=120000)
-    await pg.click('.hm-sg[data-v=solo]'); await pg.wait_for_timeout(100)
-    check(await pg.evaluate("Crocevia.st.fine==='via'&&!ui.solo"), 'tocco: prima parte l\'omino')
+    # lo stato si legge nell'istante del tocco: l'azione vera parte 750 ms dopo, e su una macchina carica un'attesa da qui arriva tardi
+    await pg.evaluate("document.addEventListener('click',()=>{window.__tocco=Crocevia.st.fine==='via'&&!ui.solo},{once:true})")
+    await pg.click('.hm-sg[data-v=solo]')
+    check(await pg.evaluate('window.__tocco===true'), 'tocco: prima parte l\'omino')
     await pg.wait_for_function('ui.solo===true', timeout=20000)
     check(await pg.query_selector('.hm-cv') is None, 'cambiata pagina: canvas parcheggiato')
     check(not pg.errs, f'nessun errore JS {pg.errs[:1]}'); await ctx.close()
@@ -460,7 +456,7 @@ async def sc_distanza_due_telefoni(b, srv):
     for p in (A, B): check(not p.errs, f'nessun errore JS {p.errs[:1]}')
     await ctxA.close(); await ctxB.close()
 
-async def telefono_rt(b, srv, sh, nome, seq, query='?net=rt', rt=True, wait=5000):
+async def telefono_rt(b, srv, sh, nome, seq, query='', rt=True, wait=5000):
     ctx = await new_context(b, srv.port, name=nome, shared=sh, extra_init=f"localStorage.setItem('__stubseq','{seq}');" + ('window.__stubRt=true;' if rt else ''))
     pg = await page(ctx, srv.url + query, wait); return ctx, pg
 
@@ -539,11 +535,11 @@ async def sc_stanze_database(b, srv):
     ctxB, B = await telefono_rt(b, srv, sh, 'Bruno', 2)
     await B.wait_for_function("R.mode==='rt'&&R.members.length>=2", timeout=30000); await A.wait_for_timeout(1200)
     check(await A.evaluate('R.members.length') == 2 and await B.evaluate('R.members.length') == 2, 'A e B si vedono nella stanza generale')
-    # stanza privata e invito con il link (porta con sé net=rt)
+    # stanza privata e invito con il link
     code = await A.evaluate("(async()=>{const c=await createRoom();await joinRoom(c);setRoomUrl(c);return c})()")
-    link = await A.evaluate("RT.link(location.origin+location.pathname+'?room='+R.code)")
-    check(len(code) == 4 and 'net=rt' not in link and 'room=' + code in link, f'A: stanza privata {code}, link {link.split("/")[-1]}')
-    ctxC, C = await telefono_rt(b, srv, sh, 'Carla', 3, '?room=' + code + '&net=rt')
+    link = await A.evaluate("TV.linkGioco()")
+    check(len(code) == 4 and 'room=' + code in link, f'A: stanza privata {code}, link {link.split("/")[-1]}')
+    ctxC, C = await telefono_rt(b, srv, sh, 'Carla', 3, '?room=' + code)
     await C.wait_for_function(f"R.mode==='rt'&&R.code==={code!r}&&R.members.length>=2", timeout=30000); await A.wait_for_timeout(1200)
     check(await A.evaluate('R.members.map(m=>m.name).sort()') == ['Ada', 'Carla'], 'C entra dal link e A la vede al tavolo')
     # la stanza non dipende da chi l'ha creata: A esce dalla pagina, C ci resta e B può entrare
@@ -575,21 +571,18 @@ async def sc_stanze_database(b, srv):
     check('stanze/' + code + '/m/' + devB in sh.d, 'B: rientra da sola tra i membri')
     # schermo comune: legge la stanza senza sedersi
     n_membri = len([k for k in sh.d if k.startswith('stanze/' + code + '/m/')])
-    ctxT, T = await telefono_rt(b, srv, sh, '', 4, '?tv=' + code + '&net=rt')
+    ctxT, T = await telefono_rt(b, srv, sh, '', 4, '?tv=' + code)
     await T.wait_for_function("ui.tv&&R.mode==='rt'&&R.doc", timeout=30000)
     check(await T.evaluate('[ui.tv,R.mode,R.code]') == [True, 'rt', code], 'TV: collegata alla stanza dal database')
     check(len([k for k in sh.d if k.startswith('stanze/' + code + '/m/')]) == n_membri, 'TV: non occupa un posto')
-    # senza ?net=rt resta tutto com'era; con il database irraggiungibile si ripiega
-    ctxD, D = await telefono_rt(b, srv, sh, 'Dino', 5, '?net=p2p')
-    check(await D.evaluate('R.mode') != 'rt', '?net=p2p esclude il database')
     ctxF, F = await telefono_rt(b, srv, sh, 'Fabio', 7, '')
     check(await F.evaluate('R.mode') == 'rt', 'predefinito: senza parametri si usa il database')
-    ctxE, E = await telefono_rt(b, srv, sh, 'Elsa', 6, '?net=rt', rt=False, wait=6000)
+    ctxE, E = await telefono_rt(b, srv, sh, 'Elsa', 6, '', rt=False, wait=6000)
     await E.wait_for_function("R.net==='off'", timeout=60000)  # 3 tentativi con pause prima di dichiarare Offline
     check(await E.evaluate('[R.mode,R.on,R.net]') == [None, False, 'off'], 'database irraggiungibile: Offline, nessun ripiego silenzioso su altri trasporti')
     check(await E.evaluate("document.querySelector('button.hm-st.off[data-a=retrynet]')!==null"), 'database irraggiungibile: pulsante per riprovare')
-    for p in (B, C, T, D, E, F): check(not p.errs, f'nessun errore JS {p.errs[:1]}')
-    for c in (ctxB, ctxC, ctxT, ctxD, ctxE, ctxF): await c.close()
+    for p in (B, C, T, E, F): check(not p.errs, f'nessun errore JS {p.errs[:1]}')
+    for c in (ctxB, ctxC, ctxT, ctxE, ctxF): await c.close()
     await ctxA.close()
 
 async def sc_schermo_tutti_i_giochi(b, srv):
@@ -659,6 +652,24 @@ async def sc_mani_nello_schermo(b, srv):
             check(m <= 1, f'{gid} a {w}px: la mano sta nello schermo (sporge di {m}px)')
     check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
 
+async def fermo(pg, js, ms=1200, massimo=20000):
+    # aspetta che un valore della pagina non cambi per ms (gli echi dell'ingresso in stanza arrivano a distanza variabile)
+    prima, da, fine = await pg.evaluate(js), time.time(), time.time() + massimo / 1000
+    while time.time() < fine and (time.time() - da) * 1000 < ms:
+        await pg.wait_for_timeout(150); ora = await pg.evaluate(js)
+        if ora != prima: prima, da = ora, time.time()
+
+async def finche(pg, cond, massimo=20000):
+    # aspetta una condizione sull'archivio condiviso (lato Python); chi chiama controlla poi con check
+    fine = time.time() + massimo / 1000
+    while not cond() and time.time() < fine: await pg.wait_for_timeout(100)
+    return cond()
+
+async def aspetta(pg, js, massimo=20000):
+    # come wait_for_function, ma se il tempo scade lascia fallire il check che segue, con il suo messaggio
+    try: await pg.wait_for_function(js, timeout=massimo)
+    except Exception: pass
+
 async def foto_el(pg, sel):
     # ritaglio della pagina sull'elemento: lo screenshot del solo elemento aspetta che sia «fermo» e nel pannello, che si ridisegna, può non esserlo mai
     await pg.wait_for_timeout(300)
@@ -689,33 +700,37 @@ async def sc_schermo_comune(b, srv):
     link = await A.evaluate('TV.linkSchermo()')
     check(link.endswith('?tv=' + code), f'link schermo {link}')
     check(leggi_qr(await foto_el(A, '.tvm-qr svg')) == link, 'il QR del telefono contiene il link dello schermo')
-    # la TV apre il link
+    # la TV apre il link (quando i due telefoni hanno finito di scrivere il loro ingresso)
+    await finche(A, lambda: len([k for k in sh.d if '/membri/' in k and code in k]) == 2); await fermo(A, 'window.__w.length'); await fermo(B, 'window.__w.length')
     prima = {k: str(v) for k, v in sh.d.items()}
     ctxT = await new_context(b, srv.port, name=None, shared=sh, extra_init="localStorage.setItem('__stubseq','9');")
     await ctxT.add_init_script("")
     T = await page(ctxT, srv.url + '?tv=' + code, 2000); await T.set_viewport_size({'width': 1920, 'height': 1080})
-    await T.wait_for_function("R.mode==='fs'&&R.code&&ui.tv", timeout=30000); await T.wait_for_timeout(1500)
+    await T.wait_for_function("R.mode==='fs'&&R.code&&ui.tv", timeout=30000); await T.wait_for_timeout(1500); await aspetta(T, "ui.screen==='tv'")
     check(await T.evaluate('[ui.screen,document.documentElement.dataset.tv]') == ['tv', '1'], 'TV: modalità schermo, in attesa del gioco')
     check({k: str(v) for k, v in sh.d.items() if k.startswith('partite/' + code)} == {k: v for k, v in prima.items() if k.startswith('partite/' + code)}, 'TV: non ha scritto nulla (nessun posto, nessun membro)')
     check(len([k for k in sh.d if '/membri/' in k and code in k]) == 2, 'TV: i membri restano due')
     inv = await T.evaluate('Dist.invito(R.code)')
     check(leggi_qr(await foto_el(T, '.tvp-qr svg')) == inv, f'TV: il QR del pannello invita al tavolo {inv}')
+    await aspetta(T, "document.querySelectorAll('.tvp-pl li').length===2")
     nomi = await T.eval_on_selector_all('.tvp-pl li', 'e=>e.map(x=>x.textContent.replace("▶",""))')
     check(sorted(nomi) == ['Ada', 'Bruno'], f'TV: giocatori in attesa {nomi}')
     # si avvia Uno dal telefono: la TV passa al tavolo
     await A.evaluate("startGame('uno')"); await T.wait_for_function("ui.screen==='game'&&G&&G.g==='uno'", timeout=20000); await T.wait_for_timeout(800)
     check(await T.evaluate('local().length') == 0 and await T.evaluate('document.querySelectorAll("#hand .card:not(.back)").length') == 0, 'TV: nessuna mano a vista')
+    await aspetta(T, "document.querySelectorAll('.tvp-pl li.on').length===1")
     on = await T.eval_on_selector_all('.tvp-pl li.on', 'e=>e.map(x=>x.textContent.replace("▶",""))')
     tur = sh.d['partite/' + code]['turno'][0]; nome_t = 'Ada' if tur == 'u-1' else 'Bruno'
     check(on == [nome_t], f'TV: freccia sul giocatore di turno {on} (turno di {nome_t})')
     check('Ultima Carta' in await T.inner_text('#tvpanel'), 'TV: pannello con il nome del gioco')
     # il turno passa: la freccia si sposta
     att, altro_nome = (A, 'Bruno') if tur == 'u-1' else (B, 'Ada'); uid_altro = 'u-2' if tur == 'u-1' else 'u-1'
-    for _ in range(4):
-        await att.wait_for_timeout(1500)
+    for _ in range(6):  # pesca e, se serve, passa: ogni mossa parte solo quando la precedente è arrivata
+        await aspetta(att, "!ui.anim&&!ui.busy")
         if sh.d['partite/' + code]['turno'] == [uid_altro]: break
-        await att.evaluate("(async()=>{await dispatch({t:G.phase==='pass'?'pass':'draw'})})()")
-    await T.wait_for_timeout(2500)
+        doc = str(sh.d['partite/' + code]); ev = await att.evaluate('G.evn'); await att.evaluate("(async()=>{if(myTurn())await dispatch({t:G.phase==='pass'?'pass':'draw'})})()")
+        await aspetta(att, f'G.evn>{ev}', 8000); await finche(att, lambda: str(sh.d['partite/' + code]) != doc, 8000)
+    await aspetta(T, f"(e=>e.length===1&&e[0].textContent.includes({altro_nome!r}))(document.querySelectorAll('.tvp-pl li.on'))")
     on = await T.eval_on_selector_all('.tvp-pl li.on', 'e=>e.map(x=>x.textContent.replace("▶",""))')
     check(on == [altro_nome], f'TV: dopo la mossa la freccia passa a {altro_nome} {on}')
     # layout da TV: pannello a sinistra, tavolo a destra, tutto dentro lo schermo
@@ -725,7 +740,7 @@ async def sc_schermo_comune(b, srv):
     await T.screenshot(path='/tmp/claude-0/tv-finale.png')
     # tavolo eliminato: la TV lo dice e riprova, senza errori
     A.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
-    await A.evaluate("Dist.act('dist')"); await A.wait_for_timeout(600); await A.click(f'[data-a=distdel][data-v="{code}"]'); await T.wait_for_timeout(3000)
+    await A.evaluate("Dist.act('dist')"); await A.wait_for_timeout(600); await A.click(f'[data-a=distdel][data-v="{code}"]'); await aspetta(T, "ui.screen==='tv'&&!!ui.err")
     check(await T.evaluate('[ui.screen,!!ui.err]') == ['tv', True], 'TV: tavolo eliminato, torna in attesa con un avviso')
     for c in (ctxA, ctxB, ctxT): await c.close()
 
@@ -764,7 +779,7 @@ async def sc_stato_connessione(b, srv):
 async def sc_schermo_condividi(b, srv):
     # dal telefono il link dello schermo comune si invia a un altro dispositivo con il foglio di condivisione
     ctx = await new_context(b, srv.port, extra_init="window.__sh=[];navigator.share=async d=>{window.__sh.push(d)};"); pg = await page(ctx, srv.url, 2500)
-    await pg.evaluate("(()=>{R.on=true;R.code='ABCD';R.mode='p2p';ui.tvm=true;render()})()"); await pg.wait_for_timeout(300)
+    await pg.evaluate("(()=>{R.on=true;R.code='ABCD';R.mode='rt';ui.tvm=true;render()})()"); await pg.wait_for_timeout(300)
     check(await pg.query_selector('.modal [data-a=tvshare]') is not None, 'Schermo comune: pulsante «Invia il link al PC o alla TV»')
     check('Trasmetti scheda' in await pg.inner_text('.modal'), 'Schermo comune: istruzioni per il Chromecast da PC')
     await pg.click('.modal [data-a=tvshare]'); await pg.wait_for_timeout(300)
@@ -781,7 +796,7 @@ async def sc_schermo_cast(b, srv):
     ctx = await new_context(b, srv.port, extra_init="localStorage.setItem('rg-castid','ABC12345');")
     await ctx.route('https://www.gstatic.com/cv/js/sender/v1/cast_sender.js*', lambda r: r.fulfill(content_type='text/javascript', body=sdk))
     pg = await page(ctx, srv.url, 2500)
-    await pg.evaluate("(()=>{R.on=true;R.code='ABCD';R.mode='p2p';ui.tvm=true;render()})()"); await pg.wait_for_timeout(300)
+    await pg.evaluate("(()=>{R.on=true;R.code='ABCD';R.mode='rt';ui.tvm=true;render()})()"); await pg.wait_for_timeout(300)
     # il pulsante dipende da https e Chrome: in prova lo si forza
     visibile = await pg.evaluate("TV.castId()")
     check(visibile == 'ABC12345', f'ID Cast letto dal telefono {visibile}')
@@ -796,9 +811,9 @@ async def sc_schermo_cast(b, srv):
     check(not pg.errs, f'nessun errore JS {pg.errs[:1]}'); await ctx.close()
     # ricevitore: riceve il codice e apre lo schermo comune a tutto schermo (da browser, senza Cast)
     ctx = await new_context(b, srv.port); pg = await ctx.new_page()
-    await pg.goto(f'{srv.url.split("?")[0].rstrip("/")}/receiver.html?tv=abcd&b=2'); await pg.wait_for_timeout(500)
+    await pg.goto(f'{srv.url.split("?")[0].rstrip("/")}/receiver.html?tv=abcd'); await pg.wait_for_timeout(500)
     src = await pg.evaluate("document.getElementById('f').getAttribute('src')")
-    check(src == '/?tv=ABCD&b=2', f'il ricevitore apre lo schermo comune {src}')
+    check(src == '/?tv=ABCD', f'il ricevitore apre lo schermo comune {src}')
     await pg.goto(f'{srv.url.split("?")[0].rstrip("/")}/receiver.html?tv=%3Cx%3E'); await pg.wait_for_timeout(300)
     check(await pg.evaluate("document.getElementById('f').hidden") is True, 'codice non valido: il ricevitore non apre nulla'); await ctx.close()
 
@@ -808,7 +823,7 @@ async def sc_mosse_simultanee(b, srv):
     ctxA, A = await telefono_rt(b, srv, sh, 'Ada', 1)
     await A.wait_for_function("R.mode==='rt'&&R.code==='PIAZZA'&&R.members.length>0", timeout=30000)
     code = await A.evaluate("(async()=>{const c=await createRoom();await joinRoom(c);setRoomUrl(c);return c})()")
-    ctxB, B = await telefono_rt(b, srv, sh, 'Bruno', 2, '?room=' + code + '&net=rt')
+    ctxB, B = await telefono_rt(b, srv, sh, 'Bruno', 2, '?room=' + code)
     await B.wait_for_function(f"R.mode==='rt'&&R.code==={code!r}&&R.members.length>=2", timeout=30000)
     await A.wait_for_function("R.members.length>=2", timeout=15000)
     # 1) The Mind: tutti toccano «Pronto» nello stesso istante, nessuno deve andare perso
@@ -847,10 +862,12 @@ async def sc_posizioni_separate(b, srv):
     ctxA, A = await telefono_rt(b, srv, sh, 'Ada', 1)
     await A.wait_for_function("R.mode==='rt'&&R.code==='PIAZZA'&&R.members.length>0", timeout=30000)
     code = await A.evaluate("(async()=>{const c=await createRoom();await joinRoom(c);setRoomUrl(c);return c})()")
-    ctxB, B = await telefono_rt(b, srv, sh, 'Bruno', 2, '?room=' + code + '&net=rt')
+    ctxB, B = await telefono_rt(b, srv, sh, 'Bruno', 2, '?room=' + code)
     await B.wait_for_function(f"R.mode==='rt'&&R.code==={code!r}&&R.members.length>=2", timeout=30000)
     await A.wait_for_function("R.members.length>=2", timeout=15000)
     await B.evaluate("window.__rn=0;const _r=render;render=function(){window.__rn++;return _r.apply(this,arguments)}")
+    # 7,2 s dopo l'ingresso di un membro la pagina si ridisegna per togliere i fumetti (tvLater): non c'entra con le posizioni, e sotto carico cadeva proprio qui
+    await fermo(B, 'window.__rn'); await B.evaluate('clearTimeout(tvT)')
     n0 = await B.evaluate('window.__rn')
     for i in range(6):
         await A.evaluate(f"R.mine.pos3={{a:'loc',x:{i}.5,z:2,sit:false,t:Date.now()}};savePos()")
@@ -1008,7 +1025,7 @@ async def sc_regicide_legacy_due_telefoni(b, srv):
     ctxA, A = await telefono_rt(b, srv, sh, 'Ada', 11)
     await A.wait_for_function("R.mode==='rt'&&R.code&&R.members.length>0", timeout=30000)
     code = await A.evaluate("(async()=>{const c=await createRoom();await joinRoom(c);setRoomUrl(c);return c})()")
-    ctxB, B = await telefono_rt(b, srv, sh, 'Bruno', 12, '?room=' + code + '&net=rt')
+    ctxB, B = await telefono_rt(b, srv, sh, 'Bruno', 12, '?room=' + code)
     await B.wait_for_function("R.mode==='rt'&&R.members.length>=2", timeout=30000); await A.wait_for_timeout(1200)
     for p_ in (A, B): await p_.evaluate("(()=>{SP=.02;localStorage.removeItem('rl-camp')})()")
     await A.evaluate("startGame('rlegacy')"); await A.wait_for_timeout(3500)
@@ -1040,7 +1057,7 @@ async def sc_hud_comune(b, srv):
               return{fasce:['.h2-top','.h2-tav','.h2-st','.h2-az','.h2-tab'].every(x=>q(x)),scroll:d.scrollWidth<=innerWidth&&d.scrollHeight<=innerHeight,
                 ottone:document.querySelectorAll('.h2 .b.play,.h2 .b.gold').length,emoji:/\\p{Extended_Pictographic}/u.test(document.querySelector('.h2').innerText),
                 ordine:R(st).bottom<=R(az).top+1&&R(az).bottom<=R(tab).top+1,dentro:[...az.children].every(x=>R(x).left>=0&&R(x).right<=innerWidth+1),
-                tocco:[...document.querySelectorAll('.h2-tab button,.h2 .hud .ib,.h2-az button')].every(x=>R(x).height>=40),
+                tocco:[...document.querySelectorAll('.h2-tab button,.h2 .hud .ib,.h2-az button')].filter(x=>x.offsetParent).every(x=>R(x).height>=40),
                 libero:!sel||!btn||R(sel).top>=R(btn).bottom-6}}""", [gid, n])
             check(r['fasce'] and r['ordine'], f'{gid} {n}g {w}x{h}: le fasce ci sono e sono in ordine ({r})')
             check(r['scroll'] and r['dentro'], f'{gid} {n}g {w}x{h}: niente scorrimento, comandi dentro lo schermo')
@@ -1051,12 +1068,121 @@ async def sc_hud_comune(b, srv):
         check(r['righe'] == 4 and r['ottone'] == 1 and r['scroll'], f'home {w}x{h}: un solo ottone, quattro righe, niente scorrimento laterale ({r})')
         check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
 
+async def sc_viste(b, srv):
+    """Ogni gioco, telefono e computer, a metà partita e col massimo dei giocatori: la pagina non scorre né sborda, mano, comandi e nomi si vedono interi, testi ≥ 11 px.
+    ECCEZIONI: ciò che un'onda successiva deve ancora sistemare (docs/schede/giochi/); ogni lavoro accorcia l'elenco, e un'eccezione che non serve più fa fallire la prova."""
+    ECCEZIONI = {('forgia', 'testo'), ('accordi', 'testo'), ('azul', 'testo'), ('regix', 'testo')}
+    usate = set(); ids = list(viste.POSTI)
+    async def gruppo(lista):
+        ctx = await new_context(b, srv.port, name='Anna'); pg = await page(ctx, srv.url, 2500)
+        manca = await pg.evaluate("GAMES.map(g=>g.id)")
+        for gid in lista:
+            for caso, st in (('partita', viste.stato(gid)), ('massimo', await pg.evaluate(viste.MASSIMO, [gid, viste.NOMI]))):
+                for f in viste.FORMATI:
+                    await viste.formato(pg, f); await pg.evaluate(viste.APRI, st); m = await pg.evaluate(viste.MISURE); p = viste.problemi(m)
+                    for k in [k for k in p if (gid, k) in ECCEZIONI]: usate.add((gid, k)); del p[k]
+                    check(not p, f'{gid} {caso} {f}: {"tutto in vista" if not p else p}')
+        check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close(); return manca
+    r = await asyncio.gather(*[gruppo(ids[i::3]) for i in range(3)])
+    senza = [g for g in r[0] if g not in viste.POSTI]
+    check(not senza, f'ogni gioco ha il suo stato di prova in stati/ (mancano {senza}: viste.py stati <gioco>)')
+    check(usate == ECCEZIONI, f'nessuna eccezione di troppo {sorted(ECCEZIONI - usate)}')
+
+async def apri_vista(b, srv, f='computer', **k):
+    ctx = await new_context(b, srv.port, name='Anna', **k); pg = await page(ctx, srv.url, 2500); await viste.formato(pg, f); return ctx, pg
+
+async def sc_tastiera(b, srv):
+    # un turno senza mouse in ogni gioco: Invio, Esc, numeri, frecce; il fuoco sopravvive ai ridisegni
+    ctx, pg = await apri_vista(b, srv)
+    async def premi(*tasti):
+        for t in tasti: await pg.keyboard.press(t); await pg.wait_for_timeout(60)
+    st = viste.stato('briscola'); await pg.evaluate(viste.APRI, st); ev = await pg.evaluate('G.evn')
+    await premi('2'); check(await pg.evaluate("ui.sel.length===1&&!!document.querySelector('[data-annulla]')"), 'briscola: 2 sceglie la seconda carta, compare Annulla')
+    check(await pg.evaluate("[...document.querySelectorAll('#hand [data-k]')].map(e=>e.dataset.k).join('')") == '123' and await pg.evaluate("document.documentElement.classList.contains('tasti')"), 'i numeri si vedono sulle carte')
+    await premi('Escape'); check(await pg.evaluate('ui.sel.length===0'), 'briscola: Esc lascia la scelta')
+    await premi('1', 'Enter'); await pg.wait_for_timeout(1500); check(await pg.evaluate('G.evn') > ev, 'briscola: 1 e Invio giocano la carta')
+    await premi('r'); check(await pg.evaluate('!!ui.rules'), 'R apre le regole'); await premi('Escape'); check(await pg.evaluate('!ui.rules'), 'Esc le chiude')
+    await premi('l'); check(await pg.evaluate("ui.sheet==='log'"), 'L apre il registro'); await premi('Escape')
+    await premi('?'); check(await pg.evaluate("!!document.querySelector('#tasti dl')"), '? mostra le scorciatoie'); await premi('Escape'); check(await pg.evaluate("!document.querySelector('#tasti')"), 'Esc le chiude')
+    await pg.evaluate("(()=>{ui.cfg=true;ui.confirm=true;render()})()"); await premi('Enter'); check(await pg.evaluate("ui.screen==='game'&&!!G"), 'Invio non interrompe mai la partita'); await premi('Escape'); check(await pg.evaluate('!ui.modal'), 'Esc chiude le impostazioni')
+    # tutti i giochi dove tocca a me: numeri, frecce, Invio portano a una mossa vera
+    fermi = []
+    for gid in viste.POSTI:
+        await pg.wait_for_function('!ui.anim&&!ui.busy', timeout=15000); await pg.evaluate("__rg.SP=.02"); st = viste.stato(gid)
+        await pg.evaluate(viste.APRI, st)
+        if not await pg.evaluate('myTurn()'): continue
+        ok = False; e0 = await pg.evaluate('G.evn')
+        caso = random.Random(3)
+        for giro in range(220):
+            if gid == 'spie': await pg.evaluate("(()=>{ui.spw='zenzero';const e=document.getElementById('spw');if(e)e.value='zenzero'})()")
+            await pg.keyboard.press(caso.choice(['Enter'] * 5 + list('12345') + ['ArrowUp', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'ArrowDown'])); await pg.wait_for_timeout(12)
+            if await pg.evaluate(f"!G||G.evn!=={e0}"): ok = True; break
+        if not ok: fermi.append(gid)
+    check(not fermi, f'da tastiera si arriva a una mossa in ogni gioco (fermi: {fermi})')
+    check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
+
+async def sc_ultima_mossa_e_volo(b, srv):
+    # dopo una mossa dell'avversario i pezzi cambiati restano segnati, i posti dicono che cosa ha fatto, e niente resta appeso in volo
+    ctx, pg = await apri_vista(b, srv)
+    r = await pg.evaluate("""async(giochi)=>{const out={};const vola=window.volaNodi;for(const[gid,n,mosse]of giochi){ui.sel=[];const S=Array.from({length:n},(_,i)=>({dev:i===n-1?ME.dev:'x'+i,k:'m',name:['Anna','Bruno','Carla','Dario'][i]}));
+      let k=5;const vero=Math.random;Math.random=()=>{k=(k*1664525+1013904223)%4294967296;return k/4294967296};await startGame(gid,S);await Q;Math.random=vero;__rg.SP=.05;let v=0,seg=0,ult='';const app=document.getElementById('fx'),oss=new MutationObserver(m=>{v+=m.reduce((t,x)=>t+x.addedNodes.length,0)});oss.observe(app,{childList:true});
+      for(const m of mosse){const a=typeof m==='string'?(0,eval)('('+m+')')(G):m;const q=ENG[gid].act(G,a);if(q.err){out[gid]='ERR '+q.err;break}pushState(q.s,false);await Q;await new Promise(r=>setTimeout(r,220))}
+      for(let t=0;t<30&&document.querySelector('#fx>[style*=fixed]');t++)await new Promise(r=>setTimeout(r,100));
+      oss.disconnect();out[gid]=out[gid]||{segnati:document.querySelectorAll('#app .ultima').length,ult:(document.querySelector('.h2-p em')||{}).textContent||'',volati:v,appesi:document.querySelectorAll('#fx>[style*=fixed]').length,nascosti:document.querySelectorAll('head style:not([id])').length&&[...document.querySelectorAll('head style')].filter(s=>/^#app :is/.test(s.textContent)).length}}return out}""",
+      [['briscola', 2, ["s=>({t:'play',c:s.hands[s.cur][0]})"]], ['scopa', 2, ["s=>{const c=s.hands[s.cur][0],o=IT.SCOPA.options(s.table,c);return{t:'play',c,take:o[0]||[]}}"]],
+       ['azul', 2, ["s=>({t:'take',src:0,color:s.factories[0][0],line:4})"]], ['harvest', 2, ["s=>{const f={t:'place',src:'farm',x:0,y:0};return f}"]],
+       ['uno', 3, ["s=>{const c=UNO.canPlay(s,s.cur)[0];return c&&c[0]!=='W'?{t:'play',c}:{t:'draw'}}"]], ['perudo', 3, ["s=>({t:'bid',q:2,f:3})"]],
+       ['coloniduello', 2, ["s=>({t:'roll'})"]],
+       ['machiavelli', 2, ["s=>({t:'draw'})"]], ['valle', 2, ["s=>{const[q,r]=VALLE.spots(s,s.cur)[0];return{t:'place',tile:0,tok:0,q,r,rot:0}}"]],
+       ['burraco', 2, ["s=>({t:'draw',from:'deck'})", "s=>({t:'discard',c:s.hands[s.cur][0]})"]], ['mind', 2, ["s=>({t:'ready',seat:0})", "s=>({t:'ready',seat:1})", "s=>({t:'play',seat:0})"]],
+       ['pets', 2, ["s=>({t:'play',w:'d',card:s.drawn})"]] , ['saboteur', 3, ["s=>({t:'pass',c:s.hands[s.cur][0]})"]]])
+    senza_segno = {'machiavelli', 'valle', 'pets', 'saboteur', 'mind'}
+    for gid, v in r.items():
+        if isinstance(v, str): check(gid == 'pets', f'{gid}: mossa di prova valida ({v})'); continue
+        check(gid in senza_segno or v['segnati'] > 0, f'{gid}: ultima mossa segnata sul tavolo ({v})')
+        check(v['appesi'] == 0 and not v['nascosti'], f'{gid}: nessun pezzo appeso dopo il volo ({v})')
+    check(sum(1 for v in r.values() if not isinstance(v, str) and v['volati'] > 0) >= 8, f"i pezzi volano in quasi tutti i giochi ({ {k: v['volati'] for k, v in r.items() if not isinstance(v, str)} })")
+    check('gioca' in r['briscola']['ult'], f"briscola: il posto dice l'ultima azione ({r['briscola']['ult']})")
+    check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
+
+async def sc_lente_e_conferma(b, srv):
+    # computer: fermarsi su una carta la ingrandisce; telefono: tenerla premuta la ingrandisce e non la gioca
+    ctx, pg = await apri_vista(b, srv); await pg.evaluate(viste.APRI, viste.stato('uno')); q = await pg.evaluate("(()=>{const r=document.querySelector('.uhand .uc').getBoundingClientRect();return[r.left+12,r.top+r.height/2]})()")
+    await pg.mouse.move(*q); await pg.wait_for_timeout(800)
+    r = await pg.evaluate("(()=>{const l=document.querySelector('.lente');if(!l)return null;const a=l.getBoundingClientRect(),c=l.firstElementChild.getBoundingClientRect();return[c.width,a.left>=0&&a.right<=innerWidth&&a.top>=0&&a.bottom<=innerHeight]})()")
+    check(r and r[0] > 180 and r[1], f'computer: carta grande di fianco, dentro lo schermo {r}')
+    await pg.mouse.move(5, 5); await pg.wait_for_timeout(100); check(await pg.evaluate("!document.querySelector('.lente')"), 'togliendo il mouse sparisce')
+    # anteprima e conferma: Valle del Raccolto
+    await pg.evaluate(viste.APRI, viste.stato('harvest')); e0 = await pg.evaluate('G.evn')
+    await pg.evaluate("document.querySelectorAll('.hmarket .mk')[1].click()"); await pg.evaluate("document.querySelector('.hcell.tgt.empty').click()"); await pg.wait_for_timeout(100)
+    check(await pg.evaluate(f"G.evn==={e0}&&!!document.querySelector('.hcell.dove .hc2')&&!document.querySelector('[data-conferma]').disabled"), 'raccolto: la mossa si vede in anteprima e non è ancora inviata')
+    await pg.keyboard.press('Escape'); check(await pg.evaluate("!ui.hdove&&!!ui.hsel"), 'raccolto: Esc toglie il posto ma non la carta')
+    await pg.evaluate("document.querySelector('.hcell.tgt.empty').click()"); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300); check(await pg.evaluate('G.evn') > e0, 'raccolto: Invio conferma')
+    check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
+    ctx, pg = await apri_vista(b, srv, 'telefono', touch=True); await pg.evaluate(viste.APRI, viste.stato('briscola'))
+    c = await ctx.new_cdp_session(pg); q = await pg.evaluate("(()=>{const r=document.querySelector('#hand .card').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]})()")
+    await c.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': q[0], 'y': q[1]}]}); await pg.wait_for_timeout(700)
+    check(await pg.evaluate("!!document.querySelector('.lente')"), 'telefono: tenendo premuto la carta si ingrandisce')
+    await c.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(200)
+    check(await pg.evaluate("!document.querySelector('.lente')&&ui.sel.length===0"), 'telefono: lasciando si chiude e la carta non è scelta')
+    await pg.touchscreen.tap(*q); await pg.wait_for_timeout(200); check(await pg.evaluate('ui.sel.length===1'), 'telefono: un tocco breve la sceglie')
+    check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
+
+async def sc_passa_il_telefono(b, srv):
+    # due o più giocatori sullo stesso telefono: ogni gioco con informazioni segrete ha il pulsante per scoprirle (prima, in tre giochi, la partita restava ferma)
+    ctx, pg = await apri_vista(b, srv, 'telefono')
+    for gid in ('spie', 'zucca', 'fantasma', 'briscola', 'scopa', 'burraco', 'machiavelli', 'uno', 'pets', 'kittens', 'trono', 'perudo', 'saboteur', 'azul', 'coloniduello'):
+        r = await pg.evaluate("""async([gid,n])=>{const S=Array.from({length:n},(_,i)=>({dev:ME.dev,k:i?'g'+i:'m',name:'G'+i}));await startGame(gid,S);await Q;const c=needCover(),b=document.querySelector('[data-a=reveal]');if(c&&b){b.click();await new Promise(r=>setTimeout(r,60))}
+          const o=[c,!!b,myTurn()];G=null;R.offSeats=null;ui.screen='room';render();return o}""", [gid, viste.POSTI[gid]])
+        check(not r[0] or (r[1] and r[2]), f'{gid}: si passa il telefono e si gioca {r}')
+    check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
+
 async def sc_mani_a_ventaglio(b, srv):
     # fanH (mano a ventaglio con le carte disegnate) non deve essere coperta da fanRowsH del layout fisso
     ctx = await new_context(b, srv.port); pg = await page(ctx, srv.url, 2500)
     for gid, n in (('briscola', 2), ('scopa', 2), ('burraco', 2), ('saboteur', 3), ('gang', 3)):
         r = await pg.evaluate("""async([gid,n])=>{const S=Array.from({length:n},(_,i)=>({dev:i?'altro'+i:ME.dev,k:'m',name:'G'+i}));await startGame(gid,S);await Q;await new Promise(r=>setTimeout(r,400));
-          const h=document.querySelector('#hand,.uhand');return h?[h.querySelectorAll('.card,.ucard,[data-a=sel],[data-v]').length,/^[A-Z0-9]+$/.test(h.innerText.replace(/\s/g,''))&&h.innerText.length>6]:[0,false]}""", [gid, n])
+          const h=document.querySelector('#hand,.uhand');return h?[h.querySelectorAll('.card,.ucard,[data-a=sel],[data-v]').length,/^[A-Z0-9]+$/.test(h.innerText.replace(/\\s/g,''))&&h.innerText.length>6]:[0,false]}""", [gid, n])
         check(r[0] > 0 and not r[1], f'{gid}: la mano mostra carte disegnate ({r[0]})')
         if gid == 'burraco':
             bad = await pg.evaluate("[...document.querySelectorAll('#bdisc .card b')].filter(b=>getComputedStyle(b).backgroundImage!=='none').length")
@@ -1100,6 +1226,81 @@ async def sc_render_stabile(b, srv):
     st = await pg.evaluate("[document.querySelectorAll('.sg-velo').length,Soglia.attesa,Soglia.fatto]")
     check(st == [0, False, True], f'finita l\'attesa: velo tolto, ridisegno ripreso {st}')
     check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
+
+async def sc_coloni_duello(b, srv):
+    """I Coloni: il Duello: vista a 390 px, nessuno scroll, tocchi sul tavolo (carta e posto, strada, colonia, città, scambio, fine azioni, pesca, scambio di carta)."""
+    ctx = await new_context(b, srv.port); pg = await page(ctx, srv.url)
+    await pg.evaluate("async()=>{await startGame('coloniduello',[{dev:ME.dev,k:'m',name:'Tester'},{dev:'altro',k:'m',name:'Bruno'}]);await Q;await new Promise(r=>setTimeout(r,4200));ui.anim=false;render()}")
+    async def metti(js):
+        # js riceve una copia dello stato (s) e il motore (C): lo modifica, poi si ridisegna
+        await pg.evaluate("async(js)=>{const s=JSON.parse(JSON.stringify(G)),C=CDUEL;(new Function('s','C',js))(s,C);pushState(s);await Q;await new Promise(r=>setTimeout(r,500));ui.anim=false;render()}", js)
+    async def stato(js): return await pg.evaluate(f"(()=>{{const s=G,C=CDUEL;return {js}}})()")
+    base = "s.turn=s.cur=0;s.phase='main';s.pend=[];for(const[,r]of C.regs(s.p[0]))r.r=0;"
+    sx = await pg.evaluate("[document.documentElement.scrollWidth<=innerWidth,!!document.querySelector('.dqb'),document.querySelectorAll('.dqr').length]")
+    check(sx[0] and sx[1] and sx[2] == 12, f'tavolo disegnato senza scroll, 12 regioni ({sx})')
+    await metti(base + "s.hands[0]=['arciere','veggente'];for(const[,r]of C.regs(s.p[0]))if(r.t==='L'||r.t==='N')r.r=1;")
+    await pg.click('.dqc[data-v="0"]'); await pg.wait_for_timeout(200)
+    hot = await pg.evaluate("document.querySelectorAll('.dqslot.dqhot').length")
+    check(hot >= 2, f'una carta da giocare evidenzia i posti liberi ({hot})')
+    await pg.click('.dqslot.dqhot'); await pg.wait_for_timeout(700)
+    check(await stato("s.p[0].cols.some(c=>c.top.includes('arciere')||c.bot.includes('arciere'))&&s.hands[0].length===1"), 'toccando il posto la carta entra in gioco e lascia la mano')
+    await metti(base + "for(const[,r]of C.regs(s.p[0])){if(r.t==='L')r.r=1;if(r.t==='A')r.r=2}")
+    await pg.click('.dqroad.ghost.dqhot'); await pg.wait_for_timeout(700)
+    check(await stato("s.p[0].rl||s.p[0].rr"), 'toccando il lato libero si costruisce la strada')
+    await metti(base + "s.p[0].rr=true;for(const[,r]of C.regs(s.p[0])){if(['L','A','G','N'].includes(r.t))r.r=1}")
+    await pg.click('.dqroad.built.dqhot'); await pg.wait_for_timeout(700)
+    check(await stato("s.p[0].cols.length===3&&s.p[0].rt.length===4"), 'toccando la strada in fondo nasce una colonia con 2 regioni nuove')
+    await metti(base + "for(const[,r]of C.regs(s.p[0])){if(r.t==='R')r.r=3;if(r.t==='G')r.r=2}")
+    await pg.click('.dqs.dqhot'); await pg.wait_for_timeout(700)
+    check(await stato("s.p[0].cols.some(c=>c.c===2)&&C.vp(s,0)===4"), 'toccando una colonia affordable diventa città (4 punti)')
+    big = await pg.evaluate("[document.documentElement.scrollWidth<=innerWidth,document.documentElement.scrollHeight<=innerHeight+2]")
+    check(all(big), f'anche con città il layout resta nello schermo ({big})')
+    await metti(base + "const l=C.regs(s.p[0]).find(x=>x[1].t==='L');l[1].r=3;")
+    await pg.click('[data-a=cdtrm]'); await pg.click('[data-a=cdtr][data-v=L]'); await pg.wait_for_timeout(200)
+    await pg.click('.dqr.dqhot'); await pg.wait_for_timeout(700)
+    check(await stato("C.nres(s.p[0])===1"), 'scambio 3:1: tocco il tipo e poi la regione che riceve')
+    await metti(base + "s.hands[0]=['arciere'];")
+    await pg.click('[data-a=cdfin]'); await pg.wait_for_timeout(500)
+    check(await stato("s.phase==='draw'"), 'fine azioni porta alla pesca')
+    await pg.click('.dqstack:not([disabled])'); await pg.wait_for_timeout(600)
+    check(await stato("s.hands[0].length===2"), 'toccando un mazzo si pesca')
+    await pg.click('.dqstack:not([disabled])'); await pg.wait_for_timeout(600)
+    check(await stato("s.phase==='exch'&&s.hands[0].length===3"), 'raggiunto il limite parte lo scambio facoltativo')
+    await pg.click('[data-a=cdskip]'); await pg.wait_for_timeout(600)
+    check(await stato("s.turn===1&&s.phase==='roll'"), 'saltando lo scambio il turno passa all’avversario')
+    check(not await pg.evaluate("/undefined|NaN/.test(document.body.innerText)"), 'nessun testo vuoto o NaN')
+    # computer: principati affiancati dentro il tavolo, carte con la descrizione, tasto Esci in alto a destra
+    await pg.set_viewport_size({'width': 1366, 'height': 768}); await pg.wait_for_timeout(900)
+    pc = await pg.evaluate("(()=>{const r=q=>document.querySelector(q).getBoundingClientRect(),m=r('.fx-mid'),a=r('.dqside.me .dqb'),o=r('.dqside.op .dqb'),x=r('.fx-top [data-a=leave],.fx-top .ib:last-of-type');return[a.right<=o.left+1,a.top>=m.top-1&&a.bottom<=m.bottom+1&&o.bottom<=m.bottom+1,document.documentElement.scrollHeight<=innerHeight+2,x.right>innerWidth-80&&x.top<80]})()")
+    check(all(pc), f'computer: affiancati, dentro il tavolo, senza scorrimento, Esci in alto a destra ({pc})')
+    # schermo basso: un principato alla volta, con il tasto per guardare l'avversario
+    await pg.set_viewport_size({'width': 390, 'height': 667}); await pg.evaluate("render()"); await pg.wait_for_timeout(700)
+    n = await pg.evaluate("document.querySelectorAll('.dqb').length"); await pg.click('[data-a=cdsee]'); await pg.wait_for_timeout(500)
+    check(n == 1 and await pg.evaluate("document.querySelector('.dqsee').textContent==='Torna al tuo'"), 'telefono basso: un principato, si può guardare l’altro')
+    await pg.evaluate("gameClick('cdinfo','fonderia')"); await pg.wait_for_timeout(500)
+    check(await pg.evaluate("!!document.querySelector('.dqbig')"), 'la scheda di una carta si apre e si legge')
+    await pg.evaluate("gameClick('cdinfox')"); await pg.evaluate("ui.tv=true;render()"); await pg.wait_for_timeout(700)
+    check(await pg.evaluate("!!document.querySelector('.dqtv')&&!document.querySelector('.dqc')"), 'schermo comune: i due principati e nessuna mano')
+    check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
+
+async def sc_coloni_duello_online(b, srv):
+    """I Coloni: il Duello in stanza con due telefoni (database simulato): parte su entrambi, le mosse passano, ognuno vede la sua mano."""
+    sh = Shared()
+    ctxA, A = await telefono_rt(b, srv, sh, 'Ada', 1)
+    await A.wait_for_function("R.mode==='rt'&&R.members.length>0", timeout=30000)
+    ctxB, B = await telefono_rt(b, srv, sh, 'Bruno', 2)
+    await B.wait_for_function("R.mode==='rt'&&R.members.length>=2", timeout=30000); await A.wait_for_timeout(1200)
+    await A.evaluate("startGame('coloniduello')"); await A.wait_for_timeout(5000)
+    check(await A.evaluate('G&&G.g') == 'coloniduello' and await B.evaluate('G&&G.g') == 'coloniduello', 'la partita parte su entrambi i telefoni')
+    primo, altro = (A, B) if await A.evaluate('isMine(G.cur)') else (B, A)
+    check(not await primo.evaluate("!!document.querySelector('.cdr')"), 'la chat della stanza resta chiusa finché non la si apre')
+    await primo.click('[data-a=cdroll]', timeout=8000)
+    await altro.wait_for_timeout(3000)
+    check(await altro.evaluate("!!G.dice&&G.phase!=='roll'"), 'il tiro arriva all’avversario')
+    mani = [await p.evaluate("[viewer(),[...document.querySelectorAll('.dqhand .dqc b')].map(e=>e.textContent).join(),G.hands[viewer()].map(id=>CDUEL.CARDS[id].n).join()]") for p in (A, B)]
+    check(mani[0][0] != mani[1][0] and all(m[1] == m[2] for m in mani), f'ognuno vede la propria mano ({[m[0] for m in mani]})')
+    check(not A.errs and not B.errs, f'nessun errore JS {(A.errs + B.errs)[:2]}')
+    await ctxA.close(); await ctxB.close()
 
 SCENARI = [v for k, v in sorted(globals().items()) if k.startswith('sc_')]
 

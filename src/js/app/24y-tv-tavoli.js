@@ -507,7 +507,7 @@ function thTVH() {
 {
   const TVV = {
     briscola: briscolaTVH, scopa: scopaTVH, burraco: burracoTVH, machiavelli: machTVH, uno: unoTVH, perudo: peruTVH, gang: gangTVH,
-    mind: mindTVH, mindx: mindTVH, harvest: harvTVH, saboteur: sabotTVH, kittens: kittTVH, pets: petsTVH, trono: thTVH,
+    mind: mindTVH, mindx: mindTVH, harvest: harvTVH, saboteur: sabotTVH, kittens: kittTVH, pets: petsTVH, trono: thTVH, coloniduello: cduTVH,
   };
   for (const k in TVV) {
     const f = VIEW[k];

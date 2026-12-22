@@ -1,0 +1,18 @@
+/* La Mente e La Mente Estrema: carte numerate (.mcd, usate anche dal Furfante), pile e mano */
+.mpiles{display:flex;justify-content:center;gap:22px;padding:10px 0;min-height:130px}
+.mpile{display:flex;flex-direction:column;align-items:center;gap:4px}.mpile em{font-style:normal;font-size:13px;opacity:.75}
+.mpile.empty{width:84px;height:116px;border:2px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;opacity:.6}
+.mcd{width:84px;height:116px;border-radius:12px;border:3px solid #1d1a14;background:#f4ead2;color:#241d12;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;font-family:Georgia,serif;box-shadow:0 3px 8px #0006;flex:none}
+.mcd b{font-size:38px;line-height:1}.mcd span{position:absolute;top:4px;left:7px;font-size:13px}
+.mcd.w{background:#f4ead2}.mcd.r{background:#c63a35;color:#fff;border-color:#4a0f0d}.mcd.n{background:linear-gradient(160deg,#f4ead2,#e3d3a8)}
+.mcd.back{background:repeating-linear-gradient(45deg,#2a2f5a,#2a2f5a 6px,#3a4180 6px,#3a4180 12px);color:#fff;border-color:#10142e}.mcd.back i{font-style:normal;font-size:34px;opacity:.8}
+.mcd.sm{width:64px;height:88px}.mcd.xs{width:34px;height:46px;border-width:2px;border-radius:7px}.mcd.xs b{font-size:17px}.mcd.xs span{display:none}.mcd.xs.bad{outline:3px solid #ff3b30}
+.mhand{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:8px 2px}.mhand .mcd{width:64px;height:90px;opacity:.9}.mhand .mcd b{font-size:28px}
+.mhand .mcd.can{cursor:pointer;opacity:1;transform:translateY(-10px);box-shadow:0 0 0 3px var(--gold,#f7c948),0 6px 14px #0008}.mhand .mcd.flat{opacity:.6}
+.mburn,.mrev{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:center;padding:4px;font-size:12px;opacity:.9}.mrev>div{display:flex;gap:4px;flex-wrap:wrap}
+.mseat{display:flex;gap:6px;align-items:center;justify-content:center;padding:4px;flex-wrap:wrap}
+.h2 .mhand{padding:16px 6px 10px}.felt.quadro{padding:8px;flex-wrap:nowrap}
+.mlife .ico{color:#e8574a;fill:#e8574a}.mstar .ico{color:#f7c948;fill:#f7c948}.mpile em{font-size:12px}
+@media (min-width:1100px) and (min-height:600px){
+ .h2 .mhand .mcd{width:clamp(80px,12.5vh,140px);height:clamp(112px,17.5vh,196px)}.h2 .mhand .mcd b{font-size:clamp(34px,5.4vh,60px)}.h2 .mhand .mcd span{font-size:16px}
+}

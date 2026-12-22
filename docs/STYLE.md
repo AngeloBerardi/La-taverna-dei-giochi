@@ -11,8 +11,19 @@ Aggiornata dal `game-hud-designer`. Decisioni già prese dall'utente:
 - `prefers-reduced-motion` sempre rispettato; peso asset contenuto (SVG/WebP).
 - Riferimenti per l'HUD (non da copiare): Hearthstone, Slay the Spire, Balatro, Diablo, Valheim.
 
-## HUD comune delle partite (novembre 2026)
-Scheletro unico in `app/22ga-hud.js` (`HUD.html`) e `css/47-hud.css` (prefisso `h2-`). Oggi lo usano Briscola e L'isola dei predatori; gli altri giochi passano qui uno alla volta.
+## HUD comune delle partite
+Scheletro unico in `app/22ga-hud.js` (`HUD.html`) e `css/47-hud.css` (prefisso `h2-`): lo usano Briscola, Scopa, Burraco, Machiavelli, Banda, Sabotatori, le due Menti, Raccolto, Cascata, Dungeon, Furfante, Isola e Regicidio: la Campagna. Altri dodici giochi hanno ancora il primo guscio (`fixH`, `22g-fisso.js`), Regicidio, Regicidio X e Azulejos la loro disposizione; **i pezzi qui sotto valgono per tutti e tre** e nessun gioco li ridisegna.
+
+| Pezzo | Come si usa |
+|---|---|
+| Posti | `HUD.posti(s,i=>({punti,sotto,ris:[[icona,valore,spiegazione]],c,t,out,trn,tgt,tocco}))`, oppure `stripH` nel primo guscio (`b` = punti). Striscia sul telefono, colonna sul computer; l'ultima azione viene dal registro |
+| Turno | `HUD.stato(s,aiuto,cosa)`: di chi è il turno, `cosa` = che cosa posso fare adesso, sotto l'ultima riga del registro |
+| Misura sul riquadro | `data-misura="griglia:colonne:righe[:rapporto[:spazio[:max]]]"` o `"pezzi:quanti[:rapporto[:spazio[:max]]]"` → variabile `--cel`; `pienoH(html,max)` ingrandisce il contenuto fino a riempire il tavolo |
+| Conferma / Annulla | `confermaH({testo,punti,si:[azione,valore,etichetta],no:[azione],spento})`; `punti` = variazione, un numero o `[[nome,variazione]…]`, calcolata provando la mossa sul motore |
+| Ultima mossa e volo | una riga in `MOSSE` (`22gd-mosse.js`): `segna(evento)` → selettori, `vola(evento)` → da dove a dove. Sulle plance si marca l'elemento con `data-m` |
+| Tastiera | automatica (`22gb-tastiera.js`): numeri = mano o scelte, frecce = mosse possibili, Invio = `data-conferma` o l'ottone, Esc = `data-annulla`; `data-k` per scegliere i numeri a mano |
+| Ingrandisci carta | automatica (`22gc-lente.js`) su mouse fermo o tocco lungo; `data-lente` per altri pezzi |
+
 - **Fasce fisse, senza scorrimento**: titolo e icone · una riga di fatti (testo, non chip) · posti · tavolo (prende lo spazio che resta) · una riga di stato · comandi · mano · barra dei fogli (Giocatori, Registro, Regole).
 - **Tre livelli di pulsante**: un solo ottone per schermata (`.b.play`), legno per i secondari (`.b`), testo sottolineato per il resto (`.h2-txt`).
 - **Niente cornici**: l'ottone segna solo chi è di turno e l'azione principale. Un solo sfondo caldo e fermo (niente gradiente che gira, niente lucciole).
