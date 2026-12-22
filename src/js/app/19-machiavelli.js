@@ -5,20 +5,19 @@ function mRemove(id){ui.mh=ui.mh.filter(c=>c!==id);ui.mt=ui.mt.map(m=>m.filter(c
 const mCompact=()=>{ui.mt=ui.mt.filter(m=>m.length).map(m=>MACH.layout(m))};
 function mCardH(id,o={}){return cardH(MACH.base(id),{cls:'sm '+(o.cls||''),attrs:`data-a="mc" data-v="${id}" role="button" tabindex="0"`})}
 function machH(){const s=G,v=viewer(),cover=needCover(),mine=myTurn()&&s.phase==='play';
- if(cover)return`${hudH('Machiavelli')}${coverH(s.cur)}${rulesH()}${cfgH()}`;
  if(mine)mWork();
  const melds=mine?ui.mt:s.table,hand=mine?ui.mh:(v>=0?s.hands[v]:[]),sel=new Set(mine?ui.msel:[]),orig=mine?mOrig():null,fresh=new Set((s.ev.find(e=>e.t==='play')||{cards:[]}).cards);
  const mh=melds.map((m,i)=>{const ok=MACH.validMeld(m),wip=!ok&&m.length<3;
   return`<div class="mm ${ok?'ok':wip?'wip':'bad'}" id="mm${i}"><div class="mmh">${m.map(c=>mCardH(c,{cls:(sel.has(c)?'msel ':'')+(fresh.has(c)||(orig&&!orig.has(c))?'nw':'')})).join('')}</div>${mine&&ui.msel.length?`<button class="b sm yld mpl" data-a="madd" data-v="${i}">+ qui</button>`:''}<span class="mmv">${ok?'✓':wip?'…':'✗'}</span></div>`}).join('')||'<span class="muted">Il tavolo è vuoto: cala la prima combinazione</span>';
- const players=`<div class="mpls">${s.names.map((n,i)=>`<span class="chip ${i===s.cur&&!s.over?'hl':''}" id="av${i}">${esc(n)} · ${s.hands[i].length}</span>`).join('')}</div>`;
+ const players=HUD.posti(s,i=>({punti:s.hands[i].length,sotto:s.hands[i].length===1?'carta':'carte'}));
  let hint='',ctl='';
  if(mine){const nsel=ui.msel.length,added=ui.mt.flat().filter(c=>!orig.has(c)).length;
-  hint=nsel?`<span class="chip">${nsel} selezionat${nsel>1?'e':'a'}: «Nuova combinazione» oppure tocca «+ qui» su una combinazione</span>`:'<span class="muted">Tocca le carte (mano o tavolo) per selezionarle, poi componi le combinazioni</span>';
-  ctl=`<button class="b sm yld" data-a="mnew" ${nsel?'':'disabled'}>Nuova combinazione</button><button class="b sm disc" data-a="mback" ${ui.msel.some(c=>!orig.has(c))?'':'disabled'}>Rimetti in mano</button><button class="b sm disc" data-a="mhint">Suggerisci</button><button class="b sm disc" data-a="mreset">Annulla</button>`
-  +`<button class="b play" data-a="mgo" ${added?'':'disabled'}>Conferma (${added})</button><button class="b disc" data-a="mdraw" ${added?'disabled':''}>${s.stock.length?'Pesca e passa':'Passa'}</button>`}
- const handH=hand.length?`<div class="mhand many" id="hand">${MACH.sortH(hand).map(c=>mCardH(c,{cls:sel.has(c)?'msel':''})).join('')}</div>`:(v>=0?'<span class="muted">Mano vuota</span>':'');
+  hint=nsel?`${nsel} selezionat${nsel>1?'e':'a'}: nuova combinazione o «+ qui»`:added?`${added} ${added===1?'carta calata':'carte calate'}: conferma o continua`:'Seleziona le carte e componi le combinazioni';
+  ctl=(nsel?`<button class="b play" data-a="mnew">Nuova combinazione</button>${ui.msel.some(c=>!orig.has(c))&&ui.mt.flat().some(c=>ui.msel.includes(c))?'<button class="b" data-a="mback">Rimetti in mano</button>':''}`:added?`<button class="b play" data-conferma data-a="mgo">Conferma (${added})</button>`:`<button class="b play" data-a="mdraw">${s.stock.length?'Pesca e passa':'Passa'}</button>`)
+   +`<button class="b" data-a="mhint">Suggerisci</button>${nsel||added?'<button class="b cfb-no" data-annulla data-a="mreset">Annulla</button>':''}`}
+ const handH=cover?coverH(s.cur):hand.length?`<div class="mhand many" id="hand">${MACH.sortH(hand).map(c=>mCardH(c,{cls:sel.has(c)?'msel':''})).join('')}</div>`:(v>=0?'<span class="muted">Mano vuota</span>':'');
  const sum=s.over&&!ui.anim?machSummary(s):'';
- return`${hudH('Machiavelli')}<div class="tinfo"><span class="chip">Mazzo ${s.stock.length}</span><span class="chip">Turno ${s.turn}</span></div>${players}<div class="mach"><div class="mtab" id="mtab">${mh}</div></div>${bubbleH(s,'Cala almeno una carta rispettando le combinazioni, oppure pesca.',null)}<div class="prev">${hint}</div><div class="ctl mctl">${ctl}</div><div class="err" role="alert">${esc(ui.err)}</div><div class="handbox">${handH}</div>${pcgSideH()}${sum}${rulesH()}${cfgH()}`}
+ return HUD.html({titolo:GN('machiavelli'),fatti:[`Mazzo <b>${s.stock.length}</b>`,`Turno <b>${s.turn}</b>`],posti:players,tavolo:`<div class="mach"><div class="mtab" id="mtab">${mh}</div></div>`,stato:HUD.stato(s,'Cala almeno una carta rispettando le combinazioni, oppure pesca.',hint),azioni:ctl,mano:handH,fine:sum})}
 function machSummary(s){const o=s.over;return`<div class="modal late" style="--late:${(.6*SP).toFixed(2)}s"><div class="box endbox win"><div class="crown">${o.win==null?'🤝':'🏆'}</div><h2>${o.win==null?'Pareggio':esc(s.names[o.win])+' vince!'}</h2><p class="muted">${esc(o.txt)}</p><div class="scores">${s.names.map((n,i)=>`<div class="${(o.winners||[]).includes(i)?'w':''}"><span>${esc(n)}</span><b>${o.scores[i]}</b></div>`).join('')}</div><p class="muted">Carte rimaste in mano</p><div class="col"><button class="b play" data-a="rematch">Rivincita</button><button class="b disc" data-a="tolobby">Torna alla stanza</button></div></div></div>`}
 function machClick(a,v){const s=G;if(!myTurn()||s.phase!=='play')return;mWork();ui.err='';const orig=mOrig();
  if(a==='mc'){ui.msel=ui.msel.includes(v)?ui.msel.filter(c=>c!==v):[...ui.msel,v];Snd.play('sel');return render()}

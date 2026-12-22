@@ -19,7 +19,7 @@ function kittH(){const s=G,v=viewer(),cover=needCover(),mine=myTurn(),ph=s.phase
  const chips=`<span class="chip">Mazzo ${s.deck.length}</span><span class="chip">💣 ${al.length-1} nel mazzo</span>${s.edi==='imp'?`<span class="chip" title="Gattino Implodente: ${s.impUp?'già scoperto, nel mazzo: la prossima pescata lo fa esplodere':'ancora coperto nel mazzo'}">🕳️ ${s.impUp?'scoperto!':'nel mazzo'}</span><span class="chip" title="Verso di gioco">${s.dir===-1?'↺ antiorario':'↻ orario'}</span>`:''}${s.turns>1&&!s.over?`<span class="chip pal">${esc(s.names[s.turner])}: ${s.turns} turni</span>`:''}`;
  const top=s.discard.length?kcardH(s.discard[s.discard.length-1],{cls:'sm'}):'<div class="kc sm empty"><b>Scarti</b></div>';
  const peek=s.peek&&v>=0&&s.peek.p===v&&s.peek.cards.length?`<div class="kpeek"><small>Le prime carte del mazzo (la prima è in cima)</small><div class="krow">${s.peek.cards.map(c=>kcardH(c,{cls:'sm'})).join('')}</div></div>`:'';
- const table=`<div class="ktable"><div class="kpile"><div class="kc sm back"><i>🐾</i><b>Mazzo</b></div><span>${s.deck.length}</span></div><div class="kpile">${top}<span>${s.discard.length}</span></div></div>${peek}`;
+ const table=`<div class="ktable"><div class="kpile mz"><div class="kc sm back"><i>🐾</i><b>Mazzo</b></div><span>${s.deck.length}</span></div><div class="kpile sc">${top}<span>${s.discard.length}</span></div></div>${peek}`;
  let ctl='',hint=s.over?'':'Gioca le carte che vuoi, poi pesca per finire il turno.',ownable=false;
  const tg=al.filter(i=>i!==s.cur&&s.hands[i].length);
  if(mine&&!cover&&!s.over){
@@ -54,8 +54,8 @@ function kittH(){const s=G,v=viewer(),cover=needCover(),mine=myTurn(),ph=s.phase
  else if(v>=0&&s.hands[v]){hand=s.hands[v].length?`<div class="khand">${fanRowsH(kSort(s.hands[v]).map(c=>{const t=KITT.T(c),can=ownable&&(ph==='favor'?t!=='bomb':!['defuse','nope','bomb'].includes(t));return kcardH(c,{cls:(sel.includes(c)?'sel ':'')+(can?'can':''),attrs:`data-a="ksel" data-v="${c}" role="button" tabindex="0"`})}),9)}</div>`:(s.alive[v]?'':'<div class="muted" style="text-align:center">💥 Sei saltato in aria: guarda come va a finire.</div>')}
  const bub=`<div class="bubble ${mine&&!cover&&!s.over?'me':''}"><span class="nar">${esc(s.log[s.log.length-1]||'')}</span>${s.over?'':(mine&&!cover?`<b>${esc(s.names[s.cur])}</b>, tocca a te!`:`Tocca a <b>${esc(s.names[s.cur])}</b><span class="dots"></span>`)}${hint?`<small>${hint}</small>`:''}${ui.busy?'<small>invio mossa…</small>':''}</div>`;
  const end=s.over&&!ui.anim?`<div class="modal late" style="--late:${(.6*SP).toFixed(2)}s"><div class="box endbox win"><div class="crown">😼</div><h2>Vince ${esc(s.names[s.over.win])}!</h2><p>L’ultimo gatto rimasto in piedi.</p><div class="col"><button class="b play" data-a="rematch">Rivincita</button><button class="b disc" data-a="tolobby">Torna alla stanza</button></div></div></div>`:'';
- const strip=stripH(s,i=>({b:s.alive[i]?s.hands[i].length+(i===s.turner&&s.turns>1?'×'+s.turns:''):'',out:!s.alive[i],trn:i===s.turner&&i!==s.cur&&!s.over}));
- return fixH({title:GN('kittens'),chips:chips,strip,mid:table,bot:bub+`<div class="ctl kctl">${ctl}</div>`,hand,players:pl,end})}
+ const strip=stripH(s,i=>({b:s.alive[i]?s.hands[i].length:'',sotto:!s.alive[i]?'esploso':(s.hands[i].length===1?'carta':'carte')+(i===s.turner&&s.turns>1?` · ${s.turns} turni`:''),out:!s.alive[i],trn:i===s.turner&&i!==s.cur&&!s.over}));
+ return fixH({title:GN('kittens'),chips:chips,strip,mid:pienoH(table,2.2),bot:bub+`<div class="ctl kctl">${ctl}</div>`,hand,players:pl,end})}
 function kittClick(a,v){const s=G;if(!myTurn())return;
  if(a==='ksel'){const t=KITT.T(v);if(['defuse','nope','bomb'].includes(t)){ui.err=t==='nope'?'Il Niet si gioca solo in risposta a un’altra carta':t==='defuse'?'Il Disinnesco scatta da solo quando peschi una bomba':'';return render()}
   ui.err='';const cur=ui.ksel||[];

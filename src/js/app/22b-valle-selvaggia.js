@@ -18,29 +18,30 @@ function vTileSVG(c,cx,cy,z,o={}){let g='';for(let i=0;i<6;i++){const h=VALLE.ed
 function vBoardH(s,p,o){const B=s.boards[p].cells,z0=30;const keys=Object.keys(B),sp=o.spots||[],ghost=o.ghost;
  const all=[...keys.map(VALLE.QR),...sp];if(ghost)all.push([ghost.q,ghost.r]);const pts=all.map(([q,r])=>vPix(q,r,1));
  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),w=Math.max(...xs)-Math.min(...xs)+2,h=Math.max(...ys)-Math.min(...ys)+2.2;
- const z=Math.min(z0,354/w,300/h),W=354,H=Math.max(140,Math.min(330,h*z+8));
+ const z=Math.min(z0,354/w),W=Math.max(200,w*z+8),H=Math.max(140,h*z+8);
  const ox=W/2-((Math.max(...xs)+Math.min(...xs))/2)*z,oy=H/2-((Math.max(...ys)+Math.min(...ys))/2)*z;let g='';
  for(const k of keys){const[q,r]=VALLE.QR(k),[x,y]=vPix(q,r,z),c=B[k];const tgt=o.tokT&&o.tokT.has(k);
-  g+=`<g ${tgt?`data-a="vtok" data-v="${k}" role="button" class="vtap"`:''}>${vTileSVG(c,ox+x,oy+y,z-1,{glow:tgt})}</g>`}
+  g+=`<g data-m="${p}:${k}" ${tgt?`data-a="vtok" data-v="${k}" role="button" class="vtap"`:''}>${vTileSVG(c,ox+x,oy+y,z-1,{glow:tgt})}</g>`}
  for(const[q,r]of sp){const k=q+','+r;if(ghost&&ghost.q===q&&ghost.r===r)continue;const[x,y]=vPix(q,r,z);g+=`<g data-a="vspot" data-v="${k}" role="button" class="vtap"><polygon points="${vHexPts(ox+x,oy+y,z-3)}" fill="#f7c94818" stroke="#f7c948" stroke-width="1.6" stroke-dasharray="4 3"/><text x="${ox+x}" y="${oy+y+5}" font-size="14" text-anchor="middle" fill="#f7c948">＋</text></g>`}
  if(ghost){const[x,y]=vPix(ghost.q,ghost.r,z);g+=`<g class="vghost">${vTileSVG({t:ghost.t,rot:ghost.rot,tok:null},ox+x,oy+y,z-1,{sel:1})}</g>`}
- return`<svg class="vboard" viewBox="0 0 ${W} ${H.toFixed(0)}" width="${W}" height="${H.toFixed(0)}" role="img" aria-label="Valle di ${esc(s.names[p])}">${g}</svg>`}
+ return`<svg class="vboard" viewBox="0 0 ${W} ${H.toFixed(0)}" role="img" aria-label="Valle di ${esc(s.names[p])}">${g}</svg>`}
 function vMiniTile(t,sel){const c={t,rot:0,tok:null};return`<svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">${vTileSVG(c,28,28,25,{sel})}</svg>`}
 function valleH(){if(ui.tv)return valleTVH();const s=G,mine=myTurn(),me=s.cur,L=local();
  const view=ui.vview!=null&&ui.vview<s.n?ui.vview:(mine?me:(L.length?L[0]:me));const b=s.boards[me];
  const live=(()=>{try{return VALLE.score(s).map(d=>d.tot)}catch(e){return s.names.map(()=>0)}})();
- const pl=`<div class="players" id="players">${s.names.map((n,i)=>`<div class="pl ${i===s.cur&&!s.over?'act':''} ${i===view?'vsee':''}" style="border-color:${VPC[i]}" data-a="vview" data-v="${i}" role="button" tabindex="0"><div class="av" style="background:${VPC[i]}">${esc(n[0]||'?')}</div><span class="n">${esc(n)}${seatTag(i)}</span><span class="hc">🌰${s.boards[i].nature} ${s.over?s.over.scores[i]:live[i]}★</span></div>`).join('')}</div>`;
+ const pl=HUD.posti(s,i=>({c:VPC[i],punti:(s.over?s.over.scores[i]:live[i])+'<small>★</small>',ris:[['<span>🌰</span>',s.boards[i].nature,'pigne']],tocco:['vview',i],trn:i===view&&s.n>1}));
  const pick=s.phase==='pick'&&mine&&view===me,tokPh=s.phase==='token'&&mine&&view===me;const free=!!ui.vfree,ti=ui.vtile,ki=free?ui.vtk:ti;
  const spots=pick&&ti!=null&&(!free||ki!=null)?VALLE.spots(s,me):[];const ghost=pick&&ui.vspot&&ti!=null&&s.disp[ti].t?{q:ui.vspot[0],r:ui.vspot[1],t:s.disp[ti].t,rot:ui.vrot||0}:null;
  const tokT=tokPh?new Set(VALLE.tokSpots(s,me,s.held).map(([q,r])=>q+','+r)):null;
- const board=`<div class="vwrap">${vBoardH(s,view,{spots,ghost,tokT})}</div><div class="vleg">${'MFPWR'.split('').map(h=>`<span><i class="vsw" style="background:${VHC[h]}"></i>${VHI[h]} ${VALLE.HN[h]}</span>`).join('')}</div>`;
+ const board=`<div class="vwrap">${vBoardH(s,view,{spots,ghost,tokT})}</div>`,leg=`<div class="vleg">${'MFPWR'.split('').map(h=>`<span><i class="vsw" style="background:${VHC[h]}"></i>${VHI[h]} ${VALLE.HN[h]}</span>`).join('')}</div>`;
  const wipe=ui.vwipe||[];
  const disp=`<div class="vdisp">${s.disp.map((d,i)=>{const tsel=ti===i,ksel=free?ui.vtk===i:ti===i,wsel=wipe.includes(i);
   return`<div class="vpair ${tsel||ksel?'sel':''}"><button class="vpt ${tsel?'on':''}" ${pick?`data-a="vtile" data-v="${i}"`:'disabled'} aria-label="Tessera ${i+1}">${d.t?vMiniTile(d.t):''}</button><button class="vpk ${ksel?'on':''} ${wsel?'wipe':''}" ${pick&&(free||ui.vwmode)?`data-a="vtk" data-v="${i}"`:pick?`data-a="vtile" data-v="${i}"`:'disabled'} aria-label="${d.k?VALLE.AN[d.k]:'vuoto'}">${d.k?VAI[d.k]:''}</button></div>`}).join('')}</div>`;
  let ctl='';
- if(pick&&!ui.vwmode){if(ghost)ctl=`<button class="b sm" data-a="vrot" data-v="-1" aria-label="Ruota a sinistra">↺</button><button class="b sm" data-a="vrot" data-v="1" aria-label="Ruota a destra">↻</button><button class="b sm gold" data-a="vgo">Posa</button><button class="b sm disc" data-a="vcancel">Annulla</button>`;
-  else{if(b.nature>0)ctl+=`<button class="b sm ${free?'gold':''}" data-a="vfree">🌰 Scelta libera</button><button class="b sm" data-a="vwmode">🌰 Cambia animali</button>`;if(VALLE.three(s)&&!s.used3)ctl+=`<button class="b sm" data-a="vthree">Rimescola i 3 uguali</button>`;if(ti!=null)ctl+=`<button class="b sm disc" data-a="vcancel">Annulla</button>`}}
- if(pick&&ui.vwmode)ctl=`<button class="b sm gold" data-a="vwgo" ${wipe.length?'':'disabled'}>Cambia ${wipe.length||''}</button><button class="b sm disc" data-a="vcancel">Annulla</button>`;
+ if(pick&&!ui.vwmode){if(ghost){const r=VALLE.act(s,{t:'place',tile:ti,tok:ki,q:ghost.q,r:ghost.r,rot:ghost.rot});
+   ctl=`<button class="b vr" data-a="vrot" data-v="-1" aria-label="Ruota a sinistra">↺</button><button class="b vr" data-a="vrot" data-v="1" aria-label="Ruota a destra">↻</button>`+confermaH({si:['vgo','','Posa'],no:['vcancel'],punti:r.err?null:VALLE.score(r.s)[me].tot-live[me]})}
+  else{if(b.nature>0)ctl+=`<button class="b sm ${free?'on':''}" data-a="vfree">🌰 Scelta libera</button><button class="b sm" data-a="vwmode">🌰 Cambia animali</button>`;if(VALLE.three(s)&&!s.used3)ctl+=`<button class="b sm" data-a="vthree">Rimescola i 3 uguali</button>`;if(ti!=null)ctl+=`<button class="b sm" data-annulla data-a="vcancel">Annulla</button>`}}
+ if(pick&&ui.vwmode)ctl=`<button class="b sm play" data-a="vwgo" ${wipe.length?'':'disabled'}>Cambia ${wipe.length||''}</button><button class="b sm" data-annulla data-a="vcancel">Annulla</button>`;
  if(tokPh)ctl=`<span class="vheld">${VAI[s.held]}</span><button class="b sm disc" data-a="vskip">Lascia andare</button>`;
  let hint='Scegli una coppia tessera + animale, poi tocca dove posare la tessera.';
  if(ui.vwmode)hint='Tocca gli animali da rimettere nel sacchetto (costa una pigna).';else if(free&&ti==null)hint='Scelta libera: tocca una tessera…';else if(free&&ki==null)hint='…e poi un animale qualsiasi.';else if(ghost)hint='Ruota la tessera per allineare gli habitat, poi Posa.';else if(ti!=null)hint='Tocca una casella ＋ accanto alla tua valle.';
@@ -48,7 +49,7 @@ function valleH(){if(ui.tv)return valleTVH();const s=G,mine=myTurn(),me=s.cur,L=
  if(mine&&view!==me)hint='Stai guardando la valle di '+s.names[view]+': tocca il tuo nome per tornare.';
  const goals=ui.vgoal?`<div class="vgoals">${Object.keys(VGOAL).map(a=>`<div><b>${VAI[a]} ${VALLE.AN[a]}</b> ${VGOAL[a]}</div>`).join('')}<div><b>🏞️ Corridoi</b> 1 punto per tessera del corridoio più grande di ogni habitat, più il bonus a chi ha il più lungo.</div></div>`:'';
  const end=s.over&&!ui.anim?valleEnd(s):'';
- return`${hudH(GN('valle'))}<div class="tinfo"><span class="chip">⏳ ${s.left[s.cur]} turni</span><span class="chip">Tessere ${s.pile.length}</span><button class="chip vgbtn" data-a="vgoal">${ui.vgoal?'Chiudi obiettivi':'Obiettivi'}</button></div>${pl}${goals}${board}${bubbleH(s,hint,null)}<div class="hlabel">Il sentiero</div>${disp}<div class="ctl vctl">${ctl}</div><div class="err" role="alert">${esc(ui.err)}</div>${end}${rulesH()}${cfgH()}`}
+ return HUD.html({titolo:GN('valle'),fatti:[`Turni <b>${s.left[s.cur]}</b>`,`Tessere <b>${s.pile.length}</b>`,`<button class="h2-txt" data-a="vgoal">${ui.vgoal?'Chiudi obiettivi':'Obiettivi'}</button>`],posti:pl,tavolo:goals+board+leg,scheda:disp,stato:HUD.stato(s,'',mine?hint:''),azioni:ctl,fine:end})}
 function valleEnd(s){const o=s.over,w=o.win;const row=(lab,f)=>`<tr><th>${lab}</th>${s.names.map((_,i)=>`<td>${f(o.det[i])}</td>`).join('')}</tr>`;
  return`<div class="modal late" style="--late:${(.6*SP).toFixed(2)}s"><div class="box endbox win"><div class="crown">${w==null?'🤝':'🏞️'}</div><h2>${w==null?'Pareggio!':'Vince '+esc(s.names[w])+'!'}</h2>
  <table class="vscore"><tr><th></th>${s.names.map(n=>`<th>${esc(n)}</th>`).join('')}</tr>${'oasfv'.split('').map(a=>row(VAI[a],d=>d.an[a])).join('')}${'MFPWR'.split('').map(h=>row(`<i class="vsw" style="background:${VHC[h]}"></i> ${VHI[h]}`,d=>d.cor[h]+(d.bon[h]?'<small>+'+d.bon[h]+'</small>':''))).join('')}${row('🌰',d=>d.nat)}<tr class="tot"><th>Totale</th>${o.scores.map((v,i)=>`<td class="${o.winners.includes(i)?'w':''}">${v}</td>`).join('')}</tr></table>

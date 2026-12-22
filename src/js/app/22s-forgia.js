@@ -79,7 +79,7 @@ function forgiaH(){const s=G,mine=myTurn(),L=local(),me=s.cur;
  if(!own){ui.fgp=null;ui.fgt=null;ui.fgf=null}
  const sc=s.names.map((_,i)=>FORG.score(s,i)),stt=fgStatus(s,mine,own);
  const chips=`<span class="chip">Giro ${Math.min(s.rd,s.R)} di ${s.R}</span><span class="chip">${s.over?'Gara finita':'Tocca a '+esc(s.names[s.cur])}</span>`;
- const strip=stripH(s,i=>({b:s.over?s.over.scores[i]:sc[i].tot,c:FPC[i]}));
+ const strip=stripH(s,i=>({b:s.over?s.over.scores[i]:sc[i].tot,c:FPC[i],tocco:['fgview',i],trn:i===view&&s.n>1,ris:[['<i class="fgr">'+fgIco('o')+'</i>',s.pl[i].o,'oro'],['<i class="fgr">'+fgIco('s')+'</i>',s.pl[i].s,'sole'],['<i class="fgr">'+fgIco('l')+'</i>',s.pl[i].l,'luna'],['<i class="fgr">'+fgIco('g')+'</i>',s.pl[i].g,'gloria']]}));
  const bot=`<div class="bubble ${mine&&!s.over?'me':''} fg-say"><span class="nar">${esc(s.log[s.log.length-1]||'')}</span><span aria-live="polite">${stt.msg}</span></div>`;
  return fixH({title:GN('forgia'),chips,strip,mid:fgTableH(s,st),bot,act:stt.acts?`<div class="fg-acts">${stt.acts}</div>`:'',hand:fgBoardH(s,view,st),players:fgPlayersH(s,view),
   end:s.over&&!ui.anim?fgEndH(s):''})}

@@ -34,7 +34,7 @@ function islandH(){const s=G,mine=myTurn(),it=s.pend[0],wm=ui.wm,sel=ui.isel;
  return HUD.html({titolo:GN('island'),fatti:[`Animali <b>${left}</b>`,`Turno <b>${s.turn}</b>`,...mods],tavolo:`<div class="isl"><div class="isl-w">${isleSfondo()}<div class="igrid" id="igrid">${cells}</div></div>${s.water.map(w=>isleNuota(w,wm===w,mine&&!it&&!s.over)).join('')}</div>`,scheda,
   stato:s.over||ui.anim?HUD.riga('&nbsp;',esc(s.log[s.log.length-1]||'')):HUD.riga((hint||'Attendi…')+infoH('Mangia in ordine di catena alimentare: ne deve restare uno solo!'),esc(s.log[s.log.length-1]||''),mine),
   azioni:`${wbar}${wm?'<button class="h2-txt" data-a="iwater" data-v="">Annulla</button>':''}<button class="b sm" data-a="iundo" aria-label="Annulla mossa" ${puo?'':'disabled'}>${ic('indietro',18)} Annulla</button><button class="h2-txt" data-a="iend" ${mine&&!it?'':'disabled'}>Concludi</button>`,
-  schede:[['iinfo','','p_bestia','Animali'],['fxsheet','log','diario','Registro'],['rules','island','libro','Regole']],fine:(ui.iall?islAll():'')+sum})}
+  schede:[['iinfo','','libro','Animali'],['fxsheet','log','diario','Registro'],['rules','island','libro','Regole']],fine:(ui.iall?islAll():'')+sum})}
 /* scheda compatta dell'animale scelto: una riga sotto l'isola (la carta grande resta in «Animali») */
 function isleRiga(id){const w=typeof id==='string',bg=(w?IBGW[id]:IBG[id]).split(','),nm=w?{shark:'Squalo',whale:'Balena'}[id]:ISLE.NAMES[id];
  const pw=w?{shark:'Sposta un animale di 1 casella per mangiare, ma può mangiare qualsiasi animale di valore minore.',whale:'Sposta un animale in una qualsiasi casella vuota.'}[id]:ISLE.POW[id];

@@ -23,7 +23,7 @@ function briscolaH(){const s=G,v=viewer(),cover=needCover(),mine=myTurn(),tr=(ui
  const giocatori=s.names.map((n,i)=>`<div class="h2-r"><span class="h2-av${coppie?' t'+(i%2):''}">${esc((n[0]||'?').toUpperCase())}</span><span class="g"><b>${esc(n)}${seatTag(i)}</b><small>${coppie?esc(IT.teamName(s,i%2))+' · ':''}${carte(i)} in mano · ${s.taken[i].length+(coppie?s.taken[(i+2)%4].length:0)} carte prese</small></span></div>`).join('');
  return HUD.html({titolo:GN('briscola'),fatti,posti:HUD.posti(s,i=>({sotto:carte(i),t:coppie?i%2:null})),tavolo:felt,
   stato:HUD.stato(s,'Tocca una carta e premi Gioca (o toccala due volte).'),
-  azioni:mine?`<button class="b play" data-a="play" ${sel?'':'disabled'}>${sel?'Gioca '+esc(IT.fmt(sel)):'Scegli una carta'}</button>`:'',
+  azioni:mine?confermaH({si:['play','',sel?'Gioca '+esc(IT.fmt(sel)):'Scegli una carta'],no:sel?['annulla']:null,spento:!sel}):'',
   mano:cover?coverH(s.cur):v>=0?fanH(s.hands[v],icardH,{mine}):'',giocatori,fine:endH()})}
 function brisClick(a,v){if(a==='sel'){if(!myTurn())return;if(ui.sel[0]===v){return dispatch({t:'play',c:v})}ui.sel=[v];Snd.play('sel');return render()}
  if(a==='play'&&ui.sel[0])return dispatch({t:'play',c:ui.sel[0]})}
@@ -36,18 +36,20 @@ const BRFX={async pre(prev,ns,own){const pl=ns.ev.find(e=>e.t==='play'),tr=ns.ev
   endFx(ns)}};
 /* ================= SCOPA ================= */
 function scopaH(){const s=G,v=viewer(),cover=needCover(),mine=myTurn(),c=ui.sel[0],opts=c&&mine?IT.SCOPA.options(s.table,c):[],canT=new Set(opts.flat());
- const T=s.teams,tn=t=>esc(IT.teamName(s,t));
- const score=`<div class="tinfo">${s.scores.map((v,t)=>`<span class="chip ${t%2?'sh':'atk'}">${tn(t)}: <b>${v}</b></span>`).join('')}<span class="chip">a ${s.target} · mano ${s.round}</span></div>`;
- const piles=`<div class="tinfo">${s.taken.map((p,t)=>`<span class="muted">${tn(t)}: ${p.length} carte${s.scope[t]?' · '+'★'.repeat(Math.min(s.scope[t],8))+(s.scope[t]>8?'+':'')+' scope':''}</span>`).join(' · ')}</div>`;
- const table=`<div class="felt"><div class="deckbox">${deckH(s.deck.length)}</div><div class="table" id="table">${s.table.map(x=>`<div class="tslot ${ui.tsel.includes(x)?'tsel':''} ${canT.has(x)?'can':''}">${icardH(x,{attrs:`data-a="tsel" data-v="${x}" tabindex="0" role="button"`,cls:seen.p.has(x)?'':'pop'})}</div>`).join('')||'<span class="muted">Tavolo vuoto</span>'}</div></div>`;seen.p=new Set(s.table);
- let hint='',ok=false;
- if(mine&&s.phase==='play'){if(!c)hint='<span class="muted">Scegli una carta dalla mano</span>';
-  else if(!opts.length){ok=!ui.tsel.length;hint=ok?'<span class="chip">Nessuna presa: la carta va in tavola</span>':'<span class="chip w">Con questa carta non puoi prendere nulla</span>'}
-  else{const key=k=>k.slice().sort().join();ok=opts.some(o=>key(o)===key(ui.tsel));hint=ok?`<span class="chip hl">Prendi ${ui.tsel.map(IT.fmt).join(' + ')}${ui.tsel.length===s.table.length?' · SCOPA!':''}</span>`:`<span class="chip w">${opts.length>1?'Scegli dal tavolo cosa prendere ('+opts.map(o=>o.map(IT.fmt).join('+')).join(' oppure ')+')':'Tocca le carte da prendere'}</span>`}}
- const ctl=mine&&s.phase==='play'?`<button class="b play" data-a="play" ${c&&ok?'':'disabled'}>${c&&opts.length?'Prendi':'Gioca'}</button>`:'';
- const hand=cover?coverH(s.cur):v>=0?fanH(s.hands[v],icardH,{mine}):'';
+ const T=s.teams,tn=t=>esc(IT.teamName(s,t)),coppie=s.n===4;
+ const prese=t=>`${s.taken[t].length} prese${s.scope[t]?' · '+s.scope[t]+(s.scope[t]>1?' scope':' scopa'):''}`;
+ const table=`<div class="felt scopa"><div class="deckbox">${deckH(s.deck.length)}</div><div class="table" id="table" data-misura="pezzi:${Math.max(4,s.table.length)}:1.42:10:190">${s.table.map(x=>`<div class="tslot ${ui.tsel.includes(x)?'tsel':''} ${canT.has(x)?'can':''}">${icardH(x,{attrs:`data-a="tsel" data-v="${x}" tabindex="0" role="button"`,cls:seen.p.has(x)?'':'pop'})}</div>`).join('')||'<span class="muted">Tavolo vuoto</span>'}</div></div>`;seen.p=new Set(s.table);
+ let cosa='',ok=false,lab='Scegli una carta';
+ if(mine&&s.phase==='play'){if(!c)cosa='Scegli una carta dalla mano';
+  else if(!opts.length){ok=!ui.tsel.length;cosa=ok?'Nessuna presa: la carta va in tavola':'Con questa carta non puoi prendere nulla';lab='Gioca '+esc(IT.fmt(c))}
+  else{const key=k=>k.slice().sort().join();ok=opts.some(o=>key(o)===key(ui.tsel));lab='Prendi';
+   cosa=ok?`Prendi ${ui.tsel.map(IT.fmt).join(' + ')}${ui.tsel.length===s.table.length?' · SCOPA!':''}`:opts.length>1?'Scegli dal tavolo: '+opts.map(o=>o.map(IT.fmt).join('+')).join(' oppure '):'Tocca le carte da prendere'}}
  const sum=s.phase==='summary'&&!s.over&&!ui.anim?summaryScopa(s):'';
- return`${hudH('Scopa')}${score}${playersH(s,{teams:s.n===4})}${table}${piles}${bubbleH(s,'Scegli una carta; se può prendere, scegli cosa prendere dal tavolo.',null)}<div class="prev">${hint}</div><div class="ctl">${ctl}</div><div class="err" role="alert">${esc(ui.err)}</div><div class="handbox">${hand}</div>${pcgSideH()}${sum}${s.over&&s.res&&!ui.anim?'':''}${endH()}${rulesH()}${cfgH()}`}
+ return HUD.html({titolo:GN('scopa'),fatti:[`Si gioca a <b>${s.target}</b>`,`Mano <b>${s.round}</b>`,`Mazzo <b>${s.deck.length}</b>`],
+  posti:HUD.posti(s,i=>({punti:s.scores[i%T],sotto:prese(i%T),t:coppie?i%2:null})),tavolo:table,
+  stato:HUD.stato(s,'Scegli una carta; se può prendere, scegli cosa prendere dal tavolo.',cosa),
+  azioni:mine&&s.phase==='play'?confermaH({si:['play','',lab],no:c?['annulla']:null,spento:!(c&&ok)}):'',
+  mano:cover?coverH(s.cur):v>=0?fanH(s.hands[v],icardH,{mine}):'',fine:sum+endH()})}
 function summaryScopa(s){const tn=t=>esc(IT.teamName(s,t)),r=s.res;
  return`<div class="modal"><div class="box"><h2>Fine della mano ${s.round}</h2><table class="sumt"><tr><th></th>${s.scores.map((_,t)=>`<th>${tn(t)}</th>`).join('')}</tr>${r.rows.map(x=>`<tr><td>${x.label}</td>${x.vals.map((v,t)=>`<td class="${x.w===t?'w':''}">${v}${x.w===t?' ✓':''}</td>`).join('')}</tr>`).join('')}<tr class="tot"><td>Punti mano</td>${r.pts.map(v=>`<td>+${v}</td>`).join('')}</tr><tr class="tot"><td>Totale</td>${s.scores.map(v=>`<td>${v}</td>`).join('')}</tr></table>
  ${myTurn()?'<button class="b play" data-a="next">Prossima mano</button>':`<p class="muted">${esc(s.names[s.cur])} distribuisce la prossima mano…</p>`}</div></div>`}
@@ -70,19 +72,22 @@ const SCFX={async pre(prev,ns,own){const pl=ns.ev.find(e=>e.t==='play');if(!pl)r
 /* ================= BURRACO ================= */
 function burracoH(){const s=G,v=viewer(),cover=needCover(),mine=myTurn(),L=local(),my=(v>=0?v:(L[0]??0))%2,op=1-my,tn=t=>esc(IT.teamName(s,t));
  const sortB=cs=>cs.slice().sort((a,b)=>{const p=BURR.P(a),q=BURR.P(b);if(ui.bsort==='rank')return(p.j-q.j)||(p.r-q.r)||(p.s<q.s?-1:p.s>q.s?1:0)||(a<b?-1:1);const so='SHDC';return(p.j-q.j)||(so.indexOf(p.s)-so.indexOf(q.s))||(p.r-q.r)||(a<b?-1:1)});
- const meldsH=(t,click)=>`<div class="melds" id="melds${t}">${s.melds[t].map((m,i)=>{const b=BURR.isBurraco(m);return`<div class="meld ${b?(m.wild?'bs':'bp'):''} ${click&&ui.sel.length?'can':''}" ${click?`data-a="meld" data-v="${i}" tabindex="0" role="button"`:''}>${m.cards.map(c=>bcardH(c,{cls:'sm'})).join('')}${b?`<span class="btag">${m.wild?'Burraco sporco':'Burraco pulito'}</span>`:''}</div>`}).join('')||'<span class="muted">Nessuna combinazione</span>'}</div>`;
+ const meldsH=(t,click)=>`<div class="melds" id="melds${t}">${s.melds[t].map((m,i)=>{const b=BURR.isBurraco(m);return`<div class="meld ${b?(m.wild?'bs':'bp'):''} ${click&&ui.sel.length?'can':''}" ${click?`data-a="meld" data-v="${i}" tabindex="0" role="button"`:''}>${m.cards.map(c=>bcardH(c,{cls:'sm',attrs:`data-v="${c}"`})).join('')}${b?`<span class="btag">${m.wild?'Burraco sporco':'Burraco pulito'}</span>`:''}</div>`}).join('')||'<span class="muted">Nessuna combinazione</span>'}</div>`;
  const teamBox=(t,click)=>`<div class="team ${t===my?'mine':''}"><div class="th"><b>${t===my?'Noi':'Loro'}: ${tn(t)}</b><span class="chip ${s.pozzTaken[t]?'hl':''}">${s.pozzTaken[t]?'Pozzetto preso':'Pozzetto da prendere'}</span><span class="chip">${s.scores[t]} pt</span></div>${meldsH(t,click)}</div>`;
  const disc=`<div class="pile" id="bdisc" ${mine&&s.phase==='draw'&&s.disc.length?'data-a="drawdisc" role="button" tabindex="0"':''}><div class="dfan">${s.disc.slice(-7).map(c=>bcardH(c,{cls:'sm',attrs:`data-v="${c}"`})).join('')||'<span class="muted">vuoto</span>'}</div>Scarti${s.disc.length?`<b>${s.disc.length}</b>`:''}</div>`;
  const center=`<div class="felt bur"><div class="deckbox" ${mine&&s.phase==='draw'?'data-a="drawdeck" role="button" tabindex="0"':''}>${deckH(s.deck.length)}</div>${disc}<div class="pile"><div class="stk">${s.pozz.length?cardH('',{back:1}):''}</div>Pozzetti<b>${s.pozz.length}</b></div></div>`;
- let hint='',ctl='';
- if(mine&&s.phase==='draw'){ctl=`<button class="b disc" data-a="drawdeck" ${s.deck.length?'':'disabled'}>Pesca dal mazzo</button><button class="b yld" data-a="drawdisc" ${s.disc.length?'':'disabled'}>Raccogli scarti (${s.disc.length})</button>`}
+ let cosa='',ctl='';
+ if(mine&&s.phase==='draw'){cosa='Pesca una carta o raccogli tutti gli scarti';ctl=`<button class="b" data-a="drawdisc" ${s.disc.length?'':'disabled'}>Raccogli scarti (${s.disc.length})</button><button class="b play" data-a="drawdeck" ${s.deck.length?'':'disabled'}>Pesca</button>`}
  else if(mine&&s.phase==='play'){const sel=ui.sel,m=sel.length>=3?BURR.validate(sel):null;
-  hint=!sel.length?'<span class="muted">Seleziona carte da calare, poi tocca una tua combinazione per attaccarle, oppure scarta una carta</span>':m?`<span class="chip hl">${m.t==='seq'?'Scala':'Tris'} valid${m.t==='seq'?'a':'o'}${sel.length>=7?' · BURRACO!':''}</span>`:sel.length===1?`<span class="chip">${BURR.fmt(sel[0])}: puoi scartarla o attaccarla a una combinazione</span>`:`<span class="chip">${sel.length} carte selezionate (${sel.length<3?'per calare ne servono 3':'non formano una combinazione'})</span>`;
-  ctl=`<button class="b play" data-a="bmeld" ${m?'':'disabled'}>Cala</button><button class="b disc" data-a="bdisc" ${sel.length===1?'':'disabled'}>Scarta</button>`}
- const sortBtn=v>=0?`<button class="b sm" data-a="bsort">Ordina per ${ui.bsort==='suit'?'valore':'seme'}</button>`:'';
+  cosa=!sel.length?'Seleziona le carte da calare o attaccare, poi scarta':m?`${m.t==='seq'?'Scala valida':'Tris valido'}${sel.length>=7?' · BURRACO!':''}`:sel.length===1?`${BURR.fmt(sel[0])}: scartala o attaccala a una combinazione`:`${sel.length} carte: ${sel.length<3?'per calare ne servono 3':'non formano una combinazione'}`;
+  ctl=`${sel.length?'<button class="b cfb-no" data-annulla data-a="annulla">Annulla</button>':''}<button class="b ${m?'play':''}" data-a="bmeld" ${m?'':'disabled'}>Cala</button><button class="b ${sel.length===1?'play':''}" data-a="bdisc" ${sel.length===1?'':'disabled'}>Scarta</button>`}
+ const sortBtn=v>=0&&!cover?`<button class="h2-txt" data-a="bsort">Ordina per ${ui.bsort==='suit'?'valore':'seme'}</button>`:'';
  const hand=cover?coverH(s.cur):v>=0?fanH(sortB(s.hands[v]),bcardH,{mine,many:true}):'';
  const sum=s.phase==='summary'&&!s.over&&!ui.anim?summaryBurraco(s):'';
- return`${hudH('Burraco')}<div class="tinfo"><span class="chip">${s.target?'a '+s.target+' punti':'una mano'} · mano ${s.round}</span></div>${playersH(s,{teams:s.n===4})}<div class="pc-t">${teamBox(op,false)}${center}${teamBox(my,mine&&s.phase==='play')}</div>${bubbleH(s,s.phase==='draw'?'Pesca dal mazzo o raccogli tutti gli scarti.':'Cala, attacca e poi scarta una carta per finire il turno.',null)}<div class="prev">${hint}</div><div class="ctl">${ctl}${sortBtn}</div><div class="err" role="alert">${esc(ui.err)}</div><div class="handbox">${hand}</div>${pcgSideH()}${sum}${endH()}${rulesH()}${cfgH()}`}
+ return HUD.html({titolo:GN('burraco'),fatti:[s.target?`Si gioca a <b>${s.target}</b>`:'Una mano',`Mano <b>${s.round}</b>`,`Mazzo <b>${s.deck.length}</b>`],
+  posti:HUD.posti(s,i=>({punti:s.scores[i%2],sotto:carteTxt(s.hands[i].length),t:s.n===4?i%2:null})),
+  tavolo:`<div class="pc-t">${teamBox(op,false)}${center}${teamBox(my,mine&&s.phase==='play')}</div>`,
+  stato:HUD.stato(s,s.phase==='draw'?'Pesca dal mazzo o raccogli tutti gli scarti.':'Cala, attacca e poi scarta una carta per finire il turno.',cosa),azioni:ctl+sortBtn,mano:hand,fine:sum+endH()})}
 function summaryBurraco(s){const tn=t=>esc(IT.teamName(s,t)),r=s.res,row=(l,k)=>`<tr><td>${l}</td>${r.map(x=>`<td>${x[k]>0&&k!=='cards'?'+':''}${x[k]}</td>`).join('')}</tr>`;
  return`<div class="modal"><div class="box"><h2>Fine della mano ${s.round}</h2><table class="sumt"><tr><th></th>${r.map((_,t)=>`<th>${tn(t)}</th>`).join('')}</tr>${row('Carte calate','cards')}${row('Burraco','bonus')}${row('Chiusura','close')}${row('Carte in mano','hand')}${row('Pozzetto non preso','pozz')}<tr class="tot"><td>Punti mano</td>${r.map(x=>`<td>${x.tot}</td>`).join('')}</tr><tr class="tot"><td>Totale</td>${s.scores.map(v=>`<td>${v}</td>`).join('')}</tr></table>
  ${myTurn()?'<button class="b play" data-a="next">Prossima mano</button>':`<p class="muted">${esc(s.names[s.cur])} distribuisce la prossima mano…</p>`}</div></div>`}

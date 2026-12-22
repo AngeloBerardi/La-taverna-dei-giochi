@@ -1,0 +1,16 @@
+/* Valle del Raccolto: griglia della valle e mercato. --cs = lato della casella, dalla misura del riquadro */
+.hwrap{display:flex;justify-content:center;padding:8px 0;overflow:hidden}.hgrid{display:grid;gap:3px;justify-content:center}
+.hcell{width:var(--cs);height:var(--cs);position:relative;border-radius:8px}.hcell.void{background:transparent}.hcell.tgt.empty{border:2px dashed var(--gold,#f7c948);display:flex;align-items:center;justify-content:center;color:var(--gold,#f7c948);font-size:22px;cursor:pointer;background:#f7c94822}
+.hcell.tgt{cursor:pointer;animation:hpulse 1s infinite alternate}.hcell.pick .hc2{outline:3px solid #35b866}@keyframes hpulse{to{box-shadow:0 0 0 3px #f7c94899}}
+.hc2{width:100%;height:100%;border-radius:8px;border:2px solid #0006;background:#5b8f3c;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;box-sizing:border-box;line-height:1}
+.hc2 i{font-style:normal;font-size:calc(var(--cs,52px)*.42)}.hc2 b{position:absolute;top:1px;right:4px;font-size:13px;color:#fff;text-shadow:0 1px 2px #000}.hc2 small{display:none;font-size:9px;margin-top:2px}
+.hc2.veg{background:#6aa84a}.hc2.fruit{background:#c8553d}.hc2.wheat{background:#d9b13b}.hc2.pond{background:#3b82c4}.hc2.crow{background:#3a3a46}.hc2.boar{background:#7a5236}.hc2.weeds{background:#4b7a3a}.hc2.tractor{background:#c98a2b}
+.hc2.farm{background:#efe3c4;color:#222;border:3px solid var(--pc)}.hc2.farm em{position:absolute;bottom:1px;font-style:normal;font-weight:700;font-size:12px;color:var(--pc)}.hc2.gone{filter:grayscale(1) brightness(.5)}
+.hmarket{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:6px}.hmarket .hc2{width:62px;height:78px;flex:none;--cs:62px}.hmarket .hc2 small{display:block}.hmarket .hc2.sel{outline:3px solid var(--gold,#f7c948);transform:translateY(-6px)}.hmarket .mk{cursor:pointer}
+.h2 .hwrap{flex:1 1 0;min-height:0;padding:0;align-items:center}.h2 .hgrid{--cs:var(--cel,52px)}.hcell.dove{animation:none;outline:3px solid #f0c166}.hcell.dove .hc2{opacity:.85}
+.h2 .hmarket{padding:4px 0;gap:6px}.hc2 small{font-size:11px}
+@media (max-width:819px){.h2 .hmarket .hc2{width:60px;height:70px;--cs:58px}}
+@media (min-width:1100px) and (min-height:600px){
+ .g-harvest .h2-tav{padding:16px;background:radial-gradient(ellipse at 50% 40%,#4d6b34,#2b3f1e 80%);border:12px solid #5b3a1e;border-radius:16px;box-shadow:inset 0 0 0 3px #c9a24a,0 0 0 2px #1d1208}
+ .h2 .hmarket .hc2{width:78px;height:92px;--cs:74px}.hc2 b{font-size:calc(var(--cs)*.26)}.hc2.farm em{font-size:calc(var(--cs)*.24)}
+}

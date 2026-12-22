@@ -8,4 +8,9 @@
 .card.msel{transform:translateY(-8px);box-shadow:0 0 0 3px #ffd34d,0 6px 12px #0009;z-index:3}.card.nw{box-shadow:0 0 0 2px #6fe39a}
 .mpls{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:4px 0}.mctl{flex-wrap:wrap}.mpl{flex:none}
 .mhand .val,.mmh .val{display:none}
-
+.h2 .mach{flex:1;min-height:0;margin:0;overflow:auto}.h2 .mhand{padding:6px 4px 10px}
+@media (max-width:819px){.h2 .mhand{gap:3px;max-height:30dvh;overflow-y:auto}.h2 .mhand .card{--cw:44px}.g-machiavelli .h2-az .b{padding:8px 9px;font-size:13px}}
+@media (min-width:1100px) and (min-height:600px){
+ .h2 .mach{padding:18px}.h2 .mtab{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(240px*var(--k,1)),1fr));gap:12px;align-content:start}
+ .h2 .mm{padding:8px 12px}.h2 .mmh .card{--cw:calc(42px*var(--k,1))}.h2 .mmh .card+.card{margin-left:calc(-14px*var(--k,1))}.h2 .mmv{font-size:22px}.h2 .mhand .card{--cw:clamp(56px,8.6vh,100px)}
+}

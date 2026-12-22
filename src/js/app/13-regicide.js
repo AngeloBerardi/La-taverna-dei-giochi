@@ -16,7 +16,7 @@ function regicideH(){
   <div class="side">${pileH('ptav','Taverna',s.tav.length)}${pileH('pdisc','Scarti',s.disc.length,s.disc.length?s.disc[s.disc.length-1]:null)}</div></div>
   <div class="nameplate"><span class="rib">${RN[rk]} di ${SN[su]}</span><em>${esc(titolo(en.c))}${X&&en.tr?' · <b class="rxtrn">'+RGX.TR[en.tr].n+'</b>':''} · ${X?RX.imm(en):en.can?'immunità annullata':IMMTXT[su]}</em><div class="hpbar"><i style="width:${left/hp*100}%"></i></div></div>`}
  const played=s.played.map(c=>{const nw=!seen.p.has(c);return cardH(c,{cls:'sm '+(nw?'pop':''),style:`--r:${(hash(c)%9)-4}deg`})}).join('')||'<span class="muted">Il campo di battaglia è vuoto</span>';seen.p=new Set(s.played);
- const pls=`<div class="players" id="players">${s.names.map((n,i)=>`<div class="pl ${i===cur&&!s.over?'act':''}"><div class="av" id="av${i}">${esc(n[0]||'?')}</div><span class="n">${X?RX.mini(s,i):''}${esc(n)}${seatTag(i)}</span><span class="hc">${s.hands[i].length}🂠</span></div>`).join('')}${s.n===1?`<div class="pl row0"><div class="av">J</div><span class="n">Jolly</span><span class="hc">${s.jl}</span></div>`:''}</div>`;
+ const pls=HUD.posti(s,i=>({sotto:(X?RX.mini(s,i)+' ':'')+carteTxt(s.hands[i].length),ris:s.n===1?[['corona',s.jl,'Jolly rimasti']]:[]}));
  let bub='',prev='',ctl='';const nar=esc(s.log[s.log.length-1]||'');
  if(s.over||cover)bub='';
  else if(ui.anim)bub=`<div class="bubble"><span class="nar">${nar}</span>&nbsp;</div>`;

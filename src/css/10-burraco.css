@@ -13,3 +13,14 @@
 #bdisc[data-a]{cursor:pointer}#bdisc[data-a] .dfan{filter:drop-shadow(0 0 8px var(--accent))}
 .hand.many{flex-wrap:wrap;row-gap:4px;padding-top:24px}.hand.many .card{--cw:clamp(48px,13.5vw,62px)}
 .hand.many .slot{margin-left:-17px}.hand.many .slot:first-child{margin-left:0}.hand.many .slot.sel{transform:translateY(-16px)}
+/* tavolo: loro in alto, mazzo e scarti al centro, noi in basso */
+.h2 .pc-t{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}.pc-t>.team{flex:1 1 0;min-height:0;overflow:auto;background:#1d1510;border-radius:8px}.pc-t>.felt{flex:none;min-height:0;margin:0;padding:8px;border-width:5px;border-radius:10px;flex-wrap:nowrap}
+.pc-t .th{font-size:13px;margin-bottom:0}.pc-t .th .chip{font-size:11px;padding:2px 7px}.btag{font-size:11px}
+.h2 .hand.many{padding:18px 4px 8px}
+@media (max-width:819px){.h2.g-burraco .hand.many .card{--cw:clamp(44px,12.4vw,58px)}.pc-t .pile .stk{width:34px;height:48px}.pc-t .pile .stk .card{--cw:34px}.pc-t .dfan{height:48px}.pc-t .dfan .card{--cw:34px}}
+@media (min-width:1100px) and (min-height:600px){
+ .pc-t{gap:10px}.pc-t>.team{padding:10px 14px}.pc-t>.felt{padding:12px 20px;gap:40px}
+ .pc-t .th{font-size:17px}.pc-t .th .chip{font-size:13px}.pc-t .melds{gap:calc(12px*var(--kk));padding-top:calc(8px*var(--kk))}.meld .card{--cw:calc(34px*var(--kk))}.meld .card+.card{margin-left:calc(-19px*var(--kk))}
+ .pc-t .dfan{height:calc(71px*var(--k,1))}.pc-t .dfan .card{--cw:calc(50px*var(--k,1))}.pc-t .dfan .card+.card{margin-left:calc(-31px*var(--k,1))}
+ .h2 .pc-t .pile .stk{width:calc(50px*var(--k,1));height:calc(71px*var(--k,1))}.h2 .pc-t .pile .stk .card{--cw:calc(50px*var(--k,1))}
+}
