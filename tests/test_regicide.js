@@ -18,6 +18,7 @@ function rnd(s,R){if(s.phase==='discard'){const h=s.hands[s.cur].slice().sort(()
  if(s.phase==='pick')return{t:'pick',to:Math.floor(R()*s.n)};if(s.n===1&&!s.hands[0].length&&s.jl>0)return{t:'flip'};const p=plays(s);return p[Math.floor(R()*p.length)]}
 function partita(n,bot,R){RG.setRnd(R);let s=RG.newGame(n,[]),k=0;while(!s.over&&k++<800){const a=bot(s,R),r=RG.act(s,a);if(r.err)throw new Error(r.err+' '+JSON.stringify(a));s=r.s;
   const tot=s.tav.length+s.disc.length+s.castle.length+(s.en?1:0)+s.played.length+s.hands.flat().length;
+  if(s.chi.length!==s.played.length||s.chi.some(p=>!(p>=0&&p<n)))throw new Error('non si sa chi ha giocato le carte sul campo');
   if(s.over&&s.over.win)break;if(tot!==52+(n===3?1:n===4?2:0)){/* il nemico sconfitto esatto torna in taverna: già contato */throw new Error('carte perse: '+tot)}}
  if(!s.over)throw new Error('partita senza fine');return s.over.win}
 const R=carica.rng(5);let ok=true;

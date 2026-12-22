@@ -15,7 +15,7 @@ function newGame(n,names){
  const tav=[];for(const s of SU){for(let r=2;r<=10;r++)tav.push(r+s);tav.push('A'+s)}
  const jn=n===3?1:n===4?2:0;for(let i=1;i<=jn;i++)tav.push('X'+i);shuffle(tav);
  const castle=[];for(const r of 'JQK')castle.push(...shuffle([...SU].map(x=>r+x)));
- const s={n,names:Array.from({length:n},(_,i)=>names[i]||'Giocatore '+(i+1)),hands:Array.from({length:n},()=>[]),tav,disc:[],castle,played:[],en:null,cur:0,phase:'play',owed:0,yr:0,jl:n===1?2:0,uj:0,log:[],over:null,ev:[],evn:0};
+ const s={n,names:Array.from({length:n},(_,i)=>names[i]||'Giocatore '+(i+1)),hands:Array.from({length:n},()=>[]),tav,disc:[],castle,played:[],chi:[],en:null,cur:0,phase:'play',owed:0,yr:0,jl:n===1?2:0,uj:0,log:[],over:null,ev:[],evn:0};
  s.en=nextEn(s);
  for(let k=0;k<HAND[n];k++)for(let p=0;p<n;p++)s.hands[p].push(s.tav.pop());
  L(s,'Inizia la partita. Primo nemico: '+fmt(s.en.c));return s}
@@ -29,6 +29,8 @@ function checkPlay(s,cards){
  const r=P(cards[0]).r;if(cards.some(c=>P(c).r!==r))return 'Le combo richiedono carte dello stesso valore (o un Asso + una carta)';
  if(cards.length>4)return 'Massimo 4 carte';
  if(sum(cards)>10)return 'Il totale di una combo non può superare 10';return null}
+/* chi ha giocato ogni carta sul campo: s.chi va in coppia con s.played (le partite salvate prima non ce l'hanno: −1 = non si sa) */
+function segnaChi(s,cards){const c=s.chi||[];while(c.length<s.played.length-cards.length)c.push(-1);s.chi=c.concat(cards.map(()=>s.cur))}
 function heal(s,k){shuffle(s.disc);const m=s.disc.splice(0,Math.min(k,s.disc.length));s.tav.unshift(...m);return m.length}
 function draw(s,k){let i=s.cur,stuck=0,got=0;
  while(k>0&&s.tav.length&&stuck<s.n){if(s.hands[i].length<HAND[s.n]){s.hands[i].push(s.tav.pop());k--;got++;stuck=0}else stuck++;i=(i+1)%s.n}return got}
@@ -42,7 +44,7 @@ function beginDamage(s){const rk=P(s.en.c).r;s.owed=Math.max(0,atOf[rk]-s.en.sh)
  s.phase='discard';L(s,s.names[s.cur]+' deve scartare almeno '+s.owed);checkDeath(s)}
 function checkDeath(s){if(sum(s.hands[s.cur])<s.owed&&!(s.n===1&&s.jl>0))lose(s,s.names[s.cur]+' deve scartare '+s.owed+' ma in mano ha solo '+sum(s.hands[s.cur]))}
 function defeat(s,exact){
- s.disc.push(...s.played);s.played=[];
+ s.disc.push(...s.played);s.played=[];s.chi=[];
  E(s,{t:'kill',exact:!!exact,c:s.en.c});
  if(exact){s.tav.push(s.en.c);L(s,'Danno esatto! '+fmt(s.en.c)+' va in cima alla Taverna')}else{s.disc.push(s.en.c);L(s,fmt(s.en.c)+' sconfitto')}
  s.yr=0;
@@ -50,7 +52,7 @@ function defeat(s,exact){
  s.en=nextEn(s);s.phase='play';E(s,{t:'next',c:s.en.c});L(s,'Nuovo nemico: '+fmt(s.en.c))}
 function doPlay(s,cards){
  const e=checkPlay(s,cards);if(e)return e;const nm=s.names[s.cur];
- const h=s.hands[s.cur];for(const c of cards)h.splice(h.indexOf(c),1);s.played.push(...cards);s.yr=0;
+ const h=s.hands[s.cur];for(const c of cards)h.splice(h.indexOf(c),1);s.played.push(...cards);segnaChi(s,cards);s.yr=0;
  if(cards[0][0]==='X'){s.en.can=true;s.en.sh=s.en.sp;s.phase='pick';E(s,{t:'play',p:s.cur,c:cards});E(s,{t:'jester'});L(s,nm+' gioca il Jolly: immunità annullata');return null}
  const atk=sum(cards),suits=new Set(cards.map(c=>P(c).s)),imm=s.en.can?'':P(s.en.c).s;
  const has=x=>suits.has(x)&&imm!==x;

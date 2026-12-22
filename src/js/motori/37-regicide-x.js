@@ -52,17 +52,17 @@ const ART={
  cal:{n:'Calice Antico',ic:'coppa',d:'Ogni volta che curi, 2 carte in più tornano nella Taverna.'},
  bag:{n:'Borsa senza fondo',ic:'borsa',d:'Il limite di carte in mano aumenta di 1.'},
  occ:{n:'Occhio di vetro',ic:'globo',d:'Il primo attacco contro ogni nemico ignora le immunità.'},
- que:{n:'Scudo di quercia',ic:'bosco',d:'Ogni volta che le Picche funzionano, attacco del nemico −3 in più.'},
+ que:{n:'Scudo di quercia',ic:'armatura',d:'Ogni volta che le Picche funzionano, attacco del nemico −3 in più.'},
  cle:{n:'Clessidra',ic:'sole',d:'A inizio scontro peschi 2 carte in più.'},
  ace:{n:'Fortuna dell’Animale',ic:'star',d:'Ogni Asso (Animale) che giochi ti fa pescare 1 carta.'},
- ban:{n:'Stendardo di guerra',ic:'torre',d:'Le combo (2 o più carte) infliggono 4 danni in più.'},
+ ban:{n:'Stendardo di guerra',ic:'megafono',d:'Le combo (2 o più carte) infliggono 4 danni in più.'},
  omb:{n:'Cappa d’ombra',ic:'luna',d:'L’attacco di ogni nemico è ridotto di 3.'},
  bil:{n:'Bilancia del Re',ic:'bilancia',d:'Danno esatto anche se superi la vita di 1 o 2 punti.'},
  dad:{n:'Dado truccato',ic:'dado',d:'Subito: +1 Jolly per la scalata.',meta:true},
  mon:{n:'Moneta del Mercante',ic:'moneta',d:'Ogni ricompensa offre una scelta in più.',meta:true}};
 const ARTIDS=Object.keys(ART);
 /* tappe della mappa */
-const NODE={fight:{n:'Scontro',ic:'spada'},elite:{n:'Élite',ic:'teschio'},forge:{n:'Fucina',ic:'chiave'},rest:{n:'Falò',ic:'fuoco'},chest:{n:'Tesoro',ic:'tesoro'},boss:{n:'Boss',ic:'corona'}};
+const NODE={fight:{n:'Scontro',ic:'spada'},elite:{n:'Élite',ic:'teschio'},forge:{n:'Fucina',ic:'incudine'},rest:{n:'Falò',ic:'fuoco'},chest:{n:'Tesoro',ic:'borsa'},boss:{n:'Boss',ic:'corona'}};
 const LAYERS=8,MAXART=5,CHS=6;
 
 /* ---------------- scontro ---------------- */
@@ -83,14 +83,14 @@ function setupFight(s,o){
  let tav;if(o.deck)tav=shuffle(o.deck.slice());else{tav=[];for(const x of SU){for(let r=2;r<=10;r++)tav.push(r+x);tav.push('A'+x)}const jn=s.n===3?1:s.n===4?2:0;for(let i=1;i<=jn;i++)tav.push('X'+i);shuffle(tav)}
  let castle;if(o.castle)castle=o.castle.map(x=>typeof x==='string'?x:Object.assign({},x));else{castle=[];for(const r of 'JQK')castle.push(...shuffle([...SU].map(x=>r+x)))}
  s.art=(o.art||[]).slice();s.sig=Object.assign({},o.sig||{});s.hs=(o.hs||HAND[s.n])+(s.art.includes('bag')?1:0);
- Object.assign(s,{hands:Array.from({length:s.n},()=>[]),tav,disc:[],castle,played:[],en:null,cur:0,phase:'play',owed:0,yr:0,uj:0,pw:Array(s.n).fill(false),total:castle.length});
+ Object.assign(s,{hands:Array.from({length:s.n},()=>[]),tav,disc:[],castle,played:[],chi:[],en:null,cur:0,phase:'play',owed:0,yr:0,uj:0,pw:Array(s.n).fill(false),total:castle.length});
  s.en=nextEn(s);
  for(let k=0;k<s.hs;k++)for(let p=0;p<s.n;p++)if(s.tav.length)s.hands[p].push(s.tav.pop());
  if(s.art.includes('cle'))for(let k=0;k<2&&s.tav.length;k++)s.hands[0].push(s.tav.pop())}
 
 function newGame(n,names,opts){opts=opts||{};const camp=opts.modo==='campagna'||opts.tratti==='campagna';
  const cls=Array.isArray(opts.cls)&&opts.cls.length===n&&opts.cls.every(c=>CLS[c])?opts.cls.slice():shuffle(CLSIDS.slice()).slice(0,n);
- const s={n,names:Array.from({length:n},(_,i)=>names[i]||'Giocatore '+(i+1)),hands:Array.from({length:n},()=>[]),tav:[],disc:[],castle:[],played:[],en:null,cur:0,phase:'play',owed:0,yr:0,
+ const s={n,names:Array.from({length:n},(_,i)=>names[i]||'Giocatore '+(i+1)),hands:Array.from({length:n},()=>[]),tav:[],disc:[],castle:[],played:[],chi:[],en:null,cur:0,phase:'play',owed:0,yr:0,
   jl:n===1?2:0,uj:0,cls,pw:Array(n).fill(false),tratti:opts.tratti!==false&&opts.tratti!=='no',trq:trQueue(),art:[],sig:{},log:[],over:null,ev:[],evn:0};
  if(camp){s.camp=newRun(cls[0]);s.fase='map';s.jl=s.camp.jl;L(s,'Inizia la scalata: scegli la prima tappa.');return s}
  setupFight(s,{});L(s,'Inizia la partita. Primo nemico: '+fmt(s.en.c)+trTxt(s.en));return s}
@@ -107,6 +107,8 @@ function checkPlay(s,cards){
  const r=P(cards[0]).r;if(cards.some(c=>P(c).r!==r))return 'Le combo richiedono carte dello stesso valore (o un Asso + una carta)';
  if(cards.length>4)return 'Massimo 4 carte';
  if(sum(cards)>10)return 'Il totale di una combo non può superare 10';return null}
+/* chi ha giocato ogni carta sul campo: come in Regicidio */
+function segnaChi(s,cards){const c=s.chi||[];while(c.length<s.played.length-cards.length)c.push(-1);s.chi=c.concat(cards.map(()=>s.cur))}
 function heal(s,k){shuffle(s.disc);const m=s.disc.splice(0,Math.min(k,s.disc.length));s.tav.unshift(...m);return m.length}
 function draw(s,k){let i=s.cur,stuck=0,got=0;
  while(k>0&&s.tav.length&&stuck<s.n){if(s.hands[i].length<hs(s)){s.hands[i].push(s.tav.pop());k--;got++;stuck=0}else stuck++;i=(i+1)%s.n}return got}
@@ -124,7 +126,7 @@ function beginDamage(s,pen){const en=s.en;
  E(s,{t:'atk',v:s.owed,p:s.cur});
  s.phase='discard';L(s,s.names[s.cur]+' deve scartare almeno '+s.owed);checkDeath(s)}
 function defeat(s,exact){
- s.disc.push(...s.played);s.played=[];
+ s.disc.push(...s.played);s.played=[];s.chi=[];
  E(s,{t:'kill',exact:!!exact,c:s.en.c});
  if(exact){s.tav.push(s.en.c);L(s,'Danno esatto! '+fmt(s.en.c)+' va in cima alla Taverna')}else{s.disc.push(s.en.c);L(s,fmt(s.en.c)+' sconfitto')}
  s.yr=0;
@@ -146,7 +148,7 @@ function eff(s,cards,pw){
 function doPlay(s,cards,pw){
  const e=checkPlay(s,cards);if(e)return e;const nm=s.names[s.cur],cl=s.cls[s.cur];
  if(pw){if(!cl||CLS[cl].use!=='play')return 'La tua classe non ha un potere da usare con l’attacco';if(s.pw[s.cur])return 'Hai già usato il potere contro questo nemico';if(cards[0][0]==='X')return 'Il Jolly non si combina con i poteri'}
- const h=s.hands[s.cur];for(const c of cards)h.splice(h.indexOf(c),1);s.played.push(...cards);s.yr=0;
+ const h=s.hands[s.cur];for(const c of cards)h.splice(h.indexOf(c),1);s.played.push(...cards);segnaChi(s,cards);s.yr=0;
  if(cards[0][0]==='X'){s.en.can=true;s.en.sh=s.en.sp;s.phase='pick';E(s,{t:'play',p:s.cur,c:cards});E(s,{t:'jester'});L(s,nm+' gioca il Jolly: immunità annullata');return null}
  const f=eff(s,cards,pw);
  if(f.usePw){s.pw[s.cur]=true;E(s,{t:'power',p:s.cur,k:cl});L(s,nm+' usa '+CLS[cl].p)}
@@ -228,7 +230,7 @@ function fightEnd(s){const r=s.camp,win=!!s.over.win,boss=r.fight&&r.fight.type=
  r.cleared++;
  if(boss){r.phase='won';r.fight=null;s.over={win:true,camp:true};syncCamp(s);return}
  s.over=null;r.choice={type:'reward',opts:rewardOptions(r,r.fight.type==='elite')};r.phase='choice';r.fight=null;
- Object.assign(s,{hands:s.hands.map(()=>[]),tav:[],disc:[],played:[],castle:[],en:null,phase:'play'});syncCamp(s);E(s,{t:'reward'})}
+ Object.assign(s,{hands:s.hands.map(()=>[]),tav:[],disc:[],played:[],chi:[],castle:[],en:null,phase:'play'});syncCamp(s);E(s,{t:'reward'})}
 function enter(s,node){const r=s.camp,t=node.type;r.node=node.id;r.choice=null;
  if(t==='fight'||t==='elite'||t==='boss')return startFight(s,t);
  if(t==='forge'){r.phase='choice';r.choice={type:'forge',opts:['add','sig','fuse','purge']}}
