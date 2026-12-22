@@ -1071,7 +1071,7 @@ async def sc_hud_comune(b, srv):
 async def sc_viste(b, srv):
     """Ogni gioco, telefono e computer, a metà partita e col massimo dei giocatori: la pagina non scorre né sborda, mano, comandi e nomi si vedono interi, testi ≥ 11 px.
     ECCEZIONI: ciò che un'onda successiva deve ancora sistemare (docs/schede/giochi/); ogni lavoro accorcia l'elenco, e un'eccezione che non serve più fa fallire la prova."""
-    ECCEZIONI = {('forgia', 'testo'), ('accordi', 'testo'), ('azul', 'testo'), ('regix', 'testo')}
+    ECCEZIONI = {('forgia', 'testo'), ('accordi', 'testo'), ('regix', 'testo')}
     usate = set(); ids = list(viste.POSTI)
     async def gruppo(lista):
         ctx = await new_context(b, srv.port, name='Anna'); pg = await page(ctx, srv.url, 2500)
@@ -1225,6 +1225,32 @@ async def sc_render_stabile(b, srv):
     await pg.wait_for_timeout(1000)
     st = await pg.evaluate("[document.querySelectorAll('.sg-velo').length,Soglia.attesa,Soglia.fatto]")
     check(st == [0, False, True], f'finita l\'attesa: velo tolto, ridisegno ripreso {st}')
+    check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
+
+async def sc_azulejos(b, srv):
+    """Azulejos: colore, riga, anteprima, conferma; mouse e tastiera; muro libero; plance ferme al loro posto; niente mossa al primo tocco."""
+    ctx, pg = await apri_vista(b, srv, 'telefono'); st = await pg.evaluate(viste.MASSIMO, ['azul', viste.NOMI]); st['s']['factories'][0] = [2, 2, 2, 1]; st['s']['cur'] = st['io'] = 0
+    await pg.evaluate(viste.APRI, st); e0 = await pg.evaluate('G.evn'); dove = "(()=>{const r=document.querySelector('.azmia .azb').getBoundingClientRect();return[r.left,r.top,r.width,r.height].map(Math.round)})()"; p0 = await pg.evaluate(dove)
+    await pg.click('#azfa0 [data-col="2"]'); await pg.wait_for_timeout(80)
+    r = await pg.evaluate("({hot:document.querySelectorAll('.azmia .azro.hot').length,txt:document.querySelectorAll('.azmia .azro')[1].querySelector('.aze').innerText.replace(/\\s+/g,' ').trim(),pv:document.querySelectorAll('.azmia .azpv').length,hl:document.querySelectorAll('#azfa0 .hl').length,chiuso:document.querySelector('[data-conferma]').disabled})")
+    check(r == {'hot': 5, 'txt': '2 in riga 1 a terra', 'pv': 5, 'hl': 3, 'chiuso': True}, f'scelto il colore: righe legali con piastrelle e punti previsti ({r})')
+    await pg.click('.azmia .azro.hot[data-v="1"]'); await pg.wait_for_timeout(80)
+    r = await pg.evaluate("[G.evn,document.querySelectorAll('#azl0_1 .azom').length,document.querySelectorAll('#azf0 .azf.azom').length,document.querySelector('[data-conferma]').disabled]")
+    check(r == [e0, 2, 1, False], f'scelta la riga: anteprima in riga e a terra, mossa non inviata ({r})')
+    check(await pg.evaluate(dove) == p0, 'la mia plancia non si è spostata')
+    await pg.keyboard.press('Escape'); check(await pg.evaluate("ui.azs&&ui.azs.line==null"), 'Esc toglie la riga'); await pg.keyboard.press('Escape'); check(await pg.evaluate("!ui.azs"), 'Esc toglie il colore')
+    await pg.keyboard.press('1'); await pg.keyboard.press('2'); await pg.wait_for_timeout(60); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(1500)
+    r = await pg.evaluate("({n:G.evn,riga:G.boards[0].lines[1],terra:G.boards[0].floor,segnati:document.querySelectorAll('#azl0_1 .ultima,#azf0 .ultima').length,scelta:!!ui.azs})")
+    check(r['n'] == e0 + 1 and r['riga'] == {'c': 2, 'k': 2} and r['terra'] == [2] and r['segnati'] == 3 and not r['scelta'], f'da tastiera (fabbrica, riga, Invio) la mossa parte e resta segnata ({r})')
+    await pg.wait_for_function('!ui.anim&&!ui.busy'); await pg.evaluate("document.querySelectorAll('.h2-p')[2].click()"); await pg.wait_for_timeout(80)
+    check(await pg.evaluate("document.querySelectorAll('.h2-fg .azb').length===3&&document.querySelector('.h2-fg .azh b').textContent==='Carla'"), 'toccando un posto si apre la sua plancia in grande'); await pg.evaluate("ui.sheet=null;render()")
+    lib = {**st, 's': json.loads(json.dumps(st['s']))}; lib['s'].update(grey=True, phase='tile', tileStart=0, factories=[[] for _ in st['s']['factories']]); lib['s']['boards'][0]['lines'][0] = {'c': 3, 'k': 1}
+    await viste.formato(pg, 'computer'); await pg.evaluate(viste.APRI, lib); await pg.click('.azw.hot[data-v="2"]'); await pg.wait_for_timeout(80)
+    check(await pg.evaluate("G.phase==='tile'&&!!document.querySelector('.azw.su .azom')"), 'muro libero: la casella si vede in anteprima'); await pg.click('[data-conferma]'); await pg.wait_for_timeout(1200)
+    check(await pg.evaluate("G.boards[0].wall[0][2]===3&&G.boards[0].score===1"), 'muro libero: Posa mette la piastrella')
+    await pg.evaluate(viste.APRI, st); await pg.hover('#azfa0 [data-col="2"]'); r = await pg.evaluate("[...document.querySelectorAll('#azfa0 .azp')].map(e=>getComputedStyle(e.querySelector('svg')).outlineStyle==='solid')")
+    check(r == [True, True, True, False], f'computer: passando su un colore si accendono tutte le sue piastrelle ({r})')
+    check(await pg.evaluate("(()=>{const l=[...document.querySelectorAll('.azx .azb')].map(e=>e.getBoundingClientRect());return l.length===4&&l.every(r=>r.width>150&&r.bottom<=innerHeight)})()"), 'computer: quattro plance intere insieme')
     check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
 
 async def sc_coloni_duello(b, srv):
