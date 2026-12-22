@@ -52,5 +52,19 @@ function act(st,a){const s=JSON.parse(JSON.stringify(st));if(s.over)return{err:'
  const can=q=>s.farms[q]>0||s.market.length>0;
  if(full||!can(s.cur)){endGame(s)}
  return{s}}
-return{newGame,act,setRnd:f=>{RND=f},spots,covers,dests,score,DIMS,deckList}})();
+/* CORNICE: la valle è larga dims ma i suoi bordi si fissano man mano (vale ogni rettangolo che contiene le carte). Per disegnarla intera:
+   x0,y0,cols,rows = riquadro da mostrare; certe/forse = caselle che stanno in tutti / in qualche rettangolo ancora possibile; mobile = lati non ancora fissati */
+function cornice(s,largo){let oc=cells(s);if(!oc.length)oc=[[0,0]];const xs=oc.map(c=>c[0]),ys=oc.map(c=>c[1]),a0=Math.min(...xs),a1=Math.max(...xs),b0=Math.min(...ys),b1=Math.max(...ys),w=a1-a0+1,h=b1-b0+1,[A,B]=s.dims;
+ const forme=(A===B?[[A,B]]:largo?[[A,B],[B,A]]:[[B,A],[A,B]]).filter(([p,q])=>w<=p&&h<=q),conta={};let tot=0;
+ const lati={o:new Set(),e:new Set(),n:new Set(),s:new Set()};
+ for(const[p,q]of forme)for(let x=a1-p+1;x<=a0;x++)for(let y=b1-q+1;y<=b0;y++){tot++;lati.o.add(x);lati.e.add(x+p-1);lati.n.add(y);lati.s.add(y+q-1);for(let i=0;i<p;i++)for(let j=0;j<q;j++){const k=key(x+i,y+j);conta[k]=(conta[k]||0)+1}}
+ /* si mostra il rettangolo preferito, centrato sulle carte, allargato quanto serve per avere tutte le caselle dove si può giocare */
+ const asse=(lo,hi,n,L0,L1)=>{let p=lo-Math.floor((n-(hi-lo+1))/2),q=p+n-1;return[Math.min(p,Math.max(L0,lo-1)),Math.max(q,Math.min(L1,hi+1))]};
+ const[p,q]=forme[0],[x0,x1]=asse(a0,a1,p,Math.min(...lati.o),Math.max(...lati.e)),[y0,y1]=asse(b0,b1,q,Math.min(...lati.n),Math.max(...lati.s)),certe=[],forse=[];
+ for(const k in conta)(conta[k]===tot?certe:forse).push(k);
+ return{x0,y0,cols:x1-x0+1,rows:y1-y0+1,certe,forse,mobile:{o:lati.o.size>1,e:lati.e.size>1,n:lati.n.size>1,s:lati.s.size>1}}}
+/* ANTEPRIMA: variazione dei punti di tutti provando la mossa su una copia (null se non vale) */
+const punti=s=>score(JSON.parse(JSON.stringify(s))).det.map(d=>d.tot);
+function anteprima(s,a,ora){const r=act(s,a);if(r.err)return null;const p=ora||punti(s),d=r.s.over?r.s.over.scores:punti(r.s);return d.map((v,i)=>v-p[i])}
+return{newGame,act,cornice,punti,anteprima,setRnd:f=>{RND=f},spots,covers,dests,score,DIMS,deckList}})();
 if(typeof module!=='undefined')module.exports=HARV;

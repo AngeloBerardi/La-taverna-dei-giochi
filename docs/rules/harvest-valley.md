@@ -15,3 +15,8 @@ Fine anticipata se mercato e fattorie sono finiti. Il trattore resta sulla grigl
 `tests/test_harvest.js`: 800 partite casuali 2–5 giocatori terminano senza mosse illegali né stalli.
 ## Fonti
 Recensione Opinionated Gamers (nov 2025) e schede pubbliche; regolamento ufficiale non reperito.
+
+## Riferimento visivo
+- **Componenti** (dalle regole): carte terreno quadrate posate in una valle comune, fattorie nel colore del giocatore, mercato di 3 carte; nessun tabellone, i bordi della valle si fissano giocando.
+- **Non verificato**: Le pagine dei giochi non erano raggiungibili da questo ambiente (dicembre 2026): nessuna foto vista. Prima di altri ritocchi conviene confrontare con una foto del gioco vero.
+- **Da noi**: prato recintato sempre intero (`HARV.cornice`: staccionata piena sui lati fissati, tratteggiata su quelli mobili), tessere quadrate con bordo crema e campagna di tre quarti; il numero di piante disegnate è il valore. Fattoria con il tetto nel colore del giocatore e l'iniziale. Disegni in `21a-raccolto-arte.js`.

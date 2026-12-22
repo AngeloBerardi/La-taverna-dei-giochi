@@ -155,5 +155,16 @@ function act(st,a){if(st.over)return{err:'Partita finita'};const s=clone(st);s.e
   return err('Nessun potere da attivare')}
  if(a.t==='end'){monsterPhase(s);return ok()}
  return err('Azione sconosciuta')}
-return{newGame,act,setRnd:f=>{RND=f},MAPS,MON,ADV,CLS,ITEMS,TER,W,H,dist,los,paths,alive,monAt,hStat,mStat,leftS,leftA,wall,ter,K,LEVELS}})();
+/* --- aiuti per la vista (non cambiano lo stato) ---
+   previsione: che cosa succede chiudendo il turno adesso; minaccia: caselle in cui un mostro può colpire al prossimo turno;
+   prova: lo stato con i dadi messi così (anche solo alcuni), per vedere raggio e bersagli; raggio: costo di ogni casella raggiungibile e colpi possibili */
+function previsione(s){if(s.phase!=='hero')return null;const vero=RND;RND=()=>0;try{const r=act(s,{t:'end'}).s,m=r.ev.find(e=>e.t==='matk')||{tot:0,def:1,dmg:0,who:[]},lava=r.ev.some(e=>e.t==='lava')?1:0;
+  return{tot:m.tot,def:m.def,danno:m.dmg+lava,lava,chi:m.who,mosse:r.ev.filter(e=>e.t==='mmove').map(e=>({da:e.from,a:e.to})),muore:!!(r.over&&!r.over.win)}}finally{RND=vero}}
+function minaccia(s,m){const h=s.hero,out=[],da=Object.keys(paths(s,m,mStat(s,m,'spd'),(x,y)=>!(x===h.x&&y===h.y))).map(k=>k.split(',').map(Number)).filter(([x,y])=>{const o=monAt(s,x,y);return!o||o===m});
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!wall(s,x,y)&&da.some(([a,b])=>(a!==x||b!==y)&&dist({x:a,y:b},{x,y})<=mStat(s,m,'rng',{x:a,y:b})&&los(s,{x:a,y:b},{x,y},[m])))out.push(K(x,y));return out}
+function prova(s,die){const t=clone(s);t.phase='hero';t.spent={S:0,A:0};t.die={S:die.S||0,A:die.A||0,D:die.D||0,R:die.R||0};return t}
+function raggio(s){const h=s.hero,P=paths(s,h,leftS(s),(x,y)=>!monAt(s,x,y)),R=hStat(s,'R'),vive=alive(s),colpi=[],dopo=[];
+ vive.forEach((m,i)=>{const n=Math.floor(leftA(s)/Math.max(1,mStat(s,m,'def')));colpi[i]=dist(h,m)<=R&&los(s,h,m)?n:0;
+  dopo[i]=!colpi[i]&&n>0&&Object.keys(P).some(k=>{const[x,y]=k.split(',').map(Number);return P[k]>0&&dist({x,y},m)<=R&&los(s,{x,y},m)})});return{passi:P,colpi,dopo}}
+return{newGame,act,previsione,minaccia,prova,raggio,setRnd:f=>{RND=f},MAPS,MON,ADV,CLS,ITEMS,TER,W,H,dist,los,paths,alive,monAt,hStat,mStat,leftS,leftA,wall,ter,K,LEVELS}})();
 if(typeof module!=='undefined')module.exports=DISC;

@@ -1,0 +1,39 @@
+/* Valle del Raccolto: prato recintato, tessere, mercato. --cs = lato della casella, dalla misura del riquadro (la TV la imposta da sé) */
+.hwrap{display:flex;justify-content:center;padding:8px 0;overflow:hidden}.hgrid{position:relative;display:grid;gap:3px;justify-content:center}
+.hcell{width:var(--cs);height:var(--cs);position:relative;border-radius:calc(var(--cs)*.1)}
+.hc2{width:100%;height:100%;border-radius:calc(var(--cs,52px)*.1);border:max(2px,calc(var(--cs,52px)*.035)) solid #fbf3df;background:#86b84f;color:#2a1d10;position:relative;box-sizing:border-box;line-height:1;overflow:hidden;box-shadow:0 0 0 1px #3a2a1899,0 2px 4px #0006}
+.hvt{display:block;width:100%;height:100%}
+.hc2 b{position:absolute;top:3%;left:3%;min-width:1.35em;height:1.35em;border-radius:50%;background:#fff8e2;box-shadow:0 0 0 1.5px #7a5a2a;color:#4a2c10;font:900 max(12px,calc(var(--cs,52px)*.22))/1.35em var(--f-d,Georgia,serif);text-align:center;font-variant-numeric:lining-nums}
+.hc2 small{display:none}.hc2.farm{border-color:var(--pc)}
+.hc2.farm em{position:absolute;left:3%;top:3%;min-width:1.4em;height:1.4em;border-radius:3px;background:var(--pc);color:#fff;text-shadow:0 1px 1px #000a;text-align:center;font:900 max(12px,calc(var(--cs,52px)*.21))/1.4em var(--f-d,Georgia,serif)}
+.hc2.gone .hvt{filter:grayscale(1) brightness(.55)}
+/* mercato: carta con il nome sotto */
+.hmarket{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:6px}
+.hmarket .hc2{width:62px;height:80px;flex:none;--cs:62px;background:#fbf3df;display:flex;flex-direction:column}.hmarket .hvt{flex:1;min-height:0}
+.hmarket .hc2 small{display:block;padding:3px 0 2px;text-align:center;font:800 11px/1.1 var(--f-b,sans-serif);color:#3a2714}
+.hmarket .hc2.sel{outline:3px solid var(--gold,#f7c948);transform:translateY(-6px)}.hmarket .mk{cursor:pointer}
+/* sul tavolo di gioco: la valle recintata */
+.g-harvest .h2-tav{padding:6px 8px}
+.h2 .hwrap{flex:1 1 0;min-height:0;padding:9px;align-items:center}.h2 .hgrid{--cs:var(--cel,52px);background:#5d8a38;border-radius:6px;box-shadow:0 0 0 3px #47702a}
+.h2 .hgrid::before{content:"";position:absolute;inset:-8px;border:5px dashed #e9d9b0aa;border-radius:9px;pointer-events:none}
+.h2 .hgrid.fn::before{border-top:5px solid #c79a5c}.h2 .hgrid.fs::before{border-bottom:5px solid #c79a5c}.h2 .hgrid.fo::before{border-left:5px solid #c79a5c}.h2 .hgrid.fe::before{border-right:5px solid #c79a5c}
+.hcell.prato{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%234f7a2c' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 20l2-7M16 20l-1-8M42 48l2-7M46 48l-1-8M46 16l1-5M14 50l1-5'/%3E%3C/g%3E%3Ccircle cx='32' cy='30' r='1.8' fill='%23fff3c0'/%3E%3C/svg%3E") center/cover #7fae4a;box-shadow:inset 0 0 0 1.5px #ffffff30}
+.hcell.forse{background-color:#6f9d42;box-shadow:inset 0 0 0 1.5px #ffffff18}
+.hcell.tgt{cursor:pointer}.hcell.tgt.empty{background-color:#c9dd7a;box-shadow:inset 0 0 0 3px #fff3b0}
+.hcell.tgt:not(.empty):not(.dove) .hc2{outline:3px solid #fff3b0}.hcell.pick .hc2{outline:3px solid #35b866}.hcell.cal .hc2{filter:brightness(.72)}
+.hcell.dove .hc2{outline:3px solid #f7c948;box-shadow:0 0 16px #000a}
+.hdl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;min-width:1.7em;padding:0 .3em;border-radius:1em;text-align:center;font:900 max(15px,calc(var(--cs)*.25))/1.55em var(--f-d);font-variant-numeric:lining-nums;background:#fff8e2;color:#5a4630;box-shadow:0 1px 3px #0007}.hdl.su{background:#2f6b3a;color:#fff}.hdl.giu{background:#a02f22;color:#fff}
+.hcell.dove .hdl{top:auto;bottom:-4px;transform:translateX(-50%)}
+.hrk{position:absolute;right:-2px;bottom:-2px;z-index:2;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#7a1f18;color:#fff;box-shadow:0 0 0 1.5px #fbf3df}
+.hgh{display:none}.g-harvest .h2-fatti .info{margin:-6px 0}
+@media (hover:hover) and (pointer:fine){.hcell.tgt:hover .hgh{display:block;position:absolute;inset:0;opacity:.8}.hcell.tgt.empty:hover .hdl{top:auto;bottom:-4px;transform:translateX(-50%)}}
+.hvi{vertical-align:-3px}.h2-posti i:has(.hvd){display:none}.h2-el .h2-posti i:has(.hvd){display:inline-flex}.g-harvest .h2-posti.due .h2-n>small{gap:0 5px;flex-wrap:nowrap}
+.hvs small{display:flex;gap:10px;justify-content:center}.hvs small i{font-style:normal;display:inline-flex;gap:3px;align-items:center}
+.h2 .hmarket{padding:8px 0 2px;gap:8px}
+@media (max-width:819px){.h2 .hmarket .hc2{width:72px;height:80px;--cs:72px}}
+@media (max-width:819px) and (max-height:700px){.h2 .hmarket .hc2{height:66px}}
+@media (min-width:1100px) and (min-height:600px){
+ .g-harvest .h2-tav{padding:8px;background:radial-gradient(ellipse at 50% 40%,#4d6b34,#2b3f1e 80%);border:12px solid #5b3a1e;border-radius:16px;box-shadow:inset 0 0 0 3px #c9a24a,0 0 0 2px #1d1208}
+ .h2 .hmarket .hc2{width:84px;height:104px;--cs:84px}.h2 .hmarket .hc2 small{font-size:13px;padding:4px 0 3px}
+ .h2-posti i:has(.hvd){display:inline-flex}.g-harvest .h2-posti.due .h2-n>small{gap:0 5px;flex-wrap:nowrap}
+}

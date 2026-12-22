@@ -1,13 +1,12 @@
 /* ---- Stanze live su Firebase Realtime Database (R.mode='rt') ----
-   Stessa interfaccia di R.db degli altri trasporti (doc/collection: get, set, delete, onSnapshot), ma senza un telefono che
+   Stessa interfaccia di R.db delle partite a distanza (FsDb) (doc/collection: get, set, delete, onSnapshot), ma senza un telefono che
    fa da server: lo stato sta nel database, ognuno si collega al database, l'SDK riconnette e risincronizza da solo.
    Percorsi: stanze/CODICE/d (la stanza), /m/DEV (membri), /c/ID (chat), /p/DEV (presenza: sparisce da sola quando il
    telefono si scollega, grazie a onDisconnect). Ogni documento viaggia come testo JSON (j): RTDB toglie null, array vuoti
    e numera gli array, lo stato dei giochi ne è pieno. Regole: database.rules.json. Piano: docs/FIREBASE-PIANO.md.
-   È il trasporto predefinito (RT.PREDEFINITO); ?net=p2p lo esclude; se non risponde entro 10 s si ripiega sul p2p. */
+   È l'unico trasporto delle stanze live: se non risponde si resta Offline. */
 const RT = {
   URL: 'https://la-taverna-dei-giochi-default-rtdb.europe-west1.firebasedatabase.app',
-  PREDEFINITO: true, // provato dal vivo; ?net=p2p riporta ai vecchi trasporti, ?net=rt lo forza
   m: null,
   db: null,
   on: false,
@@ -20,14 +19,6 @@ const RT = {
   TOLLERANZA: 20000, // ms senza presenza prima di togliere un membro dall'attesa
   FONDO: 30000, // ms in background (schermo spento, altra app) prima di staccarsi: gli altri smettono di vederci
 
-  attivo() {
-    const n = new URLSearchParams(location.search).get('net');
-    return n === 'p2p' ? false : n === 'rt' || RT.PREDEFINITO;
-  },
-  // i link da condividere portano ?net=rt finché non è il trasporto predefinito (chi li apre usa lo stesso trasporto)
-  link(u) {
-    return R.mode === 'rt' && !RT.PREDEFINITO ? u + (u.includes('?') ? '&' : '?') + 'net=rt' : u;
-  },
   // percorso logico dell'app -> percorso nel database
   P(path) {
     const a = String(path).split('/');
@@ -369,10 +360,9 @@ const RT = {
       RT.hid = 0;
     });
   },
-  // sonda: l'accesso anonimo di Firebase è pronto e il database risponde entro il tempo dato? Altrimenti si ripiega sul p2p
+  // sonda: l'accesso anonimo di Firebase è pronto e il database risponde entro il tempo dato?
   async prova(ms) {
     ms = ms || 10000;
-    if (!RT.attivo()) return false;
     const t0 = Date.now(),
       res = () => Math.max(0, ms - (Date.now() - t0)),
       pausa = t => new Promise(r => setTimeout(r, t));

@@ -1,0 +1,27 @@
+/* GIRO (app/22gf-giro.js): tavolo di Ultima Carta, Gattini, Bestie e Trono. --pan è il panno del gioco */
+.gtavolo{flex:1;min-height:0;display:flex;align-items:stretch;gap:10px;border-radius:12px;background:var(--pan,radial-gradient(ellipse at 50% 45%,#1f6a54,#124236 75%));overflow:hidden}
+.giro{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+.giro-c{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;position:relative}
+.giro-l,.giro-s,.giro-r{display:none}
+.gposto{position:relative;min-width:0;padding:5px 7px;border-radius:10px;background:#0000003d;color:#f6ead0;border:2px solid transparent}
+.gposto.act{border-color:#f0c166;background:#00000059}.gposto.out{opacity:.55}.gposto.tgt{border-color:#6fe39a;background:#0d5a3480;cursor:pointer;box-shadow:0 0 0 2px #6fe39a66}
+.gposto-n{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 7px}.gposto-n b{font:800 13px/1.2 var(--f-b);overflow-wrap:anywhere}.gposto-n small{font:700 11.5px/1.2 var(--f-b);color:#f0d9ae}.gposto.act .gposto-n b{color:#f0c166}
+.gdor{display:flex;align-items:center;justify-content:center;padding:4px 0 2px}.gdor i{flex:none;width:30px;height:43px;margin-left:-17px;border-radius:4px;border:2px solid #f8f4e8;background:var(--dor,#17171d);box-shadow:-1px 1px 3px #0008;transform:rotate(var(--r));transform-origin:50% 130%}.gdor i:first-child{margin-left:0}
+.gdor b{margin-left:18px;font:900 20px/1 var(--f-d);color:#ffe27a;text-shadow:0 1px 2px #000}
+.gfila{display:grid;grid-template-columns:repeat(var(--n),minmax(0,calc(var(--w) + 5px))) var(--w);min-width:0;max-width:100%}.gfila>*{min-width:0}.gfila[style*="--n:0"]{grid-template-columns:var(--w)}
+.gtasto{display:none}
+.gleg{display:none}
+/* scelte brevi: bersagli, numeri, posizioni */
+.gsc{display:flex;flex-direction:column;gap:5px;align-items:center}.gsc>span{font:700 13px var(--f-b);color:#e6d3b4}.gsc>div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.h2 .gsc .b{min-height:44px;min-width:44px;padding:6px 12px;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.h2 .gsc .b.on{box-shadow:inset 0 0 0 3px #f0c166;color:#f0c166}
+/* mano su una o più file */
+.gmano{padding:16px 4px 6px}.gmano .fanrow{padding:0}.gmano .fanrow>*{cursor:pointer}.gmano .fanrow>.dim{cursor:default}
+@media (min-width:1100px) and (min-height:600px){
+ .giro{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"s s s" "l c r" "l m r";gap:8px 12px;padding:12px}
+ .giro-l,.giro-r{display:flex;flex-direction:column;justify-content:space-evenly;gap:10px;width:var(--lat,170px)}.giro-l{grid-area:l}.giro-r{grid-area:r}.giro-c{grid-area:c}.giro-m{grid-area:m}
+ .giro-s{grid-area:s;display:flex;justify-content:center;gap:12px;min-width:0}.giro-s>.gposto{flex:0 1 230px}.giro-l,.giro-r{min-height:0}
+ .gposto-n{justify-content:center}.gposto-n b{font-size:16px}.gposto-n small{font-size:13px}
+ .gleg{display:flex;flex-direction:column;justify-content:space-between;flex:none;width:236px;padding:8px 10px;background:#0000004d;color:#f3e3cf;overflow:hidden}
+}
+@media (min-width:1100px) and (min-height:600px) and (hover:hover){.gtasto{display:inline-block;min-width:22px;padding:1px 6px;margin-left:4px;font-size:12px;text-transform:none;letter-spacing:0;text-shadow:none}}

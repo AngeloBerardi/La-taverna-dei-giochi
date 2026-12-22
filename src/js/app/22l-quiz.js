@@ -1,44 +1,65 @@
-/* ================= QUIZ DELLA TAVERNA (percorso circolare a domande) ================= */
+/* ================= QUIZ DELLA TAVERNA (tabellone a ruota, percorso circolare a domande) ================= */
 const QPC=['#e8453c','#2f9bd8','#f2b81c','#3aa05a','#9a5fd0','#e8782a'];
-const qcol=c=>DOMANDE.CATS[c].c;
-function quizBoardH(s){const C=170,R=146,pos=p=>{const a=p/QUIZ.SQ*2*Math.PI-Math.PI/2;return[C+R*Math.cos(a),C+R*Math.sin(a)]};
- const dst=s.phase==='move'&&myTurn()?QUIZ.dests(s):[];let o=`<svg class="qb" viewBox="0 0 340 340" role="img" aria-label="Percorso">`;
- for(let p=0;p<QUIZ.SQ;p++){const k=QUIZ.sq(p),[x,y]=pos(p),d=dst.find(z=>z.to===p);
-  const fill=k.h!=null?qcol(k.h):k.r?'#2b2118':qcol(k.c),r=k.h!=null?13:8.5;
-  o+=`<g ${d?`data-a="qmove" data-v="${d.dir}" class="qd" role="button" tabindex="0"`:''}>`+
-   (k.r?`<rect x="${x-8}" y="${y-8}" width="16" height="16" transform="rotate(45 ${x} ${y})" fill="${fill}" stroke="#f2b81c" stroke-width="2"/><text x="${x}" y="${y+3.5}" class="qt">↻</text>`:
-    `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${d?'#fff':'#0009'}" stroke-width="${d?3:2}"/>`+(k.h!=null?`<circle cx="${x}" cy="${y}" r="${r-4}" fill="none" stroke="#fff9" stroke-width="1.5"/>`:''))+
-   (d?`<circle cx="${x}" cy="${y}" r="${r+6}" fill="none" stroke="#fff" stroke-width="2" class="qpulse"/>`:'')+`</g>`}
- const at={};s.pos.forEach((p,i)=>{(at[p]=at[p]||[]).push(i)});
- for(const p in at){const [x,y]=pos(+p),l=at[p];l.forEach((i,j)=>{const a=j/l.length*2*Math.PI,ox=l.length>1?Math.cos(a)*6:0,oy=l.length>1?Math.sin(a)*6:0;
-  o+=`<g class="qtok ${i===s.cur&&!s.over?'act':''}"><circle cx="${x+ox}" cy="${y-14+oy}" r="8.5" fill="${QPC[i%6]}" stroke="#fff" stroke-width="2"/><text x="${x+ox}" y="${y-11+oy}" class="qt tk">${esc((s.names[i][0]||'?').toUpperCase())}</text></g>`})}
- o+=`</svg>`;
- const dots=i=>DOMANDE.CATS.map((c,k)=>`<i style="background:${s.wedge[i]&(1<<k)?c.c:'#0000'};border-color:${c.c}"></i>`).join('');
- const q=s.q;
- const mid=`<div class="qmid"><div class="qdie">${s.phase==='move'?`<b>${s.roll}</b>`:s.phase==='roll'?'<b>'+ic('dado',40)+'</b>':s.phase==='ask'?`<i style="color:${qcol(q.cat)}">${DOMANDE.CATS[q.cat].n}</i>`:'<b>★</b>'}</div><div class="qwed">${dots(s.cur)}</div><small>${esc(s.names[s.cur])}</small></div>`;
- return`<div class="qwrap">${o}${mid}</div>`}
-function quizH(){if(ui.tv)return quizTVH();const s=G,mine=myTurn()&&!s.over,ph=s.phase,q=s.q;
- const chips=`<span class="chip">${esc(s.names[s.cur])}${s.phase==='pick'?' sceglie la categoria':''}</span>${s.final||(q&&q.final)?'<span class="chip pal">Domanda finale</span>':''}`;
- const strip=stripH(s,i=>({c:QPC[i%6],b:QUIZ.wedges(s,i)+'/6'}));
- const pl=s.names.map((n,i)=>`<div class="pl ${i===s.cur&&!s.over?'act':''}"><div class="av" style="background:${QPC[i%6]}">${esc(n[0]||'?')}</div><span class="n">${esc(n)}${seatTag(i)}</span><span class="hc qwed">${DOMANDE.CATS.map((c,k)=>`<i style="background:${s.wedge[i]&(1<<k)?c.c:'#0000'};border-color:${c.c}"></i>`).join('')}</span></div>`).join('');
- let ctl='',body='';
- if(ph==='ask'&&q){body=`<div class="qq" style="--qc:${qcol(q.cat)}"><small>${DOMANDE.CATS[q.cat].n}${q.final?' · FINALE':''}</small><b>${esc(q.t)}</b></div>`;
-  ctl=`<div class="qans">${q.o.map((t,k)=>`<button class="b ${mine?'disc':'disc dimm'}" ${mine?`data-a="qans" data-v="${k}"`:'disabled'}>${esc(t)}</button>`).join('')}</div>`}
- else if(ph==='roll'&&mine)ctl=`<button class="b play" data-a="qroll">${ic('dado',18)} Tira il dado</button>`;
- else if(ph==='pick'&&mine)ctl=`<div class="qpick">${DOMANDE.CATS.map((c,k)=>`<button class="b sm" style="background:${c.c};color:#fff" data-a="qpick" data-v="${k}">${c.n}</button>`).join('')}</div>`;
- const hint=mine?(ph==='roll'?'Tira il dado.':ph==='move'?`Hai fatto ${s.roll}: tocca una delle due caselle che brillano sul percorso (avanti o indietro).`:ph==='ask'?'Scegli la risposta giusta.':ph==='pick'?`Scegli la categoria della domanda finale per ${esc(s.names[s.who])}.`:''):'';
- const end=s.over&&!ui.anim?`<div class="modal late" style="--late:${(.6*SP).toFixed(2)}s"><div class="box endbox win"><div class="crown">${ic('corona',48)}</div><h2>Vince ${esc(s.names[s.over.win])}!</h2><div class="scores">${s.names.map((n,i)=>`<div class="${i===s.over.win?'w':''}"><span>${esc(n)}</span><b>${s.over.scores[i]}</b><small>spicchi</small></div>`).join('')}</div><div class="col"><button class="b play" data-a="rematch">Rivincita</button><button class="b disc" data-a="tolobby">Torna alla stanza</button></div></div></div>`:'';
- const bub=s.over||ui.anim?`<div class="bubble"><span class="nar">${esc(s.log[s.log.length-1]||'')}</span>&nbsp;</div>`:`<div class="bubble ${mine?'me':''}"><span class="nar">${esc(s.log[s.log.length-1]||'')}</span>${mine?`<b>${esc(s.names[s.cur])}</b>, tocca a te!`:`Tocca a <b>${esc(s.names[s.cur])}</b><span class="dots"></span>`}${mine&&hint?`<small>${hint}</small>`:''}${ui.busy?'<small>invio mossa…</small>':''}</div>`;
- return fixH({title:GN('quiz'),chips,strip,mid:quizBoardH(s),bot:body+bub+`<div class="ctl kctl">${ctl}</div>`,players:pl,end})}
+const QIC=['globo','corona','libro','pozione','nota','coppa'];
+const qcol=c=>DOMANDE.CATS[c].c,qnome=c=>DOMANDE.CATS[c].n;
+/* geometria: raggi e angoli in unità del disegno (centro 0,0; raggio 210), angolo 0 in alto, in senso orario */
+const qXY=(r,g)=>{const a=(g-90)*Math.PI/180;return[r*Math.cos(a),r*Math.sin(a)]},qN=x=>+x.toFixed(1);
+const qSett=(r0,r1,g0,g1)=>{const p=(r,g)=>qXY(r,g).map(qN).join(' '),l=g1-g0>180?1:0;return`M${p(r1,g0)}A${r1} ${r1} 0 ${l} 1 ${p(r1,g1)}L${p(r0,g1)}A${r0} ${r0} 0 ${l} 0 ${p(r0,g0)}z`};
+const qIco=(n,x,y,s,c)=>ic(n,s).replace('<svg ',`<svg x="${qN(x-s/2)}" y="${qN(y-s/2)}" color="${c}" `);
+/* pedina: una ruota del colore del giocatore con i sei spicchi, pieni quelli conquistati */
+const qRuota=(m,col,x=0,y=0,r=16)=>`<circle cx="${qN(x)}" cy="${qN(y)}" r="${r}" fill="${col}" stroke="#fff" stroke-width="${r/9}"/><g transform="translate(${qN(x)} ${qN(y)}) scale(${(r*.74/16).toFixed(3)})">${DOMANDE.CATS.map((c,k)=>`<path d="${qSett(0,16,k*60-30,k*60+30).replace(/A0 0[^z]*z/,'z')}" fill="${m&(1<<k)?c.c:'#17120e'}" stroke="${m&(1<<k)?'#fff':'#5c4c3b'}" stroke-width="1.6"/>`).join('')}</g>`;
+const qPed=(s,i,px)=>`<svg class="qped" viewBox="-18 -18 36 36" width="${px}" height="${px}" aria-hidden="true">${qRuota(s.wedge[i],QPC[i%6])}</svg>`;
+function quizBoardH(s){const mia=myTurn(),dst=s.phase==='move'&&mia?QUIZ.dests(s):[],passo=360/QUIZ.SQ,scegli=s.phase==='pick'&&mia,mos=ui.qmos;
+ let o=`<circle r="209" fill="#2a1a0e" stroke="#c9a24a" stroke-width="2"/>`;
+ /* sei spicchi interni: la legenda delle categorie, ognuno punta alla sua casella-spicchio */
+ DOMANDE.CATS.forEach((c,k)=>{const g=k*60,[x,y]=qXY(103,g),nome=c.n.split(' ')[0];
+  o+=`<g ${scegli?`data-a="qpick" data-v="${k}" class="qd" aria-label="${c.n}"`:''}><path d="${qSett(54,148,g-28.6,g+28.6)}" fill="${c.c}" fill-opacity="${scegli?1:.78}" stroke="#17100a" stroke-width="2"/>${scegli?`<path d="${qSett(54,148,g-28.6,g+28.6)}" class="qpulse"/>`:''}${qIco(QIC[k],x,y-11,30,'#fff')}<text x="${qN(x)}" y="${qN(y+20)}" class="qt">${nome}</text></g>`});
+ for(let p=0;p<QUIZ.SQ;p++){const k=QUIZ.sq(p),g=p*passo,h=k.h!=null,d=dst.find(z=>z.to===p),r0=h?146:156,a=[r0,205,g-passo/2+.35,g+passo/2-.35],[x,y]=qXY(181,g),cat=h?k.h:k.c;
+  o+=`<g data-m="q${p}" ${d?`data-a="qmove" data-v="${d.dir}" class="qd" aria-label="${d.dir>0?'Avanti':'Indietro'}: ${k.r?'Rilancia':qnome(cat)}"`:''}><path d="${qSett(...a)}" fill="${k.r?'#f3e3c0':qcol(cat)}" stroke="${h?'#ffe27a':'#17100a'}" stroke-width="${h?3:1.5}"/>`
+   +(k.r?qIco('dado',x,y,20,'#3a2410'):h?`${qIco(QIC[cat],...qXY(187,g),20,'#fff')}${qIco('star',...qXY(163,g),13,'#ffe27a')}`:qIco(QIC[cat],x,y,15,'#ffffffcc'))
+   +(d?`<path d="${qSett(...a)}" class="qpulse"/>`:'')+`</g>`}
+ o+=`<circle r="52" fill="#3a2410" stroke="#c9a24a" stroke-width="4"/>`;
+ /* pedine: più pedine sulla stessa casella si affiancano; chi fa la domanda finale sta al centro */
+ const at={};s.pos.forEach((p,i)=>{const q=mos&&mos.p===i?mos.from:p;if(s.who===i&&(s.phase==='pick'||s.final||s.q&&s.q.final))return;(at[q]=at[q]||[]).push(i)});
+ const ped=(i,x,y,r)=>`<g data-m="g${i}" class="qtok ${i===s.cur&&!s.over?'act':''}">${qRuota(s.wedge[i],QPC[i%6],x,y,r)}</g>`;
+ for(const p in at){const l=at[p],righe=Math.ceil(l.length/2);l.forEach((i,j)=>{const[x,y]=qXY(181+(l.length>1?(j%2?-12.5:12.5):0),p*passo+(Math.floor(j/2)-(righe-1)/2)*8);o+=ped(i,x,y,l.length>1?12.5:17)})}
+ const cen=s.who>=0&&(s.phase==='pick'||s.q&&s.q.final);if(cen)o+=ped(s.who,0,0,34);
+ const dado=cen?'':s.phase==='roll'?(mia?`<button class="qtira" data-a="qroll" aria-label="Tira il dado">${ic('dado',34)}</button>`:ic('dado',34)):s.roll?dieH(s.roll):ic('star',34);
+ return`<div class="qwrap" data-misura="griglia:1:1"><div class="qruota"><svg class="qb" viewBox="-210 -210 420 420" role="group" aria-label="Tabellone">${o}</svg><div class="qmid" id="qdado">${dado}</div></div></div>`}
+/* la domanda prende la scena: pannello sopra il tabellone. es = {k, ok}: risposta appena data, con l'esito */
+function qDomandaH({cat,ico,col,chi,t,o,a,es,mia,az,finale}){return`<div class="qz-ov"><div class="qz-card" style="--qc:${col}"><div class="qz-cat">${ic(ico,26)}<b>${cat}</b>${finale?'<em>Finale</em>':''}</div><p class="qz-chi">${chi}</p><p class="qz-t">${esc(t)}</p>
+ <div class="qans">${o.map((x,k)=>{const c=!es?'':k===a?'si':k===es.k?'no':'spento';return`<button class="qz-r ${c}" ${mia&&!es?`data-a="${az}" data-v="${k}" data-k="${k+1}"`:'disabled'}><i>${c==='si'?ic('spunta',20):c==='no'?ic('x',20):k+1}</i><span>${esc(x)}</span></button>`}).join('')}</div>
+ ${es?`<p class="qz-es ${es.ok?'si':'no'}" role="status">${es.txt}</p>`:''}</div></div>`}
+function quizH(){if(ui.tv)return quizTVH();const s=G,mine=myTurn()&&!s.over,ph=s.phase,es=ui.qes,q=es?es.q:ui.qmos?null:ph==='ask'?s.q:null,chi=es?es.p:s.cur;
+ const posti=HUD.posti(s,i=>({c:QPC[i%6],punti:qPed(s,i,34),sotto:`<u>${QUIZ.wedges(s,i)}</u> su 6`}));
+ const dom=q?qDomandaH({cat:qnome(q.cat),ico:QIC[q.cat],col:qcol(q.cat),chi:mine&&!es?'Rispondi tu':`Risponde ${esc(s.names[chi])}`,t:q.t,o:q.o,a:q.a,es,mia:mine,az:'qans',finale:q.final}):'';
+ let azioni='',cosa='';
+ if(mine&&ph==='roll'){cosa='Tira il dado.';azioni=`<button class="b play" data-a="qroll">${ic('dado',20)} Tira il dado${tkH('R')}</button>`}
+ else if(mine&&ph==='move'){cosa=`Hai fatto ${s.roll}: scegli da che parte andare.`;
+  azioni=QUIZ.dests(s).sort((a,b)=>a.dir-b.dir).map((d,j)=>{const k=QUIZ.sq(d.to),c=k.h!=null?k.h:k.c;return`<button class="b qdir" style="--qc:${k.r?'#f3e3c0':qcol(c)}" data-a="qmove" data-v="${d.dir}" data-k="${j+1}"><i>${ic(k.r?'dado':QIC[c],20)}</i><span><small>${d.dir>0?'Avanti ↻':'↺ Indietro'}</small>${k.r?'Rilancia':(k.h!=null?'★ ':'')+qnome(c).split(' ')[0]}</span></button>`}).join('')}
+ else if(mine&&ph==='ask')cosa='Scegli la risposta giusta.';
+ else if(mine&&ph==='pick'){cosa=`Scegli la categoria della domanda finale per ${esc(s.names[s.who])}.`;azioni=`<div class="qpick">${DOMANDE.CATS.map((c,k)=>`<button class="b qdir" style="--qc:${c.c}" data-a="qpick" data-v="${k}" data-k="${k+1}"><i>${ic(QIC[k],18)}</i><span>${c.n.split(' ')[0]}</span></button>`).join('')}</div>`}
+ else if(!s.over)cosa={roll:'sta per tirare il dado',move:`ha fatto ${s.roll} e sceglie dove andare`,ask:'risponde alla domanda',pick:'sceglie la categoria finale'}[ph]||'';
+ const fine=s.over&&!ui.anim?`<div class="modal late" style="--late:${(.6*SP).toFixed(2)}s"><div class="box endbox win"><div class="crown">${ic('corona',48)}</div><h2>Vince ${esc(s.names[s.over.win])}!</h2><div class="scores">${s.names.map((n,i)=>`<div class="${i===s.over.win?'w':''}"><span>${esc(n)}</span>${qPed(s,i,38)}<b>${s.over.scores[i]}</b><small>spicchi</small></div>`).join('')}</div><div class="col"><button class="b play" data-a="rematch">Rivincita</button><button class="b disc" data-a="tolobby">Torna alla stanza</button></div></div></div>`:'';
+ return HUD.html({titolo:GN('quiz'),fatti:[ph==='pick'||s.q&&s.q.final?'<b class="h2-mod">Domanda finale</b>':'Sei spicchi, poi la domanda finale'],posti,tavolo:quizBoardH(s)+dom,
+  stato:HUD.stato(s,mine&&ph==='move'?'Le caselle con la stella danno lo spicchio della categoria; il dado fa tirare ancora.':'',cosa),azioni,fine})}
 function quizClick(a,v){if(!myTurn())return;
  if(a==='qroll')return dispatch({t:'roll'});
  if(a==='qmove')return dispatch({t:'move',dir:+v});
  if(a==='qans')return dispatch({t:'answer',k:+v});
  if(a==='qpick')return dispatch({t:'pick',cat:+v})}
-const QZFX={async pre(){return{}},async run(prev,ns){for(const e of ns.ev){
-  if(e.t==='roll'){Snd.play('dice');await W(450)}
-  else if(e.t==='move'){Snd.play('deal');await W(300)}
-  else if(e.t==='answer'){Snd.play(e.ok?'redeem':'err');await W(350)}
-  else if(e.t==='wedge'){Snd.play('redeem');await W(300)}
-  else if(e.t==='final'){Snd.play('whoosh');await W(300)}}
-  endFx(ns)}};
+/* R tira il dado quando si può; altrimenti resta «regole». 1–4 rispondono (data-k) */
+tastiDi('quiz',k=>k==='r'&&G.phase==='roll'&&myTurn()?(quizClick('qroll'),true):false);
+/* la pedina cammina da sé (camminaPedina): qui si segna soltanto la casella d'arrivo */
+MOSSE.quiz={segna:e=>e.t==='move'?mS('q'+e.to):null};
+const QZFX={async pre(prev,ns){const m=ns.ev.find(e=>e.t==='move'),r=ns.ev.find(e=>e.t==='answer');ui.qmos=m?{p:m.p,from:m.from}:null;
+  ui.qes=r&&prev.q?{p:r.p,q:prev.q,k:r.k,ok:r.ok,txt:r.ok?(ns.over?'Giusto: partita vinta!':ns.ev.some(e=>e.t==='wedge')?'Giusto! Spicchio conquistato':'Giusto! Si tira ancora'):`Sbagliato: era «${esc(prev.q.o[r.a])}»`}:null;return{}},
+ async run(prev,ns){const via=k=>{if(ui[k]){ui[k]=null;render()}};
+ try{for(const e of ns.ev){
+  if(e.t==='roll')await tiraDado(e.d,'#qdado');
+  else if(e.t==='move'){const n=((e.to-e.from)*e.dir+QUIZ.SQ)%QUIZ.SQ;await camminaPedina(`#app [data-m="g${e.p}"]`,Array.from({length:n+1},(_,i)=>`#app [data-m="q${(e.from+e.dir*i+QUIZ.SQ)%QUIZ.SQ}"]`));via('qmos')}
+  else if(e.t==='answer'){Snd.play(e.ok?'redeem':'err');await W(ui.tv?350:1700);via('qes')}
+  else if(e.t==='wedge'){Snd.play('redeem');if(!ui.tv){flt('#av'+e.p,'+1 spicchio','gold');bump('#av'+e.p,'bump')}await W(300)}
+  else if(e.t==='final'){Snd.play('whoosh');if(!ui.tv)banner('DOMANDA FINALE',ns.names[e.p]+' ha tutti gli spicchi');await W(300)}}}
+ finally{via('qmos');via('qes')}
+ endFx(ns)}};

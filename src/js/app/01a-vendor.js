@@ -1,8 +1,8 @@
-/* Librerie esterne (three.js, PeerJS): non stanno nella pagina, sono file a parte (dist/vendor/<nome>.<hash>.js)
+/* Librerie esterne (three.js, lobby 3D): non stanno nella pagina, sono file a parte (dist/vendor/<nome>.<hash>.js)
    con cache lunga e caricati solo quando servono. scripts/build.js riempie la mappa nome -> url. */
 const VENDOR=(()=>{
  const MAP=/*VENDOR*/{};
- const PRONTO={three:()=>!!window.THREE,peerjs:()=>!!(window.Peer||(window.peerjs&&window.peerjs.Peer)),lobby3d:()=>!!window.__L3D};
+ const PRONTO={three:()=>!!window.THREE,lobby3d:()=>!!window.__L3D};
  const dentro={};
  // La sonda crea un contesto vero: va fatta una volta sola e chiusa subito. Ripetuta a ogni ridisegno accumula contesti e il telefono,
  // superato il suo limite, toglie il più vecchio: dopo un po' era quello della scena in uso.
@@ -16,7 +16,7 @@ const VENDOR=(()=>{
   if(!MAP[n])return Promise.reject(new Error('vendor non in mappa: '+n));
   return dentro[n]=new Promise((res,rej)=>{
    const s=document.createElement('script');s.src=MAP[n];s.async=true;
-   s.onload=()=>{if(n==='peerjs'&&!window.Peer&&window.peerjs)window.Peer=window.peerjs.Peer;delete dentro[n];PRONTO[n]()?res(true):rej(new Error('vendor vuoto: '+n))};
+   s.onload=()=>{delete dentro[n];PRONTO[n]()?res(true):rej(new Error('vendor vuoto: '+n))};
    s.onerror=()=>{delete dentro[n];s.remove();rej(new Error('vendor non caricato: '+n))};
    document.head.appendChild(s);
   });

@@ -1,24 +1,59 @@
-/* ---- Saboteur: la miniera ---- */
-.mine{overflow:auto;border-radius:18px;border:5px solid #4a3018;background:radial-gradient(ellipse at 30% 40%,rgba(255,190,90,.18),transparent 55%),repeating-linear-gradient(90deg,#1a120c 0 2px,transparent 2px 40px),#140d08;box-shadow:inset 0 0 40px rgba(0,0,0,.8),0 8px 20px rgba(0,0,0,.5);padding:6px;max-height:52vh}
+/* ---- Sabotatori: la miniera ---- */
+/* .mine, .grid, .cell e .tile servono anche allo schermo comune (24y-tv-tavoli.js, 46-tv-tavoli.css) */
+.mine{background-color:#1c130d;background-image:radial-gradient(ellipse at 12% 50%,rgba(255,196,100,.2),transparent 42%),radial-gradient(ellipse at 70% 20%,rgba(120,90,62,.16),transparent 38%),radial-gradient(ellipse at 45% 88%,rgba(120,90,62,.14),transparent 34%),radial-gradient(ellipse at 90% 75%,rgba(0,0,0,.4),transparent 40%)}
 .grid{display:grid;gap:2px;width:max-content;margin:0 auto}
-.cell{width:var(--tw);aspect-ratio:5/7;border-radius:4px;position:relative}.cell.full{filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
-.cell.hot{background:rgba(111,227,154,.15);outline:2px dashed rgba(111,227,154,.8);cursor:pointer;animation:ready 1.4s ease-in-out infinite}
-.cell .ghost{opacity:.45}.cell.newt{animation:bump .6s}
-.tile{width:100%;height:100%;display:block}.tile .tun line{stroke:#e2c08f;stroke-width:13;stroke-linecap:round}.tile .tun circle{fill:#e2c08f}.tile .tun .over line{stroke:#f2d6a8;stroke-width:11;filter:drop-shadow(0 0 1.5px #000)}
-.scard{--cw:clamp(52px,15vw,70px);padding:0;overflow:hidden;background:#22160e;border-color:#6b4a28}
-.scard .tile{border-radius:inherit}
-.scard.act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:linear-gradient(160deg,#f6e7c8,#d8b77e);color:#2a1a0c}
-.scard.act.break,.scard.act.trap,.scard.act.theft{background:linear-gradient(160deg,#ffd6cc,#d97a64)}.scard.act.fix,.scard.act.free,.scard.act.handsoff{background:linear-gradient(160deg,#d8f5dd,#7cc58a)}
-.scard.act.map,.scard.act.inspect{background:linear-gradient(160deg,#f3ecd0,#c9b27a)}.scard.act.rock{background:linear-gradient(160deg,#ddd,#888)}.scard.act.hats,.scard.act.swap{background:linear-gradient(160deg,#e8dcff,#a48ad8)}
-.sic{font-size:calc(var(--cw)*.36)}.stl{font-size:calc(var(--cw)*.2);min-height:1em}.sname{font:800 calc(var(--cw)*.13)/1 var(--f-d);text-align:center;padding:0 2px}
-.splayers{display:flex;gap:5px;flex-wrap:wrap}.sp{flex:1 1 140px;min-width:0;display:flex;align-items:center;gap:5px;border:2px solid var(--line);border-radius:30px;padding:3px 8px 3px 3px;background:var(--panel)}
-.sp .av{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a0,#b8863a 60%,#5a3a10);color:#2a1d03;display:grid;place-items:center;font:900 14px var(--f-d);border:2px solid #000;flex:none}
-.sp .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.sp.act{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}.sp.tgt{cursor:pointer;border-color:#6fe39a;box-shadow:0 0 0 2px #6fe39a,0 0 14px rgba(111,227,154,.6)}
-.brk{font-size:14px;filter:drop-shadow(0 0 3px #f00)}
-.srole{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:7px 12px;border-radius:12px;border:2px solid #000;background:linear-gradient(90deg,#3a2a14,#1f160c);color:#f3e2bf}
-.srole span{font:700 11px var(--f-d);letter-spacing:.15em;text-transform:uppercase;opacity:.8}.srole b{font:900 18px var(--f-d)}.srole em{flex-basis:100%;font:italic 700 13px var(--f-d);color:#ffd34d}
-.srole.sab{background:linear-gradient(90deg,#5a1414,#2a0a0a)}.srole.blue{background:linear-gradient(90deg,#14305a,#0a1a2a)}.srole.green{background:linear-gradient(90deg,#14502a,#0a2a14)}
-.rtag{font:800 12px var(--f-d);padding:2px 6px;border-radius:6px;background:#6b5a3a;color:#fff}.rtag.sab{background:#a02a2a}.rtag.blue{background:#2c7fd6}.rtag.green{background:#2fa65b}.rtag.boss{background:#8a5a00}.rtag.prof{background:#7a3c9a}.rtag.geo{background:#3a7a8a}
+.cell{width:var(--cel,34px);aspect-ratio:5/7;border-radius:4px;position:relative}.cell.full{filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+.tile{width:100%;height:100%;display:block}
+.g-saboteur .mine{flex:1;min-height:0;display:grid;place-content:center;padding:4px;border:3px solid #5b3a1e;border-radius:10px;overflow:hidden;touch-action:none}
+.g-saboteur .grid{transform-origin:50% 50%}
+/* imbocco aperto: qui la galleria può andare avanti */
+.g-saboteur .cell.imb::before{content:"";position:absolute;inset:8%;border:1.5px dashed rgba(240,217,174,.34);border-radius:4px}
+.g-saboteur .cell.hot{cursor:pointer;z-index:2;box-shadow:0 0 0 2.5px #6fe39a,0 0 12px rgba(111,227,154,.75);background:rgba(111,227,154,.16)}.g-saboteur .cell.hot::before{display:none}
+.g-saboteur .ghost{display:block;height:100%;opacity:.68;animation:sab-invito 1.5s ease-in-out infinite}@keyframes sab-invito{50%{opacity:.95}}
+.g-saboteur .cell.crolla{box-shadow:0 0 0 2.5px #ff8a5c,0 0 10px rgba(255,120,70,.6)}
+.g-saboteur .cell.sbircia{box-shadow:0 0 0 3px #ffe27a,0 0 14px rgba(255,226,122,.8)}
+.g-saboteur .cell.dove{box-shadow:0 0 0 2.5px #6fe39a;background:rgba(111,227,154,.24);border-radius:4px}.g-saboteur .h2-av.dove{box-shadow:0 0 0 3px #6fe39a}
+/* meta che ho guardato con una mappa: la vedo solo io, con l'occhio e più spenta di una scoperta */
+.g-saboteur .cell.visto>.tile{opacity:.72;outline:2px dashed #ffd76a;outline-offset:-3px;border-radius:4px}.svisto{position:absolute;right:-3px;top:-3px;width:46%;max-width:34px}.svisto .sat{width:100%;height:auto;display:block}
+/* Ruota accanto alla casella */
+.sruota{position:absolute;left:50%;top:50%;z-index:4;width:44px;height:44px;margin:-22px;padding:9px;transform:scale(calc(1/var(--z,1)));border:2px solid #f0d9ae;border-radius:50%;background:#4a2f18;color:#ffe9bd;box-shadow:0 3px 8px #000a;cursor:pointer}.sruota svg{display:block;width:100%;height:100%}
+.cell.newt{animation:bump .6s}.cell.gira{animation:sab-gira .7s ease-out}@keyframes sab-gira{0%{transform:rotateY(90deg) scale(1.3)}60%{transform:rotateY(0) scale(1.25)}100%{transform:none}}
+.h2-av.scossa{animation:sab-scossa .5s}@keyframes sab-scossa{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+/* carte in mano: le figure riempiono la carta; quelle che ora non si possono giocare sono più scure (si possono solo scartare) */
+.card.scard{padding:0;overflow:hidden;background:#22160e;border:0;border-radius:calc(var(--cw)*.08)}.card.scard::before,.card.scard::after{display:none}
+.tile text{font:800 10px var(--f-b);fill:#fff}
+.g-saboteur .hand .card.nog .tile{filter:brightness(.5) saturate(.5)}.g-saboteur .slot.sel .card.nog .tile{filter:brightness(.8) saturate(.7)}
+.g-saboteur .hand .card.scard{--cw:clamp(56px,16.4vw,68px);box-shadow:0 3px 8px #000a}.g-saboteur .slot.sel .card.scard{box-shadow:0 0 0 3px #f0c166,0 0 18px #f0c166}
+.g-saboteur .h2-mano .hand{padding:22px 4px 12px}
+/* stato e comandi tengono il posto anche quando sono vuoti: la miniera non cambia misura tra una mossa e l'altra */
+.g-saboteur .h2-az:empty{min-height:56px}.g-saboteur .h2-st{min-height:64px}
+/* posti: carte, attrezzi, pepite */
+.sat{width:20px;height:20px;display:block;flex:none}.h2-n .sat{border-radius:3px}.h2-n i:has(.sat.sano){display:none}.h2-n .sat.rotto{width:23px;height:23px}.g-saboteur .h2-n>small{gap:2px 5px}
+.h2-pt .spep{display:inline-block;width:14px;height:14px;margin-left:2px;vertical-align:1px}
+.h2-posti.tanti .h2-n .sat{width:15px;height:15px}.h2-posti.tanti .h2-n .sat.rotto{width:18px;height:18px}.g-saboteur .h2-posti.tanti .h2-n>small{gap:1px 3px}.h2-posti.tanti .spep{width:11px;height:11px;margin-left:1px}
+.sripara .sat{width:26px;height:26px}
+/* ruolo segreto */
+.srole{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:4px 12px;border-left:5px solid #f0c166;background:#2a2014;color:#f3e2bf}
+.srole .sat{width:30px;height:30px}.srole span{font:600 13px var(--f-b)}.srole b{margin-left:5px;font:800 17px var(--f-b);color:#f0c166}.srole small{flex:1;min-width:0;font:600 12px/1.2 var(--f-b);text-align:right;color:#d9c8ad}.srole em{flex-basis:100%;font:700 12px/1.3 var(--f-b);color:#ffd34d}
+.srole.sab{border-color:#e0523f;background:#3a1210}.srole.sab b{color:#ff9d8a}.srole.blue{border-color:#5aa6f0;background:#13263c}.srole.blue b{color:#9ccbff}.srole.green{border-color:#4cc07a;background:#12301e}.srole.green b{color:#93e6b3}
+/* fine del round */
+.ssum{text-align:center}.sfig{width:64px;height:90px;margin:0 auto 6px}.sfig.oro{filter:drop-shadow(0 0 14px #ffc93c)}
+.rtag{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;font:800 12px var(--f-b);background:#6b5a3a;color:#fff}.rtag .sat{width:18px;height:18px}.rtag.sab{background:#a02a2a}.rtag.blue{background:#2467ad}.rtag.green{background:#237a44}.rtag.boss{background:#8a5a00}.rtag.prof{background:#7a3c9a}.rtag.geo{background:#2f6875}
 .sumt tr.w td{color:var(--good)}.nuggets{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
-.nug{width:64px;height:64px;border-radius:50%;border:3px solid #6a4a00;background:radial-gradient(circle at 35% 30%,#fff1a0,#e2a828 60%,#8a5a00);color:#4a3000;font:900 13px var(--f-d);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(0,0,0,.4)}.nug b{font-size:20px}.nug[disabled]{cursor:default;filter:saturate(.6)}
+.nug{min-width:64px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 10px;border:2px solid #d8a93c;border-radius:10px;background:#3a2814;color:#ffe9bd;cursor:pointer}.nug span{display:flex}.nug .sat{width:26px;height:26px}.nug span .sat+.sat{margin-left:-7px}.nug b{font:900 20px var(--f-d)}.nug[disabled]{cursor:default;filter:saturate(.6)}
 button.chip{cursor:pointer}
+@media (max-width:819px) and (orientation:portrait){.g-saboteur .h2-tav{padding:5px 4px 3px}.g-saboteur .h2-sch{padding:0 4px}}
+/* sul telefono la riga sotto il nome serve agli attrezzi: l'iniziale non si vede e il suo riquadro diventa tutto il posto (bersaglio dei voli, ultima mossa) */
+@media (max-width:819px) and (orientation:portrait),(orientation:landscape) and (max-height:520px){.g-saboteur .h2-dx>.h2-posti .h2-p{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nome nome" "sub pt"}
+ .g-saboteur .h2-dx>.h2-posti .h2-av{position:absolute;inset:3px;width:auto;height:auto;border:0;background:none;color:transparent;font-size:11px;pointer-events:none}}
+/* telefoni bassi: prima di tutto la miniera */
+@media (max-width:819px) and (max-height:700px) and (orientation:portrait){.g-saboteur .h2-nar{display:none}.g-saboteur .h2-st{min-height:40px;padding:0 10px}.g-saboteur .h2-az,.g-saboteur .h2-az:empty{min-height:46px}.g-saboteur .srole{padding:1px 10px}.g-saboteur .srole .sat{width:22px;height:22px}.g-saboteur .srole em{line-height:1.1}
+ .g-saboteur .hand .card.scard{--cw:54px}.g-saboteur .h2-mano .hand{padding:10px 4px 8px}.g-saboteur .h2-n .sat.rotto{width:20px;height:20px}.g-saboteur .h2-posti.tanti .h2-n .sat{width:12px;height:12px}.g-saboteur .h2-posti.tanti .h2-n .sat.rotto{width:15px;height:15px}.g-saboteur .h2-posti.tanti .h2-n>b{font-size:11px;letter-spacing:-.03em}.g-saboteur .h2-posti.tanti .h2-pt{font-size:13px}}
+@media (min-width:820px),(orientation:landscape) and (max-height:520px){.h2.g-saboteur{grid-template-columns:minmax(0,1.9fr) minmax(290px,1fr)}.h2.g-saboteur .hand .card.scard{--cw:clamp(40px,13vh,84px)}.g-saboteur .h2-mano .hand{padding:14px 4px 14px}}
+@media (hover:hover) and (pointer:fine){.g-saboteur .cell.hot:hover,.g-saboteur .cell.hot:focus-visible{z-index:5;transform:scale(1.18)}.g-saboteur .cell.hot:hover .ghost,.g-saboteur .cell.hot:focus-visible .ghost{opacity:1;animation:none}.sruota:hover{filter:brightness(1.25)}.nug:not([disabled]):hover{filter:brightness(1.2)}}
+@media (min-width:1100px) and (min-height:600px){
+ .h2.g-saboteur{grid-template-columns:minmax(0,1fr) var(--col)}.h2.g-saboteur .hand .card.scard{--cw:clamp(78px,12vh,150px)}.g-saboteur .h2-mano .hand{padding:20px 4px clamp(10px,1.7vh,24px)}
+ .h2-n i:has(.sat.sano){display:inline-flex}.h2-n .sat.sano{width:22px;height:22px;opacity:.85}.h2-n .sat.rotto{width:28px;height:28px}
+ .h2-posti.due .h2-n .sat{width:18px;height:18px}.h2-posti.due .h2-n .sat.rotto{width:21px;height:21px}.g-saboteur .h2-posti.due .h2-n>small{gap:2px 4px}.g-saboteur .h2-posti.tanti .h2-n>small{gap:1px 2px}.g-saboteur .h2-posti.tanti .h2-p{padding:2px 6px;column-gap:6px}.h2-pt .spep{width:18px;height:18px}.h2-posti.tanti .spep{width:14px;height:14px}
+ .srole{padding:8px 14px}.srole .sat{width:38px;height:38px}.srole b{font-size:20px}.srole small,.srole em{font-size:14px}}
+@media (prefers-reduced-motion:reduce){.g-saboteur .ghost{animation:none;opacity:.85}}

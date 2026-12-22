@@ -22,7 +22,7 @@ Un tempo un solo file di 93 KB, ora sette file concatenati in ordine (stesso amb
 | File | Contenuto |
 |---|---|
 | `07-nucleo.js` | stato (`ui`, `ME`, `R`), `ENG`, `GAMES`, posti e turni, stanza generale `GENROOM`, `INV`, codici |
-| `07a-rete-stanza.js` | `netInit`, `enterHub`, ingresso p2p (invito, stanza generale), `joinRoom`, `subscribe`, `saveMine`, `savePos` |
+| `07a-rete-stanza.js` | `netInit`, `enterHub`, `createRoom`, `joinRoom`, `subscribe`, `saveMine`, `savePos` |
 | `07b-partita.js` | `startGame`, rivincita, ritorno alla stanza, coda degli stati (`pushState`, `applyState`), `dispatch` |
 | `07c-comandi.js` | listener di click, change, keydown: lo `switch` delle azioni `data-a` |
 | `07d-regole.js` | `RULES`: i testi delle regole in-game, una scheda per riga |
@@ -58,15 +58,13 @@ Catalogo puro in `motori/22-bottega.js` (id `slot-nome`, prezzo, descrizione). I
 ## Rete
 **Un solo trasporto: il Realtime Database (`R.mode='rt'`, `app/24m-rete-rtdb.js`).** Stessa interfaccia `doc/collection/onSnapshot` di `R.db`, ma nessun telefono fa da host: lo stato sta nel database (`stanze/CODICE/d` stanza, `/m/DEV` membri, `/c/ID` chat, `/p/DEV` presenza con `onDisconnect`, `/pos/DEV` posizione del pupazzo 3D: camminare scrive solo qui e non ridisegna la pagina; `/dv/DEV` e `/k/UID` legano dispositivo e profilo alla stanza) e l'SDK riconnette e risincronizza da solo. Ogni documento è un testo JSON (`j`) perché RTDB toglie null e array vuoti. Regole: `database.rules.json` (da pubblicare, come `firestore.rules`).
 
-**Avvio.** `netInit0` prova il database 3 volte (12 s, poi 8 s, con pause); se non risponde resta **Offline** (`R.net='off'`, pulsante «riprova» nella Taverna) e riprova da sola quando torna la rete o l'app torna in primo piano (`retryNet`, `app/07a`). Nessun ripiego silenzioso: telefoni su trasporti diversi finivano in stanze diverse. PeerJS/MQTT (`?net=p2p`) restano solo per prove.
+**Avvio.** `netInit0` prova il database 3 volte (12 s, poi 8 s, con pause); se non risponde resta **Offline** (`R.net='off'`, pulsante «riprova» nella Taverna) e riprova da sola quando torna la rete o l'app torna in primo piano (`retryNet`, `app/07a`). Nessun ripiego silenzioso: telefoni su trasporti diversi finivano in stanze diverse.
 
-**Le mosse sono atomiche** (`motori/35-sync.js`, `SYNC`). Ogni scrittura della stanza è una transazione (`RT.transactRoom`, `FsDb.transactRoom`) che decide sul documento *attuale*, non su quello che il telefono ricordava: `SYNC.mossa` accetta una mossa solo se la stanza è ancora alla versione (`rev`) da cui è partita (`base`, cioè `R.grev`, la versione dello stato che il telefono sta mostrando); altrimenti è un *conflitto* («un altro telefono ha mosso un attimo prima»), `risincronizza()` riprende lo stato vero e annulla ciò che era stato mostrato in anticipo. Nei giochi simultanei (`s.sim`, The Mind) la mossa porta il proprio posto e viene rigiocata sullo stato nuovo, quindi nessuna azione va persa. `SYNC.partita` (avvio e rivincita: una sola rivincita per partita) e `SYNC.lobby` (ritorno alla lobby della partita giusta) usano lo stesso meccanismo. Il telefono continua a mostrare subito il proprio risultato (animazioni), e il risultato scritto è proprio quello calcolato in locale (niente casualità rigiocata) tranne nel caso di conflitto. Dove il trasporto non ha transazioni (p2p) `SYNC.esegui` ricade su leggi-modifica-scrivi. La scrittura semplice `setRoom` serve solo a creare la stanza e non cancella mai una `rev` uguale o più recente. Test: `tests/test_sync.js` (database finto `tests/rtdb_finto.js` con la semantica vera delle transazioni, partite intere in parallelo) e lo scenario `mosse_simultanee` (due browser) in `tools/test-browser/`.
+**Le mosse sono atomiche** (`motori/35-sync.js`, `SYNC`). Ogni scrittura della stanza è una transazione (`RT.transactRoom`, `FsDb.transactRoom`) che decide sul documento *attuale*, non su quello che il telefono ricordava: `SYNC.mossa` accetta una mossa solo se la stanza è ancora alla versione (`rev`) da cui è partita (`base`, cioè `R.grev`, la versione dello stato che il telefono sta mostrando); altrimenti è un *conflitto* («un altro telefono ha mosso un attimo prima»), `risincronizza()` riprende lo stato vero e annulla ciò che era stato mostrato in anticipo. Nei giochi simultanei (`s.sim`, The Mind) la mossa porta il proprio posto e viene rigiocata sullo stato nuovo, quindi nessuna azione va persa. `SYNC.partita` (avvio e rivincita: una sola rivincita per partita) e `SYNC.lobby` (ritorno alla lobby della partita giusta) usano lo stesso meccanismo. Il telefono continua a mostrare subito il proprio risultato (animazioni), e il risultato scritto è proprio quello calcolato in locale (niente casualità rigiocata) tranne nel caso di conflitto. Dove il trasporto non ha transazioni `SYNC.esegui` ricade su leggi-modifica-scrivi. La scrittura semplice `setRoom` serve solo a creare la stanza e non cancella mai una `rev` uguale o più recente. Test: `tests/test_sync.js` (database finto `tests/rtdb_finto.js` con la semantica vera delle transazioni, partite intere in parallelo) e lo scenario `mosse_simultanee` (due browser) in `tools/test-browser/`.
 
 **Stanza generale** (`GENROOM`, "PIAZZA"): tutti entrano qui. Le stanze private si creano con `newroom` e si invitano con `?room=CODICE`.
 **Presenza:** chi non ha presenza da più di `RT.TOLLERANZA` ms viene tolto dalla stanza **in attesa** (mai durante la partita) e rientra da solo alla riconnessione.
 **Posizioni 3D:** `savePos` scrive la posizione nel documento del membro; la lobby 3D la manda circa ogni 0,45 s mentre ci si muove.
-**Solo per prove (`?net=p2p`):** PeerJS/WebRTC e relay MQTT (`08-relay-mqtt.js`, broker pubblici non cifrati), con invito `?room=CODICE&b=indice_broker`; `tools/test-rete/` contiene i test manuali a due browser.
-
 ## Mappa dei moduli (generata)
 Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 <!-- mappa:inizio -->
@@ -83,37 +81,41 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/07-stanza-e-lobby.css` | 1 |  |
 | `css/08-tavoli.css` | 2 |  |
 | `css/09-carte-napoletane.css` | 1 |  |
-| `css/10-burraco.css` | 2 |  |
+| `css/10-burraco.css` | 5 |  |
 | `css/11-tabelle-punti.css` | 1 |  |
-| `css/12-the-gang.css` | 5 |  |
-| `css/13-saboteur-la-miniera.css` | 4 |  |
-| `css/14-azul.css` | 3 |  |
+| `css/12-the-gang.css` | 10 |  |
+| `css/13-saboteur-la-miniera.css` | 9 |  |
+| `css/14-azul.css` | 12 |  |
 | `css/15-piacentine.css` | 1 |  |
-| `css/16-isola.css` | 4 |  |
-| `css/17-machiavelli.css` | 1 |  |
+| `css/16-isola.css` | 6 |  |
+| `css/17-machiavelli.css` | 3 |  |
 | `css/18-lobby-falo.css` | 7 |  |
 | `css/19-lobby-iso.css` | 1 |  |
-| `css/20-lobby-campeggio-e-sala.css` | 15 |  |
-| `css/21-valle-selvaggia.css` | 2 |  |
-| `css/22-discesa-tascabile.css` | 3 |  |
+| `css/20-lobby-campeggio-e-sala.css` | 9 |  |
+| `css/20a-mente.css` | 10 |  |
+| `css/20b-raccolto.css` | 5 |  |
+| `css/20c-furfante.css` | 6 |  |
+| `css/21-valle-selvaggia.css` | 8 |  |
+| `css/22-discesa-tascabile.css` | 7 |  |
 | `css/23-scaffale-scatole.css` | 4 |  |
-| `css/24-gattini.css` | 3 |  |
-| `css/25-catan.css` | 9 |  |
-| `css/26-fisso.css` | 4 |  |
-| `css/27-pets.css` | 2 |  |
-| `css/28-uno.css` | 4 |  |
-| `css/29-trono.css` | 6 |  |
-| `css/29b-spie.css` | 1 |  |
-| `css/29c-quiz.css` | 1 |  |
-| `css/29d-zucca.css` | 1 |  |
-| `css/29e-fantasma.css` | 1 |  |
-| `css/29f-regicide-legacy.css` | 8 |  |
-| `css/29g-regicide-x.css` | 15 |  |
-| `css/29h-accordi.css` | 18 |  |
-| `css/29i-forgia.css` | 11 |  |
-| `css/30-adatta.css` | 4 |  |
-| `css/31-orizzontale.css` | 1 |  |
-| `css/32-perudo.css` | 3 |  |
+| `css/24-gattini.css` | 6 |  |
+| `css/24a-giro.css` | 3 |  |
+| `css/25-catan.css` | 22 |  |
+| `css/25b-coloni-duello.css` | 10 |  |
+| `css/26-fisso.css` | 3 |  |
+| `css/27-pets.css` | 6 |  |
+| `css/28-uno.css` | 7 |  |
+| `css/29-trono.css` | 7 |  |
+| `css/29b-spie.css` | 5 |  |
+| `css/29c-quiz.css` | 4 |  |
+| `css/29d-zucca.css` | 5 |  |
+| `css/29e-fantasma.css` | 6 |  |
+| `css/29f-regicide-legacy.css` | 13 |  |
+| `css/29g-regicide-x.css` | 18 |  |
+| `css/29h-accordi.css` | 15 |  |
+| `css/29i-forgia.css` | 16 |  |
+| `css/30-adatta.css` | 3 |  |
+| `css/32-perudo.css` | 7 |  |
 | `css/33-dorsi.css` | 3 |  |
 | `css/34-account.css` | 2 |  |
 | `css/35-locandiere.css` | 1 |  |
@@ -125,8 +127,12 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/43-tv-lowpoly.css` | 9 |  |
 | `css/44-voto.css` | 2 |  |
 | `css/46-tv-tavoli.css` | 11 |  |
-| `css/47-hud.css` | 7 |  |
-| `css/48-computer.css` | 8 |  |
+| `css/47-hud.css` | 13 |  |
+| `css/48-computer.css` | 3 |  |
+| `css/49-regicide.css` | 7 |  |
+| `css/49a-briscola.css` | 4 |  |
+| `css/49b-scopa.css` | 2 |  |
+| `css/49c-tavoli-di-carte.css` | 5 |  |
 | `css/90-lobby-3d.css` | 20 |  |
 | `html/mid.html` | 1 |  |
 | `js/motori/01-regicide.js` | 8 | RG, SU, HAND, RND, P, cv, clone |
@@ -134,22 +140,22 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/motori/03-burraco.js` | 8 | BURR, RND, shuffle, clone, P, PTS, SYM |
 | `js/motori/04-the-gang.js` | 14 | GANG, RND, clone, P, SYM, COL, CAT |
 | `js/motori/05-saboteur.js` | 14 | SAB, RND, clone, N, rot, C, TOOLS |
-| `js/motori/06-azul.js` | 7 | AZUL, RND, clone, FLOOR, L, colOf, rowHas |
+| `js/motori/06-azul.js` | 8 | AZUL, RND, clone, FLOOR, L, colOf, rowHas |
 | `js/motori/07-isola.js` | 9 | ISLE, RND, clone, NAMES, POW, LO, top |
 | `js/motori/08-machiavelli.js` | 8 | MACH, RND, clone, SU, parse, isJ, base |
-| `js/vendor/09-peerjs.js` | 91 |  |
 | `js/vendor/09c-three.min.js` | 589 |  |
 | `js/motori/10-coda.js` | 1 |  |
 | `js/motori/11-the-mind.js` | 7 | MIND, RND, MAXL, REW, BLIND, cap, col |
-| `js/motori/12-harvest-valley.js` | 6 | HARV, RND, DIMS, deckList, key, newGame, cells |
-| `js/motori/13-scoundrel.js` | 3 | SCOUN, RND, val, NAMES, deck, L, deal |
+| `js/motori/12-harvest-valley.js` | 8 | HARV, RND, DIMS, deckList, key, newGame, cells |
+| `js/motori/13-scoundrel.js` | 4 | SCOUN, RND, val, NAMES, deck, L, deal |
 | `js/motori/14-valle-selvaggia.js` | 10 | VALLE, RND, clone, HAB, HN, K, L |
-| `js/motori/15-discesa-tascabile.js` | 20 | DISC, RND, W, L, MAPS, BOSSMAP, MON |
+| `js/motori/15-discesa-tascabile.js` | 21 | DISC, RND, W, L, MAPS, BOSSMAP, MON |
 | `js/motori/16-perudo.js` | 5 | PERU, RND, FN, clone, L, alive, total |
 | `js/motori/17-gattini.js` | 11 | KITT, RND, clone, T, NAMES, CATS, IMPC |
 | `js/motori/18-catan.js` | 32 | CATAN, RND, clone, EXT, X, XS, RES |
 | `js/motori/18b-catan-marinai.js` | 8 | DIRS, key, dist, split, SC, landOf, tryGen |
 | `js/motori/18c-catan-cek.js` | 21 | K, TR, LV, KN, PC, HAND, F |
+| `js/motori/18d-coloni-duello.js` | 24 | CDUEL, RND, die, clone, shuffle, TY, TN |
 | `js/motori/19-pets.js` | 8 | PETS, RND, clone, COUNTS, NAMES, TARGET, L |
 | `js/motori/20-uno.js` | 10 | UNO, RND, clone, COLORS, col, pts, L |
 | `js/motori/21-trono.js` | 10 | THRONE, RND, clone, TYPES, VAL, NAMES, MANIP |
@@ -166,69 +172,87 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/motori/34-voto.js` | 1 | VOTO, DUR, esito, chi |
 | `js/motori/35-sync.js` | 4 | SYNC |
 | `js/motori/36-regicide-legacy.js` | 31 | RLEG, RND, clone, shuffle, pick, HL, CL |
-| `js/motori/37-regicide-x.js` | 24 | RGX, SU, HAND, RND, P, cv, clone |
+| `js/motori/37-regicide-x.js` | 25 | RGX, SU, HAND, RND, P, cv, clone |
 | `js/motori/38-accordi.js` | 18 | ACC, RND, clone, COL, NTOK, DIRS, K |
 | `js/motori/39-forgia.js` | 10 | FORG, RND, clone, RES, L, FACES, START |
 | `js/app/01-base.js` | 2 | $, ERR, SYM, ST, RM, SP |
 | `js/app/01a-vendor.js` | 2 |  |
 | `js/app/01b-icone.js` | 4 | ICONE, ic |
 | `js/app/02-narrazione.js` | 2 | TITLES, QUOTES, TAUNT, IMMTXT, ACTS, STORY, pick |
-| `js/app/03-audio.js` | 16 | Snd |
+| `js/app/03-audio.js` | 17 | Snd |
 | `js/app/04-carte-render.js` | 1 | PIPS, ART |
 | `js/app/05-carte-figura-dipinte.js` | 39 | FACE, PAL, GOLD, o, INKC, hatchOf, p |
-| `js/app/06-effetti.js` | 9 | PF, pinit, burst, ptick, ctr, add, say |
+| `js/app/06-effetti.js` | 13 | PF, pinit, burst, ptick, ctr, add, say |
 | `js/app/07-nucleo.js` | 15 | G, ui, ME, R, ENG, isRG, COPIMG |
-| `js/app/07a-rete-stanza.js` | 9 | netInit, netInit0, retryNet, unsubAll, enterHub, enterHub0, p2pCreate |
+| `js/app/07a-rete-stanza.js` | 7 | netInit, netInit0, retryNet, unsubAll, enterHub, enterHub0, netErr |
 | `js/app/07b-partita.js` | 5 | defOpts, startGame, rematch, toLobby, Q, pushState, risincronizza |
 | `js/app/07c-comandi.js` | 7 |  |
-| `js/app/07d-regole.js` | 43 | RULES |
-| `js/app/07d-viste-comuni.js` | 4 | lob3, seen, hudH, rulesH, cfgH, pausaH, storyH |
+| `js/app/07d-regole.js` | 47 | RULES |
+| `js/app/07d-viste-comuni.js` | 5 | lob3, seen, hudH, rulesH, cfgH, pausaH, storyH |
 | `js/app/07e-lobby-falo.js` | 26 | TVC, TVG, tvInfo, TVB, TVPX, tvExt, AVC |
-| `js/app/07f-viste-gioco.js` | 10 | coverH, iWon, endH, playersH, fanH, bubbleH, gameH |
-| `js/app/08-relay-mqtt.js` | 7 | MQ, mqConnect, mqRid |
-| `js/app/09-rete-p2p.js` | 11 | P2P, p2pPeerOpts, p2pParent, p2pClone, p2pSnap, p2pNotify, p2pApply |
+| `js/app/07f-viste-gioco.js` | 11 | coverH, iWon, endH, deltaH, confermaH, playersH, carteTxt |
 | `js/app/10-carte-piacentine.js` | 4 | pstyle, PSU, PSC, psv, pfig |
 | `js/app/11-carte-napoletane.js` | 12 | NAP |
+| `js/app/11b-carte-francesi.js` | 6 | FRA, frcardH |
 | `js/app/12b-lobby-diorama.js` | 17 | ISO, N, PAL, SPR, FIX, EMO, STUMPS |
 | `js/app/12c-lobby-3d.js` | 165 |  |
 | `js/app/12d-lobby-3d-guscio.js` | 1 | L3D |
 | `js/app/12e-soglia.js` | 1 | Soglia |
-| `js/app/13-regicide.js` | 8 | pileH, regicideH, regClick, regPre |
-| `js/app/14-the-gang.js` | 11 | GCOL, gcardH, chipH, gangH, specPanel, gcardModal, handGuide |
-| `js/app/15-saboteur.js` | 12 | SEP, tileSVG, SAI, SAN, sabCardH, sabTargets, sabotH |
-| `js/app/16-azul.js` | 8 | AZC, azT, azFirst, azBoard, azulH, azSummary, azClick |
+| `js/app/13-regicide.js` | 10 | pileH, RGV, SEMETXT, regicideH, regClick, regPre |
+| `js/app/14-the-gang.js` | 13 | GCOL, gcardH, GSTELLA, gStelle, chipH, gIco, GPOSTI |
+| `js/app/15-saboteur.js` | 14 | SBDIR, sabImbocchi, sabRiquadro, sabTargets, sabFermo, sabCaselle, sabGiocabile |
+| `js/app/15a-saboteur-disegni.js` | 16 | SEP, sabTratto, SAB_STRATI, sabScavo, sabSeg, sabSasso, sabFrana |
+| `js/app/15b-saboteur-miniera.js` | 6 | SZ, szQui, szSu, szT, sabRuota, sabDove |
+| `js/app/16-azul.js` | 15 | AZC, azT, azFirst, azBoard, azSegno, azSel, azProva |
 | `js/app/17-isola-arte.js` | 10 | ISD, OLN, SH, EL, PA, LN, EY |
 | `js/app/17a-isola-scene.js` | 8 | IP, IL, ISCENA, isleArt, ISOLA_D, isleSfondo, isleNuota |
 | `js/app/17b-isola-scene2.js` | 16 | IC, IOM |
-| `js/app/18-isola.js` | 10 | itop, IBG, IBGW, isleCard, EATS, isleBig, islandH |
-| `js/app/19-machiavelli.js` | 6 | mWork, mOrig, mRemove, mCompact, mCardH, machH, machSummary |
-| `js/app/20-the-mind.js` | 6 | MCOL, mcardH, mindH, mindClick, MIFX |
-| `js/app/21-harvest-valley.js` | 5 | HPC, hcardH, harvH, harvEnd, harvClick, HVFX |
-| `js/app/22-scoundrel.js` | 3 | SSY, scardH, scoundH, sclClick, SCFXX |
-| `js/app/22b-valle-selvaggia.js` | 11 | VHC, VHI, VAI, VGOAL, vPix, vCorner, vEdgeTri |
-| `js/app/22c-discesa-tascabile.js` | 14 | DMEA, DSN, DPIP, ddieH, dMonIcon, dGridH, dStatsH |
-| `js/app/22d-perudo.js` | 6 | PDP, dieH, peruDefault, peruH, peruClick, PEFX |
-| `js/app/22e-gattini.js` | 12 | KST, KORD, kcardH, kSort, kEffTxt, kittH, kittClick |
-| `js/app/22f-catan.js` | 8 | CPC, CTC, CKC, CRN, CRG, resI, CDV |
-| `js/app/22f2-catan-mano.js` | 19 | CXUI, cxs, cScr, CKEYS, cName, costH, CMODE |
-| `js/app/22f3-catan-cek.js` | 12 | CTK, cekE, cekKn, cekAct, cekTrack, cekDie, cekCanKnNew |
+| `js/app/18-isola.js` | 13 | itop, IBG, IBGW, isleCard, EATS, isleBig, islandH |
+| `js/app/18a-tavolo-carte.js` | 7 | SQT, primoQ, stretto, mazzettoH, manoRigheH, cartaMax, Foglio |
+| `js/app/19-machiavelli.js` | 9 | mWork, mOrig, mPasso, mTogli, mSposta, mCardH, mOrdina |
+| `js/app/19a-burraco.js` | 11 | bcardH, burPunti, burOrdina, burMete, burTipo, burMeldH, burFasciaH |
+| `js/app/20-the-mind.js` | 10 | MCOL, mcardH, mStella, MBruc, mPila, mPosti, mindH |
+| `js/app/21-harvest-valley.js` | 7 | HPC, hcardH, harvSrc, harvMossa, hvDelta, harvAiuto, harvH |
+| `js/app/21a-raccolto-arte.js` | 8 | HVP, hvAt, HVPIANTA, hvErba, HVART, hvSvg, hvIco |
+| `js/app/22-scoundrel.js` | 6 | SSY, scardH, scSottoH, scoundH, scPrendi, sclClick, SCFXX |
+| `js/app/22a-mostri-arte.js` | 17 | DINK, dLin, DARMA, DCAPO, dUmano, BST, DUM |
+| `js/app/22b-valle-selvaggia.js` | 15 | VHC, VPC, VGOAL, vPix, vEdgeTri, vHexPts, vTileSVG |
+| `js/app/22b2-valle-disegni.js` | 10 | VDC, vOc, VDA, vTok, vSvg, VAI, VPIG |
+| `js/app/22c-discesa-tascabile.js` | 23 | DSN, DSV, dIc, DPIP, ddieH, dMonFig, dSt |
+| `js/app/22d-perudo.js` | 12 | PDP, dieH, tastiDi, tkH, CUBO, tiraDado, camminaPedina |
+| `js/app/22e-gattini.js` | 14 | KST, KTX, kTx, KORD, kcardH, kbackH, kSort |
+| `js/app/22e2-gattini-arte.js` | 7 | KART, K, OCCHI, BOCCA, gatto, zampa, stella |
+| `js/app/22f-catan.js` | 15 | CPC, CKC, CRN, CRG, resI, CDV, CS |
+| `js/app/22f2-catan-mano.js` | 30 | CXUI, cxs, cScr, CKEYS, cName, cNN, costH |
+| `js/app/22f3-catan-cek.js` | 13 | CTK, cekE, cekKn, cekAct, cekTrack, cekDie, cKnG |
 | `js/app/22f4-catan-tavolo.js` | 26 | CTV, SEA_Y, T, TEX, mul, hex2, shade |
 | `js/app/22f5-catan-tv.js` | 4 | CTVP, catanTVstato, catanTVH |
-| `js/app/22g-fisso.js` | 5 | FIXED, fxOn, PCS, pcgOn, fxLogH, stripH, fxSheetH |
-| `js/app/22ga-hud.js` | 3 | HUD |
-| `js/app/22h-pets.js` | 8 | PPI, PTX, pcardH, petsH, petsClick, PTFX |
-| `js/app/22i-uno.js` | 10 | UCOL, USVG, USYM, UORD, ucardH, ubackH, uSort |
-| `js/app/22j-trono.js` | 9 | TCI, TTX, tcH, tcBack, thH, thClick, THFX |
-| `js/app/22k-spie.js` | 4 | SPCOL, SPT, spieH, spieClick, SPFX |
-| `js/app/22l-quiz.js` | 6 | QPC, qcol, quizBoardH, quizH, quizClick, QZFX |
-| `js/app/22m-zucca.js` | 6 | ZPC, zcat, multiSq, nsqZ, zuccaBoardH, zuccaH, zuccaClick |
-| `js/app/22n-fantasma.js` | 10 | FAC, FTK, FSX, fpos, FZ, fantasmaMapH, fleg |
+| `js/app/22f6-coloni-duello.js` | 25 | CDS_SHORT, cduMe, cduCost, cduStat, cduP, CDS_LAND, cduHouse |
+| `js/app/22g-fisso.js` | 5 | fxOn, fxLogRows, fxLogH, stripH, fxSheetH, fixH, fanRowsH |
+| `js/app/22ga-hud.js` | 5 | HUD |
+| `js/app/22gb-tastiera.js` | 8 | Tasti |
+| `js/app/22gc-lente.js` | 3 | Lente |
+| `js/app/22gd-mosse.js` | 9 | mCd, mS, isXY, MOSSE, prepara, parti |
+| `js/app/22gd2-tasti-solitari.js` | 1 | TASTI_SOLI |
+| `js/app/22ge-catan-plancia.js` | 7 | CZ, czQui, czSu, czT, cVol, cTratti, cDiff |
+| `js/app/22gf-giro.js` | 4 | GIRO |
+| `js/app/22gf-mosse-banda-mente.js` | 2 | gVolo |
+| `js/app/22h-pets.js` | 11 | PPI, PTX, PSH, pcardH, pbackH, pgetH, pUscite |
+| `js/app/22h2-pets-arte.js` | 7 | PART, K, occ, D |
+| `js/app/22i-uno.js` | 10 | UCOL, USVG, USYM, UORD, ucardH, ubackH, UVAL |
+| `js/app/22j-trono.js` | 11 | TCI, TTX, tcH, tcBack, tRischio, tMie, tLegH |
+| `js/app/22j2-trono-arte.js` | 5 | TART, K, busto, viso, bocca, D |
+| `js/app/22k-spie.js` | 7 | SPCOL, SPT, SPSEG, SPNOME, spSeg, spK, spParola |
+| `js/app/22l-quiz.js` | 9 | QPC, QIC, qcol, qXY, qSett, qIco, qRuota |
+| `js/app/22m-zucca.js` | 9 | ZPC, zcat, multiSq, nsqZ, ZIC, zSeg, zTipo |
+| `js/app/22n-fantasma.js` | 22 | FAC, FTK, FTV, FMC, FTI, fIc, fBig |
 | `js/app/22o-rl-arte.js` | 19 | RLA, ICO, icon, iconIn, P, C, EYE |
-| `js/app/22p-regicide-legacy.js` | 20 | RLV, rlegacyH, rlPrepH, rlEndH, rlClick, RLFX |
-| `js/app/22q-regicide-x.js` | 12 | RX, titolo, motto |
-| `js/app/22r-accordi.js` | 34 | ACOL, APC, ANEED, acMotif, acMix, acDisc, acStack |
-| `js/app/22s-forgia.js` | 13 | FPC, FGI, fgIco, fgFace, fgLastGot, fgPoolH, fgFeatH |
-| `js/app/23-registri-briscola-scopa-burraco.js` | 18 | ISU, IFIG, icardH, bcardH, deckH, briscolaH, brisClick |
+| `js/app/22p-regicide-legacy.js` | 23 | RLV, rlegacyH, rlPercorsoH, rlPrepH, rlEndH, rlClick, RLFX |
+| `js/app/22q-regicide-x.js` | 14 | RX, titolo, motto |
+| `js/app/22r-accordi.js` | 14 | ACOL, APC, ANEED, acMotif, acMix, acDisc, acStack |
+| `js/app/22r2-accordi-vista.js` | 20 | acLive, acReset, AC_VOCI, acPatWords, acPreview, acCubeMap, acSheetH |
+| `js/app/22s-forgia.js` | 28 | FPC, FGI, fgIco, fgVal, FGA, fgArt, FGT |
+| `js/app/23-registri-briscola-scopa-burraco.js` | 16 | ISU, IFIG, icardH, deckH, BR_POSTI, preseTxt, briscolaH |
 | `js/app/24-pwa.js` | 2 | PWA |
 | `js/app/24a-firebase.js` | 10 | FB |
 | `js/app/24b-bottega.js` | 2 | Shop |

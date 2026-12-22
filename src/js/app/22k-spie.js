@@ -1,28 +1,49 @@
 /* ================= AGENTI SEGRETI (gioco di parole a squadre) ================= */
 const SPCOL={R:'#d8342c',B:'#2468c9',N:'#cdbb91',A:'#1b1b24'};
 const SPT=['Rossi','Blu'];
-function spieH(){if(ui.tv)return spieTVH();const s=G,v=viewer(),cover=needCover(),mine=myTurn()&&!cover&&!s.over,t=s.turnT,spy=s.spies.includes(v),show=!cover&&(spy||!!s.over);
- const lr=SPIE.left(s,0),lb=SPIE.left(s,1);
- const chips=`<span class="chip" style="border-color:${SPCOL.R}">Rossi ${lr}</span><span class="chip" style="border-color:${SPCOL.B}">Blu ${lb}</span>${s.clue?`<span class="chip pal">Indizio «${esc(s.clue.w)}» ${s.clue.k}</span>`:''}${show&&!s.over?'<span class="chip">Vedi la chiave</span>':''}${v!=null&&!cover?`<span class="chip role" style="border-color:${SPCOL[s.teams[v]?'B':'R']};color:${SPCOL[s.teams[v]?'B':'R']}">Sei ${spy?'la spia':'un agente'} dei ${SPT[s.teams[v]]}</span>`:''}`;
- const strip=stripH(s,i=>({c:SPCOL[s.teams[i]?'B':'R'],b:s.spies.includes(i)?'★':''}));
- const grid=s.words.map((w,i)=>{const k=s.key[i],r=s.rev[i],can=mine&&s.phase==='guess'&&!r;
-  return`<button class="spc ${r?'rev k'+k:''} ${!r&&show?'hint h'+k:''} ${can?'can':''}" style="--sc:${SPCOL[k]}" ${can?`data-a="spcard" data-v="${i}"`:'disabled'}><span>${esc(w)}</span></button>`}).join('');
- const mid=`<div class="spgrid">${cover?s.words.map(w=>`<div class="spc"><span>${esc(w)}</span></div>`).join(''):grid}</div>`;
- const pl=s.names.map((n,i)=>`<div class="pl ${i===s.cur&&!s.over?'act':''}"><div class="av" style="background:${SPCOL[s.teams[i]?'B':'R']}">${esc(n[0]||'?')}</div><span class="n">${esc(n)}${seatTag(i)}</span><span class="hc">${s.spies.includes(i)?'Spia':'Agente'} · ${SPT[s.teams[i]]}</span></div>`).join('');
- let ctl='',hint='';
- if(mine&&s.phase==='clue'){hint=`Dai un indizio di una sola parola e un numero: quante parole della tua squadra vuoi far trovare. Con 0 gli agenti non hanno limite.`;
-  ctl=`<div class="spform"><input type="text" id="spw" maxlength="20" placeholder="Indizio" value="${esc(ui.spw||'')}" oninput="ui.spw=this.value" autocomplete="off" autocapitalize="none"><select id="spk" class="sel" onchange="ui.spk=this.value">${[0,1,2,3,4,5,6,7,8,9].map(k=>`<option value="${k}" ${+ui.spk===k||(ui.spk==null&&k===2)?'selected':''}>${k}</option>`).join('')}</select><button class="b gold" data-a="spclue">Invia</button></div>`}
- else if(mine&&s.phase==='guess'){hint=`Parlate con la squadra, poi tocca la parola che scegliete. Tentativi rimasti: ${s.left>50?'senza limite':s.left}.`;ctl=s.tried?`<button class="b disc sm" data-a="spend">Fermiamoci qui</button>`:''}
- const end=s.over&&!ui.anim?`<div class="modal late" style="--late:${(.6*SP).toFixed(2)}s"><div class="box endbox win"><div class="crown">${ic('corona',48)}</div><h2>Vincono i ${SPT[s.over.win]}!</h2><p class="muted">${s.over.why==='trappola'?'L’altra squadra ha toccato la trappola.':'Tutte le parole della squadra sono state trovate.'}</p><div class="col"><button class="b play" data-a="rematch">Rivincita</button><button class="b disc" data-a="tolobby">Torna alla stanza</button></div></div></div>`:'';
- const who=s.over?'':`<b style="color:${SPCOL[t?'B':'R']}">${SPT[t]}</b>`;
- const bub=s.over||ui.anim?`<div class="bubble"><span class="nar">${esc(s.log[s.log.length-1]||'')}</span>&nbsp;</div>`:`<div class="bubble ${mine?'me':''}"><span class="nar">${esc(s.log[s.log.length-1]||'')}</span>${mine?`<b>${esc(s.names[s.cur])}</b>, tocca a te!`:`Squadra ${who}: ${s.phase==='clue'?'la spia pensa all’indizio':'gli agenti scelgono'}<span class="dots"></span>`}${mine&&hint?`<small>${hint}</small>`:''}${ui.busy?'<small>invio mossa…</small>':''}</div>`;
- return fixH({title:GN('spie'),chips,strip,mid,bot:bub+`<div class="ctl kctl">${ctl}</div>`,players:pl,end})}
+/* segni della chiave: si distinguono per forma, non solo per colore */
+const SPSEG={R:'<path d="M12 2 22 12 12 22 2 12z"/>',B:'<circle cx="12" cy="12" r="9.5"/>',N:'<path d="M3 10h18v4H3z"/>',
+ A:'<path d="M12 2a9 9 0 0 0-9 9c0 3.4 1.8 5.6 4 7v4h10v-4c2.2-1.4 4-3.6 4-7a9 9 0 0 0-9-9zM8.5 9.500a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zm7 0a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM11 17h2v3h-2z" fill-rule="evenodd"/>'};
+const SPNOME={R:'agente dei Rossi',B:'agente dei Blu',N:'neutra',A:'trappola'};
+const spSeg=k=>`<svg class="spseg" viewBox="0 0 24 24" aria-hidden="true">${SPSEG[k]}</svg>`;
+const spK=t=>t?'B':'R';
+/* la parola tiene sempre la stessa altezza: se è lunga si stringe, non va a capo */
+const spParola=w=>`<span class="spw"><b style="--n:${Math.max(7,w.length)}">${esc(w)}</b></span>`;
+/* cartello in testa: quanto manca a ogni squadra e l'indizio in corso */
+function spCartello(s,show){const t=s.turnT,k=spK(t);
+ const c=s.over?`<b class="spcl">Partita finita</b>`:s.clue?`<b class="spcl">${esc(s.clue.w)} <i>${s.clue.k||'∞'}</i></b><small>indizio dei ${SPT[t]} · ${s.left>50?'tentativi senza limite':s.left===1?'resta 1 tentativo':`restano ${s.left} tentativi`}</small>`
+  :`<b class="spcl att">${esc(s.names[s.spies[t]])}</b><small>spia dei ${SPT[t]}: pensa all’indizio</small>`;
+ const q=x=>`<span class="spq ${x===t&&!s.over?'on':''}" style="--sc:${SPCOL[spK(x)]}" aria-label="${SPT[x]}: ${SPIE.left(s,x)} da trovare">${spSeg(spK(x))}<b>${SPIE.left(s,x)}</b></span>`;
+ return`<div class="spcart" style="--sc:${SPCOL[k]}">${q(0)}<div class="spin" aria-live="polite">${c}</div>${q(1)}</div>${show?`<div class="spleg">${['R','B','N','A'].map(x=>`<span class="k${x}" style="--sc:${SPCOL[x]}">${spSeg(x)}${{R:'Rossi',B:'Blu',N:'Neutra',A:'Trappola'}[x]}</span>`).join('')}</div>`:''}`}
+/* storico degli indizi, una colonna per squadra; l'ultimo in alto */
+function spStorico(s){const L=s.clues||[];return`<div class="spsto">${[0,1].map(t=>`<div style="--sc:${SPCOL[spK(t)]}"><h4>${spSeg(spK(t))}Indizi ${SPT[t]}</h4>${L.filter(c=>c.t===t).reverse().map(c=>`<p><b>${esc(c.w)}</b> ${c.k||'∞'}<small>${c.ok} ${c.ok===1?'trovata':'trovate'}</small></p>`).join('')||'<p class="v">Ancora nessuno</p>'}</div>`).join('')}</div>`}
+function spieH(){if(ui.tv)return spieTVH();const s=G,v=viewer(),cover=needCover(),mine=myTurn()&&!cover&&!s.over,t=s.turnT,spy=s.spies.includes(v),show=!cover&&(spy||!!s.over),io=v>=0&&!cover;
+ if(ui.spsel!=null&&(ui.spk0!==s.gid+':'+s.evn||!mine))ui.spsel=null;ui.spk0=s.gid+':'+s.evn;
+ const sel=mine&&s.phase==='guess'?ui.spsel:null;
+ const carta=(w,i)=>{const k=s.key[i],r=s.rev[i],can=mine&&s.phase==='guess'&&!r,cosa=r||show?SPNOME[k]:'';
+  return`<button data-m="w${i}" class="spc ${r?'rev k'+k:''} ${!r&&show?'hint h'+k:''} ${can?'can':''} ${sel===i?'sel':''}" ${r||show?`style="--sc:${SPCOL[k]}"`:''} ${can?`data-a="spcard" data-v="${i}"`:'disabled'} aria-label="${esc(w)}${cosa?', '+cosa+(r?', scoperta':''):''}">${r||show?spSeg(k):'<i class="spf"></i>'}${spParola(w)}</button>`};
+ const tavolo=`${spCartello(s,show)}<div class="spgrid">${s.words.map(carta).join('')}</div>`;
+ let azioni='',cosa='',aiuto='';
+ if(mine&&s.phase==='clue'){cosa='Una parola sola e quante carte tocca.';aiuto='Il numero dice quante parole della tua squadra vuoi far trovare. Con 0 gli agenti non hanno limite di tentativi.';
+  azioni=`<div class="spform"><input type="text" id="spw" maxlength="20" placeholder="Indizio" aria-label="Indizio" value="${esc(ui.spw||'')}" oninput="ui.spw=this.value" autocomplete="off" autocapitalize="none" enterkeyhint="send"><select id="spk" class="sel" aria-label="Quante parole" onchange="ui.spk=this.value">${[1,2,3,4,5,6,7,8,9,0].map(k=>`<option value="${k}" ${+ui.spk===k&&ui.spk!=null||(ui.spk==null&&k===2)?'selected':''}>${k||'∞'}</option>`).join('')}</select><button class="b play" data-a="spclue">Invia</button></div>`}
+ else if(mine&&s.phase==='guess'){cosa=sel==null?'Parlatene, poi tocca una parola.':'Tocca di nuovo la parola per confermare.';aiuto='Il primo tocco sceglie, il secondo scopre la carta. Si continua finché le parole sono della squadra.';
+  azioni=sel!=null?confermaH({si:['spcard',sel,'Scopri «'+esc(s.words[sel])+'»'],no:['spno']}):s.tried?'<button class="b" data-a="spend">Fermiamoci qui</button>':''}
+ else if(!s.over)cosa=`<span style="color:${t?'#8dbbff':'#ff8f86'}">${SPT[t]}</span>: ${s.phase==='clue'?'la spia prepara l’indizio':'gli agenti scelgono'}`;
+ const posti=HUD.posti(s,i=>({c:SPCOL[spK(s.teams[i])],sotto:s.spies.includes(i)?'<b class="spr">Spia</b>':'Agente'}));
+ const fine=s.over&&!ui.anim?`<div class="modal late" style="--late:${(.6*SP).toFixed(2)}s"><div class="box endbox win"><div class="crown">${ic('corona',48)}</div><h2>Vincono i ${SPT[s.over.win]}!</h2><p class="muted">${s.over.why==='trappola'?'L’altra squadra ha toccato la trappola.':'Tutte le parole della squadra sono state trovate.'}</p><div class="col"><button class="b play" data-a="rematch">Rivincita</button><button class="b disc" data-a="tolobby">Torna alla stanza</button></div></div></div>`:'';
+ return HUD.html({titolo:GN('spie'),fatti:io?[`Sei ${spy?'la <b>spia</b>':'un <b>agente</b>'} dei <b style="color:${s.teams[v]?'#8dbbff':'#ff8f86'}">${SPT[s.teams[v]]}</b>${spy?': vedi la chiave':''}`]:[],
+  posti,tavolo,scheda:`<div class="sppc">${spStorico(s)}</div>`,stato:HUD.stato(s,aiuto,cosa),azioni,mano:cover?coverH(s.cur):'',
+  giocatori:posti.replace(/ id="[a-z]+\d*"/g,'')+spStorico(s),fine})}
 function spieClick(a,v){const s=G;if(!myTurn())return;
- if(a==='spclue'){const w=(document.getElementById('spw')||{}).value||ui.spw||'',k=+((document.getElementById('spk')||{}).value||ui.spk||2);ui.spw='';return dispatch({t:'clue',w,k})}
- if(a==='spcard')return dispatch({t:'guess',i:+v});
+ if(a==='spclue'){const w=(document.getElementById('spw')||{}).value||ui.spw||'',q=document.getElementById('spk'),k=+(q?q.value:ui.spk??2);const r=SPIE.act(s,{t:'clue',w,k});if(!r.err){ui.spw='';ui.spk=null}return dispatch({t:'clue',w,k})}
+ if(a==='spcard'){if(ui.spsel===+v){ui.spsel=null;return dispatch({t:'guess',i:+v})}ui.spsel=+v;ui.err='';Snd.play('sel');return render()}
+ if(a==='spno'){ui.spsel=null;return render()}
  if(a==='spend')return dispatch({t:'end'})}
+/* Invio nel campo manda l'indizio */
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&/^sp[wk]$/.test(e.target.id||'')&&G&&G.g==='spie'){e.preventDefault();spieClick('spclue')}});
 const SPFX={async pre(){return{}},async run(prev,ns){for(const e of ns.ev){
-  if(e.t==='clue'){Snd.play('whoosh');await W(260)}
-  else if(e.t==='reveal'){Snd.play(e.k==='A'?'atk':e.k==='N'?'draw':'deal');await W(e.k==='A'?400:220)}
+  if(e.t==='clue'){Snd.play('whoosh');if(!ui.tv)banner(`${e.w} · ${e.k||'∞'}`,'Indizio dei '+SPT[ns.teams[e.p]]);await W(260)}
+  else if(e.t==='reveal'){const c=!ui.tv&&!RM&&document.querySelector(`#app [data-m="w${e.i}"]`);if(c&&c.animate)c.animate([{transform:'perspective(600px) rotateY(180deg) scale(1.15)'},{transform:'none'}],{duration:460*SP,easing:'ease-out'});
+   Snd.play(e.k==='A'?'atk':e.k==='N'?'draw':'deal');if(e.k==='A'&&!ui.tv)shake(12);await W(e.k==='A'?700:460)}
   else if(e.t==='turn'){Snd.play('turn');await W(120)}}
   endFx(ns)}};

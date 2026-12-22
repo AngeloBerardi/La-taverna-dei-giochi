@@ -30,7 +30,7 @@ function act(st,a){const s=clone(st);if(s.over)return fail('Partita finita');s.e
   if(k.r){L(s,nm(s,p)+' arriva su «Rilancia»: tira ancora');s.phase='roll';s.evn++;return{s}}
   ask(s,k.h!=null?k.h:k.c,false);s.hub=k.h!=null;L(s,nm(s,p)+' va su '+DOMANDE.CATS[s.q.cat].n.toLowerCase()+(k.h!=null?' (spicchio)':''));s.evn++;return{s}}
  if(a.t==='answer'){if(s.phase!=='ask')return fail('Non c’è una domanda');if(!(a.k>=0&&a.k<s.q.o.length))return fail('Scegli una risposta');
-  const ok=a.k===s.q.a,q=s.q,cat=q.cat;s.ev.push({t:'answer',p,ok,a:s.q.a});
+  const ok=a.k===s.q.a,q=s.q,cat=q.cat;s.ev.push({t:'answer',p,ok,a:s.q.a,k:a.k});
   if(q.final){if(ok){const winners=[p];s.over={win:p,winners,scores:s.wedge.map(wcount),why:'finale'};s.phase='end';L(s,nm(s,p)+' risponde giusto alla domanda finale e vince!');s.ev.push({t:'over',p});s.q=null;s.evn++;return{s}}
    L(s,nm(s,p)+' sbaglia la finale: «'+q.o[q.a]+'». Riparte da uno spicchio');s.pos[p]=0;s.q=null;s.who=-1;s.phase='roll';s.cur=(p+1)%s.n;s.ev.push({t:'turn',p:s.cur});s.evn++;return{s}}
   if(ok){L(s,nm(s,p)+' risponde giusto');

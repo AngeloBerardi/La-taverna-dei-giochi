@@ -16,6 +16,30 @@ function shake(power=10){const a=$('#app');if(!a||RM||!a.animate)return;a.animat
 function banner(t,sub,cls=''){add(`<b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}`,'banner '+cls,null,null,1700)}
 function confetti(){const cs=['#f7c948','#e84a3d','#2f8be6','#35b866','#fff'];for(let i=0;i<80;i++){const d=add(null,'conf',null,null,4800);d.style.left=Math.random()*100+'vw';d.style.background=cs[i%5];d.style.animationDuration=1.8+Math.random()*2+'s';d.style.animationDelay=Math.random()*.9+'s'}}
 const SUITC={H:['#ff4a5a','#ff9aa4','#fff'],D:['#ffc93c','#fff1a0','#ff9a1e'],C:['#5be08a','#c8ffd8','#1fa04a'],S:['#8a9bff','#d6dcff','#5a3bd6'],X:['#ffd34d','#ff6ad5','#5cf0ff']};
+/* copia di un pezzo del tavolo, con lo stile che ha adesso: si può mettere ovunque (volo, lente) senza perdere i colori del suo gioco */
+function clonaPezzo(e){if(e instanceof SVGElement&&e.tagName!=='svg'){const b=e.getBoundingClientRect(),q=e.getBBox?e.getBBox():{x:0,y:0,width:10,height:10},s=document.createElementNS('http://www.w3.org/2000/svg','svg'),c=e.cloneNode(true);c.removeAttribute('id');
+  const giu=(x,y)=>{const S=getComputedStyle(x);['fill','stroke','strokeWidth','opacity','font','textAnchor','strokeDasharray','strokeLinecap'].forEach(k=>{y.style[k]=S[k]});[...x.children].forEach((z,i)=>giu(z,y.children[i]))};giu(e,c);
+  s.setAttribute('viewBox',`${q.x-3} ${q.y-3} ${q.width+6} ${q.height+6}`);s.style.width=b.width+'px';s.style.height=b.height+'px';s.style.display='block';s.appendChild(c);return s}
+ const c=e.cloneNode(true),giu=(x,y)=>{const S=getComputedStyle(x);for(const k of S)y.style.setProperty(k,S.getPropertyValue(k));y.style.animation='none';y.style.transition='none';y.removeAttribute('id');if(x.tagName.toLowerCase()!=='svg')[...x.children].forEach((z,i)=>giu(z,y.children[i]))};
+ giu(e,c);c.style.visibility='visible';c.classList.remove('sel','can','ultima');delete c.dataset.k;delete c.dataset.a;return c}
+/* VOLO DEI PEZZI: carte, dadi, tessere, dischi, segnalini. nodi = [{n: elemento già pronto, r: rettangolo di partenza}], T = centro d'arrivo {x,y} */
+async function volaNodi(nodi,T,{dur=480,rot=0,scale=1,fade=false,arco=46,passo=60,zoom=1.12}={}){if(RM||!nodi.length||SP<.02)return;
+ await Promise.all(nodi.map((it,i)=>{const c=it.n,r=it.r;c.style.position='fixed';c.style.left=r.left+'px';c.style.top=r.top+'px';c.style.margin='0';c.style.zIndex=78;c.style.transform='none';$('#fx').appendChild(c);
+  const dx=T.x-(r.left+r.width/2)+(i-(nodi.length-1)/2)*(it.sp||0),dy=T.y-(r.top+r.height/2);
+  if(!c.animate){c.remove();return}
+  return c.animate([{transform:'none'},{transform:`translate(${dx*.4}px,${dy*.4-arco}px) scale(${zoom})`,offset:.4},{transform:`translate(${dx}px,${dy}px) rotate(${rot}deg) scale(${scale})`,opacity:fade?.2:1}],{duration:dur*SP,delay:i*passo*SP,easing:'cubic-bezier(.45,0,.4,1)',fill:'both'}).finished.then(()=>c.remove(),()=>c.remove())}))}
+/* da: elemento, selettore o lista di elementi (se ne vola una copia) oppure {html, da} per un pezzo disegnato apposta; a: selettore o elemento d'arrivo */
+async function volaPezzi(da,a,o){const l=da&&da.html!=null?[da]:typeof da==='string'?[...document.querySelectorAll(da)]:Array.isArray(da)?da:da?[da]:[];const nodi=l.map(x=>{
+  if(x.html!=null){const d=document.createElement('div');d.innerHTML=x.html;const n=d.firstElementChild,q=ctr(x.da).r;if(!n||!q)return null;$('#fx').appendChild(n);const w=n.offsetWidth||q.width,h=n.offsetHeight||q.height;n.remove();return{n,r:{left:q.left+q.width/2-w/2,top:q.top+q.height/2-h/2,width:w,height:h}}}
+  return{n:clonaPezzo(x),r:x.getBoundingClientRect()}}).filter(Boolean);const T=ctr(a);if(!T.r||!nodi.length)return;return volaNodi(nodi,T,o)}
+/* ULTIMA MOSSA: gli elementi cambiati restano segnati (classe .ultima) finché qualcuno non fa un'altra mossa. Quali sono lo dicono gli eventi
+   del motore attraverso MOSSE (22gd-mosse.js); il disegno rifà la pagina, quindi si rimettono dopo ogni render. */
+const Ultima={sel:[],gid:null,nuova:false,
+ aggiorna(s){if(!s||!s.ev)return;if(Ultima.gid!==s.gid){Ultima.gid=s.gid;Ultima.sel=[]}const m=MOSSE[s.g];if(!m||!m.segna)return;const l=[];
+  for(const e of s.ev){try{l.push(...[].concat(m.segna(e,s)||[]))}catch(x){ERR.n(x)}}if(l.length){Ultima.sel=[...new Set(l)];Ultima.nuova=true}},
+ applica(){document.querySelectorAll('.ultima').forEach(e=>e.classList.remove('ultima'));if(!(ui.screen==='game'&&G)||ui.tv||G.over||Ultima.gid!==G.gid)return;
+  Ultima.sel.forEach(q=>document.querySelectorAll(q).forEach(e=>{if(!e.closest('#app'))return;e.classList.add('ultima');if(Ultima.nuova&&!RM&&e.animate)e.animate([{filter:'brightness(1.7) drop-shadow(0 0 10px #ffe27a)'},{filter:'none'}],{duration:900*SP})}));Ultima.nuova=false}
+};
 /* le carte giocate volano dalla mano (o dall'avatar di chi gioca) fino al nemico */
 let cap=null;
 function captureSel(){cap=[...document.querySelectorAll('.slot.sel .card')].map(c=>({id:c.dataset.v,r:c.getBoundingClientRect()}))}

@@ -29,6 +29,16 @@ for(const adv of ['base','porto','vetta','soglia'])for(const cls of Object.keys(
  while(!s.over&&k++<3000){const r=D.act(s,rnd(s,R));if(!r.err)s=r.s;assert(s.hero.hp<=6&&s.hero.hp>=0,'salute fuori scala');
   assert(D.alive(s).every(m=>!D.wall(s,m.x,m.y)),'mostro dentro un muro');assert(!D.monAt(s,s.hero.x,s.hero.y),'eroe e mostro nella stessa casella')}n++}
 console.log('fuzz:',n,'partite con tutte le classi e le espansioni: ok');
+// --- aiuti della vista: danno previsto = danno vero, zona minacciata, raggio con i dadi provati ---
+{let turni=0,colpiti=0;for(let g=0;g<40;g++){D.setRnd(R);const adv=['base','porto','vetta','soglia'][g%4];let s=D.act(D.newGame(1,['io'],{adv}),{t:'setup',cls:'nessuna'}).s,k=0;
+ while(!s.over&&k++<60){if(s.phase==='levelup'){s=D.act(s,{t:'up',stat:'heal'}).s;continue}
+  const o=[[0,1,2],[2,1,0],[1,2,0]][k%3],die={S:s.dice[o[0]],A:s.dice[o[1]],D:s.dice[o[2]]},pr=D.raggio(D.prova(s,die));s=D.act(s,{t:'assign',order:o}).s;assert.deepStrictEqual(pr,D.raggio(s),'raggio provato = raggio vero');
+  D.alive(s).forEach((m,i)=>{assert.strictEqual(pr.colpi[i]>0,!D.act(s,{t:'attack',m:i}).err,'bersaglio previsto = attacco valido')});
+  const mv=Object.keys(pr.passi).filter(x=>pr.passi[x]>0);if(mv.length){const[x,y]=mv[Math.floor(R()*mv.length)].split(',').map(Number);s=D.act(s,{t:'move',x,y}).s}
+  const qui=JSON.stringify(s),p=D.previsione(s),min=D.alive(s).map(m=>D.minaccia(s,m));assert.strictEqual(JSON.stringify(s),qui,'la previsione non cambia lo stato');
+  const hp=s.hero.hp,pos=D.K(s.hero.x,s.hero.y),r=D.act(s,{t:'end'}).s;turni++;assert.strictEqual(p.muore,!!r.over,'morte prevista');assert.strictEqual(Math.max(0,hp-p.danno),r.hero.hp,'danno previsto = danno vero');
+  if(p.tot){colpiti++;assert(min.some(z=>z.includes(pos)),'chi colpisce minacciava la casella')}s=r}}
+ console.log('previsioni:',turni,'turni,',colpiti,'con attacco: ok')}
 // --- bot che pianifica contro casuale ---
 let ok=true;for(const adv of ['base','soglia']){let sb=0,sr=0,w=0;const N=4;
  for(let g=0;g<N;g++){D.setRnd(R);let s=D.act(D.newGame(1,['io'],{adv}),{t:'setup',cls:'nessuna'}).s,k=0;while(!s.over&&k++<800)s=B.turn(s);assert(s.over,'il bot finisce la partita');sb+=s.over.lv;if(s.over.win)w++;

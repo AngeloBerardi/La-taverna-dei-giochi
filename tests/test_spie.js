@@ -38,4 +38,7 @@ console.log('spie OK',w0n,w0r);
  const bad=S.newGame(4,['a','b','c','d'],{teams:[0,1,1,1],spies:[0,1]});assert.strictEqual(JSON.stringify(bad.teams),JSON.stringify([0,1,0,1]));
  /* spia non della squadra: si sceglie il primo della squadra */
  const sp=S.newGame(4,['a','b','c','d'],{teams:[0,0,1,1],spies:[2,0]});assert.strictEqual(JSON.stringify(sp.spies),JSON.stringify([0,2]))}
+/* storico degli indizi: parole giuste contate, errori no */
+{let s=S.newGame(4,['a','b','c','d']);assert.strictEqual(JSON.stringify(s.clues),JSON.stringify([]));const t=s.turnT,m=s.key.indexOf(t?'B':'R'),n=s.key.indexOf('N');s=A(s,{t:'clue',w:'zenzero',k:3});s=A(s,{t:'guess',i:m});s=A(s,{t:'guess',i:n});
+ assert.strictEqual(JSON.stringify(s.clues),JSON.stringify([{t,w:'zenzero',k:3,ok:1}]))}
 console.log('spie squadre ok');

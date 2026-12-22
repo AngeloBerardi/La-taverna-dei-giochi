@@ -50,7 +50,7 @@ const SYNC = (() => {
   }
 
   /* Esegue fn(documentoAttuale) sul riferimento alla stanza (R.ref). Dove il trasporto sa fare transazioni (Realtime Database,
-    Firestore) è atomico; sugli altri (p2p) è leggi-modifica-scrivi come prima. fn restituisce uno degli esiti qui sopra. */
+    Firestore) è atomico; sugli altri è leggi-modifica-scrivi. fn restituisce uno degli esiti qui sopra. */
   async function esegui(ref, fn) {
     let esito = { nulla: true };
     const calcola = cur => {

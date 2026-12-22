@@ -27,3 +27,10 @@ Nessuna nel gioco; palifico e calza sono già incluse come regole di casa comuni
 
 ## Fonti
 Regole di tradizione (varie edizioni); le regole di casa (calza, palifico) variano tra le edizioni: abbiamo adottato la forma descritta sopra.
+
+## Riferimento visivo
+Scritto a memoria: la rete dell'ambiente di lavoro non permetteva di aprire foto; da confrontare con immagini del gioco vero alla prima occasione.
+- **Componenti**: un bicchiere di cuoio o plastica per giocatore, rovesciato sui suoi cinque dadi; dadi classici a sei facce; nessun tabellone.
+- **Tavolo**: bicchieri attorno, dichiarazione al centro. Qui: panno rosso scuro con cornice in legno, bicchieri di cuoio cuciti con fascia dorata, dadi avorio con gli assi rossi (jolly).
+- **Rivelazione**: i bicchieri si alzano e i dadi restano davanti a ognuno; quelli buoni si accendono uno alla volta e il conteggio al centro sale.
+- **Codice**: `src/js/app/22d-perudo.js`, `src/css/32-perudo.css`.

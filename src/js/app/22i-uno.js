@@ -10,40 +10,49 @@ const UORD='R Y G B W'.split(' ');
 const ucardH=(c,o={})=>{const w=c[0]==='W',lab=w?(c==='WF'?'Jolly più quattro':'Jolly cambia colore'):UNO.CN[c[0]]+' '+({S:'Salta',V:'Inverti',D:'più due'}[c[1]]||c[1]);
  return`<div class="uc ${w?'wild':''} k${c[1]} ${o.cls||''}" style="--uc:${UCOL[c[0]]};${o.style||''}" ${(o.attrs||'').includes('aria-label')?'':`aria-label="${lab}"`} ${o.attrs||''}><i class="ov"></i><em>${USYM(c,1)}</em><b>${USYM(c)}</b><em class="r">${USYM(c,1)}</em></div>`};
 const ubackH=cls=>`<div class="uc back ${cls||''}"><i class="ov"></i><b>ULTIMA</b></div>`;
-const uSort=h=>h.slice().sort((a,b)=>UORD.indexOf(a[0])-UORD.indexOf(b[0])||(a[1]<b[1]?-1:a[1]>b[1]?1:0));
-function unoH(){const s=G,v=viewer(),cover=needCover(),mine=myTurn()&&!cover&&!s.over,ph=s.phase,top=s.discard[s.discard.length-1];
+const UVAL='0123456789SVDWF';
+const uSort=h=>h.slice().sort((a,b)=>UORD.indexOf(a[0])-UORD.indexOf(b[0])||UVAL.indexOf(a[1])-UVAL.indexOf(b[1]));
+/* il verso del giro: due frecce attorno alle pile, del colore in gioco; specchiate quando si gira al contrario */
+const ugiroH=(dir,c)=>`<svg class="ugiro${dir===1?'':' inv'}" viewBox="0 0 320 200" preserveAspectRatio="none" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 132C-8 52 78 12 160 12c44 0 84 8 112 30"/><path d="M298 68c30 80-56 120-138 120-44 0-84-8-112-30"/><path d="M276 18l-2 26-27-3"/><path d="M44 182l2-26 27 3"/></svg>`;
+function unoTavoloH(s,o){const top=s.discard[s.discard.length-1],arrivo=s.pend||(s.phase==='challenge'?4:0);
+ return`<div class="utab" style="--uc:${UCOL[s.color]}">${ugiroH(s.dir,UCOL[s.color])}<div class="upile"${o.pesca?' data-a="udraw" role="button" tabindex="0" aria-label="Pesca"':''}>${ubackH(o.pesca?'can':'')}<span>${s.deck.length}</span></div>`
+  +`<div class="uturn">${ucardH(top,{cls:'big'+(o.land?' land':''),style:'--t:'+(((s.evn*37)%13)-6)+'deg'})}<span class="ucn">${UNO.CN[s.color]}</span></div>${arrivo&&!s.over?`<div class="uarr2"><b>+${arrivo}</b> per ${esc(s.names[s.cur])}</div>`:''}</div>`}
+/* un avversario al tavolo: dorsi, conto e avvisi */
+const unoNota=(s,i)=>s.miss===i?'<span class="uav">senza ULTIMA</span>':s.hands[i].length===1?'<span class="uav ok">ULTIMA!</span>':'';
+function unoH(){const s=G,v=viewer(),cover=needCover(),mine=myTurn()&&!cover&&!s.over,ph=s.phase;
  const key=s.gid+':'+s.evn,fresh=ui.uk!==key;if(fresh){ui.uk=key;ui.ucs=null;ui.udbl=null;ui.uuno=false}
- const chips=`<span class="chip">Colore <i class="ucd" style="background:${UCOL[s.color]}"></i> ${UNO.CN[s.color]}</span><span class="chip">${s.dir===1?'↻ orario':'↺ antiorario'}</span><span class="chip">Mazzo ${s.deck.length}</span>${s.pend?`<span class="chip pal">Accumulo +${s.pend}</span>`:''}${s.edi==='stack'?'<span class="chip">Accumulo attivo</span>':''}${s.sw?'<span class="chip">Sette-Zero</span>':''}`;
- const strip=stripH(s,i=>({b:s.hands[i].length,c:s.hands[i].length===1?'#d8342c':undefined}));
- const pl=s.names.map((n,i)=>`<div class="pl ${i===s.cur&&!s.over?'act':''}"><div class="av">${esc(n[0]||'?')}</div><span class="n">${esc(n)}${seatTag(i)}</span><span class="hc">${s.hands[i].length} carte${s.miss===i?' · senza ULTIMA!':s.hands[i].length===1?' · ULTIMA!':''}</span></div>`).join('');
- const mid=`<div class="utable"><div class="upile">${ubackH()}<span>${s.deck.length}</span></div><div class="uturn" style="--uc:${UCOL[s.color]}"><div class="ucol"></div>${ucardH(top,{cls:'big'+(fresh&&!ui.anim?' land':''),style:'--t:'+(((s.evn*37)%13)-6)+'deg'})}<span class="uarr">${s.dir===1?'↻':'↺'}</span></div></div>`;
- let ctl='',hint='';
- const h=v>=0?s.hands[v]:[];
+ const fatti=[`Colore <i class="ucd" style="background:${UCOL[s.color]}"></i> <b>${UNO.CN[s.color]}</b>`,`giro <b>${s.dir===1?'orario':'antiorario'}</b>`,`mazzo <b>${s.deck.length}</b>`];
+ if(s.edi==='stack')fatti.push('<span class="h2-mod">accumulo</span>');if(s.sw)fatti.push('<span class="h2-mod">Sette-Zero</span>');
+ const h=v>=0?s.hands[v]:[],swap=mine&&ph==='swap';let scheda='',cosa='';const az=[];
  /* chi ha giocato la penultima carta senza dire ULTIMA può dirlo anche dopo, finché il prossimo non muove */
  const late=!mine&&!s.over&&s.miss!=null&&isMine(s.miss)&&!multiLocal();
- if(late){hint='Hai una carta sola: di’ ULTIMA prima che il prossimo muova!';ctl=`<button class="b gold" data-a="ulate">${ic('megafono',16)} ULTIMA!</button>`}
+ if(late){cosa='Hai una carta sola: dillo prima che il prossimo muova!';az.push(`<button class="uult" data-a="ulate" data-tasto="u">ULTIMA!${GIRO.tasto('U')}</button>`)}
  if(mine){
-  if(ph==='swap'){hint='Hai giocato un 7: scegli con chi scambiare la mano.';ctl=`<div class="ktg">${s.names.map((n,i)=>i===s.cur?'':`<button class="b disc" data-a="uswap" data-v="${i}">${ic('scambio',16)} ${esc(n)} (${s.hands[i].length})</button>`).join('')}</div>`}
-  else if(ph==='challenge'){const w=s.w4;hint=`<b>${esc(s.names[w.by])}</b> ha giocato un +4: accettalo (pesca 4) o sfidalo. Se aveva in mano una carta del colore precedente pesca lui 4, altrimenti ne pesci 6 tu.`;
-   ctl=(s.miss!=null&&s.miss!==s.cur?`<button class="b gold sm" data-a="ucatch">${ic('bilancia',16)} Denuncia: ${esc(s.names[s.miss])} non ha detto ULTIMA!</button>`:'')+`<div class="ktg"><button class="b disc" data-a="uacc">Accetta (+4)</button><button class="b gold" data-a="uchal">${ic('bilancia',16)} Sfida!</button></div>`}
-  else{const pl2=UNO.canPlay(s,v).filter(c=>ph!=='pass'||c===s.drawn);
+  const denuncia=s.miss!=null&&s.miss!==s.cur?`<button class="uult den" data-a="ucatch">${ic('megafono',20)}Denuncia ${esc(s.names[s.miss])}: pesca 2</button>`:'';
+  if(swap){cosa='Hai giocato un 7: con chi scambi la mano?';
+   scheda=`<div class="gsc"><div>${GIRO.ordine(s,s.cur).map((i,k)=>`<button class="b" data-a="uswap" data-v="${i}" data-k="${(k+1)%10}">${ic('scambio',16)} ${esc(s.names[i])} · ${s.hands[i].length}</button>`).join('')}</div></div>`}
+  else if(ph==='challenge'){cosa=`${esc(s.names[s.w4.by])} ti ha dato un +4${infoH('Se chi l’ha giocato aveva in mano una carta del colore di prima, con la sfida pesca lui 4 carte. Altrimenti ne peschi 6 tu.')}`;
+   az.push(denuncia,`<button class="b play" data-a="uacc" data-tasto="p">Pesca 4${GIRO.tasto('P')}</button><button class="b" data-a="uchal">${ic('bilancia',16)} Sfida: 4 a lui o 6 a te</button>`)}
+  else{const gio=UNO.canPlay(s,v).filter(c=>ph!=='pass'||c===s.drawn);
    /* si può restare con una carta sola: dopo la pesca (1+1-1), con una carta normale (2-1) o con una doppia (3-2) */
-   const dbl=ph!=='pass'&&h.length===3&&h.some(c=>UNO.maxN(s,v,c)>=2),needUno=ph==='pass'?h.length===2&&pl2.length>0:(h.length===2&&pl2.length>0)||dbl;
-   const unoBtn=needUno?`<button class="b ${ui.uuno?'grn':'gold'} sm uunob" data-a="uuno">${ui.uuno?ic('spunta',16)+' ULTIMA annunciata':ic('megafono',16)+' Di’ ULTIMA prima di giocare'}</button>`:'';
-   const catchBtn=s.miss!=null&&s.miss!==s.cur?`<button class="b gold" data-a="ucatch">${ic('bilancia',16)} Denuncia: ${esc(s.names[s.miss])} non ha detto ULTIMA!</button>`:'';
-   hint=s.pend?`Rispondi con un ${s.pendK==='D'?'+2':'+4'} o pesca ${s.pend} carte.`:ph==='pass'?'Hai pescato: puoi giocare quella carta o passare.':pl2.length?'Tocca una carta illuminata (due carte uguali si giocano insieme).':'Niente da giocare: pesca.';
-   if(catchBtn)hint=`<b>${esc(s.names[s.miss])}</b> ha una carta sola e non ha detto ULTIMA: denuncialo prima di muovere, oppure lascialo stare. ${hint}`;
-   if(ui.ucs){hint='Scegli il nuovo colore.';ctl+=`<div class="ucolors">${UNO.COLORS.map(c=>`<button class="ucb" style="--uc:${UCOL[c]}" data-a="ucolor" data-v="${c}" aria-label="${UNO.CN[c]}"></button>`).join('')}</div>${unoBtn}<button class="b disc sm" data-a="ucx">Annulla</button>`}
-   else if(ui.udbl){const mx=UNO.maxN(s,v,ui.udbl);hint=`Hai ${mx} carte uguali: giocane una o più insieme.`;
-    ctl+=`<div class="ktg">${Array.from({length:mx},(_,k)=>`<button class="b ${k?'play':'disc'}" data-a="uplay" data-v="${k+1}">${k?'Gioca '+(k+1)+' insieme':'Gioca 1'}</button>`).join('')}</div>${unoBtn}<button class="b disc sm" data-a="udx">Annulla</button>`}
-   else{ctl+=catchBtn+unoBtn;
-    ctl+=ph==='pass'?`<button class="b disc sm" data-a="upass">Passa</button>`:`<button class="b ${pl2.length?'disc sm':'play'}" data-a="udraw">${s.pend?`Pesca ${s.pend}`:'Pesca una carta'}</button>`}}}
- let hand='';
- if(cover)hand=coverH(s.cur);
- else if(v>=0)hand=`<div class="uhand">${fanRowsH(uSort(h).map(c=>{const can=mine&&(ph==='play'||ph==='pass')&&UNO.playable(s,c)&&(ph!=='pass'||c===s.drawn);return ucardH(c,{cls:(can?'can ':'dim ')+(ui.ucs===c||ui.udbl===c?'sel':''),attrs:`data-a="ucard" data-v="${c}" role="button" tabindex="0"`})}),10)}</div>`;
- const end=s.over&&!ui.anim?`<div class="modal late" style="--late:${(.6*SP).toFixed(2)}s"><div class="box endbox win"><div class="crown">${ic('corona',40)}</div><h2>Vince ${esc(s.names[s.over.win])}!</h2><div class="scores">${s.names.map((n,i)=>`<div class="${i===s.over.win?'w':''}"><span>${esc(n)}</span><b>${s.over.scores[i]}</b><small>${i===s.over.win?'punti presi':s.hands[i].length+' carte'}</small></div>`).join('')}</div><div class="col"><button class="b play" data-a="rematch">Rivincita</button><button class="b disc" data-a="tolobby">Torna alla stanza</button></div></div></div>`:'';
- const bub=s.over||ui.anim?`<div class="bubble"><span class="nar">${esc(s.log[s.log.length-1]||'')}</span>&nbsp;</div>`:`<div class="bubble ${mine?'me':''}"><span class="nar">${esc(s.log[s.log.length-1]||'')}</span>${mine?`<b>${esc(s.names[s.cur])}</b>, tocca a te!`:`Tocca a <b>${esc(s.names[s.cur])}</b><span class="dots"></span>`}${(mine||late)&&hint?`<small>${hint}</small>`:''}${ui.busy?'<small>invio mossa…</small>':''}</div>`;
- return fixH({title:GN('uno'),chips,strip,mid,bot:bub+`<div class="ctl kctl">${ctl}</div>`,hand,players:pl,end})}
+   const dbl=ph!=='pass'&&h.length===3&&h.some(c=>UNO.maxN(s,v,c)>=2),serve=(h.length===2&&gio.length>0)||dbl;
+   const grido=serve?`<button class="uult${ui.uuno?' on':''}" data-a="uuno" data-tasto="u" aria-pressed="${!!ui.uuno}">${ui.uuno?ic('spunta',20)+'ULTIMA!':'Di’ ULTIMA'}${GIRO.tasto('U')}</button>`:'';
+   cosa=s.pend?`Rispondi con un ${s.pendK==='D'?'+2':'+4'} o pesca ${s.pend} carte`:ph==='pass'?'Hai pescato: gioca quella carta o passa':gio.length?'Gioca una carta illuminata':'Niente da giocare: pesca';
+   if(serve&&!ui.uuno)cosa='Prima di giocare di’ ULTIMA!';
+   if(ui.ucs){cosa='Che colore scegli?';scheda=`<div class="ucolors">${UNO.COLORS.map((c,k)=>`<button class="ucb c${c}" style="--uc:${UCOL[c]}" data-a="ucolor" data-v="${c}" data-k="${k+1}">${UNO.CN[c]}</button>`).join('')}</div>`;az.push(grido,'<button class="b" data-annulla data-a="ucx">Annulla</button>')}
+   else if(ui.udbl){const mx=UNO.maxN(s,v,ui.udbl);cosa=`Hai ${mx} carte uguali: quante ne giochi?`;
+    az.push(grido,'<button class="b" data-annulla data-a="udx">Annulla</button>',...Array.from({length:mx},(_,k)=>`<button class="b${k===mx-1?' play':''}" data-a="uplay" data-v="${k+1}" data-k="${k+1}">${k?(k+1)+' insieme':'Solo 1'}</button>`))}
+   else az.push(denuncia,grido,ph==='pass'?`<button class="b" data-a="upass" data-tasto="p">Passa${GIRO.tasto('P')}</button>`:`<button class="b${gio.length?'':' play'}" data-a="udraw" data-tasto="p">Pesca${s.pend?' '+s.pend:''}${GIRO.tasto('P')}</button>`)}}
+ const posti=HUD.posti(s,i=>({punti:s.hands[i].length,sotto:unoNota(s,i)||(s.hands[i].length===1?'carta':'carte'),trn:s.hands[i].length===1,tgt:swap&&i!==s.cur,tocco:swap&&i!==s.cur?['uswap',i]:null}));
+ const tavolo=`<div class="quadro gtavolo upan">${GIRO.html(s,{io:v,posto:i=>GIRO.posto(s,i,{nota:unoNota(s,i),corpo:GIRO.dorsi(s.hands[i].length),tgt:swap&&i!==s.cur?['uswap',i]:null}),centro:unoTavoloH(s,{pesca:mine&&ph==='play'&&!ui.ucs&&!ui.udbl,land:fresh&&!ui.anim})})}</div>`;
+ let mano='';const P=GIRO.passa(s);
+ if(v>=0&&!cover){const per=GIRO.pc()?13:8,q=h.length>2*per?Math.ceil(h.length/3):per,l=uSort(h).map(c=>{const can=mine&&(ph==='play'||ph==='pass')&&UNO.playable(s,c)&&(ph!=='pass'||c===s.drawn);
+   return ucardH(c,{cls:(can?'can ':mine?'dim ':'')+(ui.ucs===c||ui.udbl===c?'sel':''),attrs:`data-a="ucard" data-v="${c}" role="button" tabindex="0"`})});
+  /* file piene da sinistra: fino a 8 per fila sul telefono, così di ogni carta si legge il valore grande */
+  const file=h.length>2*per?[l.slice(0,q),l.slice(q,2*q),l.slice(2*q)]:h.length>per?[l.slice(0,Math.ceil(l.length/2)),l.slice(Math.ceil(l.length/2))]:[l];
+  mano=`<div class="uhand gmano r${file.length}" style="--q:${file[0].length}">${file.map(r=>`<div class="fanrow">${r.join('')}</div>`).join('')}</div>`}
+ const fine=GIRO.fine(s,s.over?`Vince ${esc(s.names[s.over.win])}!`:'','',s.over?s.names.map((n,i)=>[n,s.over.scores[i],i===s.over.win?'punti presi':'punti in mano',i===s.over.win]):null);
+ return HUD.html({titolo:GN('uno'),fatti,posti,tavolo,scheda:cover?'':scheda,stato:cover?P.stato:HUD.stato(s,'',mine||late?cosa:null),azioni:cover?P.azioni:az.join(''),mano,fine})}
 function unoClick(a,v){const s=G;
  if(a==='ulate')return dispatch({t:'uno'});
  if(!myTurn())return;
@@ -62,12 +71,14 @@ function unoClick(a,v){const s=G;
  if(a==='upass')return dispatch({t:'pass'});
  if(a==='uacc')return dispatch({t:'accept'});
  if(a==='uchal')return dispatch({t:'challenge'})}
+/* +2, +4, salti e ULTIMA si leggono sul posto di chi li subisce o li dice */
 const UNFX={async pre(){return{}},async run(prev,ns){for(const e of ns.ev){
-  if(e.t==='play'){Snd.play('deal');await W(220)}
-  else if(e.t==='draw'){Snd.play('draw');await W(140)}
-  else if(e.t==='skip'||e.t==='reverse'){Snd.play('whoosh');await W(240)}
-  else if(e.t==='uno'){Snd.play('redeem');await W(300)}
-  else if(e.t==='challenge'||e.t==='catch'){Snd.play('atk');await W(300)}
+  if(e.t==='play'){Snd.play('deal');const k=ns.pend||(ns.phase==='challenge'?4:0);if(k)GIRO.scritta(ns.cur,'+'+k);await W(220)}
+  else if(e.t==='draw'){Snd.play('draw');if(e.n>1)GIRO.scritta(e.p,'+'+e.n);await W(e.n>1?360:140)}
+  else if(e.t==='skip'){Snd.play('whoosh');GIRO.scritta(e.p,'salta','gry');await W(240)}
+  else if(e.t==='reverse'){Snd.play('whoosh');bump('.ugiro','gira',700);await W(320)}
+  else if(e.t==='uno'){Snd.play('redeem');GIRO.scritta(e.p,'ULTIMA!','gold');await W(300)}
+  else if(e.t==='challenge'||e.t==='catch'){Snd.play('atk');GIRO.scritta(e.q,e.t==='catch'?'denunciato':'sfidato','gry');await W(300)}
   else if(e.t==='swap'||e.t==='rotate'){Snd.play('shuffle');await W(320)}
   else if(e.t==='reshuffle'){Snd.play('shuffle');await W(200)}}
   endFx(ns)}};

@@ -1,6 +1,15 @@
 # Catan
 **2–8 giocatori** (base 2–4, ampliamenti 5–6 e 7–8) · **60–120 min** · **Tipo**: tavolo, commercio e costruzione · **Licenza/marchio**: marchio protetto: nel gioco il nome è "Catan" solo come riferimento alle meccaniche del celebre gioco di colonizzazione; grafica e testi sono nostri (valutare un nome nostro per la pubblicazione). Motore: `src/js/motori/18-catan.js`, test `tests/test_catan.js` e `tests/test_catan_grande.js`.
 
+## Riferimento visivo
+Descrizione dalla conoscenza del gioco vero: durante questo lavoro la rete non permetteva di aprire foto, quindi mancano i collegamenti (da aggiungere).
+- **Plancia:** isola di esagoni a punta in su dentro una cornice di mare; tessere di cartone con bordo sabbia e paesaggio pieno (bosco scuro, colline di argilla rossa, pascolo chiaro con pecore, campo di grano giallo, monti grigi, deserto).
+- **Numeri:** gettone tondo color crema al centro della tessera, puntini di probabilità sotto la cifra; 6 e 8 in rosso.
+- **Porti:** gettoni in mare con due moli verso gli incroci e il cambio (3:1 o 2:1 con la risorsa).
+- **Pezzi:** strade a bastoncino, casette a capanna, città con torre e ala bassa, ladro a birillo scuro. Un colore pieno per giocatore.
+- **Carte:** un colore per risorsa; tabella dei costi sempre davanti a ognuno.
+- **Da noi** (`app/22f-catan.js`, `css/25-catan.css`): stessa disposizione e palette, paesaggi e pezzi disegnati da zero in SVG (`CTA`, `cCasaG`, `cCittaG`, `cLadroG`), nessun logo né nome. Misure: a 390×844 l'isola base è larga 368 px, a 1366×768 alta 642 px.
+
 ## Preparazione
 Plancia esagonale (19 esagoni e 9 porti per 2–4; 30 per 5–6; 37 per 7–8, con più porti, banca da 19/24/29 carte per risorsa e mazzo sviluppo più grosso). I numeri 6 e 8 non sono mai adiacenti. A serpentina ognuno posa due colonie con una strada accanto a ciascuna; la seconda colonia dà una risorsa per ogni terreno adiacente. Le colonie stanno ad almeno due strade di distanza.
 

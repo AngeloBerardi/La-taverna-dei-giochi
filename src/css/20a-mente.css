@@ -1,0 +1,61 @@
+/* La Mente e La Mente Estrema: carte numerate (.mcd, usate anche dal Furfante), pile e mano */
+.mpiles{display:flex;justify-content:center;gap:22px;padding:10px 0;min-height:130px}
+.mpile{display:flex;flex-direction:column;align-items:center;gap:4px}.mpile em{font-style:normal;font-size:12px;opacity:.75}
+.mpile.empty{width:84px;height:116px;border:2px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;opacity:.6}
+.mcd{width:84px;height:116px;border-radius:12px;border:3px solid #1d1a14;background:#f4ead2;color:#241d12;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;font-family:Georgia,serif;box-shadow:0 3px 8px #0006;flex:none}
+.mcd b{font-size:38px;line-height:1}.mcd span{position:absolute;top:4px;left:7px;font-size:13px}
+.mcd.sm{width:64px;height:88px}.mcd.xs{width:34px;height:46px;border-width:2px;border-radius:7px}.mcd.xs b{font-size:17px}.mcd.xs span{display:none}
+/* carta delle Menti (.mcm): tutto in proporzione a --mw. Base: notte con un'aura; bianche e rosse dell'Estrema: freccia grande verso l'alto o verso il basso */
+.mcd.mcm{--mw:84px;--ink:#fff;width:var(--mw);height:calc(var(--mw)*1.4);border:calc(var(--mw)*.03) solid #0b0920;border-radius:calc(var(--mw)*.09);background:#14102e;color:var(--ink);overflow:hidden;font-family:var(--f-d);font-variant-numeric:lining-nums}
+.mcd.mcm.sm{--mw:64px}.mcd.mcm.xs{--mw:34px}
+.mcm .maura{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 0 24%,hsl(var(--h,250) 85% 68%/.85) 27%,hsl(calc(var(--h,250) + 40) 75% 48%/.55) 42%,transparent 66%),repeating-radial-gradient(circle at 50% 50%,transparent 0 6%,hsl(calc(var(--h,250) + 70) 70% 60%/.22) 7% 8%)}
+.mcm>b{position:relative;font-size:calc(var(--mw)*.5);font-weight:900;text-shadow:0 0 calc(var(--mw)*.05) #0b0920,0 0 calc(var(--mw)*.12) #0b0920}
+.mcm>span{top:calc(var(--mw)*.05);left:calc(var(--mw)*.08);display:flex;flex-direction:column;align-items:center;gap:calc(var(--mw)*.03);font:800 calc(var(--mw)*.2)/1 var(--f-d)}.mcm>span.giu{inset:auto calc(var(--mw)*.08) calc(var(--mw)*.05) auto;transform:rotate(180deg)}
+.mfr{display:block;width:1em;height:1em;background:currentColor;clip-path:polygon(50% 0,100% 52%,70% 52%,70% 100%,30% 100%,30% 52%,0 52%)}.r .mfr{transform:scaleY(-1)}
+.mcd.mcm.w{--ink:#17142a;background:linear-gradient(180deg,#fff,#e6e3ee);border-color:#17142a}.mcd.mcm.r{background:linear-gradient(180deg,#8e1220,#c8202e);border-color:#3d0509}
+.mcm.w>b,.mcm.r>b{text-shadow:none}.mcm.w .maura{background:repeating-radial-gradient(circle at 50% 0,transparent 0 9%,rgba(23,20,42,.09) 10% 11%)}.mcm.r .maura{background:repeating-radial-gradient(circle at 50% 100%,transparent 0 9%,rgba(255,255,255,.14) 10% 11%)}
+.mcm>.mfr{position:absolute;left:50%;top:calc(var(--mw)*.09);width:calc(var(--mw)*.3);height:calc(var(--mw)*.3);margin-left:calc(var(--mw)*-.15)}.mcm.r>.mfr{top:auto;bottom:calc(var(--mw)*.09)}
+.mcm>span .mfr{width:.7em;height:.7em}.mcm.r>.giu .mfr{transform:none}.mcm.w>.giu .mfr{transform:scaleY(-1)}
+.mcd.mcm.xs>.mfr{top:2px}.mcd.mcm.xs.r>.mfr{top:auto;bottom:2px}
+.mcd.mcm.back{background:#1a1440}.mcd.xs.bad{outline:3px solid #ff3b30;outline-offset:1px}
+/* tavolo: notte profonda con cerchi concentrici */
+.h2 .felt.mente{padding:8px;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:6px;border-color:#2b2150;background:repeating-radial-gradient(circle at 50% 54%,transparent 0 34px,rgba(170,150,255,.07) 35px 36px),radial-gradient(circle at 50% 54%,#3a2f7d,#1b1546 55%,#0e0a28)}
+.mpiles2{flex:1 1 0;min-height:0;display:flex;justify-content:center;gap:10px}
+.mpila{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px;color:#e7e2ff;border-radius:12px;transition:background .15s}.mtit,.mnum{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;font:700 14px/1.2 var(--f-b)}.mtit .mfr{flex:none;width:20px;height:20px}.mnum{color:#c3bbea}
+.mbox{flex:1 1 0;min-height:0;display:grid;place-items:center;padding:6px 8px}.mst0{position:relative;display:grid;place-items:center}.mst0>*{grid-area:1/1}.mst0>.mcd.mcm{--mw:calc(var(--cel,120px)*.92)}
+.msotto{transform:rotate(var(--gr));filter:brightness(.6)}
+.mvuota{width:calc(var(--cel,120px)*.92);height:calc(var(--cel,120px)*1.288);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:3px dashed rgba(231,226,255,.45);border-radius:calc(var(--cel,120px)*.09);color:#e7e2ff}.mvuota .mfr{width:calc(var(--cel,120px)*.36);height:calc(var(--cel,120px)*.36);opacity:.85}.mvuota b{font:900 calc(var(--cel,120px)*.24)/1 var(--f-d);font-variant-numeric:lining-nums}
+.r .mvuota .mfr{order:2}.mpila.w .mvuota{background:rgba(255,255,255,.12);border-color:#fff}.mpila.r .mvuota{background:rgba(200,32,46,.4);border-color:#ff9a94}
+/* la pila dove andrà la carta si illumina appena la si sfiora (o la si raggiunge da tastiera) */
+.h2:has(.mhand .can.n:is(:active,:focus-visible)) .mpila.n,.h2:has(.mhand .can.w:is(:active,:focus-visible)) .mpila.w,.h2:has(.h2.mente .mhand .can.r:is(:active,:focus-visible)) .mpila.r{background:rgba(255,226,122,.3);box-shadow:0 0 0 3px #ffe27a}
+@media (hover:hover){.h2:has(.mhand .can.n:hover) .mpila.n,.h2:has(.mhand .can.w:hover) .mpila.w,.h2:has(.h2.mente .mhand .can.r:hover) .mpila.r{background:rgba(255,226,122,.3);box-shadow:0 0 0 3px #ffe27a}}
+/* posti sul tavolo: dorsi delle carte che restano, pronto, carte bruciate. Sul telefono stanno in fila sotto i nomi della striscia */
+.mposti{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);min-height:58px}
+.ms{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;color:#e7e2ff}.ms>b{display:none;font:800 16px/1.1 var(--f-b);text-align:center;overflow-wrap:anywhere}.ms>small{font:700 12px/1.1 var(--f-b);color:#c3bbea}.ms u{display:inline-flex;align-items:center;gap:3px;text-decoration:none;color:#9ff0b8}
+.mdorsi{display:flex;justify-content:center;min-height:32px}.mdorsi i{width:23px;height:32px;margin-left:-13px;border:2px solid #0b0920;border-radius:4px;background:repeating-radial-gradient(circle,#5b4bb0 0 3px,#33297a 4px 6px)}.mdorsi i:first-child{margin-left:0}
+.mbr{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;animation:flipin .4s both}.m-err .mcd{outline:3px solid #ff5a4d;outline-offset:0}.m-star .mcd{outline:3px solid #f7c948;outline-offset:0}.ms.brucia>small{color:#fff}
+.mburn{flex:none}.felt:has(>.mrev) .mposti{display:none}.mrev{flex:1;min-height:0;gap:14px}.mrev .mcd.mcm{--mw:36px}.mrev .bad{transform:translateY(-6px)}.mburn,.mrev{display:flex;align-items:center;justify-content:center;color:#e7e2ff}.mburn{gap:8px}.mburn>div,.mrev>div{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}.mrev{flex-direction:column}.mburn small,.mrev small{font:700 13px/1.2 var(--f-b);text-align:center}
+.mseat{display:flex;gap:6px;align-items:center;justify-content:center;padding:4px;flex-wrap:wrap}.mseat .b{min-height:44px}.mseat .b.on{box-shadow:inset 0 0 0 3px #f0c166;color:#f0c166}
+/* mano: le carte si stringono da sole; la prossima da giocare è intera, alzata e accesa */
+.h2.mente .mhand{--mw:84px;display:flex;flex-wrap:nowrap;gap:0;max-height:none;overflow:visible;justify-content:center;padding:20px 14px 12px;min-height:calc(var(--mw)*1.4 + 32px);align-items:flex-end}.h2.mente .mhand .mcd.mcm{--mw:inherit}
+.msl{flex:0 1 calc(var(--mw) + 6px);min-width:0;position:relative}.msl.prima,.msl:last-child{flex-shrink:0}.msl.prima{flex-basis:calc(var(--mw) + 10px)}.msl:last-child{flex-basis:var(--mw)}.msl.stacco{margin-left:14px}
+.mhand.fitta .mcm>span:not(.giu){left:1px;font-size:14px;letter-spacing:-.5px}
+.h2.mente .mhand .mcd.can{cursor:pointer;transform:translateY(-10px);box-shadow:0 0 0 3px #f7c948,0 6px 14px #0008}.h2.mente .mhand .mcd.can:active{transform:translateY(-16px)}
+.h2.mente .mhand:not(.ferma) .mcd:not(.can){filter:brightness(.72)}
+.mlife .ico{color:#e8574a;fill:#e8574a}.mst{fill:currentColor;vertical-align:-3px}.mstar .mst{color:#f7c948}
+.mente .h2-az .b{min-width:60px}.mlargo{flex:1 1 0;max-width:240px}.h2-az .mlargo{min-height:52px;font-size:17px}.mlargo kbd,.mtasto{display:none}
+@media (max-width:819px) and (orientation:portrait){.h2.mente.gioca .h2-nar{display:none}.h2.mente .h2-st{min-height:44px;padding:2px 14px}.h2.mente .h2-tav{padding:6px 8px 2px}.h2.mente .h2-az{min-height:52px}.h2.mente .felt{flex:1}.h2.mente .h2-az{order:7;padding-bottom:6px}.h2.mente .h2-mano{order:6}.h2.mente .mhand{padding-top:12px;min-height:calc(var(--mw)*1.4 + 16px);padding-bottom:4px}}
+@media (max-width:819px){.felt:has(.brucia) .mburn{display:none}}
+@media (max-width:819px) and (max-height:739px){.h2.mente .mhand{--mw:62px}.mposti{min-height:48px}.h2.mente .felt{gap:2px;padding:5px}}
+@media (orientation:landscape) and (max-height:520px){.h2.mente .mhand{--mw:46px;padding:12px 8px 4px;min-height:0}.mposti{min-height:0}.mdorsi{display:none}}
+@media (min-width:1100px) and (min-height:600px){
+ .h2.mente .mhand{--mw:clamp(84px,14vh,150px);padding-bottom:8px}
+ .h2 .felt.mente{display:grid;grid-template:"s c d" minmax(0,1fr) "s c d" auto/minmax(150px,.42fr) minmax(0,1fr) minmax(150px,.42fr);padding:10px 14px}
+ .mpiles2{grid-area:c}.mposti{display:contents}.ms{align-self:center;gap:8px;grid-column:1;grid-row:1}.ms>b{display:block;font-size:18px}.ms>small{font-size:15px}
+ .ms.p2{grid-column:3}.n4 .ms.p1{align-self:end}.n4 .ms.p2{grid-column:1;align-self:start}.n4 .ms.p3{grid-column:3}.n4:has(.io.brucia) .p1{align-self:center}
+ .ms.io{display:none}.ms.io.brucia{display:flex;grid-area:s;align-self:end}
+ .mdorsi i{width:46px;height:64px;margin-left:-28px;border-radius:7px}.mbr .mcd.mcm.xs{--mw:54px}.mbr .mcd.mcm.xs b{font-size:27px}
+ .mburn{grid-column:3;grid-row:2;flex-direction:column}.mrev{grid-area:1/1/-1/-1;padding:0 30px}.mrev .mcd.mcm{--mw:54px}.mrev small{font-size:18px}.mtit,.mnum{font-size:16px}.mtit .mfr{width:26px;height:26px}
+ .mlargo kbd{display:inline-block;margin-left:6px}.mtasto{display:block;margin-top:4px}
+ .mente .h2-fatti{font-size:16px}.mente .h2-tab button{font-size:14px}.mente .h2-n>small{font-size:14px}.mseat .b{min-height:44px}
+}

@@ -26,3 +26,9 @@ Nessuna.
 
 ## Fonti
 Regolamento ufficiale del gioco omonimo (meccaniche). Le **assunzioni** sui casi limite (pari alla carta 3, spareggio sulla carta scoperta più alta) seguono il testo in-gioco di `RULES.pets`.
+
+## Riferimento visivo
+Scritto a memoria: durante il lavoro (dicembre 2026) la rete non dava accesso a foto del gioco vero, quindi mancano i link. Da confrontare con foto prima di altri ritocchi.
+- **Tavolo**: poche carte a testa, scoperte davanti a chi le ha giocate; mazzo e carta da parte al centro; gettoni per i round vinti.
+- **Carte**: valore molto grande in alto a sinistra, un animale protagonista, nome ed effetto in basso, un colore per valore.
+- **Stile**: animali buffi e pomposi con oggetti da persona, tinte morbide. Undici disegni nostri in `22h2-pets-arte.js`.

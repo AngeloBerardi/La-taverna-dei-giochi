@@ -12,6 +12,12 @@ Jolly (3-4 giocatori): annulla l'immunità del nemico e chi lo gioca sceglie il 
 Vittoria battendo i 12 nemici. In solitario medaglia: oro 0 Jolly usati, argento 1, bronzo 2.
 ## Varianti
 Nessuna.
+## Riferimento visivo
+Scritto a memoria: dalla sessione di lavoro (dicembre 2026) le pagine con le foto non erano raggiungibili; da ricontrollare con le foto della pagina ufficiale (link in fondo).
+- **Componenti:** un solo mazzo di carte formato poker, nessuna plancia. Sul tavolo: il mazzo del Castello con il nemico scoperto, la Taverna (pesca) e gli Scarti; davanti al nemico restano le carte giocate finché non cade.
+- **Carte:** indici da carta francese (valore e seme negli angoli), figure dipinte a tutta carta per Fanti, Regine e Re, Assi come animali.
+- **Da noi:** tavolo verde in cornice di legno; pile a sinistra, nemico al centro grande quanto il riquadro, campo a destra (sul telefono: pile ai lati, campo sotto). Attacco e vita in due gemme; con le carte scelte, accanto alle gemme c'è il valore dopo la giocata e sulla barra della vita la parte che se ne va. Sul campo le carte sono raccolte per giocatore, col nome (`s.chi` nel motore, in coppia con `s.played`).
+
 ## Casi limite
 Le picche giocate prima del Jolly contro un nemico di picche contano dopo che il Jolly ne ha annullato l'immunità. In solitario, con mano vuota, nessun Jolly e un nemico che non fa danno, la partita è persa (senza questa regola si potrebbe cedere all'infinito).
 ## Test del motore (3)

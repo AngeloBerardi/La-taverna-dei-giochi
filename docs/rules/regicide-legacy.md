@@ -1,7 +1,7 @@
 # Regicide Legacy (id `rlegacy`)
 **1–4 giocatori** · **30–45 min a missione, 12 missioni** · **coop / solitario, campagna legacy** · **Marchio**: «Regicide Legacy» è di Badgers From Mars. Usiamo il nome solo per indicare il gioco; personaggi, luoghi, nemici, storia, testi e grafica sono nostri.
 
-Motore: `src/js/motori/36-regicide-legacy.js` (`RLEG`). Vista telefono: `app/22o-regicide-legacy.js`; tavolo 3D low-poly sullo schermo comune: `app/24u-regicide-legacy-tv.js`.
+Motore: `src/js/motori/36-regicide-legacy.js` (`RLEG`). Vista (telefono e computer): `app/22p-regicide-legacy.js`; tavolo 3D low-poly sullo schermo comune: `app/24u-regicide-legacy-tv.js`.
 
 ## Cosa sappiamo dell'originale (fonti in fondo)
 - Party di 40 eroi (asso–10 di quattro classi) + giullari. Classi al posto dei semi: **Guerriero** (ascia, nero: danno doppio), **Paladino** (scudo, grigio: riduce la forza del nemico), **Chierico** (pozione, rosso: gli scarti tornano nella riserva), **Bardo** (liuto, giallo: si pesca). Gli assi sono **animali da compagnia** (forza 1, si abbinano a un'altra carta); combo **di parentela**: carte di pari forza, totale ≤ 10.
