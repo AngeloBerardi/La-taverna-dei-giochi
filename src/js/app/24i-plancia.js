@@ -50,7 +50,7 @@ ${resume?`<div class="sh2">Da riprendere</div>${resume}`:''}
 </div>`},
  // Giochi: catalogo con ricerca, categorie, gioco in evidenza e scheda di dettaglio
  giochiH(){const N=lobbySeats().length,T=tally(N),MD=multiDev(),busy=R.on&&R.doc&&R.doc.phase==='play',myKeys=[{k:'m',name:R.mine.name||ME.name},...(R.mine.guests||[]).map(g=>({k:g.k,name:g.name}))];
-  const list=GAMES.filter(g=>!ui.solo||g.ok(1)).map(g=>({g,ok:g.ok(N),v:MD?T[g.id]||0:0})).sort((x,y)=>(y.ok-x.ok)||(y.v-x.v)),cat=ui.cat||'tutti',q=(ui.q||'').trim().toLowerCase(),
+  const list=GAMES.filter(g=>g.id!=='ventura'&&(!ui.solo||g.ok(1))).map(g=>({g,ok:g.ok(N),v:MD?T[g.id]||0:0})).sort((x,y)=>(y.ok-x.ok)||(y.v-x.v)),cat=ui.cat||'tutti',q=(ui.q||'').trim().toLowerCase(),
    order=['classici','strategia','squadra','festa'].filter(k=>list.some(x=>tvInfo(x.g)[0]===k)),
    vis=list.filter(x=>(cat==='tutti'||(cat==='solo'?x.g.ok(1):tvInfo(x.g)[0]===cat))&&(!q||x.g.name.toLowerCase().includes(q))),
    pick=list.find(x=>x.g.id===ui.pick),feat=list.find(x=>x.ok&&x.v>0)||list.find(x=>x.ok);

@@ -1,3 +1,5 @@
+> **Piano chiuso (1 dicembre 2026).** La Compagnia di ventura è uscita dalla Taverna: continua come gioco nativo Godot nel repo `AngeloBerardi/crossroads-chronicles` (piano in `docs/PIANO.md` di quel repo). I passi qui sotto restano come archivio; il codice della Compagnia resta nel repo ma non è più raggiungibile dai menu.
+
 # I passi del piano «Il Condottiero»
 
 Il piano della prossima major release delle Cronache del Crocevia (perché e visione: `docs/VENTURA-2.md`) è diviso in **47 passi numerati in sequenza**, raggruppati in **12 fasi**. Il numero è l'ordine di creazione; l'ordine di lavoro lo dà la fase (il passo 47 sta nella fase 7, prima del rilascio 29).

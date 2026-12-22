@@ -1,5 +1,7 @@
 # Compagnia di ventura (piano C)
 
+> **Staccata dalla Taverna il 1 dicembre 2026:** ora è il gioco nativo *Crossroads Chronicles* (repo `AngeloBerardi/crossroads-chronicles`). Nella pagina Avventura c'è solo il rimando all'app; nell'elenco dei giochi non compare più. Il codice qui sotto è archivio: non si sviluppa più.
+
 Scheda dei moduli: dove si mette mano. La carica chi lavora su quest'area (rimando da `CLAUDE.md`); chi tocca un file qui elencato aggiorna la riga.
 
 | Compito | File |
