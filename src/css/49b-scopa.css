@@ -1,6 +1,13 @@
-/* ---- Scopa ---- */
-.felt.scopa{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px}.felt.scopa .deckbox{align-self:flex-start}
-.felt.scopa .table{flex:1 1 0;min-height:0;width:100%;gap:10px;align-content:center;padding:10px 0 0}.felt.scopa .tslot .card{--cw:var(--cel,54px)}
+/* ---- Scopa: il tavolo prende tutto lo spazio; mazzo e prese in una striscia sul telefono, a sinistra sul computer ---- */
+.h2 .felt.scopa{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:4px;padding:6px 8px}
+.sc-lati{flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:4px;border-bottom:1px solid rgba(243,233,207,.18)}.h2 .sc-lati .pile .stk{width:36px;height:50px;margin:3px 6px 1px 0}.h2 .sc-lati .pile .stk .card{--cw:36px}.h2 .sc-lati .pile{font-size:11px;line-height:1.1}
+.sc-lati .mzp{flex:0 1 auto;min-width:0}
+.felt.scopa .table{flex:1 1 0;min-height:0;width:100%;gap:12px;align-content:center;padding:12px 2px 2px}.felt.scopa .tslot .card{--cw:var(--cel,54px)}
+.tslot.prende .card{box-shadow:0 0 0 3px #6fe39a,0 0 16px #6fe39a}.tslot.no .card{filter:brightness(.72)}
+.sc-op{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}.h2-az .sc-op .b{flex:none;gap:4px;padding:5px 9px}.sc-op .card{--cw:28px}.sc-op .h2-txt{display:none}.sc-op small{font:800 13px var(--f-b)}
 @media (min-width:1100px) and (min-height:600px){
- .felt.scopa{flex-direction:row;padding:20px;gap:26px}.felt.scopa .deckbox{align-self:center}.felt.scopa .table{height:100%}
+ .h2 .felt.scopa{flex-direction:row;padding:16px 20px;gap:20px}.felt.scopa .table{height:100%;padding:12px 0 0}
+ .sc-lati{flex-direction:column;align-items:flex-start;justify-content:space-evenly;width:clamp(150px,19%,260px);padding:0 14px 0 0;border:0;border-right:1px solid rgba(243,233,207,.18)}.h2 .sc-lati .pile .stk{width:calc(56px*var(--k,1));height:calc(79px*var(--k,1))}.h2 .sc-lati .pile .stk .card{--cw:calc(56px*var(--k,1))}
+ .sc-lati .mzp{flex-direction:column;align-items:flex-start;gap:4px}
+ .sc-op .card{--cw:42px}.sc-op .h2-txt{display:block}
 }

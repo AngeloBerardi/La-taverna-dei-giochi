@@ -159,7 +159,7 @@ const RULES={
 <li>Il <b>jolly</b> sostituisce qualsiasi carta.</li>
 <li><b>Turno</b>: puoi calare carte dalla mano e <b>riorganizzare liberamente il tavolo</b> (spezzare, unire, riprendere un jolly sostituendolo con la carta vera...), purché alla fine <b>ogni combinazione sia valida</b>, tutte le carte del tavolo restino in gioco e tu cali <b>almeno una carta</b> dalla tua mano.</li>
 <li>Se non puoi o non vuoi giocare, <b>peschi una carta</b> e il turno passa.</li>
-<li>Se il mazzo è finito e nessuno riesce a calare, vince chi ha meno carte.</li></ul><p><b>Come si fa qui</b>: tocca le carte (mano o tavolo) per selezionarle, poi «Nuova combinazione» o «+ qui» su una combinazione esistente. «Suggerisci» propone la miglior giocata, «Conferma» la gioca.</p>`,
+<li>Se il mazzo è finito e nessuno riesce a calare, vince chi ha meno carte.</li></ul><p><b>Come si fa qui</b>: tocca una o più carte (tue o del tavolo) e poi il <b>+</b> della combinazione dove metterle, oppure «Nuova»; si possono anche trascinare. In rosso le combinazioni ancora da sistemare. «Annulla» torna indietro di un passo, «Suggerisci» propone la miglior giocata, «Conferma» la gioca. Da tastiera: Ctrl+Z annulla, Invio conferma, D pesca, H suggerisce.</p>`,
  island:`<p>Siete su un’isola dimenticata: gli animali hanno fame e <b>dovete far mangiare tutti finché ne resta uno solo</b>.</p>
 <ul><li>16 animali di terra (valore 0–15) in griglia 4×4, più <b>squalo</b> e <b>balena</b>.</li>
 <li><b>Turno</b>: muovi un animale di 1 casella (su, giù, sinistra, destra) sopra un altro che vale <b>da 1 a 3 in meno</b>. Lo impila sopra: la pila vale il numero in cima e si muove insieme.</li>
@@ -200,14 +200,14 @@ const RULES={
 <li>A turno ognuno gioca una carta. Prende chi gioca la briscola più alta; se non ci sono briscole, la carta più alta del seme giocato per primo.</li>
 <li>Ordine: Asso, 3, Re, Cavallo, Fante, 7, 6, 5, 4, 2.</li>
 <li>Punti: Asso 11, 3 10, Re 4, Cavallo 3, Fante 2. Totale 120: vince chi supera 60.</li>
-<li>Chi prende pesca per primo. In 4 si gioca a coppie (compagni uno di fronte all’altro); in 3 si toglie il 2 di Coppe.</li></ul>`,
+<li>Chi prende pesca per primo. In 4 si gioca a coppie (compagni uno di fronte all’altro); in 3 si toglie il 2 di Coppe.</li></ul><p><b>Come si fa qui</b>: tocca una carta e poi «Gioca» (o toccala due volte, o trascinala sul tavolo). Tocca un mazzetto di prese per rivedere l’ultima.</p>`,
  scopa:`<ul><li>40 carte napoletane: 3 a testa e 4 scoperte in tavola.</li>
 <li>Con una carta prendi una carta di pari valore, oppure più carte la cui somma è uguale. Se c’è una carta uguale devi prendere quella. <b>La presa è obbligatoria.</b></li>
 <li>Valori: Asso 1 … 7, Fante 8, Cavallo 9, Re 10.</li>
 <li>Se svuoti il tavolo fai <b>scopa</b> (1 punto), tranne all’ultima giocata.</li>
 <li>A fine mano le carte rimaste vanno a chi ha preso per ultimo. Punti: carte (più carte), denari (più denari), settebello, primiera, scope.</li>
 <li>Primiera: 7=21, 6=18, Asso=16, 5=15, 4=14, 3=13, 2=12, figure=10 (la carta migliore per seme).</li>
-<li>In 4 si gioca a coppie. Si gioca a 11 o 21 punti.</li></ul>`,
+<li>In 4 si gioca a coppie. Si gioca a 11 o 21 punti.</li></ul><p><b>Come si fa qui</b>: tocca una carta e si illumina che cosa può prendere. Se la presa è una sola, toccala ancora; se sono di più, scegli quella che vuoi. Le scope restano di traverso sotto al mazzetto.</p>`,
  gang:`<p>Siete una banda di scassinatori: vincete aprendo <b>3 caveau</b>, perdete con <b>3 allarmi</b>.</p>
 <ul><li>Ognuno riceve 2 carte coperte (poker Texas Hold’em). Sul tavolo escono 3 carte (Flop), poi 1 (Turn), poi 1 (River).</li>
 <li>A ogni round ci sono gettoni da 1 a N stelle (bianchi, gialli, arancio, rossi). <b>Più stelle = pensi di avere la mano più forte.</b></li>
@@ -230,5 +230,5 @@ const RULES={
 <li><b>Burraco</b> = combinazione di 7+ carte: pulito (senza jolly) +200, sporco +100.</li>
 <li>Quando finisci le carte prendi il <b>pozzetto</b> (al volo se finisci calando). Una sola volta per coppia.</li>
 <li><b>Chiusura</b> (+100): serve aver preso il pozzetto e avere almeno un burraco; chiudi scartando l’ultima carta (non un jolly o una pinella).</li>
-<li>Punti carte: Jolly 30, pinella 20, Asso 15, dall’8 al Re 10, dal 3 al 7 5. Le carte in mano si sottraggono; pozzetto non preso −100. Se il mazzo finisce, la mano termina.</li></ul>`,
+<li>Punti carte: Jolly 30, pinella 20, Asso 15, dall’8 al Re 10, dal 3 al 7 5. Le carte in mano si sottraggono; pozzetto non preso −100. Se il mazzo finisce, la mano termina.</li></ul><p><b>Come si fa qui</b>: scegli le carte e tocca la combinazione accesa per attaccarle, oppure trascinale; senza carte scelte un tocco ingrandisce la combinazione. Cornice d’oro: burraco pulito; d’argento: sporco. Da tastiera: P pesca, C cala, S scarta (o raccoglie gli scarti), O cambia l’ordine.</p>`,
 };

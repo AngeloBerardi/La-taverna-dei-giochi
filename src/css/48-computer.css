@@ -28,5 +28,4 @@
  .h2-tab .s-log,.h2-tab .s-players{display:none}.h2-tab .s-tasti{display:flex}.fx-tabs .s-tasti{display:flex!important}
  .h2 .fx-side{flex:1 1 90px;background:#1d1510;border:1px solid rgba(245,205,150,.16);border-radius:0}.h2 .fx-side h3{font:800 20px var(--f-d);letter-spacing:0;color:#f0d9ae}.h2 .fx-log{font:600 14px/1.35 var(--f-b);color:#d9c8ad}
  .h2 .hand{min-height:0;padding:30px 4px 14px}.h2 .hand .card{--cw:clamp(90px,14.5vh,170px)}
- .h2 .hand.many{flex-wrap:nowrap}.h2 .hand.many .card{--cw:clamp(64px,10vh,120px)}.h2 .hand.many .slot{margin-left:calc(clamp(64px,10vh,120px)*-.27)}.h2 .hand.many .slot:first-child{margin-left:0}
 }

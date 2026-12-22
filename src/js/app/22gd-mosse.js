@@ -11,12 +11,12 @@ const RGMOSSA={segna:e=>e.t==='play'?'#played .card':e.t==='disc'?'#pdisc .stk':
 const MIMOSSA={segna:e=>e.t==='play'?`#mp${MIND.col(e.c)} .mcd`:e.t==='err'?'.mburn .mcd':null,
  vola:(e,s,pr,mia)=>e.t==='play'?{da:mia&&!pr.x?'.mhand .mcd.can':null,html:mia&&!pr.x?null:mcardH(e.blind?null:e.c,{cls:'sm'}),p:e.p,a:'#mp'+MIND.col(e.c)}:null};
 const MOSSE={
- briscola:{segna:e=>e.t==='play'?e.c.map(c=>`#trick [data-v="${c}"]`):null},
- scopa:{segna:e=>e.t==='play'?(e.take.length?mAv(e.p):e.c.map(c=>`#table [data-v="${c}"]`)):null},
- burraco:{segna:e=>e.t==='meld'||e.t==='add'?e.cards.map(c=>`.melds [data-v="${c}"]`):e.t==='discard'?`#bdisc [data-v="${e.c}"]`:e.t==='drawdisc'?mAv(e.p):e.t==='drawdeck'?'#deck .stk':null,
+ briscola:{segna:e=>e.t==='play'?e.c.map(c=>`#trick [data-v="${c}"]`):e.t==='trick'?'#pr'+e.w:null},
+ scopa:{segna:(e,s)=>e.t==='play'?(e.take.length?'#pr'+e.p%s.teams:e.c.map(c=>`#table [data-v="${c}"]`)):null},
+ burraco:{segna:e=>e.t==='meld'||e.t==='add'?e.cards.map(c=>`.bml [data-v="${c}"]`):e.t==='discard'?`#bdisc [data-v="${e.c}"]`:e.t==='drawdisc'?mAv(e.p):e.t==='drawdeck'?'#deck .stk':null,
   vola:(e,s,pr,mia)=>e.t==='drawdeck'?{da:'#deck .card:last-child',a:mia?'#hand':mAv(e.p),scale:.8}:null},
  machiavelli:{segna:e=>e.t==='play'?e.cards.map(c=>`#mtab [data-v="${c}"]`):null,
-  vola:(e,s,pr,mia)=>e.t==='play'&&!mia?e.cards.slice(0,8).map(c=>({html:mCardH(c),da:mAv(e.p),a:`#mtab [data-v="${c}"]`,dopo:1})):e.t==='draw'?{html:cardH('',{back:1,cls:'sm'}),da:'.h2-fatti',a:mia?'#hand':mAv(e.p),scale:.8}:null},
+  vola:(e,s,pr,mia)=>e.t==='play'&&!mia?e.cards.slice(0,8).map(c=>({html:`<div class="mvola">${mCardH(c)}</div>`,da:mAv(e.p),a:`#mtab [data-v="${c}"]`,dopo:1})):e.t==='draw'?{html:cardH('',{back:1,cls:'sm'}),da:'.h2-fatti',a:mia?'#hand':mAv(e.p),scale:.8}:null},
  regicide:RGMOSSA,regix:RGMOSSA,
  rlegacy:{segna:e=>e.t==='play'?`#played .card`:e.t==='disc'?'#pdisc .card':null},
  gang:{segna:e=>e.t==='take'?'#pc'+e.p:e.t==='reveal'?`#board .bslot:not(.empty):nth-child(n+${e.k===3?1:e.k===1&&G?G.board.filter(Boolean).length:1}) .card`:null},
