@@ -17,14 +17,13 @@
  .wrap.fixed{max-width:min(1900px,100%);padding:8px 24px calc(8px + env(safe-area-inset-bottom,0px))}
  .fx{grid-template-columns:minmax(0,1fr) clamp(380px,27vw,540px);grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto;grid-template-areas:"top top" "mid strip" "mid bot" "mid act" "mid side" "hand side" "tabs tabs";column-gap:18px;row-gap:8px}
  .fx-bot .bubble{font-size:17px}.fx-hand{align-self:end;justify-self:center;max-width:100%}
- .fx .cwrap{border-radius:16px;border:12px solid #5b3a1e;box-shadow:inset 0 0 0 3px #c9a24a,inset 0 0 40px #000a,0 0 0 2px #1d1208,0 6px 18px #0009;background-clip:padding-box}
  .fx-mid{--k:var(--kc,1)}.fx-hand{--k:calc(var(--kc,1)*.85)}
- .fx-mid:not(:has(.cwrap)),.wrap .h2-tav>:is(.felt,.mach,.mine,.quadro),.pcg .rgA{border:12px solid #5b3a1e;border-radius:16px;box-shadow:inset 0 0 0 3px #c9a24a,inset 0 0 60px #000b,0 0 0 2px #1d1208,0 6px 18px #0009}
- .fx-mid:not(:has(.cwrap)),.pcg .rgA{background:radial-gradient(ellipse at 50% 45%,#1f6a54,#124236 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:auto}
+ .fx .fx-mid,.wrap .h2-tav>:is(.felt,.mach,.mine,.quadro),.pcg .rgA{border:12px solid #5b3a1e;border-radius:16px;box-shadow:inset 0 0 0 3px #c9a24a,inset 0 0 60px #000b,0 0 0 2px #1d1208,0 6px 18px #0009}
+ .fx .fx-mid,.pcg .rgA{background:radial-gradient(ellipse at 50% 45%,#1f6a54,#124236 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:auto}
  .fx-side{grid-area:side;display:flex;flex-direction:column;gap:6px;min-height:0;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:var(--panel)}
  .fx-side h3{margin:0;font-size:14px;letter-spacing:.06em;color:var(--accent)}.fx-side .fx-list{flex:none;max-height:42%;overflow:auto}
  .fx-side .fx-log{flex:1;min-height:0;overflow:auto;font-size:14px;display:flex;flex-direction:column;gap:3px}.fx-side .fx-log div{padding:2px 0;border-bottom:1px solid #ffffff12}
  .fx-tabs .fxt:not([data-a=rules],.s-tasti){display:none}.fx-tabs{justify-content:flex-end}.fx-tabs .fxt{flex:none;min-width:140px}
 }
-@media (orientation:landscape) and (max-height:520px){.fx-top .hud .logo{display:none}.fx-bot .bubble .nar{display:none}.fx .cwrap{border-width:2px}}
+@media (orientation:landscape) and (max-height:520px){.fx-top .hud .logo{display:none}.fx-bot .bubble .nar{display:none}}
 @media (min-width:820px){.fx-bot .bubble{font-size:16px}}

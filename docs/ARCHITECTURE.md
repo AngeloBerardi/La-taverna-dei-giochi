@@ -212,7 +212,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22c-discesa-tascabile.js` | 14 | DMEA, DSN, DPIP, ddieH, dMonIcon, dGridH, dStatsH |
 | `js/app/22d-perudo.js` | 6 | PDP, dieH, peruDefault, peruH, peruClick, PEFX |
 | `js/app/22e-gattini.js` | 12 | KST, KORD, kcardH, kSort, kEffTxt, kittH, kittClick |
-| `js/app/22f-catan.js` | 15 | CPC, CTC, CKC, CRN, CRG, resI, CDV |
+| `js/app/22f-catan.js` | 15 | CPC, CKC, CRN, CRG, resI, CDV, CS |
 | `js/app/22f2-catan-mano.js` | 30 | CXUI, cxs, cScr, CKEYS, cName, cNN, costH |
 | `js/app/22f3-catan-cek.js` | 13 | CTK, cekE, cekKn, cekAct, cekTrack, cekDie, cKnG |
 | `js/app/22f4-catan-tavolo.js` | 26 | CTV, SEA_Y, T, TEX, mul, hex2, shade |
@@ -222,7 +222,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22ga-hud.js` | 5 | HUD |
 | `js/app/22gb-tastiera.js` | 8 | Tasti |
 | `js/app/22gc-lente.js` | 3 | Lente |
-| `js/app/22gd-mosse.js` | 11 | mCd, mS, isXY, RGMOSSA, MIMOSSA, MOSSE, mAc |
+| `js/app/22gd-mosse.js` | 9 | mCd, mS, isXY, RGMOSSA, MIMOSSA, MOSSE, prepara |
 | `js/app/22ge-catan-plancia.js` | 7 | CZ, czQui, czSu, czT, cVol, cTratti, cDiff |
 | `js/app/22h-pets.js` | 8 | PPI, PTX, pcardH, petsH, petsClick, PTFX |
 | `js/app/22i-uno.js` | 10 | UCOL, USVG, USYM, UORD, ucardH, ubackH, uSort |

@@ -1,7 +1,7 @@
 /* ---- COMPUTER (≥1100 px): regole comuni a tutti i giochi; quelle di un gioco stanno nel suo file. Il tavolo sta a sinistra nella cornice in legno
    e ottone (30-adatta.css); posti, stato, comandi e registro a destra; la mano sotto il tavolo. La pagina è alta quanto lo schermo e non scorre mai:
    il registro scorre dentro di sé. Sotto i 1100 px non cambia nulla.
-   .h2 = HUD comune; .fx = primo guscio (fixH); .pcg = Regicidio, Regicidio X e Azulejos. ---- */
+   .h2 = HUD comune; .fx = primo guscio (fixH); .pcg = Regicidio e Regicidio X. ---- */
 @media (min-width:1100px) and (min-height:600px){
  .wrap.pcg,.wrap.fixed:has(.h2){max-width:min(1900px,100%);padding:8px 24px calc(8px + env(safe-area-inset-bottom,0px))}
  .wrap.pcg{height:100dvh;min-height:0;overflow:hidden}

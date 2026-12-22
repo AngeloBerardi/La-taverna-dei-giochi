@@ -130,10 +130,11 @@ function accordiClick(a,v){const s=G;
  if(a==='acswap'){const i=ui.acs&&ui.acs.i;acReset();return dispatch({t:'swap',i})}
  if(a==='acend'){acReset();ui.acrow=null;return dispatch({t:'end'})}}
 /* i dischi volano dallo spazio del centro al vassoio (o al posto di chi li ha presi) e da lì alla casella; il cubetto dalla sua carta */
-MOSSE.accordi.vola=(e,s,pr,mia)=>{const d=c=>`<svg viewBox="0 0 40 36" width="42" height="38">${acDisc(c,20,18,16,9,8)}</svg>`,qui=mS(e.p+':'+e.k);
+MOSSE.accordi={segna:e=>e.t==='put'||e.t==='cube'?mS(e.p+':'+e.k):e.t==='take'?mS('sl'+e.i):null,
+ vola:(e,s,pr,mia)=>{const d=c=>`<svg viewBox="0 0 40 36" width="42" height="38">${acDisc(c,20,18,16,9,8)}</svg>`,qui=mS(e.p+':'+e.k);
  if(e.t==='take')return{da:mS('sl'+e.i)+' svg',a:mia?'.ac-tray':mAv(e.p),scale:mia?1:.6};
  if(e.t==='put')return{html:d(e.c),da:mia?'.ac-tok.on':mAv(e.p),a:qui,dopo:1};
- if(e.t==='cube'&&!e.rif)return{html:`<svg viewBox="-12 -14 24 28" width="26" height="30">${acCube(0,0,9,ACC.CARDS[e.id].k)}</svg>`,da:mia?'.ac-card.ok':mAv(e.p),a:qui};return null};
+ if(e.t==='cube'&&!e.rif)return{html:`<svg viewBox="-12 -14 24 28" width="26" height="30">${acCube(0,0,9,ACC.CARDS[e.id].k)}</svg>`,da:mia?'.ac-card.ok':mAv(e.p),a:qui};return null}};
 const ACFX={async pre(){return{}},async run(prev,ns){ui.acv=null;for(const e of ns.ev){
   if(e.t==='take'){Snd.play('deal');await W(120)}
   else if(e.t==='put'){Snd.play('ok');await W(60)}

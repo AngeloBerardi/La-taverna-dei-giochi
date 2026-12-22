@@ -19,10 +19,10 @@ Limiti: non provati i dispositivi veri, le stanze online, la TV, le varianti/esp
 
 ## Onda 0 — comune, un solo agente, prima di tutto
 **Fatta** (dicembre 2026, una PR sola). Come si usano i pezzi: tabella in `docs/STYLE.md`. Per chi viene dopo:
-- La prova è `python3 tools/test-browser/run.py viste` (stati ripetibili in `tools/test-browser/stati/`, scatti con `viste.py scatti CARTELLA gioco…`). Eccezioni rimaste, solo testi sotto 11 px: Armonie, Azulejos (4 giocatori sul telefono), Regicidio X. Ogni onda toglie le sue.
-- Le mosse che partono al primo tocco (Azulejos, Coloni, Sabotatori, Ricercato…) usano ancora il vecchio modo: la conferma con anteprima (`confermaH`) è pronta, oggi in Briscola, Scopa, Raccolto e Cascata.
+- La prova è `python3 tools/test-browser/run.py viste` (stati ripetibili in `tools/test-browser/stati/`, scatti con `viste.py scatti CARTELLA gioco…`). Eccezione rimasta, solo testi sotto 11 px: Regicidio X (onda 2B). Ogni onda toglie le sue.
+- Le mosse che partono al primo tocco (Sabotatori…) usano ancora il vecchio modo: la conferma con anteprima (`confermaH`) è pronta, oggi in Briscola, Scopa, Raccolto e nei giochi dell'onda 1.
 - Il Duello dei Coloni (`coloniduello`, arrivato dopo) usa già posti, ultima mossa, voli, tastiera e misure comuni, senza eccezioni.
-- `fixH` resta nei giochi dell'onda 1 e in 2C, 3C: chi rifà la vista passa a `HUD.html`.
+- `fixH` resta nel Duello dei Coloni e in 2C, 3C: chi rifà la vista passa a `HUD.html`.
 
 **0a · correzioni e terreno (piccolo)**
 - C1: in `48-computer.css` altezza fissa (`height:100dvh;overflow:hidden`) per `.wrap.pcg`. Provato iniettando la regola: la mano torna visibile a 1366×768 e 1920×1080 (Azulejos resta da rifinire nella sua scheda: la sua plancia arriva a 795 px).
@@ -43,7 +43,7 @@ Limiti: non provati i dispositivi veri, le stanze online, la TV, le varianti/esp
 | Ingrandisci carta | comune | passaggio del mouse su PC, tocco lungo sul telefono |
 
 ## Onde successive (un agente per riga; nella stessa onda nessun file in comune)
-**Onda 1 — plance «da BGA», a tappeto**
+**Onda 1 — plance «da BGA», a tappeto** — **fatta** (dicembre 2026)
 | Agente | Giochi |
 |---|---|
 | 1A | catan |

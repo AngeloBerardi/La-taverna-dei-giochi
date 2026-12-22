@@ -2,7 +2,6 @@
 /* La plancia 2D serve al telefono e al computer (dove si gioca) e alla TV quando manca WebGL. Le espansioni aggiungono i loro pezzi con CXB.push((s,C,cv)=>svg).
    Paesaggi, pezzi e segnalini sono disegnati da noi (docs/rules/catan.md, «Riferimento visivo»). */
 const CPC=['#e8574a','#3a8fe6','#35b866','#f2c230','#b06be0','#e8742c','#2fc5c0','#e86bb0'];
-const CTC={wood:'#2f7a3c',brick:'#bf5a30',wool:'#93cf5e',grain:'#e7c445',ore:'#8d92a3',desert:'#e3cf94',gold:'#e9b92e'};
 const CKC={wood:'#2f7a3c',brick:'#bf5a30',wool:'#6fae3e',grain:'#c9a21f',ore:'#6c7184',cloth:'#a65bb8',coin:'#c9892a',paper:'#9b8d6c'};
 const CRN={wood:'Legno',brick:'Argilla',wool:'Lana',grain:'Grano',ore:'Roccia',cloth:'Stoffa',coin:'Moneta',paper:'Carta'};
 const CRG={wood:'<path d="M12 3l5 7h-3l4 6H6l4-6H7zM12 16v5"/>',brick:'<rect x="3" y="7" width="18" height="10"/><path d="M3 12h18M9 7v5M15 12v5"/>',

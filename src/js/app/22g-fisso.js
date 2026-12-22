@@ -1,12 +1,12 @@
 /* ================= LAYOUT FISSO (nessuno scorrimento) =================
    La pagina occupa esattamente lo schermo, per tutti i giochi. Tre gusci: HUD.html (22ga-hud.js) è quello a cui si arriva; fixH qui sotto
-   è il primo, ancora in uso in dodici giochi; Regicidio, Regicidio X e Azulejos hanno la loro disposizione (classe pcg). Posti, registro,
+   è il primo, ancora in uso in nove giochi; Regicidio e Regicidio X hanno la loro disposizione (classe pcg). Posti, registro,
    tastiera, misura e ultima mossa sono gli stessi in tutti e tre. */
-const FIXED=new Set(['fantasma','zucca','quiz','perudo','kittens','catan','coloniduello','pets','uno','trono','spie','accordi','forgia','briscola','island']);
+const FIXED=new Set(['azul','fantasma','zucca','quiz','perudo','kittens','catan','coloniduello','pets','uno','trono','spie','accordi','forgia','briscola','island']);
 ['gang','saboteur','mind','mindx','harvest','valle','discesa','scoundrel','scopa','burraco','machiavelli','rlegacy'].forEach(g=>FIXED.add(g));
 const fxOn=()=>ui.screen==='game'&&G&&FIXED.has(G.g);
-/* COMPUTER (≥1100 px): Azulejos e i Regicidi allargano la pagina (classe pcg su #app, CSS in 48-computer.css) e mostrano il registro a destra */
-const PCG=new Set(['azul','regicide','regix']);
+/* COMPUTER (≥1100 px): i Regicidi allargano la pagina (classe pcg su #app, CSS in 48-computer.css) e mostrano il registro a destra */
+const PCG=new Set(['regicide','regix']);
 const pcgOn=()=>ui.screen==='game'&&G&&!ui.tv&&PCG.has(G.g);
 /* pannello del registro a destra (nascosto sotto i 1100 px) */
 const fxLogRows=()=>(G.log||[]).slice().reverse().map(l=>`<div>${esc(l)}</div>`).join('')||'<small class="muted">Ancora niente.</small>';
@@ -40,7 +40,7 @@ const Misura={
 };
 /* riquadro pronto: contenuto che riempie lo spazio (max = ingrandimento massimo) */
 const pienoH=(h,max=2.4,cls='')=>`<div class="mis ${cls}" data-misura="pieno:${max}"><div>${h}</div></div>`;
-/* ADATTAMENTO ALLO SCHERMO: --k scala carte e pezzi in base allo spazio; i giochi con la loro disposizione (Regicidi, Azulejos) vengono rimpiccioliti (zoom) quanto basta per non scorrere */
+/* ADATTAMENTO ALLO SCHERMO: --k scala carte e pezzi in base allo spazio; i giochi con la loro disposizione (Regicidi) vengono rimpiccioliti (zoom) quanto basta per non scorrere */
 const FITMIN=.58;
 function adaptScreen(){const root=document.documentElement,app=document.getElementById('app');if(!app)return;
  const wide=innerWidth>=820||(innerWidth>innerHeight&&innerHeight<=520),pc=!ui.tv&&innerWidth>=1100&&innerHeight>=600,k=Math.max(.7,Math.min(ui.tv?2.6:pc?1.9:1.5,Math.min(innerHeight/(pc?700:760),innerWidth/(wide?700:390))));

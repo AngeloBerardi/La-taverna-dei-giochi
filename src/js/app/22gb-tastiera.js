@@ -7,8 +7,8 @@ const Tasti={fuoco:null,aperto:false,
  MANO:'#hand [data-a],.fanrow [data-a],.mhand [data-a],.phand [data-a],.hmarket [data-a],.sroom [data-a],.vdisp .vpt[data-a],.ddice [data-a],.pfaces [data-a],.chand [data-a],.center [data-a]',
  TAVOLO:'.h2-tav [data-a],.fx-mid [data-a],.h2-sch [data-a],.arena [data-a],.azx [data-a]',
  /* dove portano le frecce: solo ciò che è una mossa, non i fogli né i menu (a quelli si arriva con Tab) */
- GIOCO:'.h2-tav,.h2-sch,.h2-az,.h2-mano,.fx-mid,.fx-act,.fx-bot,.fx-hand,.rgx,.azx,.rl,.h2-p.tgt',
- COMANDI:'.h2-az .b,.h2-sch .b,.fx-act .b,.fx-act .cbtn,.fx-bot .b,.fx-bot .kch,.rgB .ctl .b,.azx .prev .b',
+ GIOCO:'.h2-tav,.h2-sch,.h2-az,.h2-mano,.fx-mid,.fx-act,.fx-bot,.fx-hand,.rgx,.rl,.h2-p.tgt',
+ COMANDI:'.h2-az .b,.h2-sch .b,.fx-act .b,.fx-bot .b,.fx-bot .kch,.rgB .ctl .b',
  vis:e=>!e.disabled&&!!(e.offsetWidth||e.getClientRects().length)&&getComputedStyle(e).visibility!=='hidden',
  /* la finestra aperta sopra a tutto, altrimenti la partita */
  radice(){const m=[...document.querySelectorAll('#app .modal,#app .h2-fg,#app .fx-sheet,#app .ac-sheet')].filter(Tasti.vis);return m[m.length-1]||document.getElementById('app')},

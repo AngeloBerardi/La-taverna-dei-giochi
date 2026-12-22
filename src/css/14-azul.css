@@ -2,9 +2,6 @@
    Guscio HUD.html; le misure vengono dal riquadro del tavolo (container query): --fz fabbrica, --tz piastrella della mia plancia. */
 .azt{display:block;width:100%;height:100%}.azt.gh{opacity:.26;filter:saturate(.75)}.azt.om{opacity:.62}
 .azq{display:block;width:100%;height:100%;box-sizing:border-box;border:1px solid #0006}.azq.gh{opacity:.3;border-color:transparent}.azq.uno{background:#fff;border:2px solid #8a2a1a}
-/* il guscio: la pagina è alta quanto lo schermo anche se il gioco è ancora nell'elenco .pcg */
-.wrap.pcg:has(.g-azul){height:100dvh;min-height:0;overflow:hidden;padding:0;gap:0;max-width:560px}
-@media (min-width:820px),(orientation:landscape) and (max-height:520px){.wrap.pcg:has(.g-azul){max-width:1180px}}
 .g-azul .h2-cosa{line-height:20px}.g-azul .h2-cosa .cfb-d{line-height:18px}@media (max-width:819px){.g-azul .h2-cosa{font-size:13px}}
 .g-azul .h2-tav{padding:6px 8px 2px}.g-azul .h2-st{min-height:68px}.g-azul .h2-az,.g-azul .h2-az:empty{min-height:60px}
 /* ---- plancia ---- */
@@ -76,7 +73,6 @@
 }
 /* ---- computer: fabbriche in cerchio con il centro in mezzo; sotto, la mia plancia e accanto tutte le altre ---- */
 @media (min-width:1100px) and (min-height:600px){
- .wrap.pcg:has(.g-azul){max-width:min(1900px,100%);padding:8px 24px calc(8px + env(safe-area-inset-bottom,0px))}
  .g-azul .h2-tav{padding:0}.g-azul .h2-az,.g-azul .h2-az:empty{min-height:56px}.g-azul .h2-st{min-height:92px}.g-azul .azrd{font-size:13px}
  .azx .azin,.azx.n4 .azin{--lab:74px;--tz:min((52cqw - 34px - var(--lab))/10.7,(47cqh - 66px)/6.7,66px);display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:10px 14px}
  .azx.n4 .azin{--fz:min(16.5cqh,11.6cqw)}.azx.n3 .azin{--fz:min(18cqh,13cqw)}.azx.n2 .azin{--fz:min(20cqh,15cqw)}

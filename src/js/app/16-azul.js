@@ -53,7 +53,7 @@ function azGuida(s,io){const sel=azSel(s),b=s.boards[io];
  if(!p)return[`Prendi ${cosa}: ora scegli la riga o il pavimento`,confermaH({si:['azgo','','Scegli la riga'],no:['azno'],spento:true})];
  const dove=sel.line==='f'?'tutte a terra':`${p.riga} in riga ${sel.line+1}`+(p.terra?`, ${p.terra} a terra`:'');
  return[`${cosa}: ${dove}${p.primo?' e il «1»':''} ${deltaH(p.punti)} a fine round`,confermaH({si:['azgo','','Posa'],no:['azno']})]}
-function azulH(){if(ui.tv)return azulTVH();MOSSE.azul=AZMOSSE;const s=G,io=azIo(s),mio=myTurn(),pc=AZPC.matches,altri=s.names.map((_,i)=>i).filter(i=>i!==io),[cosa,ctl]=mio?azGuida(s,io):['',''],st=s.boards.map((_,i)=>AZUL.stima(s,i).punti);
+function azulH(){if(ui.tv)return azulTVH();const s=G,io=azIo(s),mio=myTurn(),pc=AZPC.matches,altri=s.names.map((_,i)=>i).filter(i=>i!==io),[cosa,ctl]=mio?azGuida(s,io):['',''],st=s.boards.map((_,i)=>AZUL.stima(s,i).punti);
  const posti=HUD.posti(s,i=>({punti:s.boards[i].score,sotto:s.over?'':`<span class="azrd" title="Punti previsti a fine round con le righe piene e il pavimento di adesso">round <b class="${st[i]<0?'giu':''}">${azSegno(st[i])}</b></span>${pc?'':i===io?'<span class="azqui">la tua plancia è qui sotto</span>':azBoard(s,i,{mini:1,piatta:1,testa:false})}`,tocco:['azguarda',i]}));
  const guarda=ui.azg!=null&&ui.azg!==io?[ui.azg,...altri.filter(i=>i!==ui.azg)]:altri;
  const tavolo=needCover()?coverH(s.cur):`<div class="azx n${s.n}"><div class="azin">${azMercato(s,mio)}<div class="azmia">${azBoard(s,io,{io:1,testa:pc})}</div>${pc?`<div class="azo">${altri.map(i=>azBoard(s,i,{mini:1})).join('')}</div>`:''}</div></div>`;

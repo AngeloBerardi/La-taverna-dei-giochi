@@ -37,10 +37,9 @@ L’isola grande, costi e scambi a portata, dadi e produzione che si vedono.
 
 ## Com'è fatto
 - La vista usa `HUD.html`; ogni mossa sulla plancia passa da `ui.cpos` (anteprima, poi `confermaH`, Invio o secondo tocco).
-- `app/22ge-catan-plancia.js`: ingrandimento (`CZ`), punto legale più vicino al tocco, tasti R/S/E e la riga `MOSSE.catan`, che sostituisce quella in `22gd-mosse.js` (vietato durante l'onda: la vecchia riga si può togliere).
+- `app/22ge-catan-plancia.js`: ingrandimento (`CZ`), punto legale più vicino al tocco, tasti R/S/E e la riga `MOSSE.catan`.
 - Le mappe dei Marinai sono larghe quanto lo schermo, ma gli esagoni restano piccoli sul telefono: si ingrandisce.
 - Prove: scenari `catan_tocchi` e `catan_plancia`.
-- Residui comuni da togliere tra un'onda e l'altra: regole di `.cwrap`, `.chand`, `.crc`, `.cdev`, `.ckbar`, `.cbtn` in `26-fisso.css` e `30-adatta.css`.
 
 ## File
 - src/js/app/22f-catan.js, 22f2, 22f3, 22f4

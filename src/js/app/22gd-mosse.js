@@ -2,6 +2,7 @@
    Per ogni gioco: segna(e,s) → selettori degli elementi cambiati (restano segnati come ultima mossa, Ultima in 06-effetti.js);
    vola(e,s,prima,mia) → {da, a, html?, dopo?, …opzioni di volaPezzi} o una lista: i pezzi che si spostano. Si parte dal tavolo com'era (da),
    si arriva sul tavolo com'è (a). I giochi che fanno già volare le carte da sé (FX.pre) qui hanno solo segna.
+   Tre giochi scrivono la loro riga accanto alla vista: Azulejos (16-azul.js), Coloni (22ge-catan-plancia.js), Armonie (22r2-accordi-vista.js).
    Mai mettere nei selettori o nei pezzi un'informazione che gli altri non devono avere (carte coperte, posizione del Fantasma). */
 const mCd=e=>mS('cd'+e.p+':'+(e.t==='card'?e.col+e.side+e.k:e.w==='strada'?e.side:'c'+e.col));
 const mS=(k,dove='')=>`${dove}[data-m="${k}"]`,mAv=p=>'#av'+p;
@@ -22,8 +23,7 @@ const MOSSE={
  saboteur:{segna:e=>e.t==='path'||e.t==='rock'?`#cell${e.x}_${e.y}`:e.t==='act'?mAv(e.to):e.t==='map'?`#cell8_${e.y}`:null,
   vola:(e,s,pr,mia)=>{const b=s.board[e.x+','+e.y];return e.t==='path'&&!mia&&b?{html:`<div class="card scard" style="--cw:44px">${tileSVG(b.id,b.r)}</div>`,da:mAv(e.p),a:`#cell${e.x}_${e.y}`,dopo:1}:null}},
  mind:MIMOSSA,mindx:MIMOSSA,
- azul:{segna:e=>e.t==='take'?(e.line==='f'?`#azf${e.p} .azf:has(.azt)`:`#azl${e.p}_${e.line} .azs.f`):e.t==='wall'?`#azc${e.p}_${e.r}_${e.col}`:null,
-  vola:e=>e.t==='take'?{da:(e.src==='c'?'#azfc':'#azfa'+e.src)+` [data-col="${e.color}"]`,a:e.line==='f'?`#azf${e.p}`:`#azl${e.p}_${e.line}`,passo:50,sp:-6}:e.t==='wall'?{da:`#azl${e.p}_${e.r} .azs.f:last-child`,a:`#azc${e.p}_${e.r}_${e.col}`,dopo:1,dur:380}:null},
+ azul:AZMOSSE,
  harvest:{segna:e=>e.t==='tractor'?mS(e.to.join?e.to.join(','):e.to,'#hv '):e.t==='place'||e.t==='weeds'?mS(e.x+','+e.y,'#hv '):null,
   vola:(e,s,pr,mia)=>e.t==='place'?{da:mia&&document.querySelector('.hmarket .sel')?'.hmarket .sel':null,html:mia?null:`<div style="--cs:52px;width:52px;height:52px">${hcardH(e.card)}</div>`,p:e.p,a:mS(e.x+','+e.y,'#hv '),dopo:1}
    :e.t==='tractor'?{da:mS(e.x+','+e.y,'#hv ')+' .hc2',a:mS(e.to.join?e.to.join(','):e.to,'#hv '),dopo:1}:null},
@@ -35,12 +35,6 @@ const MOSSE={
  scoundrel:{segna:e=>e.t==='weapon'||(e.t==='fight'&&e.weapon)?'.swc .mcd:last-child':null,
   vola:e=>e.t==='weapon'?{da:`.sroom [data-c="${e.c}"]`,a:'.swp',dopo:1}:e.t==='fight'?{da:`.sroom [data-c="${e.c}"]`,a:e.weapon?'.swp':'.slife',scale:.5,fade:!e.weapon}:e.t==='potion'?{da:`.sroom [data-c="${e.c}"]`,a:'.slife',scale:.4,fade:true}:null},
  island:{segna:e=>e.t==='move'||e.t==='eat'||e.t==='whale'?isXY(e.at||e.to):e.t==='swap'?[isXY(e.a),isXY(e.b)]:null},
- catan:{segna:e=>e.t==='build'?mS((e.k==='road'||e.k==='ship'?'e':'v')+e.x):e.t==='mship'?mS('e'+e.y):e.t==='robber'?mS('ladro'):e.t==='pirate'?mS('pirata'):null,
-  vola:(e,s,pr)=>{const sg=(p,h)=>`<svg viewBox="0 0 24 24" width="30" height="30"><g fill="${CPC[p]}" stroke="#1a120a" stroke-width="1.6">${h}</g></svg>`;
-   if(e.t==='build')return{html:sg(e.p,e.k==='road'||e.k==='ship'?'<rect x="2" y="9" width="20" height="6" rx="2"/>':'<path d="M4 21V11l8-8 8 8v10z"/>'),da:mAv(e.p),a:mS((e.k==='road'||e.k==='ship'?'e':'v')+e.x),dopo:1};
-   if(e.t==='robber')return{da:mS('ladro'),a:mS('ladro'),dopo:1};if(e.t==='pirate')return{da:mS('pirata'),a:mS('pirata'),dopo:1};
-   if(e.t==='steal')return{html:'<span class="vol-c"></span>',da:mAv(e.from),a:mAv(e.p)};
-   if(e.t==='gain'){const l=e.all?(Array.isArray(e.all)?e.all.map((g,i)=>[i,g]):Object.entries(e.all)):[[e.p,e.res]];return l.flatMap(([p,g])=>g?Object.keys(g).filter(k=>g[k]>0&&CTC[k]).slice(0,3).map((k,j)=>({html:`<span class="vol-c" style="background:${CTC[k]}"></span>`,da:'.cboard',a:mAv(p),scale:.6})):[])}return null}},
  coloniduello:{segna:e=>e.t==='build'?mCd(e):e.t==='card'?(e.side?mCd(e):mAv(e.p)):e.t==='prod'?mS('cd'+e.p+':'+e.ref):e.t==='trade'?mS('cd'+e.p+':'+e.to):e.t==='steal'?mS('cd'+e.from+':'+e.ref):e.t==='raid'?mAv(e.p):null,
   vola:(e,s,pr,mia)=>e.t==='build'?{html:`<svg viewBox="0 0 48 40" width="44" height="37">${e.w==='strada'?'<rect x="4" y="15" width="40" height="10" rx="2" fill="#9a6a34" stroke="#3a2a12" stroke-width="2"/>':cduHouse(13,20,22,e.w==='citta'?'#a5471f':'#8a5a22')}</svg>`,da:mAv(e.p),a:mCd(e),dopo:1}
    :e.t==='card'&&e.side?{html:mia?null:cduCardH(e.id,'',''),da:mia?'.dqhand .dqc.sel':mAv(e.p),a:mCd(e),dopo:1}
@@ -58,13 +52,9 @@ const MOSSE={
  quiz:{segna:e=>e.t==='move'?mS('q'+e.to):null,vola:e=>e.t==='move'?{da:mS('g'+e.p),a:mS('g'+e.p),dopo:1,arco:30}:null},
  zucca:{segna:e=>e.t==='move'?mS('z'+e.to):null,vola:e=>e.t==='move'?{da:mS('g'+e.p),a:mS('g'+e.p),dopo:1,arco:30}:null},
  fantasma:{segna:e=>e.t==='det'?mS('d'+e.p):e.t==='ghost'?'.ftr i:last-of-type':null,vola:(e,s,pr)=>e.t==='det'?{da:mS('d'+e.p),a:mS('n'+e.to),arco:20,nascondi:mS('d'+e.p)}:null},
- accordi:{segna:e=>e.t==='put'||e.t==='cube'?mS(e.p+':'+e.k):e.t==='take'?mS('sl'+e.i):null,
-  vola:(e,s,pr,mia)=>{const d=c=>`<svg viewBox="0 0 40 36" width="42" height="38">${acDisc(c,20,18,16,9,8)}</svg>`;
-   return e.t==='put'?{html:d(e.c),da:mia?'.ac-tok.on':mAc(e.p),a:mS(e.p+':'+e.k),dopo:1}:e.t==='take'?{da:mS('sl'+e.i),a:mia?'.ac-tray':mAc(e.p),scale:.6}:null}},
  forgia:{segna:(e,s)=>e.t==='forge'?`[data-a="fgpool"][data-v="${e.pool}"]`:e.t==='feat'?`[data-a="fgfeat"][data-v="${s.stk.findIndex(x=>x.id===e.id)}"]`:null,
   vola:(e,s,pr,mia)=>e.t==='forge'?{da:`[data-a="fgpool"][data-v="${e.pool}"] .fg-face`,a:mia?`[data-a="fgslot"][data-v="${e.d}:${e.f}"]`:mAv(e.p),scale:.8}:e.t==='feat'?{da:`[data-a="fgfeat"][data-v="${s.stk.findIndex(x=>x.id===e.id)}"]`,a:mAv(e.p),scale:.25,fade:true}:null}
 };
-const mAc=p=>`.ac-pls .ac-pl:nth-child(${p+1}),.ac-pp .ac-pr:nth-of-type(${p+1})`;
 /* prima del cambio di stato: si fotografano i pezzi che stanno per muoversi */
 function prepara(prev,ns,own){if(RM||ui.tv||SP<.02||!prev||ui.screen!=='game')return[];const m=MOSSE[ns.g];if(!m||!m.vola)return[];const out=[];
  for(const e of ns.ev||[]){if(out.length>12)break;let l;try{l=m.vola(e,ns,prev,own)}catch(x){ERR.n(x);continue}
