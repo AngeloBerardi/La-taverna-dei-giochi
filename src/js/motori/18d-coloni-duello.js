@@ -132,7 +132,7 @@ function newRegs(s,k,pick){const out=[];
  for(let i=0;i<k;i++){if(!s.regs.length)s.regs=freshRegs();const c=s.regs.shift();out.push({t:c.t,n:c.n,r:0})}return out}
 function doBuild(s,a){const P=s.p[s.cur],w=a.w;
  if(w==='strada'){const sd=a.side==='L'?'rl':a.side==='R'?'rr':null;if(!sd)return E('Scegli il lato');if(P[sd])return E('C’è già una strada libera da quel lato');
-  const pl=plan(P,COST.strada);if(!pl)return E('Servono 1 legno e 2 argilla');spend(P,pl);P[sd]=true;L(s,nm(s,s.cur)+' costruisce una strada');s.ev.push({t:'build',p:s.cur,w});return null}
+  const pl=plan(P,COST.strada);if(!pl)return E('Servono 1 legno e 2 argilla');spend(P,pl);P[sd]=true;L(s,nm(s,s.cur)+' costruisce una strada');s.ev.push({t:'build',p:s.cur,w,side:a.side});return null}
  if(w==='colonia'){const sd=a.side==='L'?'rl':a.side==='R'?'rr':null;if(!sd)return E('Scegli il lato');if(!P[sd])return E('Serve prima una strada da quel lato');
   const pl=plan(P,COST.colonia);if(!pl)return E('Servono legno, argilla, grano e lana');
   let k=-1;if(a.scout!=null){k=s.hands[s.cur].indexOf('cartografo');if(k<0)return E('Non hai il Cartografo')}
@@ -140,9 +140,9 @@ function doBuild(s,a){const P=s.p[s.cur],w=a.w;
   spend(P,pl);if(k>=0){s.disc.push(...s.hands[s.cur].splice(k,1))}
   const c={c:1,top:[null],bot:[null]};
   if(a.side==='L'){P.cols.unshift(c);P.rt.unshift(rg[0]);P.rb.unshift(rg[1]);P.rl=false}else{P.cols.push(c);P.rt.push(rg[0]);P.rb.push(rg[1]);P.rr=false}
-  L(s,nm(s,s.cur)+' fonda una colonia');s.ev.push({t:'build',p:s.cur,w});return null}
+  L(s,nm(s,s.cur)+' fonda una colonia');s.ev.push({t:'build',p:s.cur,w,col:a.side==='L'?0:P.cols.length-1});return null}
  if(w==='citta'){const c=P.cols[a.col];if(!c)return E('Colonia non valida');if(c.c!==1)return E('È già una città');const pl=plan(P,COST.citta);if(!pl)return E('Servono 3 roccia e 2 grano');
-  spend(P,pl);c.c=2;c.top.push(null);c.bot.push(null);L(s,nm(s,s.cur)+' ingrandisce una colonia in città');s.ev.push({t:'build',p:s.cur,w});return null}
+  spend(P,pl);c.c=2;c.top.push(null);c.bot.push(null);L(s,nm(s,s.cur)+' ingrandisce una colonia in città');s.ev.push({t:'build',p:s.cur,w,col:+a.col});return null}
  return E('Costruzione sconosciuta')}
 function doPlay(s,a){const me=s.cur,P=s.p[me],h=s.hands[me],id=h[a.i];if(id==null)return E('Carta non valida');const cd=CARDS[id];
  if(cd.k==='az'){
@@ -161,18 +161,18 @@ function doPlay(s,a){const me=s.cur,P=s.p[me],h=s.hands[me],id=h[a.i];if(id==nul
  if(cd.uniq&&has(P,id))return E('Ne hai già una');
  const k=freeSlot(c,a.side);if(k<0)return E('Quel lato è pieno');
  const pl=plan(P,cd.cost);if(!pl)return E('Non hai le risorse per '+cd.n);
- spend(P,pl);c[a.side][k]=id;h.splice(a.i,1);L(s,nm(s,me)+' mette in gioco '+cd.n);s.ev.push({t:'card',p:me,id,col:a.col,side:a.side});return null}
+ spend(P,pl);c[a.side][k]=id;h.splice(a.i,1);L(s,nm(s,me)+' mette in gioco '+cd.n);s.ev.push({t:'card',p:me,id,col:+a.col,side:a.side,k});return null}
 function rate(P,t){return has(P,'nave_'+t)?2:3}
 function doTrade(s,a){const P=s.p[s.cur],t=a.give;if(!TN[t])return E('Scegli cosa dare');const to=R(P,a.to);if(!to)return E('Scegli dove mettere la risorsa');
  if(to.t===t)return E('Scambia con una risorsa diversa');const k=rate(P,t),pl=plan(P,{[t]:k});if(!pl)return E('Servono '+k+' '+TN[t]);
- spend(P,pl);to.r=Math.min(3,to.r+1);L(s,nm(s,s.cur)+' scambia '+k+' '+TN[t]+' con 1 '+TN[to.t]);s.ev.push({t:'trade',p:s.cur});return null}
+ spend(P,pl);to.r=Math.min(3,to.r+1);L(s,nm(s,s.cur)+' scambia '+k+' '+TN[t]+' con 1 '+TN[to.t]);s.ev.push({t:'trade',p:s.cur,to:a.to});return null}
 function doGnave(s,a){const P=s.p[s.cur];let ok=false;P.cols.forEach((c,i)=>{for(const sd of['top','bot'])if(c[sd].includes('gnave')&&nb(i,sd).includes(a.from))ok=true});
  const f=R(P,a.from),to=R(P,a.to);if(!ok||!f||!to)return E('Servono il Gran veliero e una sua regione vicina');if(f.r<2)return E('Servono 2 risorse su quella regione');
- f.r-=2;add(to,1);L(s,nm(s,s.cur)+' commercia col Gran veliero');s.ev.push({t:'trade',p:s.cur});return null}
+ f.r-=2;add(to,1);L(s,nm(s,s.cur)+' commercia col Gran veliero');s.ev.push({t:'trade',p:s.cur,to:a.to});return null}
 function doSel(s,a){const q=s.pend[0];if(!q)return E('Niente da scegliere');if(!opts(s,q).includes(a.ref))return E('Scelta non valida');
  const P=s.p[q.p],O=s.p[1-q.p];
  if(q.k==='gain'){add(R(P,a.ref),1);s.ev.push({t:'prod',p:q.p,ref:a.ref});L(s,nm(s,q.p)+' prende 1 '+TN[R(P,a.ref).t]+' ('+q.w+')')}
- else{const r=R(O,a.ref);r.r--;const mine=regs(P).filter(x=>x[1].t===r.t).sort((x,y)=>x[1].r-y[1].r)[0][1];add(mine,1);L(s,nm(s,q.p)+' prende 1 '+TN[r.t]+' a '+nm(s,1-q.p)+' ('+q.w+')');s.ev.push({t:'steal',p:q.p})}
+ else{const r=R(O,a.ref);r.r--;const mine=regs(P).filter(x=>x[1].t===r.t).sort((x,y)=>x[1].r-y[1].r)[0][1];add(mine,1);L(s,nm(s,q.p)+' prende 1 '+TN[r.t]+' a '+nm(s,1-q.p)+' ('+q.w+')');s.ev.push({t:'steal',p:q.p,from:1-q.p,ref:a.ref})}
  if(--q.n<=0)s.pend.shift();settle(s);return null}
 function act(st,a){if(st.over)return E('Partita finita');if(!a||!a.t)return E('Azione sconosciuta');
  const s=clone(st);s.ev=[];const ph=s.phase,me=s.cur;let r=null;
@@ -191,7 +191,7 @@ function act(st,a){if(st.over)return E('Partita finita');if(!a||!a.t)return E('A
   else if(a.t==='end'){handStep(s);if(s.phase==='exch'&&!s.hands[me].length)endTurn(s)}
   else return E('Azione non valida ora')}
  else if(ph==='draw'){const h=s.hands[me],lim=limit(s,me);
-  if(a.t==='draw'){if(h.length>=lim)return E('Hai già abbastanza carte');const st2=s.stacks[a.stack];if(!st2||!st2.length)return E('Mazzo vuoto');h.push(st2.shift());s.ev.push({t:'draw',p:me})}
+  if(a.t==='draw'){if(h.length>=lim)return E('Hai già abbastanza carte');const st2=s.stacks[a.stack];if(!st2||!st2.length)return E('Mazzo vuoto');h.push(st2.shift());s.ev.push({t:'draw',p:me,k:+a.stack})}
   else if(a.t==='discard'){if(h.length<=lim)return E('Non devi scartare');if(h[a.i]==null||!s.stacks[a.stack])return E('Scarto non valido');s.stacks[a.stack].push(h.splice(a.i,1)[0])}
   else return E('Pesca o scarta fino al limite');
   handStep(s);if(s.phase==='exch'&&!s.hands[me].length)endTurn(s)}

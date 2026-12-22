@@ -3,6 +3,7 @@
    vola(e,s,prima,mia) → {da, a, html?, dopo?, …opzioni di volaPezzi} o una lista: i pezzi che si spostano. Si parte dal tavolo com'era (da),
    si arriva sul tavolo com'è (a). I giochi che fanno già volare le carte da sé (FX.pre) qui hanno solo segna.
    Mai mettere nei selettori o nei pezzi un'informazione che gli altri non devono avere (carte coperte, posizione del Fantasma). */
+const mCd=e=>mS('cd'+e.p+':'+(e.t==='card'?e.col+e.side+e.k:e.w==='strada'?e.side:'c'+e.col));
 const mS=(k,dove='')=>`${dove}[data-m="${k}"]`,mAv=p=>'#av'+p;
 const isXY=a=>'#ic'+(Array.isArray(a)?a.join('_'):String(a).replace(',','_'));
 const RGMOSSA={segna:e=>e.t==='play'?'#played .card':e.t==='disc'?'#pdisc .stk':e.t==='next'?'#boss .frame':null};
@@ -40,6 +41,11 @@ const MOSSE={
    if(e.t==='robber')return{da:mS('ladro'),a:mS('ladro'),dopo:1};if(e.t==='pirate')return{da:mS('pirata'),a:mS('pirata'),dopo:1};
    if(e.t==='steal')return{html:'<span class="vol-c"></span>',da:mAv(e.from),a:mAv(e.p)};
    if(e.t==='gain'){const l=e.all?(Array.isArray(e.all)?e.all.map((g,i)=>[i,g]):Object.entries(e.all)):[[e.p,e.res]];return l.flatMap(([p,g])=>g?Object.keys(g).filter(k=>g[k]>0&&CTC[k]).slice(0,3).map((k,j)=>({html:`<span class="vol-c" style="background:${CTC[k]}"></span>`,da:'.cboard',a:mAv(p),scale:.6})):[])}return null}},
+ coloniduello:{segna:e=>e.t==='build'?mCd(e):e.t==='card'?(e.side?mCd(e):mAv(e.p)):e.t==='prod'?mS('cd'+e.p+':'+e.ref):e.t==='trade'?mS('cd'+e.p+':'+e.to):e.t==='steal'?mS('cd'+e.from+':'+e.ref):e.t==='raid'?mAv(e.p):null,
+  vola:(e,s,pr,mia)=>e.t==='build'?{html:`<svg viewBox="0 0 48 40" width="44" height="37">${e.w==='strada'?'<rect x="4" y="15" width="40" height="10" rx="2" fill="#9a6a34" stroke="#3a2a12" stroke-width="2"/>':cduHouse(13,20,22,e.w==='citta'?'#a5471f':'#8a5a22')}</svg>`,da:mAv(e.p),a:mCd(e),dopo:1}
+   :e.t==='card'&&e.side?{html:mia?null:cduCardH(e.id,'',''),da:mia?'.dqhand .dqc.sel':mAv(e.p),a:mCd(e),dopo:1}
+   :e.t==='draw'?{da:`.dqstack[data-v="${e.k}"]`,a:mia?'.dqhand':mAv(e.p),scale:.8}
+   :e.t==='steal'?{html:'<span class="vol-c"></span>',da:mS('cd'+e.from+':'+e.ref),a:mAv(e.p)}:null},
  pets:{segna:e=>e.t==='play'?mS('pt'+e.p)+' .pcr .pc:last-child':null,vola:(e,s,pr,mia)=>e.t==='play'?{da:mia?'.phand .pc.sel':null,html:mia?null:pcardH(e.c),p:e.p,a:mS('pt'+e.p)+' .pcr',scale:.5}:null},
  uno:{segna:e=>e.t==='play'?'.uturn .uc.big':e.t==='draw'?'.upile .uc':null,
   vola:(e,s,pr,mia)=>e.t==='play'?{html:ucardH(e.c),da:mia?`.uhand [data-v="${e.c}"]`:mAv(e.p),a:'.uturn .uc.big',scale:1.2}:e.t==='draw'?Array.from({length:Math.min(4,e.n)},(_,i)=>({html:ubackH(),da:'.upile .uc',a:mia?'.uhand':mAv(e.p),scale:.6,attesa:i*70})):null},

@@ -21,6 +21,7 @@ Limiti: non provati i dispositivi veri, le stanze online, la TV, le varianti/esp
 **Fatta** (dicembre 2026, una PR sola). Come si usano i pezzi: tabella in `docs/STYLE.md`. Per chi viene dopo:
 - La prova è `python3 tools/test-browser/run.py viste` (stati ripetibili in `tools/test-browser/stati/`, scatti con `viste.py scatti CARTELLA gioco…`). Eccezioni rimaste, solo testi sotto 11 px: Forgia, Armonie, Azulejos (4 giocatori sul telefono), Regicidio X. Ogni onda toglie le sue.
 - Le mosse che partono al primo tocco (Azulejos, Coloni, Sabotatori, Ricercato…) usano ancora il vecchio modo: la conferma con anteprima (`confermaH`) è pronta, oggi in Briscola, Scopa, Raccolto e Cascata.
+- Il Duello dei Coloni (`coloniduello`, arrivato dopo) usa già posti, ultima mossa, voli, tastiera e misure comuni, senza eccezioni.
 - `fixH` resta nei giochi dell'onda 1 e in 2C, 3C: chi rifà la vista passa a `HUD.html`.
 
 **0a · correzioni e terreno (piccolo)**

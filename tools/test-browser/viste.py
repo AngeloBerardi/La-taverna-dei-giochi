@@ -8,7 +8,7 @@ STATI = os.path.join(QUI, 'stati')
 FORMATI = {'telefono': (390, 844), 'computer': (1366, 768)}
 NOMI = ['Anna', 'Bartolomeo', 'Carla', 'Domenico', 'Elisabetta', 'Fabio', 'Giovanna', 'Ugo', 'Massimiliano', 'Lia']
 POSTI = {'regicide': 3, 'briscola': 2, 'scopa': 2, 'burraco': 2, 'gang': 4, 'island': 1, 'mind': 3, 'mindx': 3, 'harvest': 3, 'valle': 3, 'accordi': 2, 'forgia': 3,
-         'discesa': 1, 'perudo': 4, 'kittens': 4, 'catan': 4, 'pets': 4, 'uno': 4, 'spie': 4, 'quiz': 3, 'zucca': 2, 'fantasma': 4, 'trono': 3, 'scoundrel': 1,
+         'discesa': 1, 'perudo': 4, 'kittens': 4, 'catan': 4, 'coloniduello': 2, 'pets': 4, 'uno': 4, 'spie': 4, 'quiz': 3, 'zucca': 2, 'fantasma': 4, 'trono': 3, 'scoundrel': 1,
          'machiavelli': 3, 'azul': 3, 'saboteur': 5, 'regix': 3, 'rlegacy': 2}
 
 # apre una partita salvata: il posto di turno è su questo schermo, gli altri altrove

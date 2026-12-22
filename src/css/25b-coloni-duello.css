@@ -1,4 +1,7 @@
 /* I COLONI: IL DUELLO – due principati affrontati, mazzi, mano (prefisso cd: le classi generiche collidono con altri giochi) */
+/* misure della casella: proprietà registrate, così valgono in px anche dentro le caselle (che sono a loro volta contenitori) */
+@property --dqh{syntax:'<length>';inherits:true;initial-value:48px}
+@property --dqu{syntax:'<length>';inherits:true;initial-value:48px}
 .dqt{container:dq/size;flex:1;align-self:stretch;width:100%;min-height:0}
 .dqg{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .dqside{display:flex;flex-direction:column;align-items:center;min-width:0;--bw:100cqw;--bh:calc((100cqh - 74px)*.6)}
@@ -7,14 +10,14 @@
 .dqhead{display:flex;gap:8px;align-items:center;justify-content:center;font-size:11px;line-height:16px;padding:0 6px;color:var(--fg);white-space:nowrap}
 .dqhead b{font-family:var(--f-d,Georgia,serif);font-size:12px}.dqhead.act b{color:#f2c75c}.dqhead .dqtk{color:#f2c75c;font-weight:700}
 .dqsee{font:800 11px var(--f-b,inherit);color:#f2c75c;background:#0004;border:1px solid #f2c75c88;border-radius:8px;padding:0 8px;cursor:pointer}.dqsee:empty{display:none}
-.dqb{--h:min(calc(var(--bh)/var(--rows)),128px);--u:min(calc(var(--bw)/var(--cols)),calc(var(--h)*1.5));position:relative;flex:none;width:calc(var(--u)*var(--cols));height:calc(var(--h)*var(--rows))}
-.dqb>*{position:absolute;width:calc(var(--u) - 2px);height:calc(var(--h) - 2px);margin:1px;box-sizing:border-box;border-radius:5px;overflow:hidden}
+.dqb{--dqh:min(calc(var(--bh)/var(--rows)),128px);--dqu:min(calc(var(--bw)/var(--cols)),calc(var(--dqh)*1.5));position:relative;flex:none;width:calc(var(--dqu)*var(--cols));height:calc(var(--dqh)*var(--rows))}
+.dqb>*{position:absolute;width:calc(var(--dqu) - 2px);height:calc(var(--dqh) - 2px);margin:1px;box-sizing:border-box;border-radius:5px;overflow:hidden}
 /* regioni: paesaggio per tipo, numero in un cerchio, tacche delle risorse */
 .dqr{border:2px solid #f6ecd0;color:#fff;font-family:inherit;cursor:pointer;box-shadow:0 2px 0 #0006;touch-action:manipulation;padding:0}
 .dqland{position:absolute;inset:0;width:100%;height:100%}
-.dqr .dqn{position:absolute;left:50%;top:6%;transform:translateX(-50%);height:44%;aspect-ratio:1;border-radius:50%;background:#f6ecd0;border:1.5px solid #3a2a12;display:flex;align-items:center;justify-content:center;font:900 max(9px,calc(var(--h,48px)*.28))/1 Georgia,serif;color:#1d160a;box-sizing:border-box}
-.dqr small{position:absolute;left:0;right:0;bottom:24%;font-size:min(calc(var(--h,48px)*.16),calc(var(--u,48px)*.19));font-weight:800;line-height:1;text-align:center;text-shadow:0 1px 2px #000,0 0 3px #000}
-.dqr .dqp{position:absolute;left:0;right:0;bottom:4%;display:flex;justify-content:center;gap:2px}.dqr .dqp i{width:max(4px,calc(var(--h)*.13));aspect-ratio:1;border-radius:50%;border:1px solid #1a120a;background:#0006}.dqr .dqp i.on{background:#fff6b0}
+.dqr .dqn{position:absolute;left:50%;top:4%;transform:translateX(-50%);height:max(44%,16px);aspect-ratio:1;border-radius:50%;background:#f6ecd0;border:1.5px solid #3a2a12;display:flex;align-items:center;justify-content:center;font:900 max(11px,calc(var(--dqh,48px)*.28))/1 Georgia,serif;color:#1d160a;box-sizing:border-box}
+.dqr small{position:absolute;left:0;right:0;bottom:24%;font-size:max(11px,min(calc(var(--dqh,48px)*.16),calc(var(--dqu,48px)*.19)));font-weight:800;line-height:1;text-align:center;text-shadow:0 1px 2px #000,0 0 3px #000}
+.dqr .dqp{position:absolute;left:0;right:0;bottom:4%;display:flex;justify-content:center;gap:2px}.dqr .dqp i{width:max(4px,calc(var(--dqh)*.13));aspect-ratio:1;border-radius:50%;border:1px solid #1a120a;background:#0006}.dqr .dqp i.on{background:#fff6b0}
 .rg-L{background:linear-gradient(#3f8a4d,#2a5c33);color:#eaf6e8}.rg-A{background:linear-gradient(#d0653b,#9c4224)}.rg-G{background:linear-gradient(#f0cc4c,#c9a02a)}
 .rg-N{background:linear-gradient(#aee08a,#7fb862)}.rg-R{background:linear-gradient(#9a96b6,#6e6a8a);color:#f1eff9}.rg-O{background:linear-gradient(#f7b92b,#c5870f)}
 .dqr.dqhot,.dqs.dqhot,.dqslot.dqhot,.dqroad.dqhot,.dqstack.sel{outline:3px solid #ffe27a;outline-offset:-1px;animation:dqpulse .8s ease-in-out infinite alternate;z-index:2}
@@ -23,12 +26,17 @@
 .dqs,.dqx{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1px;border:2px solid #3a2a12;box-shadow:0 2px 0 #0006;line-height:1.05;cursor:pointer}
 .dqs{background:linear-gradient(#cfe7f2 55%,#8db35e 55%);color:#24170a}.dqs.city{background:linear-gradient(#f7dfa0 55%,#a9a290 55%)}
 .dqs svg,.dqx .dqart{flex:1;min-height:0;width:100%}
-.dqs small{font-size:calc(var(--h)*.15);font-weight:800}
-.dqroad{height:calc(var(--h)*.28)!important;margin-top:calc(var(--h)*.36)!important;background:#9a6a34;border:2px solid #3a2a12}
+.dqs small{font-size:max(11px,calc(var(--dqh)*.15));font-weight:800}
+.dqroad{height:calc(var(--dqh)*.28)!important;margin-top:calc(var(--dqh)*.36)!important;background:#9a6a34;border:2px solid #3a2a12}
 .dqroad.ghost{background:transparent;border:2px dashed #e8c46e88}.dqroad.built.dqhot,.dqroad.ghost.dqhot{background:#9a6a3488;cursor:pointer}
 .dqslot{border:2px dashed #e8c46e55;background:#0000001f}.dqslot.dqhot{border-color:#ffe27a;background:#ffe27a22;cursor:pointer}
-.dqx b{font:800 clamp(7px,min(calc(var(--h)*.15),calc(var(--u)*.13)),18px)/1.05 var(--f-d,Georgia,serif);max-width:100%;max-height:2.1em;overflow:hidden}.dqx small{font-size:min(calc(var(--h)*.13),calc(var(--u)*.12));font-weight:800;max-width:100%;overflow:hidden;white-space:nowrap}
-@container dq (max-height:360px){.dqx b,.dqx small,.dqr small,.dqs small{display:none}}
+.dqx b{font:800 clamp(11px,min(calc(var(--dqh)*.15),calc(var(--dqu)*.13)),18px)/1.05 var(--f-d,Georgia,serif);max-width:100%;max-height:2.1em;overflow:hidden}.dqx small{font-size:max(11px,min(calc(var(--dqh)*.13),calc(var(--dqu)*.12)));font-weight:800;max-width:100%;overflow:hidden;white-space:nowrap}
+/* scritte mai sotto 11 px: dove la casella è troppo piccola restano il disegno, il numero e le tacche (la carta si legge toccandola) */
+.dqb>.dqr,.dqb>.dqs,.dqb>.dqx{container:dqc/size}
+@container dqc (max-width:50px) or (max-height:33px){.dqr small,.dqs small{display:none}}
+@container dqc (max-width:62px) or (max-height:52px){.dqx b,.dqx small{display:none}}
+@container dqc (max-height:72px){.dqx small{display:none}}
+.tasti .dqb>[data-k]{position:absolute}
 .dqx.k-ed{background:linear-gradient(#f3e7c4,#cdb77d);color:#2b2010}.dqx.k-nave{background:linear-gradient(#bfe3f0,#7fb7d0);color:#10303d}.dqx.k-eroe{background:linear-gradient(#f0c9c2,#cf8b80);color:#3a1410}
 /* mazzi di pesca */
 .dqstacks{display:flex;gap:6px;align-items:center;justify-content:center;padding:1px 0}
@@ -37,12 +45,11 @@
 .dqev{font:700 11px var(--f-b,inherit);color:#f2c75c;background:none;border:1px solid #f2c75c55;border-radius:8px;padding:4px 8px;margin-left:4px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 /* mano */
 .dqhand{padding:2px 4px}.dqhand .fanrow{display:flex;justify-content:center;padding:2px 2px 0}
-.dqc{width:62px;min-width:62px;height:84px;border-radius:7px;border:2px solid #3a2a12;box-shadow:0 2px 0 #0006,inset 0 0 0 1px #fff6;margin-right:var(--ov,0);margin-left:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:3px 2px;text-align:center;cursor:pointer;font-family:inherit;color:#241a0c;transition:transform .12s}
-.dqc:not(:last-child){margin-right:calc(var(--ov,0px)*-1)}
-.dqc b{font:800 10.5px/1.1 var(--f-d,Georgia,serif)}.dqc .dqart{width:100%;height:32px;flex:none}.dqc em{display:none}.dqc small{font-size:10px;font-weight:800}.dqc .cost{display:flex;flex-wrap:wrap;gap:2px;justify-content:center}
+.dqc{width:72px;min-width:72px;height:92px;border-radius:7px;border:2px solid #3a2a12;box-shadow:0 2px 0 #0006,inset 0 0 0 1px #fff6;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:3px 2px;text-align:center;cursor:pointer;font-family:inherit;color:#241a0c;transition:transform .12s}
+.dqc b{font:800 11px/1.1 var(--f-d,Georgia,serif)}.dqc .dqart{width:100%;height:32px;flex:none}.dqc em{display:none}.dqc small{font-size:11px;line-height:1.05;font-weight:800}.dqc .cost{display:flex;flex-wrap:wrap;gap:2px;justify-content:center}
 .dqc.k-ed{background:linear-gradient(#f6ecd0,#d4be86)}.dqc.k-nave{background:linear-gradient(#cdeaf4,#8fc0d6)}.dqc.k-eroe{background:linear-gradient(#f6d8d2,#d79a8e)}.dqc.k-az{background:linear-gradient(#f3e6a6,#d9bc4a)}
 .dqc.sel{transform:translateY(-10px);outline:3px solid #ffe27a;z-index:3}.dqc.dim{filter:saturate(.55) brightness(.9)}
-.cc{display:inline-block;min-width:13px;height:13px;border-radius:3px;border:1px solid #1a120a;font:800 9px/11px Georgia,serif;text-align:center;font-style:normal;color:#1b1409}
+.cc{display:inline-block;min-width:15px;height:15px;border-radius:3px;border:1px solid #1a120a;font:800 11px/13px Georgia,serif;text-align:center;font-style:normal;color:#1b1409}
 .cc.t-L,.t-L.dqtt{background:#3f8a4d;color:#fff}.cc.t-A,.t-A.dqtt{background:#d0653b}.cc.t-G,.t-G.dqtt{background:#f0cc4c}.cc.t-N,.t-N.dqtt{background:#aee08a}.cc.t-R,.t-R.dqtt{background:#9a96b6}.cc.t-O,.t-O.dqtt{background:#f7b92b}
 /* comandi, scambio, scelte */
 .dqnum{display:flex;gap:6px;justify-content:center;margin:4px 0}.dqnum .b{min-width:38px}
@@ -57,7 +64,7 @@
 /* computer: carte grandi con la descrizione; principati affiancati (il tuo grande a sinistra) quando il tavolo è largo */
 @media (min-width:1100px) and (min-height:600px){
  .dqhand .dqc,.dqpick .dqc{width:118px;min-width:118px;height:clamp(140px,21vh,210px);padding:5px}
- .dqc b{font-size:13px}.dqc .dqart{height:auto;flex:1;min-height:0}.dqc em{display:block;font:600 10px/1.15 var(--f-b,inherit)}.dqc small{font-size:11px}
+ .dqc b{font-size:13px}.dqc .dqart{height:auto;flex:1;min-height:0}.dqc em{display:block;font:600 11px/1.15 var(--f-b,inherit)}.dqc small{font-size:11px}
  .dqhead{font-size:14px;line-height:22px}.dqhead b{font-size:17px}
 }
 @container dq (min-aspect-ratio:13/10){
