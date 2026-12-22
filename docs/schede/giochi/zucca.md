@@ -1,6 +1,6 @@
 # zucca — Teste Matte
 
-Taglia: **piccolo** · Onda: **3C** · Stato: traccia (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
+Taglia: **piccolo** · Onda: **3C** · Stato: **fatta** (dicembre 2026) (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
 
 ## Scopo
 Il percorso è un tabellone e la prova ha cronometro grande.

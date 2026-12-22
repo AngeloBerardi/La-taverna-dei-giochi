@@ -1,6 +1,6 @@
 # quiz — Trivia a Spicchi
 
-Taglia: **medio** · Onda: **3C** · Stato: traccia (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
+Taglia: **medio** · Onda: **3C** · Stato: **fatta** (dicembre 2026) (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
 
 ## Scopo
 La ruota grande come un tabellone e la domanda che prende la scena.
@@ -23,7 +23,7 @@ La ruota grande come un tabellone e la domanda che prende la scena.
 - `docs/rules/quiz-della-taverna.md`.
 
 ## Fuori scopo / attenzioni
-- Raggi e centro cambiano il motore: deciderlo prima (domanda all’utente).
+- Raggi e centro cambiano il motore: deciderlo prima (domanda all’utente). **Ancora da decidere**: il tabellone ora ha i settori interni come legenda, ma si gioca sull'anello.
 
 ## Fatto quando
 - Diametro ≥ 360 px (telefono) e ≥ 620 px (PC).

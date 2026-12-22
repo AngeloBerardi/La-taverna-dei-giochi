@@ -1,6 +1,6 @@
 # spie — Parole in Codice
 
-Taglia: **piccolo** · Onda: **3C** · Stato: traccia (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
+Taglia: **piccolo** · Onda: **3C** · Stato: **fatta** (dicembre 2026) (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
 
 ## Scopo
 Le 25 carte grandi; indizio corrente sempre in testa.
