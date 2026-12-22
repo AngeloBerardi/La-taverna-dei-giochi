@@ -948,6 +948,11 @@ async def sc_catan_tocchi(b, srv):
     check(await pg.evaluate('!!G.dice'), 'il bottone «Tira i dadi» tira i dadi')
     check(not pg.errs, f'nessun errore JS {pg.errs[:1]}'); await ctx.close()
 
+async def arriva(pg, cond, ms=3000):
+    """Vero se la condizione si avvera entro ms (per ciò che resta sullo schermo solo un momento)."""
+    try: await pg.wait_for_function(cond, timeout=ms); return True
+    except Exception: return False
+
 async def sc_catan_plancia(b, srv):
     """Coloni: misura dell'isola, prese dell'ultimo tiro sui posti, voli finiti, tastiera (R, frecce, Invio, Esc, S, E), ingrandimento, punto più vicino, scambio, carte progresso sulla plancia."""
     MIS = "(()=>{let a=[1e9,-1e9,1e9,-1e9];document.querySelectorAll('.cboard .chx').forEach(e=>{const r=e.getBoundingClientRect();a=[Math.min(a[0],r.left),Math.max(a[1],r.right),Math.min(a[2],r.top),Math.max(a[3],r.bottom)]});return[a[1]-a[0],a[3]-a[2],a[0]>=0&&a[1]<=innerWidth]})()"
@@ -984,7 +989,7 @@ async def sc_catan_plancia(b, srv):
     # computer: un turno da tastiera
     await viste.formato(pg, 'computer'); await apri('base', 'roll'); m = await pg.evaluate(MIS); check(m[1] >= 620, f'computer: isola alta almeno 620 px ({m})')
     await pg.evaluate("(()=>{const o=CATAN.act;CATAN.act=(s,a)=>{for(let i=0;i<400;i++){const r=o(s,a);if(a.t!=='roll'||r.err||r.s.ev.some(e=>e.t==='gain'&&e.all.some(g=>Object.values(g).some(x=>x))))return r}}})()")
-    await pg.keyboard.press('r'); await pg.wait_for_timeout(900); check(await pg.evaluate("document.querySelectorAll('.chot').length>0&&document.querySelectorAll('.cvol').length>0"), 'R tira: i terreni che producono si accendono e le carte volano')
+    await pg.keyboard.press('r'); check(await arriva(pg, "document.querySelectorAll('.chot').length>0&&document.querySelectorAll('.cvol').length>0"), 'R tira: i terreni che producono si accendono e le carte volano')
     await pg.wait_for_function('!ui.anim', timeout=9000)
     r = await pg.evaluate("(()=>{const a=ui.cpro.all,t=[...document.querySelectorAll('.h2-posti .h2-p')].map(p=>[...p.querySelectorAll('.cgn i')].reduce((n,i)=>n+parseInt(i.textContent),0));return{ok:a.every((g,i)=>Object.values(g).reduce((x,y)=>x+y,0)===t[i]),t}})()")
     check(r['ok'] and sum(r['t']) > 0, f'ogni posto mostra che cosa ha preso con il tiro ({r})')
