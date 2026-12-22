@@ -112,7 +112,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/29f-regicide-legacy.css` | 10 |  |
 | `css/29g-regicide-x.css` | 15 |  |
 | `css/29h-accordi.css` | 19 |  |
-| `css/29i-forgia.css` | 11 |  |
+| `css/29i-forgia.css` | 16 |  |
 | `css/30-adatta.css` | 4 |  |
 | `css/32-perudo.css` | 3 |  |
 | `css/33-dorsi.css` | 3 |  |
@@ -233,7 +233,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22p-regicide-legacy.js` | 20 | RLV, rlegacyH, rlPrepH, rlEndH, rlClick, RLFX |
 | `js/app/22q-regicide-x.js` | 12 | RX, titolo, motto |
 | `js/app/22r-accordi.js` | 34 | ACOL, APC, ANEED, acMotif, acMix, acDisc, acStack |
-| `js/app/22s-forgia.js` | 14 | FPC, FGI, fgIco, fgFace, fgLastGot, fgPoolH, fgFeatH |
+| `js/app/22s-forgia.js` | 28 | FPC, FGI, fgIco, fgVal, FGA, fgArt, FGT |
 | `js/app/23-registri-briscola-scopa-burraco.js` | 18 | ISU, IFIG, icardH, bcardH, deckH, briscolaH, brisClick |
 | `js/app/24-pwa.js` | 2 | PWA |
 | `js/app/24a-firebase.js` | 10 | FB |
