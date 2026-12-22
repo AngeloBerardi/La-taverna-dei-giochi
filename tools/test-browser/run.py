@@ -925,7 +925,8 @@ async def sc_errori_nel_database(b, srv):
 
 async def sc_catan_tocchi(b, srv):
     """Catan: la preparazione e il primo tiro si giocano con tocchi veri sulla plancia. Lo scenario controlla anche che ogni bersaglio (cerchi degli incroci,
-    linee delle strade) sia davvero l'elemento colpito: una classe CSS in comune con la TV (.ctv, pointer-events:none) rendeva le colonie intoccabili."""
+    linee delle strade) sia davvero l'elemento colpito: una classe CSS in comune con la TV (.ctv, pointer-events:none) rendeva le colonie intoccabili.
+    Un tocco mostra l'anteprima, la conferma (o un secondo tocco) invia la mossa."""
     ctx = await new_context(b, srv.port); pg = await page(ctx, srv.url, 2500)
     await pg.evaluate("async()=>{await startGame('catan',[{dev:ME.dev,name:'G1'},{dev:ME.dev,name:'G2'},{dev:ME.dev,name:'G3'}],{x:'base'});await Q;await new Promise(r=>setTimeout(r,800))}")
     colpo = """()=>{const t=Array.from(document.querySelectorAll('[data-a=ctg]'));
@@ -936,12 +937,64 @@ async def sc_catan_tocchi(b, srv):
         r = await pg.evaluate(colpo)
         if not check(r['n'] > 0 and r['ko'] == 0, f"preparazione, passo {passo}: {r['n']} bersagli, tutti colpibili ({r['ko']} coperti)"): break
         e0 = await pg.evaluate('G.evn')
-        await pg.mouse.click(r['mid']['x'], r['mid']['y']); await pg.wait_for_timeout(700)
-        if not check(await pg.evaluate('G.evn') > e0, f'preparazione, passo {passo}: il tocco posa il pezzo'): break
+        await pg.mouse.click(r['mid']['x'], r['mid']['y']); await pg.wait_for_timeout(120)
+        if not check(await pg.evaluate(f"G.evn==={e0}&&document.querySelectorAll('.ctg.dove').length===1&&!!document.querySelector('[data-conferma]')"), f'preparazione, passo {passo}: il tocco mostra l\'anteprima e non invia nulla'): break
+        if passo % 2: await pg.mouse.click(r['mid']['x'], r['mid']['y'])
+        else: await pg.locator('[data-conferma]').click(timeout=4000)
+        await pg.wait_for_timeout(700)
+        if not check(await pg.evaluate('G.evn') > e0, f'preparazione, passo {passo}: la conferma posa il pezzo'): break
     check(await pg.evaluate('G.phase') == 'roll', 'la preparazione (6 colonie e 6 strade) finisce con i tocchi e si passa ai dadi')
     await pg.locator('[data-a=croll]').click(timeout=4000); await pg.wait_for_timeout(900)
     check(await pg.evaluate('!!G.dice'), 'il bottone «Tira i dadi» tira i dadi')
     check(not pg.errs, f'nessun errore JS {pg.errs[:1]}'); await ctx.close()
+
+async def sc_catan_plancia(b, srv):
+    """Coloni: misura dell'isola, prese dell'ultimo tiro sui posti, voli finiti, tastiera (R, frecce, Invio, Esc, S, E), ingrandimento, punto più vicino, scambio, carte progresso sulla plancia."""
+    MIS = "(()=>{let a=[1e9,-1e9,1e9,-1e9];document.querySelectorAll('.cboard .chx').forEach(e=>{const r=e.getBoundingClientRect();a=[Math.min(a[0],r.left),Math.max(a[1],r.right),Math.min(a[2],r.top),Math.max(a[3],r.bottom)]});return[a[1]-a[0],a[3]-a[2],a[0]>=0&&a[1]<=innerWidth]})()"
+    PRONTA = """([x,ph])=>{let k=9;const vero=Math.random;Math.random=()=>{k=(k*1664525+1013904223)%4294967296;return k/4294967296};let g=CATAN.newGame(4,['Anna','Bruno','Carla','Dario'],{x});
+      while(g.phase==='setup'){const m=CATAN.moves(g,g.cur);g=CATAN.act(g,{...m[Math.floor(m.length/3)],seat:g.cur}).s}Math.random=vero;
+      if(ph==='main'){g.phase='main';g.dice=[2,3];const r=g.res[g.cur];CATAN.RES.forEach(q=>{g.bank[q]-=4;r[q]+=4})}g.g='catan';g.gid='pl'+x+ph;return{s:g,io:g.cur,opts:{}}}"""
+    ctx, pg = await apri_vista(b, srv, 'telefono')
+    async def apri(x, ph): await pg.wait_for_function('!ui.anim&&!ui.busy', timeout=15000); await pg.evaluate(viste.APRI, await pg.evaluate(PRONTA, [x, ph]))
+    await apri('base', 'main'); m = await pg.evaluate(MIS); check(m[0] >= 360 and m[2], f'telefono: isola larga almeno 360 px ({m})')
+    # punto più vicino: un tocco fuori centro sceglie comunque il bersaglio più vicino
+    q = await pg.evaluate("(()=>{document.querySelector('.ctile[data-v=road]').click();const r=document.querySelector('.ctg').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,document.querySelector('.ctg').dataset.v]})()")
+    await pg.mouse.click(q[0] + 9, q[1] + 6); await pg.wait_for_timeout(80); check(await pg.evaluate('ui.cpos&&ui.cpos.el') == q[2], 'telefono: il tocco impreciso prende il tratto più vicino')
+    await pg.evaluate("document.querySelector('[data-annulla]').click()"); check(await pg.evaluate('!ui.cpos&&ui.cmode==="road"'), 'Annulla toglie il punto e lascia la scelta')
+    await pg.evaluate("document.querySelector('[data-annulla]').click()")
+    # pizzico: due dita ingrandiscono, il dito dopo trascina senza toccare
+    c = await ctx.new_cdp_session(pg); f = lambda *p: [{'x': x, 'y': y, 'id': i} for i, (x, y) in enumerate(p)]
+    for t, p in (('touchStart', f((170, 330), (220, 330))), ('touchMove', f((150, 330), (240, 330))), ('touchMove', f((110, 330), (280, 330))), ('touchEnd', [])): await c.send('Input.dispatchTouchEvent', {'type': t, 'touchPoints': p}); await pg.wait_for_timeout(40)
+    k = await pg.evaluate('CZ.k'); x0 = await pg.evaluate('CZ.x'); check(k > 1.5 and await pg.evaluate("!!document.querySelector('.czm [data-v=\"0\"]')"), f'pizzicando la plancia si ingrandisce ({k})')
+    await pg.wait_for_timeout(400)
+    for t, p in (('touchStart', f((250, 330))), ('touchMove', f((220, 330))), ('touchMove', f((180, 330))), ('touchEnd', [])): await c.send('Input.dispatchTouchEvent', {'type': t, 'touchPoints': p}); await pg.wait_for_timeout(40)
+    check(await pg.evaluate('CZ.x') > x0 and await pg.evaluate('!ui.cpos'), 'trascinando si sposta e non si sceglie nulla')
+    await pg.evaluate("document.querySelector('[data-a=czoom]').click()"); check(await pg.evaluate('CZ.k===1'), 'Vista intera torna a tutta l\'isola')
+    # scambio: + e − sulla stessa riga; con il cambio giusto vale la banca
+    await pg.evaluate("(()=>{const C=s=>document.querySelector(s).click();C('[data-a=ctr]');const q=CATAN.ratio(G,G.cur,'wood');for(let i=0;i<q;i++)C('[data-a=cstep][data-v=\"wood:-1\"]');C('[data-a=cstep][data-v=\"ore:1\"]')})()")
+    o0 = await pg.evaluate('G.res[G.cur].ore'); await pg.locator('[data-a=cbank]').click(timeout=4000); await pg.wait_for_function(f'G.res[G.cur].ore==={o0 + 1}&&!ui.anim', timeout=8000); check(True, 'scambio con la banca')
+    await pg.evaluate("(()=>{const C=s=>document.querySelector(s).click();if(!document.querySelector('.ctrm'))C('[data-a=ctr]');C('[data-a=cstep][data-v=\"grain:-1\"]');C('[data-a=cstep][data-v=\"wool:1\"]');C('[data-a=coffer]')})()")
+    await pg.wait_for_function('G.trade&&!ui.anim', timeout=8000); check(await pg.evaluate("/offerta/.test(document.querySelector('.h2-st').textContent)&&!!document.querySelector('[data-a=ccancel]')"), 'la propria offerta resta in vista, si può ritirare')
+    st = await pg.evaluate("(()=>{const s=JSON.parse(JSON.stringify(G));return{s,io:(s.cur+1)%4,opts:{}}})()"); st['s']['gid'] = 'inv'; await pg.evaluate(viste.APRI, st)
+    check(await pg.evaluate("/propone uno scambio/.test(document.querySelector('.h2-st b').textContent)&&!!document.querySelector('.h2-az [data-a=creject]')"), 'chi riceve l\'offerta la vede nella riga di stato con Accetta e Rifiuta')
+    # carte progresso che si giocano sulla plancia
+    st = await pg.evaluate(PRONTA, ['cek', 'main']); st['s']['robOff'] = False; st['s']['pg'][st['io']] = ['bishop']; await pg.evaluate(viste.APRI, st); m = await pg.evaluate(MIS); check(m[0] >= 360, f'telefono, Città e Difensori: isola larga almeno 360 px ({m})')
+    await pg.evaluate("(()=>{const C=s=>document.querySelector(s).dispatchEvent(new MouseEvent('click',{bubbles:true}));C('[data-a=cx_pg]');C('[data-a=cx_pgplay]');C('.ctg')})()"); r0 = await pg.evaluate('G.robber')
+    await pg.locator('[data-conferma]').click(timeout=4000); await pg.wait_for_function(f'G.robber!=={r0}&&!ui.anim', timeout=8000); check(await pg.evaluate('G.pg[G.cur].length===0'), 'una carta progresso con bersaglio si gioca toccando la plancia')
+    # computer: un turno da tastiera
+    await viste.formato(pg, 'computer'); await apri('base', 'roll'); m = await pg.evaluate(MIS); check(m[1] >= 620, f'computer: isola alta almeno 620 px ({m})')
+    await pg.evaluate("(()=>{const o=CATAN.act;CATAN.act=(s,a)=>{for(let i=0;i<400;i++){const r=o(s,a);if(a.t!=='roll'||r.err||r.s.ev.some(e=>e.t==='gain'&&e.all.some(g=>Object.values(g).some(x=>x))))return r}}})()")
+    await pg.keyboard.press('r'); await pg.wait_for_timeout(900); check(await pg.evaluate("document.querySelectorAll('.chot').length>0&&document.querySelectorAll('.cvol').length>0"), 'R tira: i terreni che producono si accendono e le carte volano')
+    await pg.wait_for_function('!ui.anim', timeout=9000)
+    r = await pg.evaluate("(()=>{const a=ui.cpro.all,t=[...document.querySelectorAll('.h2-posti .h2-p')].map(p=>[...p.querySelectorAll('.cgn i')].reduce((n,i)=>n+parseInt(i.textContent),0));return{ok:a.every((g,i)=>Object.values(g).reduce((x,y)=>x+y,0)===t[i]),t}})()")
+    check(r['ok'] and sum(r['t']) > 0, f'ogni posto mostra che cosa ha preso con il tiro ({r})')
+    await pg.wait_for_timeout(1500); check(await pg.evaluate("!document.querySelector('#fx>[style*=fixed]')"), 'nessuna carta resta appesa in volo')
+    await apri('base', 'main'); await pg.keyboard.press('1'); check(await pg.evaluate("ui.cmode==='road'"), '1 sceglie la strada')
+    e0 = await pg.evaluate('G.evn'); await pg.keyboard.press('ArrowDown'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(80); check(await pg.evaluate(f'!!ui.cpos&&G.evn==={e0}'), 'frecce e Invio scelgono il tratto')
+    await pg.keyboard.press('Enter'); await pg.wait_for_function(f'G.evn>{e0}&&!ui.anim', timeout=8000); check(await pg.evaluate("document.querySelectorAll('.cboard .ultima').length===1"), 'Invio conferma; la strada nuova resta segnata')
+    await pg.keyboard.press('s'); check(await pg.evaluate("ui.cmod==='tr'"), 'S apre lo scambio'); await pg.keyboard.press('Escape'); check(await pg.evaluate('!ui.cmod'), 'Esc lo chiude')
+    p0 = await pg.evaluate('G.cur'); await pg.keyboard.press('e'); await pg.wait_for_function(f'G.cur!=={p0}', timeout=8000); check(True, 'E chiude il turno')
+    check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
 
 # Regicide Legacy: una missione giocata davvero dall'interfaccia (tocchi su carte e pulsanti), campagna salvata, missione successiva,
 # poi due telefoni sulla stessa stanza del database e lo schermo comune con la plancia 3D
