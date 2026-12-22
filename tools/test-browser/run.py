@@ -311,8 +311,10 @@ async def sc_home_crocevia(b, srv):
     check(await pg.query_selector('.hm-hero.cv-on canvas.hm-cv') is not None, 'lobby 3D: il canvas del crocevia è nella scena')
     check(await pg.evaluate("['cammino','idle'].includes(Crocevia.st.mode)"), 'l\'omino arriva al crocevia')
     if os.environ.get('SCATTA'): await pg.wait_for_function("Crocevia.st.mode==='idle'", timeout=60000); await pg.screenshot(path=os.environ['SCATTA'], timeout=120000)
-    await pg.click('.hm-sg[data-v=solo]'); await pg.wait_for_timeout(100)
-    check(await pg.evaluate("Crocevia.st.fine==='via'&&!ui.solo"), 'tocco: prima parte l\'omino')
+    # lo stato si legge nell'istante del tocco: l'azione vera parte 750 ms dopo, e su una macchina carica un'attesa da qui arriva tardi
+    await pg.evaluate("document.addEventListener('click',()=>{window.__tocco=Crocevia.st.fine==='via'&&!ui.solo},{once:true})")
+    await pg.click('.hm-sg[data-v=solo]')
+    check(await pg.evaluate('window.__tocco===true'), 'tocco: prima parte l\'omino')
     await pg.wait_for_function('ui.solo===true', timeout=20000)
     check(await pg.query_selector('.hm-cv') is None, 'cambiata pagina: canvas parcheggiato')
     check(not pg.errs, f'nessun errore JS {pg.errs[:1]}'); await ctx.close()
@@ -650,6 +652,24 @@ async def sc_mani_nello_schermo(b, srv):
             check(m <= 1, f'{gid} a {w}px: la mano sta nello schermo (sporge di {m}px)')
     check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
 
+async def fermo(pg, js, ms=1200, massimo=20000):
+    # aspetta che un valore della pagina non cambi per ms (gli echi dell'ingresso in stanza arrivano a distanza variabile)
+    prima, da, fine = await pg.evaluate(js), time.time(), time.time() + massimo / 1000
+    while time.time() < fine and (time.time() - da) * 1000 < ms:
+        await pg.wait_for_timeout(150); ora = await pg.evaluate(js)
+        if ora != prima: prima, da = ora, time.time()
+
+async def finche(pg, cond, massimo=20000):
+    # aspetta una condizione sull'archivio condiviso (lato Python); chi chiama controlla poi con check
+    fine = time.time() + massimo / 1000
+    while not cond() and time.time() < fine: await pg.wait_for_timeout(100)
+    return cond()
+
+async def aspetta(pg, js, massimo=20000):
+    # come wait_for_function, ma se il tempo scade lascia fallire il check che segue, con il suo messaggio
+    try: await pg.wait_for_function(js, timeout=massimo)
+    except Exception: pass
+
 async def foto_el(pg, sel):
     # ritaglio della pagina sull'elemento: lo screenshot del solo elemento aspetta che sia «fermo» e nel pannello, che si ridisegna, può non esserlo mai
     await pg.wait_for_timeout(300)
@@ -680,33 +700,37 @@ async def sc_schermo_comune(b, srv):
     link = await A.evaluate('TV.linkSchermo()')
     check(link.endswith('?tv=' + code), f'link schermo {link}')
     check(leggi_qr(await foto_el(A, '.tvm-qr svg')) == link, 'il QR del telefono contiene il link dello schermo')
-    # la TV apre il link
+    # la TV apre il link (quando i due telefoni hanno finito di scrivere il loro ingresso)
+    await finche(A, lambda: len([k for k in sh.d if '/membri/' in k and code in k]) == 2); await fermo(A, 'window.__w.length'); await fermo(B, 'window.__w.length')
     prima = {k: str(v) for k, v in sh.d.items()}
     ctxT = await new_context(b, srv.port, name=None, shared=sh, extra_init="localStorage.setItem('__stubseq','9');")
     await ctxT.add_init_script("")
     T = await page(ctxT, srv.url + '?tv=' + code, 2000); await T.set_viewport_size({'width': 1920, 'height': 1080})
-    await T.wait_for_function("R.mode==='fs'&&R.code&&ui.tv", timeout=30000); await T.wait_for_timeout(1500)
+    await T.wait_for_function("R.mode==='fs'&&R.code&&ui.tv", timeout=30000); await T.wait_for_timeout(1500); await aspetta(T, "ui.screen==='tv'")
     check(await T.evaluate('[ui.screen,document.documentElement.dataset.tv]') == ['tv', '1'], 'TV: modalità schermo, in attesa del gioco')
     check({k: str(v) for k, v in sh.d.items() if k.startswith('partite/' + code)} == {k: v for k, v in prima.items() if k.startswith('partite/' + code)}, 'TV: non ha scritto nulla (nessun posto, nessun membro)')
     check(len([k for k in sh.d if '/membri/' in k and code in k]) == 2, 'TV: i membri restano due')
     inv = await T.evaluate('Dist.invito(R.code)')
     check(leggi_qr(await foto_el(T, '.tvp-qr svg')) == inv, f'TV: il QR del pannello invita al tavolo {inv}')
+    await aspetta(T, "document.querySelectorAll('.tvp-pl li').length===2")
     nomi = await T.eval_on_selector_all('.tvp-pl li', 'e=>e.map(x=>x.textContent.replace("▶",""))')
     check(sorted(nomi) == ['Ada', 'Bruno'], f'TV: giocatori in attesa {nomi}')
     # si avvia Uno dal telefono: la TV passa al tavolo
     await A.evaluate("startGame('uno')"); await T.wait_for_function("ui.screen==='game'&&G&&G.g==='uno'", timeout=20000); await T.wait_for_timeout(800)
     check(await T.evaluate('local().length') == 0 and await T.evaluate('document.querySelectorAll("#hand .card:not(.back)").length') == 0, 'TV: nessuna mano a vista')
+    await aspetta(T, "document.querySelectorAll('.tvp-pl li.on').length===1")
     on = await T.eval_on_selector_all('.tvp-pl li.on', 'e=>e.map(x=>x.textContent.replace("▶",""))')
     tur = sh.d['partite/' + code]['turno'][0]; nome_t = 'Ada' if tur == 'u-1' else 'Bruno'
     check(on == [nome_t], f'TV: freccia sul giocatore di turno {on} (turno di {nome_t})')
     check('Ultima Carta' in await T.inner_text('#tvpanel'), 'TV: pannello con il nome del gioco')
     # il turno passa: la freccia si sposta
     att, altro_nome = (A, 'Bruno') if tur == 'u-1' else (B, 'Ada'); uid_altro = 'u-2' if tur == 'u-1' else 'u-1'
-    for _ in range(4):
-        await att.wait_for_timeout(1500)
+    for _ in range(6):  # pesca e, se serve, passa: ogni mossa parte solo quando la precedente è arrivata
+        await aspetta(att, "!ui.anim&&!ui.busy")
         if sh.d['partite/' + code]['turno'] == [uid_altro]: break
-        await att.evaluate("(async()=>{await dispatch({t:G.phase==='pass'?'pass':'draw'})})()")
-    await T.wait_for_timeout(2500)
+        doc = str(sh.d['partite/' + code]); ev = await att.evaluate('G.evn'); await att.evaluate("(async()=>{if(myTurn())await dispatch({t:G.phase==='pass'?'pass':'draw'})})()")
+        await aspetta(att, f'G.evn>{ev}', 8000); await finche(att, lambda: str(sh.d['partite/' + code]) != doc, 8000)
+    await aspetta(T, f"(e=>e.length===1&&e[0].textContent.includes({altro_nome!r}))(document.querySelectorAll('.tvp-pl li.on'))")
     on = await T.eval_on_selector_all('.tvp-pl li.on', 'e=>e.map(x=>x.textContent.replace("▶",""))')
     check(on == [altro_nome], f'TV: dopo la mossa la freccia passa a {altro_nome} {on}')
     # layout da TV: pannello a sinistra, tavolo a destra, tutto dentro lo schermo
@@ -716,7 +740,7 @@ async def sc_schermo_comune(b, srv):
     await T.screenshot(path='/tmp/claude-0/tv-finale.png')
     # tavolo eliminato: la TV lo dice e riprova, senza errori
     A.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
-    await A.evaluate("Dist.act('dist')"); await A.wait_for_timeout(600); await A.click(f'[data-a=distdel][data-v="{code}"]'); await T.wait_for_timeout(3000)
+    await A.evaluate("Dist.act('dist')"); await A.wait_for_timeout(600); await A.click(f'[data-a=distdel][data-v="{code}"]'); await aspetta(T, "ui.screen==='tv'&&!!ui.err")
     check(await T.evaluate('[ui.screen,!!ui.err]') == ['tv', True], 'TV: tavolo eliminato, torna in attesa con un avviso')
     for c in (ctxA, ctxB, ctxT): await c.close()
 
@@ -842,6 +866,8 @@ async def sc_posizioni_separate(b, srv):
     await B.wait_for_function(f"R.mode==='rt'&&R.code==={code!r}&&R.members.length>=2", timeout=30000)
     await A.wait_for_function("R.members.length>=2", timeout=15000)
     await B.evaluate("window.__rn=0;const _r=render;render=function(){window.__rn++;return _r.apply(this,arguments)}")
+    # 7,2 s dopo l'ingresso di un membro la pagina si ridisegna per togliere i fumetti (tvLater): non c'entra con le posizioni, e sotto carico cadeva proprio qui
+    await fermo(B, 'window.__rn'); await B.evaluate('clearTimeout(tvT)')
     n0 = await B.evaluate('window.__rn')
     for i in range(6):
         await A.evaluate(f"R.mine.pos3={{a:'loc',x:{i}.5,z:2,sit:false,t:Date.now()}};savePos()")
@@ -1106,6 +1132,7 @@ async def sc_ultima_mossa_e_volo(b, srv):
       [['briscola', 2, ["s=>({t:'play',c:s.hands[s.cur][0]})"]], ['scopa', 2, ["s=>{const c=s.hands[s.cur][0],o=IT.SCOPA.options(s.table,c);return{t:'play',c,take:o[0]||[]}}"]],
        ['azul', 2, ["s=>({t:'take',src:0,color:s.factories[0][0],line:4})"]], ['harvest', 2, ["s=>{const f={t:'place',src:'farm',x:0,y:0};return f}"]],
        ['uno', 3, ["s=>{const c=UNO.canPlay(s,s.cur)[0];return c&&c[0]!=='W'?{t:'play',c}:{t:'draw'}}"]], ['perudo', 3, ["s=>({t:'bid',q:2,f:3})"]],
+       ['coloniduello', 2, ["s=>({t:'roll'})"]],
        ['machiavelli', 2, ["s=>({t:'draw'})"]], ['valle', 2, ["s=>{const[q,r]=VALLE.spots(s,s.cur)[0];return{t:'place',tile:0,tok:0,q,r,rot:0}}"]],
        ['burraco', 2, ["s=>({t:'draw',from:'deck'})", "s=>({t:'discard',c:s.hands[s.cur][0]})"]], ['mind', 2, ["s=>({t:'ready',seat:0})", "s=>({t:'ready',seat:1})", "s=>({t:'play',seat:0})"]],
        ['pets', 2, ["s=>({t:'play',w:'d',card:s.drawn})"]] , ['saboteur', 3, ["s=>({t:'pass',c:s.hands[s.cur][0]})"]]])
@@ -1144,7 +1171,7 @@ async def sc_lente_e_conferma(b, srv):
 async def sc_passa_il_telefono(b, srv):
     # due o più giocatori sullo stesso telefono: ogni gioco con informazioni segrete ha il pulsante per scoprirle (prima, in tre giochi, la partita restava ferma)
     ctx, pg = await apri_vista(b, srv, 'telefono')
-    for gid in ('spie', 'zucca', 'fantasma', 'briscola', 'scopa', 'burraco', 'machiavelli', 'uno', 'pets', 'kittens', 'trono', 'perudo', 'saboteur', 'azul'):
+    for gid in ('spie', 'zucca', 'fantasma', 'briscola', 'scopa', 'burraco', 'machiavelli', 'uno', 'pets', 'kittens', 'trono', 'perudo', 'saboteur', 'azul', 'coloniduello'):
         r = await pg.evaluate("""async([gid,n])=>{const S=Array.from({length:n},(_,i)=>({dev:ME.dev,k:i?'g'+i:'m',name:'G'+i}));await startGame(gid,S);await Q;const c=needCover(),b=document.querySelector('[data-a=reveal]');if(c&&b){b.click();await new Promise(r=>setTimeout(r,60))}
           const o=[c,!!b,myTurn()];G=null;R.offSeats=null;ui.screen='room';render();return o}""", [gid, viste.POSTI[gid]])
         check(not r[0] or (r[1] and r[2]), f'{gid}: si passa il telefono e si gioca {r}')
