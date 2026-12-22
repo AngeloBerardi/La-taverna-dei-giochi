@@ -22,11 +22,11 @@ html,body{margin:0;height:100%;background:#0d1a1c;color:#f3e3cf;font:700 3.2vh/1
 (function () {
   var NS = 'urn:x-cast:app.web.latavernadeigiochi';
   var f = document.getElementById('f'), att = document.getElementById('att'), msg = document.getElementById('msg'), corrente = '';
-  // il codice arriva dal telefono: 3-8 lettere o cifre, più l'indice del broker (&b=) per le stanze p2p
+  // il codice arriva dal telefono: 3-8 lettere o cifre
   function apri(d) {
     var code = String((d && d.code) || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (code.length < 3 || code.length > 8) { msg.textContent = 'Codice non valido: riprova dal telefono.'; return; }
-    var q = '/?tv=' + code + (d.b !== undefined && d.b !== null && /^\d{1,2}$/.test(String(d.b)) ? '&b=' + d.b : '');
+    var q = '/?tv=' + code;
     if (q === corrente) return;
     corrente = q; f.src = q; f.hidden = false; att.hidden = true;
   }
@@ -40,8 +40,8 @@ html,body{margin:0;height:100%;background:#0d1a1c;color:#f3e3cf;font:700 3.2vh/1
     opt.customNamespaces[NS] = cast.framework.system.MessageType.JSON;
     ctx.start(opt);
   } catch (e) { msg.textContent = 'Ricevitore Cast non disponibile.'; }
-  // senza Cast (prova da browser): /receiver.html?tv=CODICE[&b=N]
-  try { var p = new URLSearchParams(location.search); if (p.get('tv')) apri({ code: p.get('tv'), b: p.get('b') }); } catch (e) {}
+  // senza Cast (prova da browser): /receiver.html?tv=CODICE
+  try { var p = new URLSearchParams(location.search); if (p.get('tv')) apri({ code: p.get('tv') }); } catch (e) {}
 })();
 </script>
 </body>

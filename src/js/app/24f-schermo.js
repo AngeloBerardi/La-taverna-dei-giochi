@@ -1,24 +1,21 @@
 /* ---- Schermo comune: ?tv=CODICE apre la stanza in sola visione, pensata per una TV o un PC ----
    Non occupa un posto e non scrive nulla (niente membri, niente chat): legge lo stato e mostra il tavolo grande, con il
-   codice QR per unirsi dal telefono e l'elenco dei giocatori. I telefoni restano i comandi. Funziona con le stanze p2p
+   codice QR per unirsi dal telefono e l'elenco dei giocatori. I telefoni restano i comandi. Funziona con le stanze online
    (codice di 4 lettere) e con le partite a distanza (8 caratteri). Dati: stessa stanza di tutti (R.doc, G). */
 // ID dell'app Google Cast (vuoto finché non è registrata: vedi docs/CAST.md)
 const CAST_APP_ID='';
 const TV={
- code:'',strict:false,
- // legge il link: ?tv=CODICE (&b=indice del broker, come negli inviti)
+ code:'',
+ // legge il link: ?tv=CODICE
  leggi(){try{const q=new URLSearchParams(location.search),c=(q.get('tv')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-   if(c.length<3||c.length>DIST.LUN)return false;TV.code=c;TV.strict=q.has('b');return true}catch(e){return false}},
+   if(c.length<3||c.length>DIST.LUN)return false;TV.code=c;return true}catch(e){return false}},
  // link per aprire lo schermo (dal telefono di un giocatore) e link per unirsi (nel QR)
- linkSchermo(){return RT.link(location.origin+location.pathname+'?tv='+R.code+(R.mode==='p2p'&&P2P.tr==='mq'?'&b='+MQ.bi:''))},
- linkGioco(){return R.mode==='fs'?Dist.invito(R.code):RT.link(location.origin+location.pathname+'?room='+R.code+(R.mode==='p2p'&&P2P.tr==='mq'?'&b='+MQ.bi:''))},
+ linkSchermo(){return location.origin+location.pathname+'?tv='+R.code},
+ linkGioco(){return R.mode==='fs'?Dist.invito(R.code):location.origin+location.pathname+'?room='+R.code},
  async avvia(){ui.tv=true;document.documentElement.dataset.tv='1';ME.name=ME.name||'Schermo';R.mine.name=ME.name;ui.screen='tv';ui.err='';render();TV.sveglio();
   try{await netInit();const c=TV.code;
    if(c.length===DIST.LUN){await FB.start();if(!Dist.ok())throw new Error('profilo online non disponibile');R.db=FsDb;R.mode='fs';R.on=true;ME.dev='tv-'+rid()}
-   else if(R.mode==='rt'){/* stanze sul database: lo schermo legge direttamente, senza collegarsi a un host */}
-   else{if(R.mode!=='p2p')throw new Error('servono le stanze online');
-    const t0=Date.now();let ultimo;while(Date.now()-t0<75000){try{R.db=await p2pJoin(c,8000,TV.strict);ultimo=null;break}catch(e){ultimo=e;await new Promise(r=>setTimeout(r,2500))}}
-    if(ultimo)throw ultimo}
+   else if(R.mode!=='rt')throw new Error('servono le stanze online'); // lo schermo legge la stanza dal database
    await joinRoom(c,true);ui.err=''}
   catch(e){ui.err=netErr?netErr(e):String(e);render();setTimeout(()=>TV.avvia(),6000)}},
  // sul telefono di un giocatore: finestra con il QR da inquadrare con la TV (o il link da aprire sul PC)
@@ -47,7 +44,7 @@ ${TV.puoiCast()?(TV.inCast()?`<button class="b" data-a="tvcastx">Interrompi la t
    cx.setOptions({receiverApplicationId:TV.castId(),autoJoinPolicy:chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED,language:'it'});
    const err=await cx.requestSession();if(err&&err!=='cancel'&&err!=='session_error'){throw new Error(err)}if(err==='cancel')return;
    const ss=cx.getCurrentSession();if(!ss)throw new Error('nessuna sessione');
-   await ss.sendMessage(TV.NS,{code:R.code,b:R.mode==='p2p'&&P2P.tr==='mq'?MQ.bi:null});
+   await ss.sendMessage(TV.NS,{code:R.code});
    say('Trasmissione avviata',2500);render()}
   catch(e){say(e&&e.message==='sdk'?'Cast non disponibile su questo browser':e&&e.message==='receiver_unavailable'?'Il Chromecast non riesce ad aprire l’app: controlla l’ID Cast':'Trasmissione non riuscita: '+(e&&e.message||e),4500)}},
  async castStop(){try{cast.framework.CastContext.getInstance().endCurrentSession(true)}catch(e){ERR.n(e)}render()},

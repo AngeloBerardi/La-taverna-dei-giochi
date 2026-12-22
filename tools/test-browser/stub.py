@@ -82,7 +82,7 @@ export const runTransaction=async(db,fn)=>{const w=[];const tx={get:async r=>sna
 """
 
 # Realtime Database simulato. Spento se la pagina non imposta window.__stubRt (getDatabase fallisce, come un database
-# irraggiungibile): così gli scenari che non lo chiedono restano sul p2p come prima. Archivio come per Firestore
+# irraggiungibile): così gli scenari che non lo chiedono restano Offline. Archivio come per Firestore
 # (locale o condiviso tra più telefoni via /__fs). Prove di rete: window.__rtDrop() = il telefono perde la linea (il
 # «server» toglie i nodi di presenza registrati con onDisconnect), window.__rtBack() = torna la linea.
 DATABASE = r"""

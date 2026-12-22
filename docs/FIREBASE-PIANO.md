@@ -12,14 +12,14 @@ Scelte dell'utente: **Firebase**, identità **anonima poi email**. Idee collegat
 - Provato in Chromium con un SDK simulato (profilo, premio, coda, errore di accesso). **Non provato** con il vero Firebase né con l'emulatore delle regole (non scaricabile da qui): il primo giro vero è il sito su Firebase Hosting.
 
 ## Stanze live sul Realtime Database
-Perché: le stanze p2p dipendono dal telefono che le ospita e da broker MQTT pubblici (vedi `docs/ARCHITECTURE.md`, «Rete»). Con il database non c'è un host: chi esce o va in background non ferma gli altri, la riconnessione la fa l'SDK.
+Perché: le vecchie stanze tra telefoni (rimosse) dipendevano dal telefono che le ospitava e da broker pubblici. Con il database non c'è un host: chi esce o va in background non ferma gli altri, la riconnessione la fa l'SDK.
 - **Cosa deve fare l'utente (una volta):** console Firebase → **Build → Realtime Database → Crea database** → località **europe-west1 (Belgio)** → modalità **bloccata**. Poi scheda **Regole**: incolla `database.rules.json` e **Pubblica**. Se la località è diversa, copia l'indirizzo che compare in cima ai dati e mettilo in `RT.URL` (`app/24m-rete-rtdb.js`).
-- **Provarlo:** apri il sito con `?net=rt` su due telefoni (i link «Copia invito» e dello schermo comune lo portano da soli). In Impostazioni deve comparire la stanza generale; se il database non risponde il gioco resta Offline, con il pulsante per riprovare.
-- **Predefinito dal 21/10/2026** (provato dal vivo dall'utente). `?net=p2p` torna ai vecchi trasporti, `?net=rt` lo forza.
+- **Provarlo:** apri il sito su due telefoni. In Impostazioni deve comparire la stanza generale; se il database non risponde il gioco resta Offline, con il pulsante per riprovare.
+- **Predefinito dal 21/10/2026** (provato dal vivo dall'utente). Il collegamento diretto tra telefoni è stato rimosso: il database è l'unico trasporto.
 - **Limiti del piano Spark:** 100 connessioni simultanee (per un gruppo di amici bastano), 1 GB di dati, traffico in uscita mensile limitato (circa 10 GB: controlla in console). Lo stato di una partita è un unico testo: ogni mossa lo rimanda a chi guarda la stanza. Se il traffico diventa un problema si può dividere lo stato in parti.
 - **Pulizia:** le stanze non si cancellano da sole (`d/t` = ultimo salvataggio). Ci pensa `scripts/pulizia-stanze.js`, ogni lunedì in automatico (`.github/workflows/pulizia.yml`): vedi `docs/HOSTING.md`, «Pulizia delle stanze».
 - **Provato dal vivo** dall'utente sul database vero (ottobre 2026): stanze, presenza e rientro funzionano. Lo stub (`npm run test:browser`, scenario `stanze_database`) resta per le prove automatiche.
-- Informazioni nascoste: come nel p2p, lo stato contiene anche le mani degli altri (va bene tra amici).
+- Informazioni nascoste: lo stato contiene anche le mani degli altri (va bene tra amici).
 
 ## Pubblicare le regole (una volta, e a ogni modifica di `firestore.rules`)
 1. Console Firebase → **Build → Firestore Database → scheda Regole**.

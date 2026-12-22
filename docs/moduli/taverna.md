@@ -4,7 +4,7 @@ Scheda dei moduli: dove si mette mano. La carica chi lavora su quest'area (riman
 
 | Compito | File |
 |---|---|
-| Rete, stanze | `src/js/app/07a-rete-stanza.js` (avvio e riprova), `24m-rete-rtdb.js` (unico trasporto). Mosse atomiche: `motori/35-sync.js` + `tests/test_sync.js`. p2p solo per prove: `09-rete-p2p.js`, `08-relay-mqtt.js` |
+| Rete, stanze | `src/js/app/07a-rete-stanza.js` (avvio e riprova), `24m-rete-rtdb.js` (unico trasporto). Mosse atomiche: `motori/35-sync.js` + `tests/test_sync.js` |
 | Stanze live sul database (`R.mode='rt'`, presenza, nessun host) | `app/24m-rete-rtdb.js` (`RT`), regole `database.rules.json`, scenario `stanze_database` in `tools/test-browser/` |
 | Lobby 3D | **`tools/taverna3d/`** poi `python3 tools/taverna3d/mk.py` (non toccare `app/12c-lobby-3d.js`, è generato) |
 | Lobby falò / sala | `src/js/app/07e-lobby-falo.js`, `12b-lobby-diorama.js` (falò, unica lobby di ripiego) |
