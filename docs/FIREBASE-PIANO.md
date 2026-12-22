@@ -4,17 +4,17 @@ Scelte dell'utente: **Firebase**, identità **anonima poi email**. Idee collegat
 
 ## Stato
 - Progetto Firebase creato dall'utente (`la-taverna-dei-giochi`); config nel codice (`FB.CFG` in `app/24a-firebase.js`: sono identificativi pubblici).
-- **Fase B avviata:** accesso anonimo, profilo `players/{uid}`, monete a fine partita (10 per giocare, +15 per vincere), riga profilo nelle impostazioni, coda dei premi sul telefono se si è offline o il server rifiuta. Manca la **bottega** (catalogo e acquisti).
+- **Fase B avviata:** accesso anonimo, profilo `players/{uid}`, monete a fine partita (10 per giocare, +15 per vincere), riga profilo nelle impostazioni, coda dei premi sul telefono se si è offline o il server rifiuta.
 - **Coda dei premi:** un premio rifiutato non blocca più gli altri. Il limite di un premio ogni 50 s si riprova da solo dopo un minuto (e al ritorno sull'app); un premio rifiutato 4 volte senza un premio recente perde prima l'ELO e poi viene scartato, e il motivo finisce in `errori/` e accanto a «premi in attesa» nelle impostazioni (`FB.flush` in `app/24a-firebase.js`, scenario `firebase_coda_premi`).
 - **Bottega fatta** (6 dorsi delle carte, prezzi verificati dalle regole). **Dopo ogni modifica ai prezzi:** `npm run regole` e ripubblica `firestore.rules` nella console.
 - **Account, classifica ed ELO fatti** (fase E). Per l'accesso con email va attivato **Authentication → Metodo di accesso → Email/password** nella console; il dominio `la-taverna-dei-giochi.web.app` è già tra i **Domini autorizzati**. Ripubblica `firestore.rules` (ora limitano anche `elo` e non lasciano più cambiare `owned` con un premio).
 - **Partite a distanza fatte** (fase D, senza notifiche push a app chiusa): collezione `partite` con regole proprie. Ripubblica `firestore.rules`. Per le notifiche a app chiusa serve un server: *Cloud Functions* (piano Blaze con carta) che reagisce al cambio di `turno` in `partite/{codice}` e invia FCM. I dati ci sono già (`turno`, `uids`); manca solo l'invio e la registrazione dei token FCM.
 - Provato in Chromium con un SDK simulato (profilo, premio, coda, errore di accesso). **Non provato** con il vero Firebase né con l'emulatore delle regole (non scaricabile da qui): il primo giro vero è il sito su Firebase Hosting.
 
-## Stanze live sul Realtime Database (ramo `feat/stanze-rtdb`)
+## Stanze live sul Realtime Database
 Perché: le stanze p2p dipendono dal telefono che le ospita e da broker MQTT pubblici (vedi `docs/ARCHITECTURE.md`, «Rete»). Con il database non c'è un host: chi esce o va in background non ferma gli altri, la riconnessione la fa l'SDK.
 - **Cosa deve fare l'utente (una volta):** console Firebase → **Build → Realtime Database → Crea database** → località **europe-west1 (Belgio)** → modalità **bloccata**. Poi scheda **Regole**: incolla `database.rules.json` e **Pubblica**. Se la località è diversa, copia l'indirizzo che compare in cima ai dati e mettilo in `RT.URL` (`app/24m-rete-rtdb.js`).
-- **Provarlo:** apri il sito con `?net=rt` su due telefoni (i link «Copia invito» e dello schermo comune lo portano da soli). In Impostazioni deve comparire la stanza generale; se il database non risponde il gioco ripiega sul p2p come prima.
+- **Provarlo:** apri il sito con `?net=rt` su due telefoni (i link «Copia invito» e dello schermo comune lo portano da soli). In Impostazioni deve comparire la stanza generale; se il database non risponde il gioco resta Offline, con il pulsante per riprovare.
 - **Predefinito dal 21/10/2026** (provato dal vivo dall'utente). `?net=p2p` torna ai vecchi trasporti, `?net=rt` lo forza.
 - **Limiti del piano Spark:** 100 connessioni simultanee (per un gruppo di amici bastano), 1 GB di dati, traffico in uscita mensile limitato (circa 10 GB: controlla in console). Lo stato di una partita è un unico testo: ogni mossa lo rimanda a chi guarda la stanza. Se il traffico diventa un problema si può dividere lo stato in parti.
 - **Pulizia:** le stanze non si cancellano da sole (`d/t` = ultimo salvataggio). Ci pensa `scripts/pulizia-stanze.js`, ogni lunedì in automatico (`.github/workflows/pulizia.yml`): vedi `docs/HOSTING.md`, «Pulizia delle stanze».
