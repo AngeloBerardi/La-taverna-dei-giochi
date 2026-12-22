@@ -55,11 +55,11 @@ function dGridH(s,o){const z=56,W=DISC.W*z,H=DISC.H*z,passi=o.passi||{},colpi=o.
 /* salute, con i cuori che si perderebbero chiudendo adesso */
 function dVitaH(s,pv){const h=s.hero,d=pv?Math.min(h.hp,pv.danno):0;
  return`<div class="dvitar"><div class="dhp" aria-label="Salute ${h.hp} su 6">${Array.from({length:6},(_,i)=>dIc('H',20,i<h.hp-d?'on':i<h.hp?'perso':'')).join('')}</div>${s.items.length?`<div class="ditems">${s.items.map(i=>`<span title="${esc(DISC.ITEMS[i].d)}">${esc(DISC.ITEMS[i].n)}</span>`).join('')}</div>`:''}</div>`}
-/* le quattro caratteristiche: in energia sono le caselle dei dadi, poi mostrano quanto resta */
-function dStatsH(s,t,mine){const h=s.hero,en=s.phase==='energy',lib=en?dLiberi(s,t.asg):[],scelto=en&&mine&&(t.sel!=null||lib.length>0);
+/* le quattro caratteristiche: in energia sono le caselle dei dadi (Invio mette il dado scelto nella prima libera), poi mostrano quanto resta */
+function dStatsH(s,t,mine){const h=s.hero,en=s.phase==='energy',lib=en?dLiberi(s,t.asg):[],pross=en?dSlots(s,t.asg).find(k=>t.asg[k]==null&&k!==s.lock):null,scelto=en&&mine&&(t.sel!=null||lib.length>0);
  return`<div class="dstats">${['S','A','D','R'].map(k=>{const i=en?t.asg[k]:null,v=en?(i!=null?s.dice[i]:0):(s.die||{})[k],accetta=k==='R'?dRanger(s):!(k==='S'&&t.asg.R!=null),go=en&&mine&&!t.bus&&accetta&&k!==s.lock&&(t.sel!=null||i!=null),tot=en?h[k]+v:DISC.hStat(s,k),left=!en&&k==='S'?DISC.leftS(s):!en&&k==='A'?DISC.leftA(s):tot;
   const corpo=`<span class="dsn">${dIc(k,15)}${DSN[k]}</span><span class="dsv"><u>${h[k]}</u>${en&&accetta?(i!=null?'<i>+</i>'+ddieH(v,'in'+(k===s.lock?' fisso':'')):`<i>+</i><span class="dvu ${scelto&&t.sel!=null?'chi':''}"></span>`):!en&&v?'<i>+</i>'+ddieH(v,'in'):''}</span><b>${left!==tot?`${left}<small>/${tot}</small>`:tot}</b>`;
-  return en?`<button class="dst ${go&&t.sel!=null?'chiama':''} ${accetta?'':'no'}" data-a="dslot" data-v="${k}" ${go?'':'data-off="1"'} title="${DSP[k]}" aria-label="${DSN[k]} ${tot}${go?', metti qui il dado':''}">${corpo}</button>`:`<div class="dst" title="${DSP[k]}">${corpo}</div>`}).join('')}</div>`}
+  return en?`<button class="dst ${go&&t.sel!=null?'chiama':''} ${accetta?'':'no'}" data-a="dslot" data-v="${k}" ${go?'':'data-off="1"'} ${go&&t.sel!=null&&k===pross?'data-conferma':''} title="${DSP[k]}" aria-label="${DSN[k]} ${tot}${go?', metti qui il dado':''}">${corpo}</button>`:`<div class="dst" title="${DSP[k]}">${corpo}</div>`}).join('')}</div>`}
 /* mostri: una riga per tipo; toccandola si vede la zona che minaccia */
 function dMonInfo(s,t){const ms=DISC.alive(s),seen=new Set(),rows=[];
  ms.forEach((m,i)=>{if(seen.has(m.n))return;seen.add(m.n);const n=ms.filter(x=>x.n===m.n).length,b=m.bon?` <span class="dbon">in acqua +${['velocità','attacco','difesa','gittata'].map((q,j)=>m.bon[j]?m.bon[j]+' '+q:'').filter(Boolean).join(', +')}</span>`:'';

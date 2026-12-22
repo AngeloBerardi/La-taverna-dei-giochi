@@ -1219,9 +1219,9 @@ async def sc_solitari_e_raccolto(b, srv):
         await pg.mouse.move(*q[0]); await pg.mouse.down(); await pg.mouse.move(q[0][0] + 20, q[0][1] + 20); await pg.mouse.move(*q[1]); await pg.mouse.up(); await pg.wait_for_timeout(120)
         check(await ev('ui.dst.asg.A===0') and not await ev("document.querySelector('.trasc')"), f'{f}, dungeon: il dado trascinato va sulla caratteristica')
         await pg.keyboard.press('2'); check(await ev("ui.dst.sel===1&&document.querySelectorAll('.dreach').length>0"), f'{f}, dungeon: scelto il dado si vede il raggio'); await pg.keyboard.press('v'); await pg.wait_for_timeout(80)
-        check(await ev("Object.keys(ui.dst.asg).length===3"), f'{f}, dungeon: V lo mette su Velocità e il terzo va da solo'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(500)
+        check(await ev("Object.keys(ui.dst.asg).length===3"), f'{f}, dungeon: V lo mette su Velocità e il terzo va da solo'); await pg.keyboard.press('Enter'); await pg.wait_for_function("!ui.anim&&G.phase==='hero'", timeout=15000)
         p = await ev("[G.phase,G.hero.hp,DISC.previsione(G).danno,document.querySelector('.dper').textContent]"); check(p[0] == 'hero' and 'Se finisci ora' in p[3], f'{f}, dungeon: danno previsto scritto {p}')
-        await pg.keyboard.press('Enter'); await pg.wait_for_timeout(1500); check(await ev('G.hero.hp') == max(0, p[1] - p[2]), f'{f}, dungeon: danno vero come previsto')
+        await pg.keyboard.press('Enter'); await pg.wait_for_function("!ui.anim&&G.phase!=='hero'", timeout=15000); check(await ev('G.hero.hp') == max(0, p[1] - p[2]), f'{f}, dungeon: danno vero come previsto')
         # Furfante: carte grandi, danno con e senza arma, un tocco, avviso se la mossa uccide
         await apri('scoundrel', "s=>{s.room=['C5','S14','D6','H4'];s.weapon={c:'D7',stack:[],last:null};s.life=12;return s}")
         h = await ev("[...document.querySelectorAll('.sroom .mcd')].map(e=>e.getBoundingClientRect().height)"); check(min(h) >= 150, f'{f}, furfante: carte alte almeno 150 px {h}')
@@ -1231,7 +1231,7 @@ async def sc_solitari_e_raccolto(b, srv):
         # Isola: prede illuminate, avviso se non ce ne sono, Ctrl+Z
         await apri('island'); h = await ev("document.querySelector('.icell.full').getBoundingClientRect().height"); check(h >= (120 if f == 'computer' else 80), f'{f}, isola: carte alte {h:.0f} px'); check(await ev("document.querySelectorAll('.ifr').length===ISLE.eatOpts(G,false).length"), f'{f}, isola: una freccia per ogni preda')
         await ev("document.querySelector('#ic2_2').click()"); check('nessuna preda' in await ev("document.querySelector('.h2-st').textContent"), f'{f}, isola: dice che non ci sono prede')
-        await ev("document.querySelector('#ic0_2').click()"); check(await ev("document.querySelectorAll('.icell.hot').length") == 2, f'{f}, isola: due prede illuminate'); await ev("document.querySelector('.icell.hot').click()"); await pg.wait_for_timeout(1800)
+        await ev("document.querySelector('#ic0_2').click()"); check(await ev("document.querySelectorAll('.icell.hot').length") == 2, f'{f}, isola: due prede illuminate'); await ev("document.querySelector('.icell.hot').click()"); await pg.wait_for_function('!ui.anim&&!ui.busy&&Object.keys(G.cells).length===15', timeout=15000)
         k = await ev('Object.keys(G.cells).length'); await pg.keyboard.press('Control+z'); await pg.wait_for_timeout(300); check(k == 15 and await ev('Object.keys(G.cells).length') == 16, f'{f}, isola: Ctrl+Z annulla la mossa')
         check(not pg.errs, f'{f}: nessun errore JS {pg.errs[:2]}'); await ctx.close()
 
