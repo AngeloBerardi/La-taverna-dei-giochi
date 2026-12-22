@@ -10,8 +10,6 @@
 .cubo{--s:72px;position:fixed;z-index:79;width:0;height:0;perspective:700px}.cubo .cu{position:absolute;left:calc(var(--s)/-2);top:calc(var(--s)/-2);width:var(--s);height:var(--s);transform-style:preserve-3d;filter:none}
 .cubo .cu>i{position:absolute;inset:0;backface-visibility:hidden}.cubo .pd{--s:72px;border-radius:10px;box-shadow:none}
 .cubo .l1{transform:translateZ(35px)}.cubo .l2{transform:rotateY(90deg) translateZ(35px)}.cubo .l3{transform:rotateX(90deg) translateZ(35px)}.cubo .l4{transform:rotateX(-90deg) translateZ(35px)}.cubo .l5{transform:rotateY(-90deg) translateZ(35px)}.cubo .l6{transform:rotateY(180deg) translateZ(35px)}
-.tk{display:none}
-@media (min-width:1100px) and (hover:hover){.tk{display:inline-block;min-width:22px;margin-left:6px;padding:1px 5px;font-size:12px;letter-spacing:0}}
 /* il tavolo: bicchieri attorno, dichiarazione al centro */
 .h2-tav>.pdtav{display:block;padding:0;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#7c2f2a,#571c1c 62%,#3a1114)}
 .pseat{position:absolute;left:var(--a);top:var(--b);transform:translate(-50%,-50%);width:88px;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;color:#f3e3cf}

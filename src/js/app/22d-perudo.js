@@ -8,7 +8,7 @@ const tastiDi=(g,f)=>document.addEventListener('keydown',e=>{if(e.defaultPrevent
   ||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName||''))return;
  if(f(e.key.length===1?e.key.toLowerCase():e.key,e)){e.preventDefault();e.stopImmediatePropagation();Tasti.segna()}},true);
 /* il tasto scritto sul pulsante (solo sul computer) */
-const tkH=k=>`<kbd class="tk">${k}</kbd>`;
+const tkH=k=>`<kbd class="gtasto">${k}</kbd>`;
 /* dado che rotola al centro di un elemento e si ferma sul valore v */
 const CUBO=[0,[0,0],[0,-90],[-90,0],[90,0],[0,90],[0,180]];
 async function tiraDado(v,dove){Snd.play('dice');const T=!ui.tv&&!RM&&document.querySelector(dove);if(!T||!T.animate)return W(450);

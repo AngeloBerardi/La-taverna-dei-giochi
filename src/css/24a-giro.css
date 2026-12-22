@@ -9,7 +9,7 @@
 .gdor{display:flex;align-items:center;justify-content:center;padding:4px 0 2px}.gdor i{flex:none;width:30px;height:43px;margin-left:-17px;border-radius:4px;border:2px solid #f8f4e8;background:var(--dor,#17171d);box-shadow:-1px 1px 3px #0008;transform:rotate(var(--r));transform-origin:50% 130%}.gdor i:first-child{margin-left:0}
 .gdor b{margin-left:18px;font:900 20px/1 var(--f-d);color:#ffe27a;text-shadow:0 1px 2px #000}
 .gfila{display:grid;grid-template-columns:repeat(var(--n),minmax(0,calc(var(--w) + 5px))) var(--w);min-width:0;max-width:100%}.gfila>*{min-width:0}.gfila[style*="--n:0"]{grid-template-columns:var(--w)}
-.gk{display:none}
+.gtasto{display:none}
 .gleg{display:none}
 /* scelte brevi: bersagli, numeri, posizioni */
 .gsc{display:flex;flex-direction:column;gap:5px;align-items:center}.gsc>span{font:700 13px var(--f-b);color:#e6d3b4}.gsc>div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
@@ -24,4 +24,4 @@
  .gposto-n{justify-content:center}.gposto-n b{font-size:16px}.gposto-n small{font-size:13px}
  .gleg{display:flex;flex-direction:column;justify-content:space-between;flex:none;width:236px;padding:8px 10px;background:#0000004d;color:#f3e3cf;overflow:hidden}
 }
-@media (min-width:1100px) and (min-height:600px) and (hover:hover){.gk{display:inline-block;min-width:22px;padding:1px 6px;margin-left:4px;font-size:12px;text-transform:none;letter-spacing:0;text-shadow:none}}
+@media (min-width:1100px) and (min-height:600px) and (hover:hover){.gtasto{display:inline-block;min-width:22px;padding:1px 6px;margin-left:4px;font-size:12px;text-transform:none;letter-spacing:0;text-shadow:none}}

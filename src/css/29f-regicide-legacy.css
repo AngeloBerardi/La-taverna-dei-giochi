@@ -83,15 +83,15 @@
 .rl-giu .rl-magic{flex:1;min-width:0;padding:6px}.rl-rev{max-height:180px;overflow-y:auto;gap:2px}
 .rl-dev .b.on,.rl-stk .b.on{box-shadow:inset 0 0 0 3px #f0c166;color:#f0c166}.rl-dev .b{min-width:44px;min-height:44px;padding:4px 10px}
 /* mano: fino a sei carte a ventaglio, oltre su due file; il nome e la classe stanno in alto e restano sempre scoperti */
-.g-rlegacy .hand .card.rlc{--cw:72px}.g-rlegacy .hand.righe{display:block;padding:14px 6px 12px}.hand.righe .fanrow+.fanrow{margin-top:-46px}.hand.righe .fanrow+.fanrow .slot{z-index:1}
-.hand.righe .slot{margin-left:calc(var(--ov,0px)*-1);transform:none}.hand.righe .slot:first-child{margin-left:0}.h2 .hand.righe .slot.sel{transform:translateY(-12px);z-index:3}.hand.righe .slot:hover:not(.sel){transform:translateY(-4px)}
+.g-rlegacy .hand .card.rlc{--cw:72px}.g-rlegacy .hand.rl-file{display:block;padding:14px 6px 12px}.hand.rl-file .fanrow+.fanrow{margin-top:-46px}.hand.rl-file .fanrow+.fanrow .slot{z-index:1}
+.hand.rl-file .slot{margin-left:calc(var(--ov,0px)*-1);transform:none}.hand.rl-file .slot:first-child{margin-left:0}.h2 .hand.rl-file .slot.sel{transform:translateY(-12px);z-index:3}.hand.rl-file .slot:hover:not(.sel){transform:translateY(-4px)}
 /* preparazione */
 .g-rlegacy.prep .rl{overflow-y:auto;scrollbar-width:thin;gap:10px}.g-rlegacy.prep .rl>*{flex:none}.rl-prep .rl-rule{background:#4a2f63;color:#fff;margin-top:8px}
 .rl-path{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.rl-path button{min-height:44px;font:800 17px var(--f-d);border:1px solid rgba(255,255,255,.22);border-radius:4px;background:rgba(255,255,255,.08);color:#d9c8ad;cursor:pointer}
 .rl-path button.ok{background:#3f6b3a;color:#fff}.rl-path button.now{background:#c9a54a;color:#1a1208}.rl-path button.on{outline:3px solid #fff3c4;outline-offset:1px}
 .rl-qui{margin:8px 0 6px;font:600 14px/1.3 var(--f-b)}.rl-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font:600 12px var(--f-b);color:#d9c8ad}.rl-leg i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px;background:rgba(255,255,255,.2)}.rl-leg i.ok{background:#3f6b3a}.rl-leg i.now{background:#c9a54a}
 @media (max-height:700px) and (orientation:portrait),(orientation:landscape) and (max-height:520px){
- .g-rlegacy .hand .card.rlc{--cw:56px}.hand.righe .fanrow+.fanrow{margin-top:-38px}.rl-giu .rl-piles .card.rlc.mini,.rl-giu .rl-empty{--cw:30px;width:30px}
+ .g-rlegacy .hand .card.rlc{--cw:56px}.hand.rl-file .fanrow+.fanrow{margin-top:-38px}.rl-giu .rl-piles .card.rlc.mini,.rl-giu .rl-empty{--cw:30px;width:30px}
  .rl-foe .rl-prog,.rl-trk small{display:none}.g-rlegacy .rl-foe .rl-st{padding:4px 8px;gap:3px}.rl-enm{font-size:15px}.rl-rul{min-height:0}.rl-rule,.rl-relic{min-height:24px;padding:1px 6px;font-size:12px}.g-rlegacy .rl-rules{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.g-rlegacy .rl-rules>*{flex:none}
 }
 @media (min-width:1100px) and (min-height:600px){
@@ -99,6 +99,6 @@
  .g-rlegacy:not(.prep) .rl-foe{max-height:none;gap:18px;padding:12px}.g-rlegacy .rl-foe .card.rlc.xl{--cw:var(--cel,150px)}
  .rl-foe .rl-st{gap:10px;padding:14px 18px;max-width:520px;margin:0 auto}.rl-enm{font-size:26px}.rl-hp{height:32px;border-radius:4px}.rl-hp b{font-size:20px;line-height:30px}.rl-stats{font-size:17px}.rl-str b{font-size:28px}.rl-foe .rl-prog{font-size:15px}.rl-prog i{width:14px;height:14px}.rl-rule,.rl-relic{font-size:15px}.rl-trk{width:34px}.rl-trk small{font-size:13px}.rl-rul i{width:32px;height:32px}.rl-rul b{font-size:15px}
  .rl-giu{gap:18px}.rl-giu .rl-piles{gap:16px;padding:8px 6px 0 0}.rl-giu .pile{font-size:15px}.rl-giu .pile .card.rlc.mini,.rl-giu .rl-empty{--cw:clamp(58px,10vh,110px);width:var(--cw)}.rl-field .rg-ca{--fw:clamp(56px,9.4vh,104px)}.rl-rev{max-height:none}
- .g-rlegacy .hand .card.rlc{--cw:clamp(92px,14.5vh,170px)}.g-rlegacy .hand.righe{display:flex;gap:6px;padding:20px 4px 14px}.hand.righe .fanrow{flex:1 1 0;min-width:0;justify-content:flex-start}.hand.righe .fanrow:first-child{justify-content:flex-end}.hand.righe .fanrow+.fanrow{margin-top:0}
+ .g-rlegacy .hand .card.rlc{--cw:clamp(92px,14.5vh,170px)}.g-rlegacy .hand.rl-file{display:flex;gap:6px;padding:20px 4px 14px}.hand.rl-file .fanrow{flex:1 1 0;min-width:0;justify-content:flex-start}.hand.rl-file .fanrow:first-child{justify-content:flex-end}.hand.rl-file .fanrow+.fanrow{margin-top:0}
  .g-rlegacy.prep .rl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-content:start;gap:16px;padding:4px}.g-rlegacy.prep .rl-scroll{grid-row:span 2;align-self:start;padding:26px 30px;font-size:19px}.rl-scroll h2{font-size:36px}.rl-merc{flex-wrap:wrap}.rl-mc .card.rlc.sm{--cw:72px}.rl-mc small{font-size:14px;max-width:96px}.rl-box{padding:16px}.rl-box h3{font-size:18px}.rl-qui{font-size:16px}.rl-leg{font-size:14px}.rl-party{font-size:16px}
 }

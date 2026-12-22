@@ -20,9 +20,9 @@ const GIRO={
  dorsi(n,cls=''){const k=Math.min(n,8);return`<div class="gdor ${cls}" aria-label="${carteTxt(n)}">${Array.from({length:k},(_,i)=>`<i style="--r:${((i-(k-1)/2)*Math.min(7,40/k)).toFixed(1)}deg"></i>`).join('')}<b>${n}</b></div>`},
  /* carte in fila che si sovrappongono quanto basta per stare nella larghezza (senza misure in JS); --w è la larghezza della carta */
  fila:(l,cls='')=>`<div class="gfila ${cls}" style="--n:${Math.max(0,l.length-1)}">${l.join('')}</div>`,
- tasto:t=>`<kbd class="gk">${t}</kbd>`,
+ tasto:t=>`<kbd class="gtasto">${t}</kbd>`,
  /* foglio sopra la partita (promemoria delle carte, testo di una carta) */
- foglio:(a,titolo,h)=>`<div class="h2-fg" data-a="${a}" data-v=""><div class="h2-fc" onclick="event.stopPropagation()"><button class="h2-x" data-annulla data-a="${a}" data-v="" aria-label="Chiudi">${ic('x',20)}</button><h3>${titolo}</h3>${h}</div></div>`,
+ foglio:(a,titolo,h)=>`<div class="h2-fg" data-a="${a}" data-v=""><div class="h2-fc"><button class="h2-x" data-annulla data-a="${a}" data-v="" aria-label="Chiudi">${ic('x',20)}</button><h3>${titolo}</h3>${h}</div></div>`,
  /* barra dei fogli con una voce in più */
  schede:x=>[x,['fxsheet','players','amici','Giocatori'],['fxsheet','log','diario','Registro'],['rules',G.g,'libro','Regole']],
  passa:s=>({stato:HUD.riga('Passa il telefono a '+esc(s.names[s.cur]),'&nbsp;',1),azioni:`<button class="b play" data-conferma data-a="reveal">Sono ${esc(s.names[s.cur])}</button>`}),

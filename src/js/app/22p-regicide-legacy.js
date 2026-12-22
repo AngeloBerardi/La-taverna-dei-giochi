@@ -19,7 +19,7 @@ const RLV={
  /* mano: un ventaglio fino a sei carte, due file sopra (sul telefono; sul computer le file si affiancano). Valore e classe sempre scoperti */
  mano(s,hand,o){const rend=(c,x)=>RLV.card(c,{...x,attrs:(x.attrs||'')+` aria-label="${esc(RLV.dice(s,c))}"`});if(hand.length<=6)return fanH(hand,rend,o);
   const same=seen.h&&seen.h.owner===viewer(),prima=new Set(same?seen.h.ids:[]),nuova=c=>seen.h!==null&&!prima.has(c);
-  const h=`<div class="hand righe" id="hand">${fanRowsH(hand.map(c=>`<div class="slot ${ui.sel.includes(c)?'sel':''}">${rend(c,{cls:(o.mine?'':'off ')+(nuova(c)?'deal':''),attrs:`data-a="sel" data-v="${c}" tabindex="0" role="button"`,dv:o.dv?o.dv(c):0})}</div>`),6)}</div>`;seen.h={owner:viewer(),ids:hand};return h},
+  const h=`<div class="hand rl-file" id="hand">${fanRowsH(hand.map(c=>`<div class="slot ${ui.sel.includes(c)?'sel':''}">${rend(c,{cls:(o.mine?'':'off ')+(nuova(c)?'deal':''),attrs:`data-a="sel" data-v="${c}" tabindex="0" role="button"`,dv:o.dv?o.dv(c):0})}</div>`),6)}</div>`;seen.h={owner:viewer(),ids:hand};return h},
  name(s){return s.modo==='libera'?RLEG.LIB.n:'Missione '+s.mis+' · '+RLEG.MIS[s.mis].n},
  info(s){return s.modo==='libera'?RLEG.LIB:RLEG.MIS[s.mis]},
  rules(s){const f=s.fx,t=[];

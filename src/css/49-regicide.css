@@ -21,11 +21,11 @@
 /* valore da scartare: in basso a sinistra, lontano da valore e seme anche quando le carte si coprono */
 :is(.g-regicide,.g-regix,.g-rlegacy) .hand .card .dv{right:auto;top:auto;left:-3px;bottom:-9px;z-index:4}
 :is(.g-regicide,.g-regix,.g-rlegacy) .h2-n small>i:not(.rxc){font-style:normal}
-:is(.g-regicide,.g-regix,.g-rlegacy) .hand:not(.righe){padding:20px 4px 18px}
+:is(.g-regicide,.g-regix,.g-rlegacy) .hand:not(.rl-file){padding:20px 4px 18px}
 /* la carta scelta si alza e basta: ingrandita coprirebbe valore e seme della vicina */
-.h2:is(.g-regicide,.g-regix,.g-rlegacy) .hand:not(.righe) .slot.sel{transform:translateY(-15px);z-index:auto}
+.h2:is(.g-regicide,.g-regix,.g-rlegacy) .hand:not(.rl-file) .slot.sel{transform:translateY(-15px);z-index:auto}
 /* poco spazio in altezza (telefoni bassi o girati): nemico a sinistra; a destra nome, campo e pile in fila */
-@media (orientation:landscape) and (max-height:520px){:is(.g-regicide,.g-regix,.g-rlegacy) .hand:not(.righe){padding:16px 4px 22px}.rg-st .h2-st{min-height:58px}}
+@media (orientation:landscape) and (max-height:520px){:is(.g-regicide,.g-regix,.g-rlegacy) .hand:not(.rl-file){padding:16px 4px 22px}.rg-st .h2-st{min-height:58px}}
 @media (max-height:700px) and (orientation:portrait),(orientation:landscape) and (max-height:520px){
  .rgt{grid-template:"boss nome nome" auto "boss campo campo" minmax(0,1fr) "boss cas pil" auto/minmax(0,.8fr) minmax(0,.36fr) minmax(0,.72fr);gap:3px 6px}.rgt .cas,.rgt .pil{flex-direction:row;gap:12px;padding-top:8px}
  .rgt .pile .stk,.g-regix .rgt .pile .stk{width:22px;height:31px;margin-bottom:1px}.rgt .pile .stk .card,.g-regix .rgt .pile .stk .card{--cw:22px}.rgt .pile .stk .card:nth-child(n+2){transform:none}

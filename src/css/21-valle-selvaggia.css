@@ -12,7 +12,7 @@
 .vboard .vhov{pointer-events:none;opacity:.8}
 .vzoom{position:absolute;right:6px;bottom:6px;display:flex;gap:6px}
 .vzoom button{min-width:44px;height:44px;padding:0 10px;border:2px solid #cf8f2c;background:#2a1b0fe6;color:#f3e3cf;font:800 14px var(--f-b);cursor:pointer}
-.vzoom .pc,.vwrap:not(.mosso) .vzoom .ce{display:none}
+.vzoom .solo-pc,.vwrap:not(.mosso) .vzoom .ce{display:none}
 /* riga degli obiettivi (telefono): animali e corridoi con i punti di adesso; tutta la riga si tocca per leggere il testo */
 .vgs{flex:none;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));min-height:48px;padding:3px 2px;border:0;border-bottom:1px solid rgba(245,205,150,.16);background:none;color:#f3e3cf;font:inherit;cursor:pointer}
 .vgs span{display:flex;flex-direction:column;align-items:center;gap:1px}.vgs .vani,.vgs .vhab{width:26px;height:26px}
@@ -54,7 +54,7 @@
  .h2-dx>.h2-sch:has(>.vdisp),.vgs{display:none}
  .vcampo{gap:14px}
  .vwrap{border:12px solid #5b3a1e;border-radius:16px;box-shadow:inset 0 0 0 3px #c9a24a,inset 0 0 60px #000b,0 0 0 2px #1d1208}
- .vzoom{right:14px;bottom:14px}.vzoom .pc{display:block;font-size:20px}
+ .vzoom{right:14px;bottom:14px}.vzoom .solo-pc{display:block;font-size:20px}
  .vlato{display:flex;flex:none;width:clamp(112px,17vh,190px)}
  .vlato .vdisp{flex:1;grid-template-columns:1fr;grid-template-rows:repeat(4,minmax(0,1fr));gap:8px}
  .g-valle.mio .h2-az{min-height:56px}
