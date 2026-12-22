@@ -1,9 +1,30 @@
-/* ZUCCA MATTA: percorso a serpentina, carta prova con conto alla rovescia */
-.zb{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:3px;width:100%;max-width:400px;margin:0 auto;padding:0 4px}
-.zbq{flex:1 1 0;min-height:0;width:100%;display:grid;place-content:center}.zbq .zb{grid-template-columns:repeat(var(--cols),var(--cel,40px));gap:4px;max-width:none;width:auto;padding:0}.zbq .zs{min-height:0}
-.zs{position:relative;aspect-ratio:1;border-radius:7px;background:var(--zc);border:2px solid #0006;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1px;box-shadow:0 2px 0 #0008;min-height:36px}
-.zs>b{position:absolute;inset:0;display:grid;place-items:center;font:900 15px var(--f-d);color:#fff9;pointer-events:none}.zs.here{outline:3px solid #ffe27a;z-index:1}
-.zs u{position:relative;z-index:2;text-decoration:none;width:max(14px,calc(var(--cel,40px)*.3));height:max(14px,calc(var(--cel,40px)*.3));border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font:900 max(11px,calc(var(--cel,40px)*.19)) var(--f-d);color:#fff;text-shadow:0 1px 0 #000a}.zs u.act{box-shadow:0 0 0 2px #ffe27a}
-.zcard{border-left:6px solid var(--zc);background:#0009;border-radius:10px;padding:8px 10px;text-align:left}.zcard small{display:block;color:var(--zc);filter:brightness(1.35);font-weight:900;letter-spacing:.04em;text-transform:uppercase;font-size:12px}.zcard b{font:700 14px/1.25 var(--f-d)}
-.zcard.big b{font-size:20px}.ztime{height:6px;border-radius:3px;background:#0008;margin-top:8px;overflow:hidden}.ztime i{display:block;height:100%;width:100%;background:var(--zc);transform-origin:left;animation:ztm 60s linear forwards}@keyframes ztm{to{transform:scaleX(0)}}
-.zpick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;width:100%}.zpick .b{font-size:11px;padding:6px 2px}
+/* ZUCCA MATTA: percorso a serpente, prova con cronometro. La domanda e le risposte usano .qz-* di 29c */
+.g-zucca .h2-tav{position:relative;padding:5px 9px 3px;gap:6px}
+.zleg{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:3px 9px;font:700 12px/1.2 var(--f-b);color:#e6d3b4}.zleg span{display:inline-flex;align-items:center;gap:4px}.zleg i{display:grid;place-items:center;width:20px;height:20px;border-radius:5px;background:var(--zc);color:#fff}
+.zb{flex:1 1 0;min-height:0;display:grid;grid-template:repeat(8,minmax(0,1fr))/repeat(5,minmax(0,1fr));gap:9px}
+.zs{grid-row:var(--ar);grid-column:var(--ac);container-type:size;position:relative;min-width:0;min-height:0;border-radius:9px;background:linear-gradient(#fff3,#0000 45%),var(--zc);color:#fff;box-shadow:0 2px 0 #0009,inset 0 0 0 2px #0004}
+.zs>small{position:absolute;left:5px;top:3px;font:800 12px/1 var(--f-b);text-shadow:0 1px 2px #000b}.zs>b{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:800 12px/1 var(--f-b);text-shadow:0 1px 2px #000c}
+.zi{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);line-height:0;filter:drop-shadow(0 1px 1px #0009)}.zi .ico{width:min(46cqh,40cqw);height:min(46cqh,40cqw)}
+.zs.goal{box-shadow:0 0 0 2px #ffe27a}.zs.goal>b{font-size:11px}.zs.here{box-shadow:0 0 0 3px #ffe27a}.zs.ultima{outline-offset:2px}
+/* freccia nello spazio fra una casella e la prossima: d destra, s sinistra, g giù */
+.zs::after{content:"";position:absolute;z-index:1;width:15px;height:15px;background:#ffe27a;clip-path:polygon(15% 0,95% 50%,15% 100%);filter:drop-shadow(0 0 1px #000)}
+.zs.ad::after{right:-12px;top:50%;margin-top:-7px}.zs.as::after{left:-12px;top:50%;margin-top:-7px;transform:rotate(180deg)}.zs.ag::after{left:50%;bottom:-12px;margin-left:-7px;transform:rotate(90deg)}.zs.ax::after{display:none}
+.zpd{position:absolute;inset:0;z-index:2;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2px}
+.zs u{--p:26px;width:var(--p);height:var(--p);border-radius:50% 50% 46% 46%;border:2px solid #fff;display:grid;place-items:center;font:900 calc(var(--p)*.52)/1 var(--f-d);color:#fff;text-decoration:none;text-shadow:0 1px 0 #000a;box-shadow:0 3px 3px #000a}.zs u.act{border-color:#ffe27a;box-shadow:0 0 0 2px #ffe27a,0 3px 4px #000c}.zpd:is(.n3,.n4,.n5,.n6) u{--p:21px}
+@media (max-width:819px) and (orientation:portrait){.zpd:is(.n1,.n2){align-content:flex-start;padding-top:1px}.zpd:is(.n1,.n2) u{--p:22px}}
+/* prova di turno */
+.zcard{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:#f6ecd3;color:#2a1d0a;border-left:7px solid var(--zc);font:600 14px/1.2 var(--f-b)}.zcard>i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:9px;background:var(--zc);color:#fff}.zcard b{display:block;font-size:17px;font-weight:800}
+.zprova{align-items:stretch}.zprova .qz-t{font-size:28px}
+.zt{position:relative;flex:none;align-self:center;width:min(46vw,24vh);aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border:0;border-radius:50%;background:#2a1a0e;color:#fff;cursor:pointer}.zt svg{position:absolute;inset:0;transform:rotate(-90deg)}.zt circle{fill:none;stroke:#5c4632;stroke-width:12}.zt circle+circle{stroke:#f0c166;transition:stroke-dashoffset .2s linear}
+.zt b{font:900 clamp(44px,9vh,96px)/1 var(--f-d);font-variant-numeric:lining-nums}.zt small{font:700 13px/1.2 var(--f-b);color:#e6d3b4}.zt.poco circle+circle{stroke:#ff6a4d}.zt.poco b{color:#ff9a84}
+.zbt{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}.zbt .b{min-height:60px;font-size:17px}.zbt .b[data-a=ztempo]{grid-column:1/-1}
+@media (max-height:700px) and (max-width:819px){.zb{gap:7px}.zs>small,.zs>b{font-size:11px}.zprova .qz-t{font-size:22px}.zbt .b{min-height:48px}}
+/* due colonne: percorso di 8 per 5 */
+@media (min-width:820px),(orientation:landscape) and (max-height:520px){
+ .zb{grid-template:repeat(5,minmax(0,1fr))/repeat(8,minmax(0,1fr))}.zs{grid-row:var(--br);grid-column:var(--bc)}
+ .zs::after{display:block!important;inset:auto!important;margin:0!important;transform:none!important}
+ .zs.bd::after{right:-12px!important;top:calc(50% - 7px)!important}.zs.bs::after{left:-12px!important;top:calc(50% - 7px)!important;transform:rotate(180deg)!important}.zs.bg::after{left:calc(50% - 7px)!important;bottom:-12px!important;transform:rotate(90deg)!important}.zs.bx::after{display:none!important}
+}
+@media (min-width:1100px) and (min-height:600px){.g-zucca .h2-tav{padding:0 4px 4px;gap:10px}.zleg{font-size:15px;gap:16px}.zleg i{width:26px;height:26px}.zb{gap:15px}.zs{border-radius:14px}.zs>small{left:8px;top:7px;font-size:15px}.zs>b,.zs.goal>b{bottom:9px;font-size:16px}.zs::after{width:22px;height:22px}
+ .zs.bd::after{right:-18px!important;top:calc(50% - 11px)!important}.zs.bs::after{left:-18px!important;top:calc(50% - 11px)!important}.zs.bg::after{left:calc(50% - 11px)!important;bottom:-18px!important}
+ .zs u{--p:40px;border-width:3px}.zpd:is(.n3,.n4,.n5,.n6) u{--p:32px}.zcard{font-size:16px;padding:12px}.zcard b{font-size:21px}.zprova{gap:14px}.zprova .qz-t{font-size:34px;min-height:70px}.zt{width:26vh}.zt small{font-size:15px}.zbt{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}.zbt .b[data-a=ztempo]{grid-column:auto}}
