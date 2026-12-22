@@ -21,3 +21,8 @@ Una linea di vista che scorre lungo il bordo comune di due caselle bloccate è b
 `tests/test_discesa.js`: distanze e linea di vista; IA dei mostri (si fermano alla gittata massima) e formula del danno; fuzz con tutte le classi e i moduli nelle 4 avventure; un bot che pianifica arriva quasi sempre al livello 10-12 (vince circa 1 partita su 3 nella base), il casuale si ferma ai primi livelli. Porto e Vetta sono più dure senza la loro classe.
 ## Fonti
 https://www.littlerocketgames.com/wp-content/uploads/2021/05/OCD_rules_ENG.pdf (base) · https://www.littlerocketgames.com/wp-content/uploads/2024/09/OCD_Rules_ADV_1_ENG.pdf (Harbour Clash) · https://www.littlerocketgames.com/wp-content/uploads/2024/09/OCD_Rules_ADV_2_ENG.pdf (Eternal Peak) · https://www.matagot.com/en/expert-games/31-one-card-dungeon-m-guf-yn-returns.html (M'Guf-yn Returns)
+
+## Riferimento visivo
+- **Componenti** (dal regolamento citato nelle fonti): una carta con la griglia del dungeon, dadi per energia e salute dei mostri, scheda dell'eroe con quattro caratteristiche.
+- **Non verificato**: Le pagine dei giochi non erano raggiungibili da questo ambiente (dicembre 2026): nessuna foto vista. Prima di altri ritocchi conviene confrontare con una foto del gioco vero.
+- **Da noi**: carta color pergamena con pavimento di pietra e muri in rilievo; giallo = dove arrivi, rosso = chi colpisci (tratteggiato = dopo esserti mosso), righe rosse = zona minacciata, tratti arancio = dove andranno i mostri. Mostri ed eroi in `22a-mostri-arte.js`, uno per livello e avventura.

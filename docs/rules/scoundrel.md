@@ -14,3 +14,7 @@ Ultima stanza con meno di 4 carte: si giocano tutte.
 `tests/test_scoundrel.js` (3000 partite casuali terminano, nessuna vittoria) e `test_scoundrel_greedy.js` (bot che pianifica la stanza e stima il danno futuro: circa 2-3% di vittorie su 1000 partite). Il motore rispetta le regole: è un solitario molto difficile.
 ## Fonti
 https://donarumo.itch.io/scoundrel (descrizione delle regole)
+
+## Riferimento visivo
+- **Componenti**: un normale mazzo francese; stanza di 4 carte, arma con i mostri abbattuti sopra, mazzo e scarti ai lati. Non ha grafica propria da ricalcare.
+- **Da noi**: carte crema con indici classici (valore e seme) e una figura per valore; sotto ogni mostro il costo in vita con l'arma e a mani nude. Figure in `22a-mostri-arte.js`.
