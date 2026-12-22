@@ -1,6 +1,6 @@
 # accordi — Armonie
 
-Taglia: **medio** · Onda: **1C** · Stato: traccia (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
+Taglia: **medio** · Onda: **1C** · Stato: **fatta** (dicembre 2026) (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
 
 ## Scopo
 È il modello degli altri (anteprima, conferma, annulla): resta da sistemare il telefono.
@@ -31,6 +31,6 @@ Taglia: **medio** · Onda: **1C** · Stato: traccia (vedi `00-piano.md`, i compo
 - Valgono i criteri comuni di `00-piano.md`; `npm run verifica` e il test del gioco passano.
 
 ## File
-- src/js/app/22r-accordi.js
+- src/js/app/22r-accordi.js (disegni), src/js/app/22r2-accordi-vista.js (vista e comandi)
 - src/css/29h-accordi.css
 - tests/test_accordi.js
