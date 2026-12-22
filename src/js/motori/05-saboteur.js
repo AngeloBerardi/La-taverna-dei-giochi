@@ -53,7 +53,7 @@ function dealRound(s){s.round++;const n=s.n;
  s.deck=shuffle([...BASE,...(s.exp?EXP:[])]);s.hands=Array.from({length:n},()=>s.deck.splice(0,HAND(n)));
  const goals=shuffle(['GOLD','COAL1','COAL2']);s.board={};s.board[key(0,0)]={id:'START',r:0};
  [-2,0,2].forEach((y,i)=>{s.board[key(8,y)]={id:goals[i],r:0,hidden:1}});
- s.broken=Array.from({length:n},()=>({}));s.trap=Array(n).fill(false);s.theft=Array(n).fill(0);s.priv=Array.from({length:n},()=>[]);
+ s.broken=Array.from({length:n},()=>({}));s.trap=Array(n).fill(false);s.theft=Array(n).fill(0);s.priv=Array.from({length:n},()=>[]);s.visto=Array.from({length:n},()=>({}));
  s.phase='play';s.res=null;s.lastPath=null;s.finder=null;s.cur=s.startNext!=null?s.startNext:0;s.passRun=0;
  L(s,'Round '+s.round+': ruoli distribuiti');E2(s,{t:'deal'})}
 function nextTurn(s){for(let k=1;k<=s.n;k++){const p=(s.cur+k)%s.n;if(s.hands[p].length){s.cur=p;return}}endRound(s,null)}
@@ -96,8 +96,8 @@ const SAB={id:'saboteur',name:'Sabotatori',ok:n=>n>=3&&n<=10,C,TOOLS,TN,RN,place
    const RE=reachedEdges(s,reach(s));if(!canPlace(s,card,a.x,a.y,a.r?1:0,RE))return{err:'Qui la galleria non si collega'};
    use();s.board[key(a.x,a.y)]={id:card,r:a.r?1:0};s.lastPath=p;E2(s,{t:'path',p,x:a.x,y:a.y});L(s,nm+' scava una galleria');
    if(reveal(s)){draw();endRound(s,p);return ok()}}
-  else if(a.t==='rock'){if(K.a!=='rock')return{err:'Carta non valida'};const k=key(a.x,a.y),b=s.board[k];if(!b||!isPath(b.id))return{err:'Scegli una galleria da far crollare'};delete s.board[k];use();E2(s,{t:'rock',x:a.x,y:a.y});L(s,nm+' provoca una frana')}
-  else if(a.t==='map'){if(K.a!=='map')return{err:'Carta non valida'};const b=s.board[key(8,a.y)];if(!b||!b.hidden)return{err:'Scegli una meta coperta'};use();s.priv[p].push('Mappa: la meta '+({'-2':'in alto','0':'al centro','2':'in basso'})[a.y]+' è '+(C[b.id].goal==='gold'?'l’ORO':'carbone'));E2(s,{t:'map',p,y:a.y});L(s,nm+' consulta una mappa')}
+  else if(a.t==='rock'){if(K.a!=='rock')return{err:'Carta non valida'};const k=key(a.x,a.y),b=s.board[k];if(!b||!isPath(b.id))return{err:'Scegli una galleria da far crollare'};delete s.board[k];use();E2(s,{t:'rock',p,x:a.x,y:a.y,c:card});L(s,nm+' provoca una frana')}
+  else if(a.t==='map'){if(K.a!=='map')return{err:'Carta non valida'};const b=s.board[key(8,a.y)];if(!b||!b.hidden)return{err:'Scegli una meta coperta'};use();s.visto=s.visto||s.names.map(()=>({}));s.visto[p][a.y]=1;s.priv[p].push('Mappa: la meta '+({'-2':'in alto','0':'al centro','2':'in basso'})[a.y]+' è '+(C[b.id].goal==='gold'?'l’ORO':'carbone'));E2(s,{t:'map',p,y:a.y,c:card});L(s,nm+' consulta una mappa')}
   else if(a.t==='act'){if(!validT)return{err:'Scegli un giocatore'};const A=K.a;
    if(A==='break'){if(s.broken[tgt][K.tool])return{err:'Ha già il '+TN[K.tool]+' rotto'};s.broken[tgt][K.tool]=true;L(s,nm+' rompe il '+TN[K.tool]+' di '+s.names[tgt])}
    else if(A==='fix'){const t=a.tool&&K.tools.includes(a.tool)?a.tool:K.tools.find(x=>s.broken[tgt][x]);if(!t||!s.broken[tgt][t])return{err:'Niente da riparare con questa carta'};s.broken[tgt][t]=false;L(s,nm+' ripara il '+TN[t]+' di '+s.names[tgt])}
@@ -107,10 +107,10 @@ const SAB={id:'saboteur',name:'Sabotatori',ok:n=>n>=3&&n<=10,C,TOOLS,TN,RN,place
    else if(A==='handsoff'){if(!s.theft[tgt])return{err:'Non ha un furto'};s.theft[tgt]--;L(s,nm+' ferma il furto di '+s.names[tgt])}
    else if(A==='hats'){if(!s.aside.length)return{err:'Nessun ruolo disponibile'};const i=Math.floor(RND()*s.aside.length);[s.roles[tgt],s.aside[i]]=[s.aside[i],s.roles[tgt]];s.priv[tgt].push('Cambio cappello: ora sei '+RN[s.roles[tgt]]);L(s,nm+' fa cambiare cappello a '+s.names[tgt])}
    else if(A==='inspect'){if(tgt===p)return{err:'Scegli un altro giocatore'};s.priv[p].push('Ispezione: '+s.names[tgt]+' è '+RN[s.roles[tgt]]);L(s,nm+' ispeziona '+s.names[tgt])}
-   else if(A==='swap'){if(tgt===p)return{err:'Scegli un altro giocatore'};use();const t=s.hands[tgt];s.hands[tgt]=h.slice();s.hands[p]=t;L(s,nm+' scambia la mano con '+s.names[tgt]);E2(s,{t:'act',p,to:tgt,a:A});if(s.deck.length)s.hands[p].push(s.deck.pop());nextTurn(s);return ok()}
+   else if(A==='swap'){if(tgt===p)return{err:'Scegli un altro giocatore'};use();const t=s.hands[tgt];s.hands[tgt]=h.slice();s.hands[p]=t;L(s,nm+' scambia la mano con '+s.names[tgt]);E2(s,{t:'act',p,to:tgt,a:A,c:card});if(s.deck.length)s.hands[p].push(s.deck.pop());nextTurn(s);return ok()}
    else return{err:'Carta non valida'};
-   use();E2(s,{t:'act',p,to:tgt,a:A})}
-  else if(a.t==='pass'){if(h.length){if(!h.includes(card))return{err:'Scegli la carta da scartare'};use()}E2(s,{t:'pass',p});L(s,nm+' passa')}
+   use();E2(s,{t:'act',p,to:tgt,a:A,c:card})}
+  else if(a.t==='pass'){const sc=h.length>0;if(sc){if(!h.includes(card))return{err:'Scegli la carta da scartare'};use()}E2(s,{t:'pass',p,sc});L(s,nm+(sc?' scarta una carta':' passa'))}
   else return{err:'Azione sconosciuta'};
   draw();if(!s.deck.length&&s.hands.every(x=>!x.length)){endRound(s,null);return ok()}nextTurn(s);return ok()},
  setRnd:f=>{RND=f}};

@@ -1,0 +1,82 @@
+/* ================= SABOTATORI · disegni =================
+   Gallerie (tileSVG), attrezzi (sabAttr), carte azione (sabFig) e pepite: tutto SVG, disegnato da noi. Le tessere non usano id né sfumature
+   condivise, così la stessa tessera si può mettere ovunque (tavolo, mano, volo, lente, schermo comune). */
+const SEP={1:[25,-1],2:[51,35],4:[25,71],8:[-1,35]};
+/* dal bordo d verso il centro, fino alla frazione k */
+const sabTratto=(d,k)=>{const[x,y]=SEP[d];return`M${x} ${y}L${+(x+(25-x)*k).toFixed(1)} ${+(y+(35-y)*k).toFixed(1)}`};
+const SAB_STRATI=[['#1d130c',22],['#7d5c38',18],['#d3ab72',13.5]];
+const sabScavo=l=>SAB_STRATI.map(([c,w])=>`<path d="${l.join('')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`).join('')
+ +`<path d="${l.join('')}" fill="none" stroke="#a57e49" stroke-width="1.7" stroke-linecap="round" stroke-dasharray=".1 6.3"/>`;
+/* un tratto di galleria: curva tra due lati vicini, dritta tra due opposti, incrocio negli altri casi, moncone se il lato è uno solo */
+function sabSeg(m,dead){const ds=[1,2,4,8].filter(d=>m&d);if(dead)return ds.map(d=>sabTratto(d,.52));if(ds.length===1)return[sabTratto(ds[0],.42)];
+ if(ds.length===2&&m!==5&&m!==10){const[a,b]=ds.map(d=>SEP[d]);return[`M${a}Q25 35 ${b}`]}
+ return ds.map(d=>sabTratto(d,1.02))}
+const sabSasso=(x,y,r,c='#7b6a5a')=>`<path d="M${x-r} ${y+r*.5}L${x-r*.6} ${y-r*.7}L${x+r*.3} ${y-r}L${x+r} ${y-r*.1}L${x+r*.6} ${y+r*.8}Z" fill="${c}" stroke="#1d130c" stroke-width="1.3" stroke-linejoin="round"/>`;
+const sabFrana=(x,y,k=1)=>sabSasso(x-6*k,y+4*k,6.5*k,'#6a5a4c')+sabSasso(x+6*k,y+4*k,6*k,'#857363')+sabSasso(x,y-4*k,7*k,'#978473');
+/* travi di legno alle bocche della galleria */
+const SAB_TRAVI={1:'<path d="M13.5 0v7M36.5 0v7"/>',4:'<path d="M13.5 70v-7M36.5 70v-7"/>',2:'<path d="M50 23.5h-6M50 46.5h-6"/>',8:'<path d="M0 23.5h6M0 46.5h6"/>'};
+const SAB_ROCCIA=['<path d="M2 3L12 2L11 14L3 17ZM38 4L48 3L47 16L40 13ZM3 52L11 55L12 67L3 66ZM39 56L48 53L47 67L38 67Z" fill="#6c5746"/><path d="M4 19L11 17L9 24ZM40 18L47 19L42 24ZM4 47L10 49L4 51ZM41 48L47 47L46 52Z" fill="#46362a"/>',
+ '<path d="M3 5L10 3L12 10L6 16L2 12ZM39 3L47 5L48 13L41 15ZM2 56L9 53L12 61L8 67L2 66ZM40 54L48 57L46 66L39 65Z" fill="#6a5545"/><path d="M12 14L4 21L9 24ZM39 18L46 17L45 23ZM10 47L3 49L8 52ZM39 48L45 50L40 52Z" fill="#443428"/>'];
+const sabScala=(y0=20,y1=50)=>{let g='';for(let y=y0+4;y<y1;y+=6)g+=`M19 ${y}H31`;return`<path d="M19 ${y0}V${y1}M31 ${y0}V${y1}${g}" fill="none" stroke="#3a2411" stroke-width="4.6" stroke-linecap="round"/><path d="M19 ${y0}V${y1}M31 ${y0}V${y1}${g}" fill="none" stroke="#a86d34" stroke-width="2.4" stroke-linecap="round"/>`};
+const sabPepita=(x,y,r)=>`<path d="M${x-r} ${y+r*.3}L${x-r*.7} ${y-r*.6}L${x+r*.1} ${y-r}L${x+r*.9} ${y-r*.4}L${x+r} ${y+r*.4}L${x+r*.2} ${y+r}Z" fill="#ffc93c" stroke="#6a4400" stroke-width="1.3" stroke-linejoin="round"/><path d="M${x-r*.5} ${y-r*.3}L${x+r*.1} ${y-r*.65}L${x+r*.4} ${y-r*.3}L${x-r*.1} ${y}Z" fill="#fff0a8"/>`;
+function tileSVG(id,r,o={}){
+ if(o.hidden)return'<svg viewBox="0 0 50 70" class="tile meta"><rect width="50" height="70" rx="4" fill="#33261c"/><path d="M4 9L15 4L20 12L9 18ZM33 5L45 8L42 19L34 15ZM5 54L15 51L18 63L7 65ZM34 55L44 52L46 64L36 65Z" fill="#48382b"/><rect x="2.5" y="2.5" width="45" height="65" rx="3" fill="none" stroke="#d8a93c" stroke-width="2.4"/><circle cx="25" cy="35" r="15" fill="#241910" stroke="#d8a93c" stroke-width="1.6"/><path d="M19.5 31.5a5.7 5.7 0 1 1 8.4 5c-2 1.1-2.7 2-2.7 4.2" fill="none" stroke="#ffd76a" stroke-width="3.6" stroke-linecap="round"/><circle cx="25.2" cy="45.4" r="2.3" fill="#ffd76a"/></svg>';
+ const K=SAB.C[id],bordi=K.segs.reduce((a,b)=>a|b,0),n=[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0)%2;let g='',d='';
+ if(K.bridge)g=sabScavo(sabSeg(K.segs[1]))+sabScavo(sabSeg(K.segs[0]))+'<path d="M12.5 24V46M37.5 24V46" stroke="#6b4322" stroke-width="3" stroke-linecap="round"/>';
+ else g=sabScavo(K.segs.flatMap(m=>sabSeg(m,K.dead)));
+ g+=`<g stroke="#6b4322" stroke-width="3.2" stroke-linecap="round">${[1,2,4,8].filter(x=>bordi&x).map(x=>SAB_TRAVI[x]).join('')}</g>`;
+ if(K.dead)d+=sabFrana(25,35,1.15);
+ else if(!K.bridge)K.segs.forEach(m=>{if([1,2,4,8].includes(m)){const[x,y]=SEP[m];d+=sabFrana(x+(25-x)*.5,y+(35-y)*.46,.62)}});
+ if(K.door){const c=K.door==='g'?['#2f9d57','#0f3d20']:['#2f7fd0','#0f2c52'];d+=`<path d="M15 47V31a10 10 0 0 1 20 0V47Z" fill="${c[0]}" stroke="${c[1]}" stroke-width="2.2"/><path d="M21.5 23V46M28.5 23V46" stroke="${c[1]}" stroke-width="1.2"/>${K.door==='g'?'<path d="M25 28L30 37H20Z" fill="#eafff0"/>':'<rect x="20.5" y="29" width="9" height="9" fill="#e8f3ff"/>'}`}
+ if(K.cry)for(let i=0;i<K.cry;i++)d+=`<g transform="translate(${8+i*34} ${12+i*46})"><path d="M0-9L6-2L4 7H-4L-6-2Z" fill="#b57bf0" stroke="#3c1767" stroke-width="1.5" stroke-linejoin="round"/><path d="M0-9L1 7M-6-2L6-2" stroke="#e8d3ff" stroke-width="1"/></g>`;
+ if(K.start)d+='<circle cx="25" cy="35" r="14" fill="#fff1b0" opacity=".55"/>';
+ if(K.ladder||K.start)d+=sabScala();
+ if(K.goal==='gold')d+=sabPepita(16.5,39,7.5)+sabPepita(33.5,38,8)+sabPepita(25,29,8)+sabPepita(26,44,6);
+ if(K.goal==='coal')d+=sabSasso(18,39,7.5,'#3b3b40')+sabSasso(33,38,7,'#2b2b30')+sabSasso(25,30,7,'#4a4a52');
+ return`<svg viewBox="0 0 50 70" class="tile ${K.goal||''}"><rect width="50" height="70" rx="4" fill="#58463a"/><g${r?' transform="rotate(180 25 35)"':''}>${SAB_ROCCIA[n]}${g}${d}</g><rect x=".7" y=".7" width="48.6" height="68.6" rx="3.5" fill="none" stroke="#1d130c" stroke-width="1.4"/></svg>`}
+
+/* ---- attrezzi: 24×24. Rotto = riquadro rosso con una croce, si riconosce anche senza colore ---- */
+const SAB_TOOL={
+ pick:'<path d="M7 21L16 7" stroke="#2a1a0c" stroke-width="5" stroke-linecap="round"/><path d="M7 21L16 7" stroke="#b9783c" stroke-width="2.8" stroke-linecap="round"/><path d="M4 7C10 1 18 2.5 21.5 11.5C17 6.5 11 5.5 4 7Z" fill="#d7dee4" stroke="#20262b" stroke-width="1.5" stroke-linejoin="round"/>',
+ lamp:'<path d="M8 7a4 4 0 0 1 8 0" fill="none" stroke="#2a1a0c" stroke-width="2"/><path d="M6.5 7.5H17.5L16 10H8ZM7 19H17L18.5 22H5.5Z" fill="#a8702e" stroke="#2a1a0c" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 10H16L17 19H7Z" fill="#ffe27a" stroke="#2a1a0c" stroke-width="1.3"/><path d="M12 11.5c2.2 2.4 2.4 5.5 0 6.3-2.4-.8-2.2-3.9 0-6.3z" fill="#f07f1c"/>',
+ cart:'<path d="M2 7H22L19 17H5Z" fill="#8d99a3" stroke="#20262b" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 7L7.5 3.5L11 6L14.5 3L20 7Z" fill="#6b5646" stroke="#20262b" stroke-width="1.2" stroke-linejoin="round"/><path d="M3.3 11H20.7" stroke="#5b666f" stroke-width="1.5"/><circle cx="8" cy="19" r="3" fill="#3a2a1c" stroke="#120b06" stroke-width="1.3"/><circle cx="16" cy="19" r="3" fill="#3a2a1c" stroke="#120b06" stroke-width="1.3"/><circle cx="8" cy="19" r="1" fill="#d7dee4"/><circle cx="16" cy="19" r="1" fill="#d7dee4"/>'};
+const SAB_CROCE='<path d="M15 15L22 22M22 15L15 22" stroke="#fff" stroke-width="5.4" stroke-linecap="round"/><path d="M15 15L22 22M22 15L15 22" stroke="#d3200f" stroke-width="3" stroke-linecap="round"/>';
+const SAB_CREPA='<path d="M13.5-1L9 8.5L14.5 11L8.5 25" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M13.5-1L9 8.5L14.5 11L8.5 25" fill="none" stroke="#b3160a" stroke-width="1.4" stroke-linejoin="round"/>';
+const sabAttr=(t,rotto)=>`<svg class="sat ${rotto?'rotto':'sano'}" viewBox="0 0 24 24" aria-hidden="true">${rotto?'<rect width="24" height="24" rx="3" fill="#f0a08c"/>':''}${SAB_TOOL[t]}${rotto?SAB_CROCE:''}</svg>`;
+const sabIco=(k,cls='')=>`<svg class="sat ${cls}" viewBox="0 0 24 24" aria-hidden="true">${{
+ gabbia:'<rect width="24" height="24" rx="3" fill="#6d1710"/><path d="M3 3H21V21H3Z" fill="#1a1210" stroke="#cfd6db" stroke-width="2.2"/><path d="M8 3V21M12 3V21M16 3V21" stroke="#cfd6db" stroke-width="2"/>',
+ furto:'<rect width="24" height="24" rx="3" fill="#4a3208"/>'+sabPepita(12,9,6)+'<path d="M3 20c3-5 6-3 9-3h7" fill="none" stroke="#f0c8a0" stroke-width="3.5" stroke-linecap="round"/>',
+ carte:'<rect x="3" y="4" width="12" height="17" rx="1.5" fill="#4a3526" stroke="#d8a93c" stroke-width="1.4" transform="rotate(-9 9 12)"/><rect x="8" y="3.5" width="12" height="17" rx="1.5" fill="#5d4433" stroke="#d8a93c" stroke-width="1.4" transform="rotate(7 14 12)"/>',
+ pepita:sabPepita(12,12,9.5),
+ occhio:'<circle cx="12" cy="12" r="11.5" fill="#241910" stroke="#ffd76a" stroke-width="1.5"/><path d="M3.5 12C7 6 17 6 20.5 12C17 18 7 18 3.5 12Z" fill="#fff4d0"/><circle cx="12" cy="12" r="3.4" fill="#241910"/>',
+ dig:'<path d="M5 14C5 6 19 6 19 14Z" fill="#f0c166" stroke="#1d1208" stroke-width="1.4"/><circle cx="12" cy="10" r="2.5" fill="#fff6c8" stroke="#1d1208"/><path d="M3 14H21" stroke="#1d1208" stroke-width="2.4" stroke-linecap="round"/><path d="M6.5 15.5C6.5 24 17.5 24 17.5 15.5Z" fill="#c9793a" stroke="#1d1208" stroke-width="1.4"/>',
+ sab:'<path d="M3 21C3 8 8 2 12 2S21 8 21 21Z" fill="#7a1c1c" stroke="#1d0606" stroke-width="1.4"/><path d="M7 19C6 11 9 7.5 12 7.5S18 11 17 19Z" fill="#160807"/><path d="M8.5 13.5L11 14.5M15.5 13.5L13 14.5" stroke="#ffd34d" stroke-width="1.8" stroke-linecap="round"/>'}[k]}</svg>`;
+/* ---- carte azione: una figura diversa per ogni azione e per ogni attrezzo, più una parola ---- */
+const SAN={break:'Sabotaggio',fix:'Riparazione',map:'Mappa',rock:'Frana',trap:'Prigione',free:'Libertà',theft:'Furto',handsoff:'Giù le mani',hats:'Cambio cappello',inspect:'Ispezione',swap:'Scambio mani'};
+const SAW={break:'Rompi',fix:'Ripara',map:'Mappa',rock:'Frana',trap:'Prigione',free:'Libera',theft:'Furto',handsoff:'Fermo!',hats:'Cappello',inspect:'Spia',swap:'Scambia'};
+const SAC={break:['#8e2116','#f3b09c'],trap:['#8e2116','#f3b09c'],theft:['#8e2116','#f3b09c'],fix:['#1f6a37','#c9ecc6'],free:['#1f6a37','#c9ecc6'],handsoff:['#1f6a37','#c9ecc6'],map:['#7a5a1c','#f4e3b0'],inspect:['#7a5a1c','#f4e3b0'],rock:['#4d4a47','#d5cfc8'],hats:['#573a86','#ddd0f2'],swap:['#573a86','#ddd0f2']};
+const sabMetti=(g,x,y,k,rot=0)=>`<g transform="translate(${x} ${y})${rot?` rotate(${rot})`:''} scale(${k}) translate(-12 -12)">${g}</g>`;
+const SAB_SCOPPIO='<path d="M25 5L29.5 15L39 9L37 20L48 22L39.5 29L47 38L36 37.5L36 48L27 41L19 50L17 39L5 41L12 32L2 25L13 21.5L10 10L20.5 15.5Z" fill="#f59a2d" stroke="#8e2116" stroke-width="1.5" stroke-linejoin="round"/>';
+const SAB_SPUNTA=(x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="#1f8a45" stroke="#fff" stroke-width="1.6"/><path d="M${x-3.2} ${y}L${x-.8} ${y+2.8}L${x+3.6} ${y-2.6}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+const SAB_CAPP=(x,y,c)=>`<path d="M${x-9} ${y+6}H${x+9}M${x-6} ${y+5}C${x-6} ${y-8} ${x+6} ${y-8} ${x+6} ${y+5}Z" fill="${c}" stroke="#24123f" stroke-width="2" stroke-linecap="round"/>`;
+const SAB_MANO='<path d="M17 45V31L13 26C11 23 14 21 16.5 23L19 26V13.5C19 10.5 23 10.5 23 13.5V22V10.5C23 7.5 27.3 7.5 27.3 10.5V22V12.5C27.3 9.5 31.5 9.5 31.5 12.5V24V17C31.5 14 35.5 14 35.5 17V33C35.5 38 33 41 32 45Z" fill="#f0c8a0" stroke="#3a1d0c" stroke-width="1.7" stroke-linejoin="round"/>';
+const SAB_FIG={
+ break:K=>SAB_SCOPPIO+`<g transform="translate(25 27.5) scale(1.5) translate(-12 -12)">${SAB_TOOL[K.tool]}${SAB_CREPA}</g>`,
+ fix:K=>K.tools.length>1?'<circle cx="17" cy="18" r="13.5" fill="#fffbe8"/><circle cx="33" cy="37" r="13.5" fill="#fffbe8"/>'+sabMetti(SAB_TOOL[K.tools[0]],17,18,.88)+sabMetti(SAB_TOOL[K.tools[1]],33,37,.88)+SAB_SPUNTA(38,13)
+  :'<circle cx="25" cy="27" r="19" fill="#fffbe8" stroke="#1f6a37" stroke-width="1.5"/>'+sabMetti(SAB_TOOL[K.tools[0]],25,27,1.25)+SAB_SPUNTA(39,41),
+ map:()=>'<path d="M6 11L18 7L32 11L44 7V43L32 47L18 43L6 47Z" fill="#fff6d8" stroke="#5a3f10" stroke-width="1.8" stroke-linejoin="round"/><path d="M18 7V43M32 11V47" stroke="#cdb274" stroke-width="1.3"/><path d="M10 38C16 40 15 29 22 30S28 22 33 24" fill="none" stroke="#8e5a1c" stroke-width="2.2" stroke-dasharray="3.5 3"/><path d="M34 15L41 23M41 15L34 23" stroke="#b3241a" stroke-width="3.2" stroke-linecap="round"/>',
+ rock:()=>'<path d="M4 47L13 33L20 38L29 30L46 47Z" fill="#8f7a67" stroke="#2a221c" stroke-width="1.5" stroke-linejoin="round"/>'+sabSasso(15,16,8,'#6d5f54')+sabSasso(34,13,6.5,'#8a7a6c')+sabSasso(27,28,9,'#9b8a7b')+sabSasso(39,31,5.5,'#6d5f54')+'<path d="M12 4V7M24 3V8M38 2V5" stroke="#2a221c" stroke-width="2" stroke-linecap="round"/>',
+ trap:()=>'<rect x="8" y="8" width="34" height="38" rx="2" fill="#241712" stroke="#4e565c" stroke-width="3"/><circle cx="25" cy="25" r="6" fill="#f0c8a0"/><path d="M18.5 23C18.5 15 31.5 15 31.5 23Z" fill="#f0c166"/><path d="M15 46C15 33 35 33 35 46Z" fill="#35679c"/><path d="M15 8V46M21.7 8V46M28.3 8V46M35 8V46" stroke="#aab4bb" stroke-width="2.6"/>',
+ free:()=>'<rect x="6" y="8" width="26" height="38" rx="2" fill="#241712" stroke="#4e565c" stroke-width="3"/><path d="M32 8L44 14V50L32 46Z" fill="#8a949b" stroke="#3c4348" stroke-width="1.8" stroke-linejoin="round"/><path d="M36 11V47M40 13V48" stroke="#3c4348" stroke-width="1.5"/><circle cx="17" cy="21" r="5.5" fill="none" stroke="#f0b32c" stroke-width="3.4"/><path d="M17 27V41M17 34H22M17 40H23" stroke="#f0b32c" stroke-width="3.4" stroke-linecap="round"/>',
+ theft:()=>sabPepita(25,15,10)+'<path d="M3 44C10 32 17 40 23 35L36 29C41 27.5 42.5 32 39 34.5L30 40H44C48 40 48 45 44 45.5L22 48C14 49 8 47 3 50Z" fill="#f0c8a0" stroke="#3a1d0c" stroke-width="1.7" stroke-linejoin="round"/>',
+ handsoff:()=>SAB_MANO+'<circle cx="25" cy="27" r="20" fill="none" stroke="#b3241a" stroke-width="3.5"/><path d="M11 41L39 13" stroke="#b3241a" stroke-width="3.5"/>',
+ hats:()=>SAB_CAPP(16,16,'#f0c166')+SAB_CAPP(34,38,'#a02a2a')+'<path d="M29 10C38 9 42 15 41 22M36.5 18L41 23L45 18M21 43C12 44 8 38 9 31M4.5 35L9 30L13.5 35" fill="none" stroke="#573a86" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+ inspect:()=>'<circle cx="21" cy="22" r="14" fill="#fff6d8" stroke="#5a3f10" stroke-width="3.5"/><path d="M31 33L43 46" stroke="#5a3f10" stroke-width="6" stroke-linecap="round"/><circle cx="21" cy="21" r="5" fill="#f0c8a0" stroke="#3a1d0c"/><path d="M14.5 19.5C15 11 27 11 27.5 19.5Z" fill="#a02a2a"/><path d="M13 32C14 25 28 25 29 32" fill="#35679c"/>',
+ swap:()=>'<rect x="7" y="8" width="18" height="25" rx="2" fill="#5d4433" stroke="#d8a93c" stroke-width="1.8" transform="rotate(-8 16 20)"/><rect x="26" y="20" width="18" height="25" rx="2" fill="#35679c" stroke="#e8f3ff" stroke-width="1.8" transform="rotate(8 35 32)"/><path d="M30 8C37 7 41 10 42 15M37.5 12.5L42.5 16L45 10.5M20 46C13 47 9 44 8 39M12.5 41.5L7.5 38L5 43.5" fill="none" stroke="#573a86" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'};
+const sabFig=id=>{const K=SAB.C[id],[c,f]=SAC[K.a];return`<svg viewBox="0 0 50 70" class="tile azione"><rect width="50" height="70" rx="4" fill="${f}"/>${SAB_FIG[K.a](K)}<rect y="54" width="50" height="16" fill="${c}"/><text x="25" y="65.3" text-anchor="middle" textLength="${Math.min(45,SAW[K.a].length*5.9)}" lengthAdjust="spacingAndGlyphs">${SAW[K.a]}</text><rect x="1" y="1" width="48" height="68" rx="3.5" fill="none" stroke="${c}" stroke-width="2"/></svg>`};
+/* che cosa fa una carta, in una frase (lente, lettori di schermo, riga di stato) */
+function sabDice(id){const K=SAB.C[id],l=(K.tools||[K.tool]).map(t=>SAB.TN[t]);
+ if(K.segs){const m=K.segs.reduce((a,b)=>a|b,0);return(K.dead?'Vicolo cieco: ':K.bridge?'Ponte: ':K.ladder?'Galleria con scala: ':K.door?`Galleria con porta ${K.door==='g'?'verde':'blu'}: `:K.cry?'Galleria con cristalli: ':'Galleria: ')+[[1,'su'],[2,'destra'],[4,'giù'],[8,'sinistra']].filter(x=>m&x[0]).map(x=>x[1]).join(', ')}
+ return{break:`Rompe ${l[0]==='lanterna'?'la':'il'} ${l[0]} di un giocatore: finché è rotto non scava`,fix:`Ripara: ${l.join(' o ')}`,map:'Guarda in segreto una delle tre mete',rock:'Fa crollare una galleria già posata',trap:'Mette in prigione un giocatore: non può scavare',free:'Libera un giocatore dalla prigione',
+  theft:'A fine round rubi una pepita a un altro',handsoff:'Ferma il furto preparato da un giocatore',hats:'Un giocatore cambia ruolo con uno messo da parte',inspect:'Guarda in segreto il ruolo di un altro',swap:'Scambia tutta la mano con un altro'}[K.a]}
+function sabCardH(id,o={}){const K=SAB.C[id];return`<div class="card scard ${K.segs?'':'act'} ${o.cls||''}" ${o.attrs||''} aria-label="${sabDice(id)}"${o.style?` style="${o.style}"`:''}>${K.segs?tileSVG(id,o.r||0):sabFig(id)}</div>`}
