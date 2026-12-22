@@ -12,3 +12,9 @@ Meccaniche del gioco di carte omonimo; nomi, grafica e testi sono nostri. Motore
 ## Assunzioni (non verificate sul regolamento originale)
 - Valori: Re 9, Regina 8, Giullare 6, Giudice 5 confermati; Generale 7, Assassino 4, Profeta 3, Menestrello 2, Alchimista 1 sono una nostra assegnazione.
 - Primo giocatore a caso; "Rinuncia" fa saltare la fila di propria scelta; il Profeta si può usare anche a fila vuota.
+
+## Riferimento visivo
+Scritto a memoria: durante il lavoro (dicembre 2026) la rete non dava accesso a foto del gioco vero, quindi mancano i link. Da confrontare con foto prima di altri ritocchi.
+- **Tavolo**: una fila di carte scoperte al centro, i mazzetti per personaggio davanti a ciascuno, mazzo a lato.
+- **Carte**: ritratto del personaggio, valore nell'angolo, nome in una fascia; un colore per personaggio.
+- **Stile**: corte medievale, qui come miniature su pergamena: nove mezzibusti nostri in `22j2-trono-arte.js`, distinguibili dalla sagoma.

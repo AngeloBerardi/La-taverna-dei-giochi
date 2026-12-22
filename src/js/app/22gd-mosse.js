@@ -40,13 +40,18 @@ const MOSSE={
    :e.t==='card'&&e.side?{html:mia?null:cduCardH(e.id,'',''),da:mia?'.dqhand .dqc.sel':mAv(e.p),a:mCd(e),dopo:1}
    :e.t==='draw'?{da:`.dqstack[data-v="${e.k}"]`,a:mia?'.dqhand':mAv(e.p),scale:.8}
    :e.t==='steal'?{html:'<span class="vol-c"></span>',da:mS('cd'+e.from+':'+e.ref),a:mAv(e.p)}:null},
- pets:{segna:e=>e.t==='play'?mS('pt'+e.p)+' .pcr .pc:last-child':null,vola:(e,s,pr,mia)=>e.t==='play'?{da:mia?'.phand .pc.sel':null,html:mia?null:pcardH(e.c),p:e.p,a:mS('pt'+e.p)+' .pcr',scale:.5}:null},
+ pets:{segna:e=>e.t==='play'?mS('gp'+e.p)+' .pc:last-child':e.t==='forced'||e.t==='out'?mS('gp'+e.p):null,
+  vola:(e,s,pr,mia)=>e.t==='play'?{da:mia?'.phand .pc.sel':null,html:mia?null:pcardH(e.c),p:e.p,a:mS('gp'+e.p),scale:.7}:e.t==='draw'?{html:pbackH(),da:'.pmazzo .pc',a:GIRO.sel(e.p),scale:.8}
+   :e.t==='swap'&&e.q!=null?[{html:pbackH(),da:GIRO.sel(e.p),a:GIRO.sel(e.q)},{html:pbackH(),da:GIRO.sel(e.q),a:GIRO.sel(e.p)}]:null},
  uno:{segna:e=>e.t==='play'?'.uturn .uc.big':e.t==='draw'?'.upile .uc':null,
-  vola:(e,s,pr,mia)=>e.t==='play'?{html:ucardH(e.c),da:mia?`.uhand [data-v="${e.c}"]`:mAv(e.p),a:'.uturn .uc.big',scale:1.2}:e.t==='draw'?Array.from({length:Math.min(4,e.n)},(_,i)=>({html:ubackH(),da:'.upile .uc',a:mia?'.uhand':mAv(e.p),scale:.6,attesa:i*70})):null},
+  vola:(e,s,pr,mia)=>e.t==='play'?Array.from({length:Math.min(4,e.n||1)},(_,i)=>({html:ucardH(e.c),da:mia?`.uhand [data-v="${e.c}"]`:GIRO.sel(e.p),a:'.uturn .uc.big',scale:1.3,attesa:i*90}))
+   :e.t==='draw'?Array.from({length:Math.min(6,e.n)},(_,i)=>({html:ubackH(),da:'.upile .uc',a:GIRO.sel(e.p),scale:.7,attesa:i*90})):e.t==='swap'?[{html:ubackH(),da:GIRO.sel(e.p),a:GIRO.sel(e.q)},{html:ubackH(),da:GIRO.sel(e.q),a:GIRO.sel(e.p)}]:null},
  kittens:{segna:e=>e.t==='play'||e.t==='nope'?'.kpile.sc .kc':null,
-  vola:(e,s,pr,mia)=>e.t==='play'?e.cards.map(c=>({html:kcardH(c,{cls:'sm'}),da:mia?`.khand [data-v="${c}"]`:mAv(e.p),a:'.kpile.sc .kc'})):e.t==='draw'?{da:'.kpile.mz .kc',a:mia?'.khand':mAv(e.p),scale:.6}:e.t==='give'||e.t==='steal'?{da:'.kpile.mz .kc',html:'<div class="kc sm back"><i></i></div>',p:e.t==='give'?e.p:e.from,a:mAv(e.t==='give'?e.to:e.p),scale:.6}:null},
- trono:{segna:e=>e.t==='reveal'?'.trow .tslot:last-child .tc':e.t==='collect'||e.t==='swap'?mS('tr'+e.p):e.t==='destroy'?mS('tr'+e.q):null,
-  vola:e=>e.t==='collect'?{da:'.trow .tc',a:mS('tr'+e.p),scale:.5,sp:6}:e.t==='swap'?{da:'.trow .tc',a:mS('tr'+e.q),scale:.5}:null},
+  vola:(e,s,pr,mia)=>{const mz=o=>({html:kbackH(),scale:.7,...o});return e.t==='play'?[...e.cards.map(c=>({html:kcardH(c),da:mia?`.khand [data-v="${c}"]`:GIRO.sel(e.p),a:'.kpile.sc .kc,.kgc'})),...(s.pend&&s.pend.eff&&s.pend.eff.to!=null?[{html:kcardH(e.cards[0]),da:GIRO.sel(e.p),a:GIRO.sel(s.pend.eff.to),attesa:420,scale:.6,fade:true}]:[])]
+   :e.t==='nope'?{html:kcardH('nope'),da:GIRO.sel(e.p),a:'.kgc,.kpile.sc .kc',scale:1.2}:e.t==='draw'?mz({da:'.kpile.mz .kc',a:GIRO.sel(e.p)}):e.t==='give'?mz({da:GIRO.sel(e.p),a:GIRO.sel(e.to)}):e.t==='steal'?mz({da:GIRO.sel(e.from),a:GIRO.sel(e.p)}):null}},
+ trono:{segna:e=>e.t==='reveal'?'.trow .tslot.ora .tkc':e.t==='collect'||e.t==='swap'?mS('gp'+e.p):e.t==='destroy'?mS('gp'+e.q):null,
+  vola:e=>e.t==='reveal'&&e.c!=='END'?{html:tcBack(),da:'.tmazzo .tkc',a:'.trow .tslot.ora',scale:1.1}:e.t==='collect'?{da:'.trow .tkc',a:mS('gp'+e.p),scale:.5,sp:6}:e.t==='swap'?{da:'.trow .tkc',a:mS('gp'+e.q),scale:.5}
+   :e.t==='destroy'?{html:tcH(e.c),da:mS('gp'+e.q),a:'.tmazzo',scale:.6,fade:true}:null},
  perudo:{segna:e=>e.t==='bid'?'.ptable .pbid':null,vola:e=>e.t==='bid'?{html:dieH(e.f,{cls:'md'}),da:mAv(e.p),a:'.ptable .pbid',scale:1.2}:null},
  spie:{segna:e=>e.t==='reveal'?mS('w'+e.i):null},
  quiz:{segna:e=>e.t==='move'?mS('q'+e.to):null,vola:e=>e.t==='move'?{da:mS('g'+e.p),a:mS('g'+e.p),dopo:1,arco:30}:null},

@@ -28,3 +28,9 @@ Edizione "Implosione" (opzione nella stanza): Gattino Implodente (la prima volta
 
 ## Fonti
 Regolamento ufficiale del gioco omonimo (meccaniche, non testi); l'edizione Implosione è una nostra reinterpretazione delle carte, non una riproduzione.
+
+## Riferimento visivo
+Scritto a memoria: durante il lavoro (dicembre 2026) la rete non dava accesso a foto del gioco vero, quindi mancano i link. Da confrontare con foto prima di altri ritocchi.
+- **Tavolo**: mazzo e scarti al centro, mani coperte attorno. Fondo caldo, dorso rosso.
+- **Carte**: verticali, fondo a tinta piatta, nome in testa, una sola vignetta al centro, effetto in una riga sotto.
+- **Stile**: fumetto umoristico, contorno nero spesso, occhi tondi, pochi colori. I gatti sono disegnati da noi (`22e2-gattini-arte.js`): pose, soggetti e testi non riprendono quelli originali.

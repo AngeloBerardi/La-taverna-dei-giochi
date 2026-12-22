@@ -1,19 +1,35 @@
-/* GATTINI ESPLOSIVI – carte colorate con icone, grafica nostra */
-.kc{--kb:#555;--kf:#fff;width:64px;height:92px;border-radius:12px;border:3px solid #17110a;background:linear-gradient(160deg,var(--kb),color-mix(in srgb,var(--kb) 65%,#000));color:var(--kf);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;box-shadow:0 3px 6px #0006;flex:none;text-align:center;transition:transform .18s cubic-bezier(.3,1.7,.5,1)}
-.kc i{font-style:normal;font-size:30px;line-height:1}.kc em{position:absolute;top:3px;left:5px;font-style:normal;font-size:15px}
-.kc b{font:900 9.5px/1.05 var(--f-d);text-transform:uppercase;letter-spacing:.03em;padding:0 3px}
-.kc.sm{width:56px;height:80px}.kc.sm i{font-size:26px}.kc.sm b{font-size:9px}
-.kc.back{background:repeating-linear-gradient(45deg,#2a1d3a,#2a1d3a 6px,#3b2852 6px,#3b2852 12px);color:#ffd36b}
-.kc.empty{background:#0002;border-style:dashed;color:#fff8;box-shadow:none}
-.kc.can{cursor:pointer}.kc.sel{transform:translateY(-14px) scale(1.06);box-shadow:0 0 0 3px #f2c230,0 0 18px #f2c230,0 8px 10px #0006;z-index:2}
-.khand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:18px 6px 14px}
-.khand .kc{cursor:pointer}
-.ktable{display:flex;gap:26px;justify-content:center;align-items:flex-start;margin:10px 0;padding:12px;border-radius:22px;background:radial-gradient(ellipse at 50% 35%,#4a2f6a,#251538 75%);border:3px solid #120a1d;box-shadow:inset 0 0 30px #0009,0 4px 0 #0006}
-.kpile{display:flex;flex-direction:column;align-items:center;gap:4px;color:#e9d9ff;font:900 14px var(--f-d)}
-.kpeek{margin:-2px 0 10px;padding:8px;border-radius:16px;background:#251538;border:2px solid #7d55c7;text-align:center;color:#e6e0ff}.kpeek small{display:block;margin-bottom:6px}.krow{display:flex;gap:8px;justify-content:center}
-.kpl .pl.out{opacity:.4}.kpl .pl.trn{border-style:dashed;border-color:#e2b13c}
+/* GATTINI AL BOTTO: carte da vignetta, fondo a tinta piatta e intestazione scura con il nome intero. Tutto si misura su --kw, la larghezza della carta */
+.kc{--kb:#ddd;--kh:#333;--kw:64px;width:var(--kw);height:calc(var(--kw)*1.4);border-radius:calc(var(--kw)*.11);border:calc(var(--kw)*.035) solid #fbf6ea;background:var(--kb);color:#fff;display:flex;flex-direction:column;position:relative;overflow:hidden;box-shadow:0 0 0 1px #0007,0 4px 8px #0007;flex:none;text-align:center;user-select:none}
+.kc>b{flex:none;display:grid;place-items:center;min-height:calc(var(--kw)*.36);padding:0 1px;background:var(--kh);font:800 calc(var(--kw)*.162)/1.02 var(--f-b);letter-spacing:-.01em}
+.kc>i{flex:1;min-height:0;display:grid;place-items:center;font-style:normal}.kc>i svg{width:92%;height:calc(var(--kw)*.84);max-height:100%}
+.kc.txt>b{min-height:calc(var(--kw)*.2);font-size:calc(var(--kw)*.115)}.kc.txt>i svg{height:calc(var(--kw)*.66)}.kc.txt>p{flex:none;margin:0;padding:calc(var(--kw)*.035) calc(var(--kw)*.05);background:#fbf6ea;color:#23150c;font:700 calc(var(--kw)*.092)/1.18 var(--f-b);min-height:calc(var(--kw)*.36);display:grid;place-items:center}
+.kc.back{background:repeating-linear-gradient(45deg,#7a1f1a 0 7px,#93261f 7px 14px)}.kc.back>i svg{height:calc(var(--kw)*.9)}
+.kc.empty{background:#0003;border-style:dashed;border-color:#fff8;box-shadow:none;justify-content:center}.kc.empty>b{background:none;color:#fffb}
+.kc.can{cursor:pointer;outline:3px solid #ffe27a;outline-offset:2px}.kc.acceso{box-shadow:0 0 0 3px #ffe27a,0 0 14px 4px #ffe27a}
+.kc.sel{transform:translateY(-10px);box-shadow:0 0 0 3px #ffe27a,0 8px 12px #0008;z-index:2}
+/* tavolo */
+.kpan{--pan:radial-gradient(ellipse at 50% 45%,#7a3a30,#431a1c 80%);--dor:repeating-linear-gradient(45deg,#7a1f1a 0 4px,#b8443a 4px 8px)}
+.g-kittens .giro-c{container-type:size}
+.ktable{display:flex;align-items:center;justify-content:center;gap:min(8cqw,60px);--kw:min(36cqw,48cqh)}.ktable .kc{--kw:inherit}
+.kpile{display:flex;flex-direction:column;align-items:center;gap:6px;color:#fbe9d0;font:800 14px var(--f-b)}.kpile.mz .kc{box-shadow:0 0 0 1px #0007,3px 3px 0 #fbf6ea,3px 3px 0 1px #0007,6px 6px 0 #fbf6ea,6px 6px 0 1px #0007,0 10px 14px #0008}.kpile[data-a]{cursor:pointer}
+.ktable.con{--kw:min(20cqw,40cqh);gap:min(5cqw,40px)}.kscelte,.kvedo>div,.kgc{display:flex;justify-content:center;gap:6px}
+.ktable.con:has(.pk){--kw:min(15.5cqw,40cqh);gap:min(3.4cqw,40px)}.kscelte.q1{--kw:min(42cqw,50cqh)}.kscelte.q2{--kw:min(24cqw,50cqh)}.kscelte.q3{--kw:min(15cqw,44cqh)}
+.kvedo{text-align:center;color:#fbe9d0;--kw:min(30cqw,56cqh)}.kvedo .kc{--kw:inherit}.kvedo small{display:block;margin-bottom:8px;font:700 13px var(--f-b)}.kvedo.pk{--kw:min(16.5cqw,48cqh)}.kvedo.pk>div{gap:4px}
+.knomi{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(0,64px);align-content:center;gap:6px;width:100cqw;height:100cqh;padding:8px}.knomi button{min-width:0;border:2px solid #fbf6ea;border-radius:8px;background:var(--kh);color:#fff;font:800 13px/1.08 var(--f-b);cursor:pointer}
+.kinfo{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font:700 13px/1.25 var(--f-b);color:#f0d9c0}.kris{padding:3px 12px;background:#0005;color:#fbe9d0;font-size:14px}.kris b{font:900 19px/1 var(--f-d);color:#ffe27a}.kris.alto b{color:#ff8a6a}
+/* carta in attesa di Niet, bomba da rimettere */
+.kgio{display:flex;align-items:center;justify-content:center;gap:min(5cqw,36px);width:96cqw}.kgc{--kw:min(46cqw,62cqh)}.kgc .kc{--kw:inherit}.kgc:has(.kc+.kc){--kw:min(27cqw,56cqh)}.kgc:has(.kc+.kc+.kc){--kw:min(19cqw,52cqh)}
+.kgt{flex:1;max-width:330px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;color:#fbe9d0}.kgt p{margin:0;font:700 19px/1.25 var(--f-b)}.kgt p b{color:#ffe27a}.kgt small{font:700 13px/1.3 var(--f-b)}.kgt strong{padding:4px 12px;font:800 16px var(--f-b)}.kgt .val{background:#2f6b3a}.kgt .ann{background:#8a2a20;color:#fff}
+.kc.in{animation:kin .35s cubic-bezier(.2,1,.4,1)}@keyframes kin{0%{transform:scale(1.25) rotate(-6deg);opacity:0}}
+.gposto.preda{border-color:#ff8a6a;box-shadow:0 0 0 2px #ff8a6a66}.kbum svg{display:block;width:64px;height:60px;margin:auto}.kmesc{animation:kmesc .6s}@keyframes kmesc{25%{transform:translateX(-12px) rotate(-7deg)}75%{transform:translateX(12px) rotate(7deg)}}
+.h2-az .b.kniet{font-size:20px}.kfuori{margin:0;padding:10px;text-align:center;font:700 14px var(--f-b);color:#c9b89d}
+/* mano: file senza sovrapposizioni finché ci stanno, così ogni nome si legge intero */
+.khand .fanrow{gap:0}.khand{--kw:min(80px,18.4vw)}.khand.p6{--kw:min(66px,15.4vw)}.khand:is(.p7,.p8,.p9){--kw:min(62px,15vw)}.khand .kc{--kw:inherit}.khand .fanrow+.fanrow{margin-top:5px}.khand.f3 .fanrow+.fanrow{margin-top:-22px}
+@media (max-height:700px){.khand.gmano{--kw:min(62px,15.4vw)}.khand .fanrow+.fanrow{margin-top:-18px}}
+@media (orientation:landscape) and (max-height:520px){.khand.gmano{padding:8px 4px 2px}.khand.gmano{--kw:58px}.khand .fanrow+.fanrow{margin-top:-46px}}
+@media (min-width:1100px) and (min-height:600px){.knomi{grid-template-columns:repeat(5,1fr)}.knomi button{font-size:16px}.khand.gmano{--kw:min(clamp(84px,13.4vh,160px),(100vw - 88px - clamp(380px,27vw,540px))/var(--q) - 4px)}.khand.gmano.f2{--kw:clamp(72px,10.6vh,120px)}.khand.f2 .fanrow+.fanrow{margin-top:-4vh}.kinfo{font-size:15px}.kris{font-size:17px}.kris b{font-size:24px}.kpile{font-size:16px}.kgt p{font-size:24px}.ktable{--kw:min(24cqw,54cqh)}}
+@media (prefers-reduced-motion:reduce){.kc.in,.kmesc{animation:none}}
+/* scelte brevi del primo guscio (Coloni, Parole in Codice, Quiz, Teste Matte) */
 .ktg,.kchips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:4px 0 8px}
 .kch{border:2px solid #0006;border-radius:12px;padding:6px 10px;background:#fff6;font:700 13px var(--f-d);cursor:pointer;color:inherit}.kch.sel{background:#f2c230;border-color:#86600c;color:#2a1d03}
 .kctl{display:flex;flex-direction:column;align-items:center;gap:6px}
-.kc.lng b{font-size:7.5px;letter-spacing:0}
-.kpl.many{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.kpl.many .pl{flex-direction:column;gap:1px;padding:4px 2px;min-width:0;align-items:center}.kpl.many .pl .av{width:30px;height:30px;font-size:14px}.kpl.many .pl .n{font-size:10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kpl.many .pl .hc{font-size:11px}
