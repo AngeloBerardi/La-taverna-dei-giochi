@@ -124,14 +124,14 @@ const RULES={
 <li><b>Poteri:</b> funzionano solo per chi ha il mazzetto <b>più grosso</b> di quel personaggio (a pari, tutti). Generale −3, Assassino −2, Giullare ±1 alla carta in fila, Profeta guarda la prima carta del mazzo; il Giudice ripete un altro potere già usato. Una volta a turno ciascuno.</li>
 <li><b>Limiti:</b> il Re impedisce di scambiare con meno carte in fila di quante ne hai; la Regina impedisce di distruggere con meno di (Regine+1) carte; chi ha il Menestrello più grosso può essere scambiato solo lì, e chi ha l’Alchimista più grosso può essere colpito solo lì.</li>
 <li><b>Fine:</b> quando esce la carta <b>Fine del regno</b> (mescolata dopo che il mazzo si esaurisce) la partita finisce subito: ogni mazzetto di <b>almeno 2 carte</b> vale il valore del personaggio (Re 9 … Alchimista 1). Vince chi ha più punti.</li></ul>`,
- scoundrel:`<p>Solitario di <i>Zach Gage e Kurt Bieg</i>: attraversate il dungeon senza morire. Mazzo da <b>44 carte</b>: niente jolly, niente figure e assi rossi. Partite con <b>20 punti vita</b>.</p>
+ scoundrel:`<p>Solitario di <i>Zach Gage e Kurt Bieg</i>: attraversa il dungeon senza morire. Mazzo da <b>44 carte</b>: niente jolly, niente figure e assi rossi. Parti con <b>20 punti vita</b>.</p>
 <ul><li><b>♣ Fiori e ♠ Picche = mostri</b> (danno pari al valore; J=11, Q=12, K=13, A=14). <b>♦ Quadri = armi</b>. <b>♥ Cuori = pozioni</b> (curano il valore, mai oltre 20).</li>
-<li>Ogni <b>stanza</b> mostra 4 carte: ne giocate <b>3</b>, una alla volta, nell’ordine che volete. La quarta resta e forma la stanza successiva con 3 nuove carte.</li>
-<li><b>Scappare</b>: potete rimettere le 4 carte in fondo al mazzo, ma <b>non due stanze di fila</b> e solo prima di aver giocato carte di quella stanza.</li>
-<li><b>Mostri</b>: a mani nude prendete tutto il danno. Con un’arma il danno è <i>mostro − arma</i> (minimo 0) e il mostro resta impilato sull’arma: da quel momento l’arma colpisce solo mostri di valore <b>uguale o inferiore all’ultimo abbattuto</b>.</li>
+<li>Ogni <b>stanza</b> mostra 4 carte: ne giochi <b>3</b>, una alla volta, nell’ordine che vuoi. La quarta resta e forma la stanza successiva con 3 nuove carte.</li>
+<li><b>Scappare</b>: puoi rimettere le 4 carte in fondo al mazzo, ma <b>non due stanze di fila</b> e solo prima di aver giocato carte di quella stanza.</li>
+<li><b>Mostri</b>: a mani nude prendi tutto il danno. Con un’arma il danno è <i>mostro − arma</i> (minimo 0) e il mostro resta impilato sull’arma: da quel momento l’arma colpisce solo mostri di valore <b>uguale o inferiore all’ultimo abbattuto</b>.</li>
 <li><b>Armi</b>: equipaggiarne una nuova scarta la vecchia con i mostri impilati.</li>
 <li><b>Pozioni</b>: una sola per stanza; la seconda viene scartata senza effetto.</li>
-<li><b>Fine</b>: se la vita arriva a 0 perdete (punteggio = vita meno i mostri rimasti nel dungeon). Se svuotate il dungeon vincete: punteggio = vita rimasta (+ il valore dell’ultima pozione se avete 20 vite e l’ultima carta era una pozione).</li></ul>`,
+<li><b>Fine</b>: se la vita arriva a 0 perdi (punteggio = vita meno i mostri rimasti nel dungeon). Se svuoti il dungeon vinci: punteggio = vita rimasta (+ il valore dell’ultima pozione se hai 20 vite e l’ultima carta era una pozione).</li></ul>`,
  harvest:`<p>Ogni giocatore costruisce una <b>fattoria</b> in una valle condivisa (griglia <b>5×5</b> in 2 e 4 giocatori, <b>6×5</b> in 3 e 5). Vince chi ha più punti quando la valle è piena.</p>
 <ul><li><b>Turno</b>: o giochi una tua <b>fattoria</b> (1 a testa; <b>2 a testa in 2–3 giocatori</b>), oppure prendi una delle 3 carte del <b>mercato</b> e la giochi. Il mercato si riempie dal mazzo.</li>
 <li>Ogni carta va in una <b>cella libera adiacente</b> (in orizzontale o verticale) a una carta già giocata, restando nei limiti della griglia.</li>
