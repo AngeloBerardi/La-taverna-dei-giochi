@@ -143,8 +143,9 @@ const RULES={
 <ul><li>Carte da 1 a 100. Al livello N ognuno riceve N carte (livello 1: una, livello 2: due…).</li>
 <li>Quando tutti toccano <b>«Sono pronto»</b> si parte. Non c’è un turno: <b>chiunque può giocare la sua carta più bassa quando sente che è il momento</b>.</li>
 <li><b>Errore</b>: se giochi una carta mentre qualcuno ne ha una più bassa, perdete <b>1 vita</b>; le carte più basse vengono scartate e il livello riparte dal «pronto».</li>
-<li><b>Shuriken ★</b>: se tutti sono d’accordo, ognuno scarta la propria carta più bassa (senza perdere vite). Se uno non è d’accordo, si annulla. Si parte con 1 shuriken.</li>
-<li><b>Stop ✋</b>: ferma il gioco per ricalibrarvi (ma non parlate!).</li>
+<li><b>Shuriken</b>: se tutti sono d’accordo, ognuno scarta la propria carta più bassa (senza perdere vite). Se uno non è d’accordo, si annulla. Si parte con 1 shuriken.</li>
+<li><b>Fermi</b>: ferma il gioco per ricalibrarvi (ma non parlate!).</li>
+<li>La tua carta più bassa è il pulsante: toccala per giocarla. Da computer: Spazio gioca, F ferma, S propone lo shuriken.</li>
 <li>Premi: dopo i livelli 2, 5 e 8 ottenete uno shuriken; dopo i livelli 3, 6 e 9 una vita (massimo 5 vite e 3 shuriken).</li>
 <li>Vite iniziali: 2 giocatori 2, 3 giocatori 3, 4 giocatori 4. Livelli totali: 12, 10 o 8. Vincete completando l’ultimo livello.</li></ul>`,
  mindx:`<p>Come <b>La Mente</b> (cooperativo, 2–4, <b>senza comunicare</b>) ma con 100 carte di due colori.</p>
@@ -152,7 +153,8 @@ const RULES={
 <li>Ognuno riceve N carte al livello N. Quando tutti sono pronti si parte; chiunque gioca quando sente che è il momento: tocca la tua carta <b>bianca più bassa</b> o la <b>rossa più alta</b>.</li>
 <li><b>Errore</b>: carta giocata mentre qualcuno ne ha una che andava prima (nello stesso colore): <b>−1 vita</b> e carte saltate scartate.</li>
 <li><b>Carte coperte</b> (livelli avanzati): le carte di quel colore si giocano a faccia in giù; gli errori si scoprono solo <b>a fine livello</b> e costano una vita per ogni carta giocata troppo presto.</li>
-<li><b>Shuriken ★</b> (tutti d’accordo): ognuno scarta la propria carta più bassa bianca o la più alta rossa. <b>Stop ✋</b> per ricalibrarsi.</li>
+<li><b>Shuriken</b> (tutti d’accordo): ognuno scarta la propria carta più bassa bianca o la più alta rossa. <b>Fermi</b> per ricalibrarsi.</li>
+<li>Le frecce dicono dove va ogni carta: su = pila crescente, giù = decrescente. Da computer: 1 gioca la bianca più bassa, 2 la rossa più alta, F ferma, S propone lo shuriken.</li>
 <li>Premi e vite come in La Mente: shuriken dopo i livelli 2, 5 e 8; vita dopo 3, 6 e 9.</li></ul><p class="muted">Nota: la distribuzione esatta dei livelli a carte coperte è ricostruita dal regolamento: confrontala con la tua scatola.</p>`,
  machiavelli:`<p>Si gioca con 2 mazzi francesi + 4 jolly (108 carte). Ognuno riceve 13 carte; vince chi <b>finisce per primo le carte in mano</b>.</p>
 <ul><li><b>Combinazioni</b>: <b>tris o quartetti</b> (stesso valore, semi tutti diversi) e <b>scale</b> (almeno 3 carte consecutive dello stesso seme; l’asso vale 1 o sta dopo il re, ma non si «gira»: K-A-2 non vale).</li>
@@ -214,7 +216,7 @@ const RULES={
 <li>A turno: prendi un gettone dal centro, <b>rubalo</b> a un altro giocatore, oppure passa. Il round finisce quando tutti hanno un gettone e tutti passano di fila. (Nel gioco da tavolo si fa tutti insieme: qui si va a turno per giocare anche passandosi il telefono.)</li>
 <li><b>Vietato parlare delle proprie carte!</b> L’unico segnale sono i gettoni.</li>
 <li>Showdown: si rivelano le mani in ordine di gettone rosso. Se ognuna è uguale o più forte della precedente, il caveau si apre.</li>
-<li><b>Avanzata</b>: dopo un colpo riuscito arriva una carta Sfida, dopo un fallimento uno Specialista che aiuta. <b>Professionista</b>: una Sfida resta sempre attiva. <b>Maestro</b>: due Sfide sempre attive, nessuno Specialista e bastano 2 allarmi per perdere.</li></ul><p>Tocca «Guida alle mani» durante la partita per vedere tutte le combinazioni.</p>`,
+<li><b>Avanzata</b>: dopo un colpo riuscito arriva una carta Sfida, dopo un fallimento uno Specialista che aiuta. <b>Professionista</b>: una Sfida resta sempre attiva. <b>Maestro</b>: due Sfide sempre attive, nessuno Specialista e bastano 2 allarmi per perdere.</li></ul><p>Tocca un gettone al centro per prenderlo o quello davanti a un compagno per rubarlo. «Guida alle mani» (o la combinazione che hai) apre l’elenco delle combinazioni.</p>`,
  saboteur:`<p>Siete nani in miniera. Alcuni sono <b>sabotatori</b> segreti! I cercatori vogliono collegare l’ingresso alla carta d’oro, i sabotatori vogliono impedirlo.</p>
 <ul><li>Ruoli segreti: 3–4 giocatori 1 sabotatore, 5–6 due, 7–9 tre, 10 quattro (un ruolo resta sempre fuori, quindi può anche non esserci nessun sabotatore).</li>
 <li>Turno: gioca <b>una</b> carta (galleria, azione) oppure scartane una coperta; poi peschi.</li>
