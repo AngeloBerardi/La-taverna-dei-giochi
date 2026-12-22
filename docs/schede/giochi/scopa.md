@@ -1,6 +1,6 @@
 # scopa — Scopa
 
-Taglia: **piccolo** · Onda: **2A** · Stato: traccia (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
+Taglia: **piccolo** · Onda: **2A** · Stato: **fatta** (dicembre 2026)
 
 ## Scopo
 Scegliere la presa è immediato e il punteggio della mano è sempre chiaro.
@@ -36,3 +36,6 @@ Scegliere la presa è immediato e il punteggio della mano è sempre chiaro.
 - src/js/app/23-registri-briscola-scopa-burraco.js (`scopaH`, `scopaClick`, `SCFX`)
 - src/css/09-carte-napoletane.css
 - tests/test_briscola_scopa.js
+
+## Com'è finita
+Il motore ora tiene `last` (ultima presa) e `sc` (carte delle scope). Pezzi condivisi (mazzetto, mano lunga, foglio, trascinamento, lettere) in `src/js/app/18a-tavolo-carte.js` e `src/css/49c-tavoli-di-carte.css`; prova: `run.py tavoli_di_carte`.

@@ -1,6 +1,6 @@
 # briscola — Briscola
 
-Taglia: **piccolo** · Onda: **2A** · Stato: traccia (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
+Taglia: **piccolo** · Onda: **2A** · Stato: **fatta** (dicembre 2026)
 
 ## Scopo
 Si vede chi ha preso, quanti punti, e la briscola, senza leggere il registro.
@@ -32,3 +32,6 @@ Si vede chi ha preso, quanti punti, e la briscola, senza leggere il registro.
 - src/css/09-carte-napoletane.css
 - src/js/motori/02-briscola-scopa.js (solo se manca un dato)
 - tests/test_briscola_scopa.js
+
+## Com'è finita
+Il motore aveva già tutto. Prese a vista, punti solo a fine partita. Pezzi condivisi (mazzetto, mano lunga, foglio, trascinamento, lettere) in `src/js/app/18a-tavolo-carte.js` e `src/css/49c-tavoli-di-carte.css`; prova: `run.py tavoli_di_carte`.

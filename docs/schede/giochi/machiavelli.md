@@ -1,6 +1,6 @@
 # machiavelli — Machiavelli
 
-Taglia: **grande** · Onda: **2A** · Stato: traccia (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
+Taglia: **grande** · Onda: **2A** · Stato: **fatta** (dicembre 2026)
 
 ## Scopo
 Manipolare il tavolo è il gioco: carte grandi, trascinabili, con verifica immediata.
@@ -33,3 +33,6 @@ Manipolare il tavolo è il gioco: carte grandi, trascinabili, con verifica immed
 - src/css/17-machiavelli.css
 - CSS desktop (dall’onda 0)
 - tests/test_machiavelli.js
+
+## Com'è finita
+Passi del turno in `ui.mst`; carte in `11b-carte-francesi.js`. Pezzi condivisi (mazzetto, mano lunga, foglio, trascinamento, lettere) in `src/js/app/18a-tavolo-carte.js` e `src/css/49c-tavoli-di-carte.css`; prova: `run.py tavoli_di_carte`.

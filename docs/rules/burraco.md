@@ -12,5 +12,9 @@ Traguardo: una mano, 1005, 2005.
 Non si può restare con una sola carta che non si potrebbe scartare per chiudere. Semplificazione: quando il mazzo finisce, la mano termina subito (nel regolamento classico si va avanti fino a 2 carte con regole locali).
 ## Test del motore (3)
 `tests/test_burraco.js`: 108 carte sempre presenti; mani a 2 e 4 concluse; la coppia di bot che cala e attacca vince contro la coppia casuale.
+## Riferimento visivo
+Tavolo a due squadre: ogni coppia cala nella propria metà, in colonne con le carte sovrapposte e gli indici in vista; al centro mazzo, scarti aperti a ventaglio e i due pozzetti. Il burraco (7 o più) si distingue dalle altre combinazioni: qui cornice d'oro e «pulito», d'argento e «sporco», sempre col numero di carte.
+Carte francesi con indice grande a sinistra (come i mazzi «jumbo» dei circoli), figure a due teste in rosso, blu e oro, jolly col berretto a sonagli: disegno nostro (`11b-carte-francesi.js`), rapporto 5:7. Panno verde, legno per la striscia centrale, colore della squadra sul bordo sinistro.
+Vista (`19a-burraco.js`, `10-burraco.css`): loro in alto, scarti al centro, noi in basso; colonne sul telefono, ventagli sul computer; solo l'interno di una fascia può scorrere.
 ## Fonti
 Regole tradizionali, voce «Burraco» di Wikipedia italiana.
