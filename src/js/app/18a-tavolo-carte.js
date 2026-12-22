@@ -24,7 +24,7 @@ function cartaMax(unita,{file=6,min=44,max=90,oltre=20}={}){const U=unita.reduce
  return`--cw:clamp(${min}px,max(${t.join(',')}),${max}px)`}
 /* FOGLIO: ui.z = {gid, v}; chi disegna passa titolo e corpo. Un tocco fuori, la × o Esc lo chiudono */
 const Foglio={v:()=>ui.z&&G&&ui.z.gid===G.gid?ui.z.v:null,
- html:(titolo,corpo,az='')=>`<div class="h2-fg" data-a="z" data-v=""><div class="h2-fc zf" onclick="if(!event.target.closest('button'))event.stopPropagation()"><button class="h2-x" data-annulla data-a="z" data-v="" aria-label="Chiudi">${ic('x',20)}</button><h3>${titolo}</h3>${corpo}${az}</div></div>`,
+ html:(titolo,corpo,az='')=>`<div class="h2-fg" data-a="z" data-v=""><div class="h2-fc zf"><button class="h2-x" data-annulla data-a="z" data-v="" aria-label="Chiudi">${ic('x',20)}</button><h3>${titolo}</h3>${corpo}${az}</div></div>`,
  click(a,v){if(a!=='z'){ui.z=null;return false}ui.z=v?{gid:G.gid,v}:null;Snd.play(v?'sel':'unsel');render();return true}};
 /* TRASCINARE. TIRA[gioco] = {da: selettore di ciò che si prende, carte(v) → carte che si spostano (null = niente), mete(carte) → elementi che le ricevono, posa(meta, carte)} */
 const TIRA={};

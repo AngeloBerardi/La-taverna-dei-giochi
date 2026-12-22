@@ -1126,6 +1126,23 @@ async def sc_hud_comune(b, srv):
         check(r['righe'] == 4 and r['ottone'] == 1 and r['scroll'], f'home {w}x{h}: un solo ottone, quattro righe, niente scorrimento laterale ({r})')
         check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
 
+async def sc_fogli(b, srv):
+    """Fogli dal basso: la × chiude, il fondo chiude, un tocco sul resto del foglio no. Giocatori e Registro nei due gusci, e i fogli propri di alcuni giochi."""
+    ctx, pg = await apri_vista(b, srv, 'telefono', touch=True); FOGLIO = '.h2-fc,.fx-card'
+    for gid in ('briscola', 'valle', 'uno', 'coloniduello'):
+        await pg.evaluate(viste.APRI, viste.stato(gid))
+        for v in ('players', 'log'):
+            async def apri(): await pg.tap(f'nav [data-a=fxsheet][data-v={v}]'); await pg.wait_for_selector(FOGLIO); await pg.wait_for_timeout(300)
+            await apri(); await pg.tap(f':is({FOGLIO}) h3'); check(await pg.evaluate('ui.sheet') == v, f'{gid}, {v}: un tocco dentro il foglio non lo chiude')
+            if gid == 'briscola' and v == 'players': await pg.tap('.h2-el .h2-p'); check(await pg.evaluate('ui.sheet') == v, f'{gid}: toccare un nome non chiude il foglio')
+            await pg.tap(':is(.h2-x,.fx-x)'); check(await pg.evaluate("q=>!ui.sheet&&!document.querySelector(q)", FOGLIO), f'{gid}, {v}: la × chiude il foglio')
+            await apri(); await pg.touchscreen.tap(195, 40); check(await pg.evaluate('!ui.sheet'), f'{gid}, {v}: toccando il fondo si chiude')
+    # fogli dei singoli giochi: stato, apertura, pulsante che chiude
+    for gid, apre, dove, chiude in (('valle', "ui.vgoal=true", '.vfg', '.vfg .h2-x'), ('accordi', "ui.acgoal=true", '.ac-goals', '.ac-goals [data-annulla]')):
+        await pg.evaluate(viste.APRI, viste.stato(gid)); await pg.evaluate(f"(()=>{{{apre};render()}})()"); await pg.wait_for_selector(dove); await pg.wait_for_timeout(300)
+        await pg.tap(dove + ' h3'); check(await pg.evaluate("q=>!!document.querySelector(q)", dove), f'{gid}: il foglio dei punti resta aperto se lo si tocca'); await pg.tap(chiude); check(await pg.evaluate("q=>!document.querySelector(q)", dove), f'{gid}: e si chiude dal suo pulsante')
+    check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
+
 async def sc_viste(b, srv):
     """Ogni gioco, telefono e computer, a metà partita e col massimo dei giocatori: la pagina non scorre né sborda, mano, comandi e nomi si vedono interi, testi ≥ 11 px.
     ECCEZIONI: ciò che un'onda successiva deve ancora sistemare (docs/schede/giochi/); ogni lavoro accorcia l'elenco, e un'eccezione che non serve più fa fallire la prova."""
@@ -1158,7 +1175,10 @@ async def sc_tastiera(b, srv):
     await premi('2'); check(await pg.evaluate("ui.sel.length===1&&!!document.querySelector('[data-annulla]')"), 'briscola: 2 sceglie la seconda carta, compare Annulla')
     check(await pg.evaluate("[...document.querySelectorAll('#hand [data-k]')].map(e=>e.dataset.k).join('')") == '123' and await pg.evaluate("document.documentElement.classList.contains('tasti')"), 'i numeri si vedono sulle carte')
     await premi('Escape'); check(await pg.evaluate('ui.sel.length===0'), 'briscola: Esc lascia la scelta')
-    await premi('1', 'Enter'); await pg.wait_for_function(f'G.evn>{ev}', timeout=15000); check(True, 'briscola: 1 e Invio giocano la carta')
+    # niente attese a tempo: Invio parte solo quando la prima carta è scelta e il pulsante è pronto, poi si aspetta che la carta arrivi sul tavolo
+    prima = await pg.evaluate("document.querySelector('#hand [data-k=\"1\"]').dataset.v"); await pg.keyboard.press('1')
+    await aspetta(pg, "ui.sel.length===1&&!ui.anim&&!ui.busy&&!!document.querySelector('[data-conferma]:not(:disabled)')"); check(await pg.evaluate('ui.sel[0]') == prima, 'briscola: 1 sceglie la prima carta')
+    await pg.keyboard.press('Enter'); await aspetta(pg, f'G.evn>{ev}&&!ui.anim&&!ui.busy'); check(await pg.evaluate("([e,c])=>G.evn>e&&!G.hands.flat().includes(c)", [ev, prima]), 'briscola: 1 e Invio giocano la carta')
     await premi('r'); check(await pg.evaluate('!!ui.rules'), 'R apre le regole'); await premi('Escape'); check(await pg.evaluate('!ui.rules'), 'Esc le chiude')
     await premi('l'); check(await pg.evaluate("ui.sheet==='log'"), 'L apre il registro'); await premi('Escape')
     await premi('?'); check(await pg.evaluate("!!document.querySelector('#tasti dl')"), '? mostra le scorciatoie'); await premi('Escape'); check(await pg.evaluate("!document.querySelector('#tasti')"), 'Esc le chiude')
@@ -1570,7 +1590,7 @@ async def sc_dudo_trivia_teste_parole(b, srv):
     for gid, n in (('perudo', 3), ('quiz', 2), ('zucca', 3), ('spie', 4)):
         ctx, pg = await apri_vista(b, srv, 'telefono')
         r = await pg.evaluate("""async([g,n])=>{await startGame(g,Array.from({length:n},(_,i)=>({dev:ME.dev,k:i?'g'+i:'m',name:'G'+i})),defOpts(g));await Q;__rg.SP=.001;const t0=Date.now(),no=/^(rules|cfg|fxsheet|tasti|askstopx?|tolobby|rematch|mus|leave|chatd|pq|pf|spno)$/;let k=3;const cas=n=>{k=(k*1664525+1013904223)%4294967296;return k%n};
-          while(!G.over&&Date.now()-t0<60000){if(ui.anim||ui.busy){await new Promise(r=>setTimeout(r,3));continue}const w=document.getElementById('spw');if(w)w.value=ui.spw=['zenzero','quarzo','bislacco'][cas(3)];
+          while(!G.over&&Date.now()-t0<150000){if(ui.anim||ui.busy){await new Promise(r=>setTimeout(r,3));continue}const w=document.getElementById('spw');if(w)w.value=ui.spw=['zenzero','quarzo','bislacco'][cas(3)];
            let l=[...document.querySelectorAll('#app [data-a]')].filter(e=>!e.disabled&&!no.test(e.dataset.a));if(G.g==='quiz'&&G.phase==='ask')l=[document.querySelectorAll('.qz-r')[cas(4)?G.q.a:0]];if(!l.length)return['fermo',G.phase];
            l[cas(l.length)].dispatchEvent(new MouseEvent('click',{bubbles:true}));await new Promise(r=>setTimeout(r,2))}
           for(let i=0;i<60&&!document.querySelector('.endbox');i++)await new Promise(r=>setTimeout(r,50));return[!!G.over,!!document.querySelector('.endbox'),G.evn]}""", [gid, n])

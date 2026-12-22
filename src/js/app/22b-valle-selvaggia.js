@@ -41,7 +41,7 @@ function vPrev(s,a,ora){const r=VALLE.act(s,a);return r.err?null:VALLE.score(r.s
 const vCor=(d,h)=>`${d.cor[h]||0}${d.bon[h]?`<i>+${d.bon[h]}</i>`:''}`;
 /* foglio degli obiettivi: testo per esteso, punti della valle guardata */
 function vFoglioH(s,d,nome){if(!ui.vgoal)return'';
- return`<div class="h2-fg" data-a="vgoal"><div class="h2-fc vfg" onclick="event.stopPropagation()"><button class="h2-x" data-annulla data-a="vgoal" aria-label="Chiudi">${ic('x',20)}</button><h3>Obiettivi</h3><p class="vfg-n">Punti di ${esc(nome)}</p>
+ return`<div class="h2-fg" data-a="vgoal"><div class="h2-fc vfg"><button class="h2-x" data-annulla data-a="vgoal" aria-label="Chiudi">${ic('x',20)}</button><h3>Obiettivi</h3><p class="vfg-n">Punti di ${esc(nome)}</p>
  ${'oasfv'.split('').map(a=>`<div class="vfg-r">${VAI[a]}<span><b>${VALLE.AN[a]}: ${VGOAL[a][0].toLowerCase()}</b>${VGOAL[a][2]}</span><strong>${d.an[a]||0}</strong></div>`).join('')}
  <div class="vfg-r"><span><b>Corridoi</b>Per ogni habitat, 1 punto per tessera del gruppo più grande collegato da lati uguali${s.n===1?'; +2 se arriva a 7':', più il bonus a chi ha il più lungo'}.</span></div><div class="vfg-c">${'MFPWR'.split('').map(h=>`<span>${vHab(h)}${VALLE.HN[h]} <b>${vCor(d,h)}</b></span>`).join('')}</div>
  <div class="vfg-r">${vPig()}<span><b>Pigne</b>Ogni pigna rimasta vale 1 punto.</span><strong>${d.nat||0}</strong></div></div></div>`}
@@ -71,7 +71,7 @@ function valleH(){if(ui.tv)return valleTVH();const s=G,mine=myTurn(),me=s.cur,L=
   else if(ui.vskq){cosa='L’animale torna nel sacchetto.';ctl=held+confermaH({si:['vskip','1','Lascia andare'],no:['vcancel']})}
   else{cosa=`Tocca la tessera che accoglierà: ${an}.`;ctl=held+'<button class="b sm" data-a="vskip">Lascia andare</button>'}}
  if(mine&&view!==me)cosa=`Guardi la valle di ${esc(s.names[view])}.`,ctl=`<button class="b sm" data-annulla data-a="vview" data-v="${me}">Torna alla tua valle</button>`;
- const lente=`<div class="vzoom"><button data-a="vzoom" data-v="1" class="pc" aria-label="Ingrandisci">+</button><button data-a="vzoom" data-v="-1" class="pc" aria-label="Rimpicciolisci">−</button><button data-a="vzoom" data-v="0" class="ce" aria-label="Rimetti al centro la valle">Centra</button></div>`;
+ const lente=`<div class="vzoom"><button data-a="vzoom" data-v="1" class="solo-pc" aria-label="Ingrandisci">+</button><button data-a="vzoom" data-v="-1" class="solo-pc" aria-label="Rimpicciolisci">−</button><button data-a="vzoom" data-v="0" class="ce" aria-label="Rimetti al centro la valle">Centra</button></div>`;
  const tavolo=`${riga}<div class="vcampo"><div class="vlato">${disp()}</div><div class="vwrap${VMap.fuori?' mosso':''}">${vBoardH(s,view,{spots,ghost,tokT,tokG:vtp&&{k:vtp,a:s.held},giro:intorno})}${lente}</div></div>${leg}`;
  return HUD.html({titolo:GN('valle'),cls:mine?'mio':'',fatti:[`Turni rimasti <b>${s.left[view]}</b>`,`Tessere nella pila <b>${s.pile.length}</b>`],posti:pl+pan,giocatori:pl.replace(/ data-m="[^"]*"/g,'').replace(/ id="[a-z]+\d*"/g,''),tavolo,scheda:disp(),stato:HUD.stato(s,'',mine?cosa:''),azioni:ctl,fine:vFoglioH(s,d,s.names[view])+(s.over&&!ui.anim?valleEnd(s):'')})}
 const vGira=sx=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${sx?' style="transform:scaleX(-1)"':''}><path d="M20 12a8 8 0 1 1-3-6.200M17.5 1.500V6H13"/></svg>`;

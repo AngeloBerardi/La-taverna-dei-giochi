@@ -22,8 +22,8 @@ const HUD={
  stato(s,aiuto,cosa){const ult=esc(s.log[s.log.length-1]||'');if(s.over||ui.anim)return HUD.riga('&nbsp;',ult);
   return myTurn()?HUD.riga((multiLocal()&&!s.sim?esc(s.names[s.cur])+', tocca a te':'Tocca a te')+(aiuto?infoH(aiuto):''),ult,1,cosa):HUD.riga(`Tocca a ${esc(s.names[s.cur])}<span class="dots"></span>`,ui.busy?'invio mossa…':ult,0,cosa)},
  foglio(o){if(!ui.sheet)return'';const log=(G.log||[]).slice().reverse().map(l=>`<div>${esc(l)}</div>`).join('')||'<small>Ancora niente.</small>';
-  const corpo=ui.sheet==='players'?`<h3>Giocatori</h3><div class="h2-el">${o.giocatori||(o.posti||'').replace(/ id="[a-z]+\d*"/g,'')}</div>`:`<h3>Registro</h3><div class="h2-log">${log}</div>`;
-  return`<div class="h2-fg" data-a="fxsheet" data-v=""><div class="h2-fc" onclick="event.stopPropagation()"><button class="h2-x" data-a="fxsheet" data-v="" aria-label="Chiudi">${ic('x',20)}</button>${corpo}</div></div>`},
+  const corpo=ui.sheet==='players'?`<h3>Giocatori</h3><div class="h2-el">${o.giocatori||(o.posti||'').replace(/ id="[a-z]+\d*"| data-a="fxsheet" data-v="players"/g,'')}</div>`:`<h3>Registro</h3><div class="h2-log">${log}</div>`;
+  return`<div class="h2-fg" data-a="fxsheet" data-v=""><div class="h2-fc"><button class="h2-x" data-a="fxsheet" data-v="" aria-label="Chiudi">${ic('x',20)}</button>${corpo}</div></div>`},
  /* o: {titolo, fatti:[…], posti, tavolo, scheda, stato, azioni, mano, schede:[[a,v,icona,testo]…], giocatori, fine, cls} */
  html(o){const tab=([a,v,i,t])=>`<button class="${a==='fxsheet'&&ui.sheet===v?'on':''} s-${v||a}" data-a="${a}" data-v="${v}">${ic(i,20)}<span>${t}</span></button>`;
   const schede=[...(o.schede||[...(G.n>1||G.names.length>1?[['fxsheet','players','amici','Giocatori']]:[]),['fxsheet','log','diario','Registro'],['rules',G.g,'libro','Regole']]),['tasti','','tasti','Tasti']];
