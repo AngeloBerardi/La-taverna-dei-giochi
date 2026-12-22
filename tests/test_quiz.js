@@ -37,4 +37,5 @@ function gioca(seed,smartSeats){const R=carica.rng(seed);Q.setRnd(R);let s=mk(sm
  assert(s.over,'la partita finisce');return s.over.win}
 let wins=0,N=40;for(let i=0;i<N;i++)wins+=gioca(300+i,[true,false])===0?1:0;assert(wins>=N*.9,'il bot sicuro vince ('+wins+'/'+N+')');
 let rnd=0;for(let i=0;i<10;i++)rnd+=gioca(900+i,[false,false,false])<3?1:0;assert.strictEqual(rnd,10);
+{let e=A(mk(2),{t:'roll'});e.roll=1;e.pos[e.cur]=0;e=A(e,{t:'move',dir:1});const k=(e.q.a+2)%4,v=A(e,{t:'answer',k}).ev.find(x=>x.t==='answer');assert(v.k===k&&v.a===e.q.a&&!v.ok,'l’evento dice risposta data e giusta')}
 console.log('quiz OK',wins);

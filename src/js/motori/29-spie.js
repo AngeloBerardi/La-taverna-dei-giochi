@@ -3,6 +3,7 @@
    vedono la chiave (25 parole: 9 della squadra che comincia, 8 dell'altra, 7 neutre, 1 trappola). La spia dà un indizio (una parola + un numero),
    gli altri della squadra, uno alla volta a turno, toccano parole. Si indovina finché sono giuste, al massimo numero+1 tentativi (numero 0 = senza limite).
    Fasi: clue (cur = spia di turnT) · guess (cur = un agente della squadra di turnT).
+   clues = storico degli indizi {t: squadra, w, k, ok: parole giuste trovate}.
    Azioni: clue{w,k} guess{i} end. */
 const SPIE=(()=>{
 let RND=Math.random;const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(RND()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -44,7 +45,7 @@ const left=(s,t)=>s.key.reduce((n,k,i)=>n+((k===(t?'B':'R')&&!s.rev[i])?1:0),0);
 function newGame(n,names,o={}){const{teams,spies}=setup(n,o);const ws=shuffle(WORDS.slice()).slice(0,25),start=Math.floor(RND()*2);
  const key=shuffle([...Array(start?8:9).fill('R'),...Array(start?9:8).fill('B'),...Array(7).fill('N'),'A']);
  const s={n,names:names.slice(0,n),hands:Array.from({length:n},()=>[]),teams,spies,words:ws,key,rev:Array(25).fill(false),
-  start,turnT:start,phase:'clue',clue:null,left:0,tried:0,ix:[0,0],cur:spies[start],log:[],ev:[],evn:0,over:null};
+  start,turnT:start,phase:'clue',clue:null,clues:[],left:0,tried:0,ix:[0,0],cur:spies[start],log:[],ev:[],evn:0,over:null};
  L(s,'Comincia la squadra '+TN[start]+' ('+(9)+' parole da trovare). Tocca alla sua spia: '+nm(s,spies[start]));return s}
 function finish(s,winT,why){const winners=[];for(let i=0;i<s.n;i++)if(s.teams[i]===winT)winners.push(i);
  s.over={win:winT,winners,scores:Array.from({length:s.n},(_,i)=>s.teams[i]===winT?1:0),why};s.phase='end';s.ev.push({t:'over',team:winT});L(s,'Vincono i '+TN[winT]+'!')}
@@ -57,11 +58,11 @@ function act(st,a){const s=clone(st);if(s.over)return fail('Partita finita');s.e
   const w=norm(a.w),k=+a.k;if(!w)return fail('Scrivi una parola');if(/\s/.test(w))return fail('L’indizio è una sola parola');if(!/^[a-zàèéìòù'-]+$/.test(w))return fail('Solo lettere');
   if(!(k>=0&&k<=9&&Number.isInteger(k)))return fail('Il numero va da 0 a 9');
   if(s.words.some((x,i)=>!s.rev[i]&&(x===w||(w.length>3&&(x.includes(w)||w.includes(x))&&x.length>3))))return fail('L’indizio non può essere (né contenere) una parola sul tavolo');
-  s.clue={w,k};s.left=k===0?99:k+1;s.tried=0;s.phase='guess';s.ev.push({t:'clue',p:s.cur,w,k});L(s,nm(s,s.cur)+' ('+TN[s.turnT]+'): «'+w+'» '+k);s.cur=nextAgent(s);s.evn++;return{s}}
+  s.clue={w,k};(s.clues=s.clues||[]).push({t:s.turnT,w,k,ok:0});s.left=k===0?99:k+1;s.tried=0;s.phase='guess';s.ev.push({t:'clue',p:s.cur,w,k});L(s,nm(s,s.cur)+' ('+TN[s.turnT]+'): «'+w+'» '+k);s.cur=nextAgent(s);s.evn++;return{s}}
  if(a.t==='guess'){if(s.phase!=='guess')return fail('Aspetta l’indizio');const i=a.i;if(!(i>=0&&i<25)||s.rev[i])return fail('Parola non valida');
   const k=s.key[i],t=s.turnT,mine=t?'B':'R',who=nm(s,s.cur);s.rev[i]=true;s.tried++;s.ev.push({t:'reveal',i,k,p:s.cur});
   if(k==='A'){L(s,who+' tocca «'+s.words[i]+'»: è la TRAPPOLA!');finish(s,1-t,'trappola');s.evn++;return{s}}
-  if(k===mine){L(s,who+': «'+s.words[i]+'» è dei '+TN[t]);if(left(s,t)===0){finish(s,t,'parole');s.evn++;return{s}}
+  if(k===mine){const q=s.clues&&s.clues[s.clues.length-1];if(q)q.ok++;L(s,who+': «'+s.words[i]+'» è dei '+TN[t]);if(left(s,t)===0){finish(s,t,'parole');s.evn++;return{s}}
    s.left--;if(s.left<=0){L(s,'Tentativi finiti');endTurn(s)}else s.cur=nextAgent(s);s.evn++;return{s}}
   if(k==='N'){L(s,who+': «'+s.words[i]+'» è neutra');endTurn(s);s.evn++;return{s}}
   L(s,who+': «'+s.words[i]+'» è dei '+TN[1-t]+'!');if(left(s,1-t)===0){finish(s,1-t,'parole');s.evn++;return{s}}endTurn(s);s.evn++;return{s}}

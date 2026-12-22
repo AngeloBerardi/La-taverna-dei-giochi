@@ -14,3 +14,9 @@ Carte non ripetute finché ne restano; Jolly: scelta della prova; chi è bloccat
 `tests/test_zucca.js`: percorso e contenuti; pesca/risultato/risposta/jolly/finale; squadra sicura (vince ≥90%) contro squadre al 60%.
 ## Fonti
 Contenuti originali (i titoli dei brani sono fatti pubblici).
+
+## Riferimento visivo
+Scritto a memoria: la rete dell'ambiente di lavoro non permetteva di aprire foto; da confrontare con immagini del gioco vero alla prima occasione.
+- **Componenti**: percorso di caselle colorate per tipo di prova, carte prova, clessidra da un minuto, un dado, una pedina per squadra.
+- **Qui**: 40 caselle a serpente (5 per riga sul telefono, 8 sul computer) con numero, icona e nome della prova e una freccia verso la prossima; carta chiara con cronometro ad anello al posto della clessidra.
+- **Codice**: `src/js/app/22m-zucca.js`, `src/css/29d-zucca.css`.

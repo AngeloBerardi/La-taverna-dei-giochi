@@ -14,3 +14,10 @@ Le domande non si ripetono finché ne restano nella categoria. Tutte le informaz
 `tests/test_quiz.js`: struttura del percorso e del banco; dado/direzione/risposte/rilancia/spicchio/finale; bot sicuro (vince ≥90%) contro bot casuale.
 ## Fonti
 Domande scritte da noi, fatti controllabili.
+
+## Riferimento visivo
+Scritto a memoria: la rete dell'ambiente di lavoro non permetteva di aprire foto; da confrontare con immagini del gioco vero alla prima occasione.
+- **Componenti**: tabellone a ruota con sei categorie colorate, pedine rotonde a sei spicchi da riempire, un dado, carte domanda.
+- **Qui**: anello di 42 caselle con icona e colore della categoria, sei caselle-spicchio bordate d'oro con la stella, caselle «Rilancia» chiare col dado; all'interno sei grandi settori fanno da legenda e puntano alla loro casella-spicchio; dado e domanda finale al centro.
+- **Raggi**: i settori interni **non** si percorrono (il motore è ad anello). Aggiungere caselle a raggio cambia le regole: decisione dell'utente, ancora aperta.
+- **Codice**: `src/js/app/22l-quiz.js`, `src/css/29c-quiz.css`.
