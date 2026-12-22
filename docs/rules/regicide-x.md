@@ -39,6 +39,9 @@ Come Regicidio: si vince sconfiggendo tutti e 12 i nemici; si perde se qualcuno 
 - Sigilli: Affilata +3 danni; Vampirica 2 carte dagli Scarti alla Taverna; Egida attacco del nemico −3; Rapida pesca 1; Spettrale il seme della carta ignora l'immunità.
 - Artefatti: Anello del Boia, Calice Antico, Borsa senza fondo, Occhio di vetro, Scudo di quercia, Clessidra, Fortuna dell'Animale, Stendardo di guerra, Cappa d'ombra, Bilancia del Re, Dado truccato, Moneta del Mercante (effetti nel motore).
 
+## Riferimento visivo
+Gioco nostro: tavolo e carte sono quelli di `regicide.md`, con identità «ferro e brace» (cornice di ferro, sfondo del colore del seme del nemico, semi a quattro colori). Potere di classe in una riga sotto il campo; tratto del nemico come sigillo sulla cornice: testo intero al tocco, al tocco lungo o al passaggio del mouse.
+
 ## Casi limite
 - Il Jolly annulla le immunità ma non si combina con un potere.
 - Se c'è un Guardiano con il Bastione ancora carico, nessuno perde finché il Bastione può ancora coprire il colpo.

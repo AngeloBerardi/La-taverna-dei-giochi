@@ -19,7 +19,7 @@ Limiti: non provati i dispositivi veri, le stanze online, la TV, le varianti/esp
 
 ## Onda 0 — comune, un solo agente, prima di tutto
 **Fatta** (dicembre 2026, una PR sola). Come si usano i pezzi: tabella in `docs/STYLE.md`. Per chi viene dopo:
-- La prova è `python3 tools/test-browser/run.py viste` (stati ripetibili in `tools/test-browser/stati/`, scatti con `viste.py scatti CARTELLA gioco…`). Eccezione rimasta, solo testi sotto 11 px: Regicidio X (onda 2B). Ogni onda toglie le sue.
+- La prova è `python3 tools/test-browser/run.py viste` (stati ripetibili in `tools/test-browser/stati/`, scatti con `viste.py scatti CARTELLA gioco…`). Nessuna eccezione rimasta.
 - Le mosse che partono al primo tocco (Sabotatori…) usano ancora il vecchio modo: la conferma con anteprima (`confermaH`) è pronta, oggi in Briscola, Scopa, Raccolto e nei giochi dell'onda 1.
 - Il Duello dei Coloni (`coloniduello`, arrivato dopo) usa già posti, ultima mossa, voli, tastiera e misure comuni, senza eccezioni.
 - `fixH` resta nel Duello dei Coloni e in 2C, 3C: chi rifà la vista passa a `HUD.html`.
@@ -56,7 +56,7 @@ Limiti: non provati i dispositivi veri, le stanze online, la TV, le varianti/esp
 | Agente | Giochi | Perché insieme |
 |---|---|---|
 | 2A | briscola, scopa, burraco, machiavelli | stesso `23-registri…` |
-| 2B | regicide, regix, rlegacy | stessa famiglia di viste |
+| 2B — **fatta** | regicide, regix, rlegacy | stessa famiglia di viste |
 | 2C | uno, kittens, pets, trono | stessa forma di tavolo: mano e avversari attorno |
 | 2D | gang, mind, mindx | cooperativi senza PC |
 

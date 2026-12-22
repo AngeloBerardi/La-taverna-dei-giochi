@@ -1,6 +1,6 @@
 # regix — Regicidio X
 
-Taglia: **piccolo** · Onda: **2B** · Stato: traccia (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
+Taglia: **piccolo** · Onda: **2B** · Stato: **fatta** (dicembre 2026). Stessa vista di Regicidio; anche la scalata della torre è nel guscio comune
 
 ## Scopo
 Stesso tavolo di Regicidio, con classi e tratti leggibili senza coprire la partita.

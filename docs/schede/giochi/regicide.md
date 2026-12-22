@@ -1,6 +1,6 @@
 # regicide — Regicidio
 
-Taglia: **medio** · Onda: **2B** · Stato: traccia (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
+Taglia: **medio** · Onda: **2B** · Stato: **fatta** (dicembre 2026). Usa il guscio comune (`HUD.html`); prova: `run.py regicidi`
 
 ## Scopo
 Il tavolo del castello si legge in un colpo d’occhio, anche su un portatile.

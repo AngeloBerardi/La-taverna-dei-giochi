@@ -109,8 +109,8 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/29c-quiz.css` | 2 |  |
 | `css/29d-zucca.css` | 2 |  |
 | `css/29e-fantasma.css` | 6 |  |
-| `css/29f-regicide-legacy.css` | 10 |  |
-| `css/29g-regicide-x.css` | 15 |  |
+| `css/29f-regicide-legacy.css` | 13 |  |
+| `css/29g-regicide-x.css` | 18 |  |
 | `css/29h-accordi.css` | 15 |  |
 | `css/29i-forgia.css` | 16 |  |
 | `css/30-adatta.css` | 4 |  |
@@ -128,7 +128,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/46-tv-tavoli.css` | 11 |  |
 | `css/47-hud.css` | 13 |  |
 | `css/48-computer.css` | 3 |  |
-| `css/49-regicide.css` | 3 |  |
+| `css/49-regicide.css` | 7 |  |
 | `css/49a-briscola.css` | 1 |  |
 | `css/49b-scopa.css` | 1 |  |
 | `css/90-lobby-3d.css` | 20 |  |
@@ -170,7 +170,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/motori/34-voto.js` | 1 | VOTO, DUR, esito, chi |
 | `js/motori/35-sync.js` | 4 | SYNC |
 | `js/motori/36-regicide-legacy.js` | 31 | RLEG, RND, clone, shuffle, pick, HL, CL |
-| `js/motori/37-regicide-x.js` | 24 | RGX, SU, HAND, RND, P, cv, clone |
+| `js/motori/37-regicide-x.js` | 25 | RGX, SU, HAND, RND, P, cv, clone |
 | `js/motori/38-accordi.js` | 18 | ACC, RND, clone, COL, NTOK, DIRS, K |
 | `js/motori/39-forgia.js` | 10 | FORG, RND, clone, RES, L, FACES, START |
 | `js/app/01-base.js` | 2 | $, ERR, SYM, ST, RM, SP |
@@ -186,7 +186,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/07b-partita.js` | 5 | defOpts, startGame, rematch, toLobby, Q, pushState, risincronizza |
 | `js/app/07c-comandi.js` | 7 |  |
 | `js/app/07d-regole.js` | 46 | RULES |
-| `js/app/07d-viste-comuni.js` | 4 | lob3, seen, hudH, rulesH, cfgH, pausaH, storyH |
+| `js/app/07d-viste-comuni.js` | 5 | lob3, seen, hudH, rulesH, cfgH, pausaH, storyH |
 | `js/app/07e-lobby-falo.js` | 26 | TVC, TVG, tvInfo, TVB, TVPX, tvExt, AVC |
 | `js/app/07f-viste-gioco.js` | 11 | coverH, iWon, endH, deltaH, confermaH, playersH, carteTxt |
 | `js/app/10-carte-piacentine.js` | 4 | pstyle, PSU, PSC, psv, pfig |
@@ -195,7 +195,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/12c-lobby-3d.js` | 165 |  |
 | `js/app/12d-lobby-3d-guscio.js` | 1 | L3D |
 | `js/app/12e-soglia.js` | 1 | Soglia |
-| `js/app/13-regicide.js` | 8 | pileH, regicideH, regClick, regPre |
+| `js/app/13-regicide.js` | 10 | pileH, RGV, SEMETXT, regicideH, regClick, regPre |
 | `js/app/14-the-gang.js` | 11 | GCOL, gcardH, chipH, gangH, specPanel, gcardModal, handGuide |
 | `js/app/15-saboteur.js` | 11 | SEP, tileSVG, SAI, SAN, sabCardH, sabTargets, sabotH |
 | `js/app/16-azul.js` | 15 | AZC, azT, azFirst, azBoard, azSegno, azSel, azProva |
@@ -232,8 +232,8 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22m-zucca.js` | 6 | ZPC, zcat, multiSq, nsqZ, zuccaBoardH, zuccaH, zuccaClick |
 | `js/app/22n-fantasma.js` | 22 | FAC, FTK, FTV, FMC, FTI, fIc, fBig |
 | `js/app/22o-rl-arte.js` | 19 | RLA, ICO, icon, iconIn, P, C, EYE |
-| `js/app/22p-regicide-legacy.js` | 20 | RLV, rlegacyH, rlPrepH, rlEndH, rlClick, RLFX |
-| `js/app/22q-regicide-x.js` | 12 | RX, titolo, motto |
+| `js/app/22p-regicide-legacy.js` | 23 | RLV, rlegacyH, rlPercorsoH, rlPrepH, rlEndH, rlClick, RLFX |
+| `js/app/22q-regicide-x.js` | 14 | RX, titolo, motto |
 | `js/app/22r-accordi.js` | 14 | ACOL, APC, ANEED, acMotif, acMix, acDisc, acStack |
 | `js/app/22r2-accordi-vista.js` | 20 | acLive, acReset, AC_VOCI, acPatWords, acPreview, acCubeMap, acSheetH |
 | `js/app/22s-forgia.js` | 28 | FPC, FGI, fgIco, fgVal, FGA, fgArt, FGT |

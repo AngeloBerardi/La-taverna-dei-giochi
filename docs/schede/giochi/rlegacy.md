@@ -1,6 +1,6 @@
 # rlegacy — Regicidio: la Campagna
 
-Taglia: **medio** · Onda: **2B** · Stato: traccia (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
+Taglia: **medio** · Onda: **2B** · Stato: **fatta** (dicembre 2026). Prova: `run.py regicidi` e `run.py regicide_legacy`
 
 ## Scopo
 La campagna si gioca su un tavolo vero anche al PC.

@@ -1129,7 +1129,7 @@ async def sc_hud_comune(b, srv):
 async def sc_viste(b, srv):
     """Ogni gioco, telefono e computer, a metà partita e col massimo dei giocatori: la pagina non scorre né sborda, mano, comandi e nomi si vedono interi, testi ≥ 11 px.
     ECCEZIONI: ciò che un'onda successiva deve ancora sistemare (docs/schede/giochi/); ogni lavoro accorcia l'elenco, e un'eccezione che non serve più fa fallire la prova."""
-    ECCEZIONI = {('regix', 'testo')}
+    ECCEZIONI = set()
     usate = set(); ids = list(viste.POSTI)
     async def gruppo(lista):
         ctx = await new_context(b, srv.port, name='Anna'); pg = await page(ctx, srv.url, 2500)
@@ -1224,6 +1224,58 @@ async def sc_lente_e_conferma(b, srv):
     await c.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(200)
     check(await pg.evaluate("!document.querySelector('.lente')&&ui.sel.length===0"), 'telefono: lasciando si chiude e la carta non è scelta')
     await pg.touchscreen.tap(*q); await pg.wait_for_timeout(200); check(await pg.evaluate('ui.sel.length===1'), 'telefono: un tocco breve la sceglie')
+    check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
+
+async def sc_regicidi(b, srv):
+    """I tre Regicidi: un turno intero da tastiera, anteprima accanto al nemico, chi ha giocato che cosa, valori di scarto che non coprono la carta, storia dal menu, registro lungo."""
+    ctx, pg = await apri_vista(b, srv); ev = pg.evaluate
+    async def premi(*tasti):
+        for t in tasti: await pg.keyboard.press(t); await pg.wait_for_timeout(60)
+    await ev("__rg.SP=.02")
+    # stato di prova: tocca ad Anna, mano nota, Fante di Picche
+    PRONTO = """([g,extra])=>{const E=ENG[g];let s=E.newGame(2,['Anna','Bartolomeo'],{});const c=E.clone(s);if(c.cls)c.cls=['war','gua'];
+      const metti=(p,l)=>{const via=c.hands[p];c.hands[p]=[];c.tav.push(...via);l.forEach(x=>{for(const z of[c.tav,...c.hands]){const i=z.indexOf(x);if(i>=0)z.splice(i,1)}c.hands[p].push(x)})};
+      metti(0,['4S','3H','5C','10H','9D','8H']);metti(1,['2S','2D','7H','10C','6D']);const tutti=[c.en.c,...c.castle];c.en.c='JS';c.castle=tutti.filter(x=>x!=='JS');Object.assign(c,extra);
+      while(c.log.length<50)c.log.unshift('Riga di prova del registro');c.g=g;c.gid='rg'+g;return{s:c,io:0,opts:{}}}"""
+    for g in ('regicide', 'regix'):
+        await ev(viste.APRI, await ev(PRONTO, [g, {}])); e0 = await ev('G.evn')
+        m = viste.problemi(await ev(viste.MISURE)); check(not m, f'{g}, computer: dopo 50 righe di registro tutto in vista ({m})')
+        check(await ev("document.querySelector('#boss .card').getBoundingClientRect().height>=innerHeight*.33"), f'{g}, computer: il nemico è alto almeno un terzo dello schermo')
+        await premi('3'); r = await ev("[ui.sel.join(),(document.querySelector('.rg-dopo.vita')||{}).textContent,(document.querySelector('.rg-prev')||{}).textContent]")
+        check(r[0] == '5C' and '10' in (r[1] or '') and 'danno 10' in r[2] and 'poi subisci 10' in r[2], f'{g}: 3 sceglie la terza carta, accanto al nemico la vita che resta e il colpo che arriva ({r})')
+        await premi('Escape'); check(await ev("ui.sel.length===0&&!document.querySelector('.rg-dopo')"), f'{g}: Esc lascia la scelta')
+        await premi('3', 'Enter'); await pg.wait_for_function(f"G.evn>{e0}&&!ui.anim&&G.phase==='discard'", timeout=9000)
+        check(await ev("document.querySelector('#played .rg-gr small').textContent==='Anna'&&document.querySelectorAll('#played .ultima').length===1"), f'{g}: sul campo si legge chi ha giocato la carta')
+        await premi('5', 'Enter'); await pg.wait_for_function("G.cur===1&&!ui.anim", timeout=9000); check(True, f'{g}: con 5 e Invio si para il colpo: un turno intero senza mouse')
+    # il valore da scartare sta lontano dal valore e dal seme
+    for g in ('regicide', 'regix', 'rlegacy'):
+        for f in viste.FORMATI:
+            await viste.formato(pg, f); st = viste.stato(g)
+            if g == 'rlegacy': st['s'].update(phase='discard', owed=10)
+            await ev(viste.APRI, st)
+            r = await ev("""(()=>{const c=[...document.querySelectorAll('#hand .slot')].map(s=>({s:s.getBoundingClientRect(),c:s.querySelector('.card').getBoundingClientRect(),d:s.querySelector('.dv').getBoundingClientRect()}));
+              return{n:c.length,sotto:c.every(x=>x.d.top>x.c.top+x.c.height*.5),visti:c.every((x,i)=>{const q=document.elementFromPoint(x.c.left+x.c.width*.2,x.c.top+x.c.height*.13);return!!q&&!!q.closest('.slot')&&q.closest('.slot').getBoundingClientRect().left===x.s.left})}})()""")
+            check(r['n'] > 1 and r['sotto'] and r['visti'], f'{g} {f}: il valore di scarto è in basso, valore e seme di ogni carta si vedono ({r})')
+    # posti: nomi interi e classe; tratto e classe si leggono senza aprire finestre
+    await viste.formato(pg, 'telefono'); st = await ev(PRONTO, ['regix', {}]); st['s']['en']['tr'] = 'arm'; await ev(viste.APRI, st)
+    check(await ev("document.querySelectorAll('.h2-p .rxc').length===2&&document.querySelector('.rxbar').getBoundingClientRect().height<=54"), 'regix, telefono: classe nei posti, potere in una riga sola')
+    await ev("document.querySelector('.rxbar .rxp').click()"); check('5 danni in più' in await pg.inner_text('.rxinfo'), 'regix: al tocco si legge il potere per intero'); await premi('Escape'); check(await ev('!ui.rxinfo'), 'regix: Esc chiude')
+    await viste.formato(pg, 'computer'); await ev(viste.APRI, st); q = await ev("(()=>{const r=document.querySelector('.sigillo').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]})()")
+    await pg.mouse.move(*q); await pg.wait_for_timeout(800); check(await ev("/2 danni in meno/.test((document.querySelector('.lente')||{}).textContent||'')"), 'regix, computer: il tratto si legge passando il mouse'); await pg.mouse.move(5, 5)
+    # la storia si rilegge dal menu di gioco
+    await ev(viste.APRI, viste.stato('regicide')); await ev("document.querySelector('[data-a=cfg]').click()"); await pg.locator('.pausa [data-a=m-story]').click(timeout=4000)
+    check(await ev("ui.story&&!ui.cfg&&!!document.querySelector('.box.story')&&document.querySelectorAll('.box.story p').length===STORY.length"), 'regicide: «Il Regno Caduto» si rilegge dal menu di gioco')
+    await premi('Escape'); check(await ev("!ui.story&&!document.querySelector('.box.story')&&!ui.cfg"), 'regicide: Esc torna al tavolo')
+    # Campagna: tavolo largo, percorso che si legge
+    await ev(viste.APRI, viste.stato('rlegacy')); r = await ev("document.querySelector('.h2-tav').getBoundingClientRect().width/innerWidth"); check(r >= .6, f'rlegacy, computer: il tavolo usa almeno il 60% della larghezza ({r:.2f})')
+    check(await ev("document.querySelector('#boss .card').getBoundingClientRect().height>=innerHeight*.28&&new Set([...document.querySelectorAll('#hand .slot')].map(e=>Math.round(e.getBoundingClientRect().top))).size===1"), 'rlegacy, computer: nemico grande e sette carte su una fila sola')
+    await ev(viste.APRI, await ev(viste.MASSIMO, ['rlegacy', viste.NOMI])); await ev("document.querySelector('[data-a=rlmis][data-v=\"5\"]').click()")
+    check(await ev("document.querySelector('.rl-qui').textContent.includes(RLEG.MIS[5].n)"), 'rlegacy: toccando una tappa si legge che missione è')
+    # scalata della torre: mappa e scelte dentro la pagina, nei due formati
+    TORRE = """(w)=>{const s=RGX.newGame(1,['Anna'],{modo:'campagna'}),r=s.camp;if(w){r.at=2;r.node=r.map[2][0].id;r.phase='choice';s.fase='choice';r.choice=w==='forge'?{type:'forge'}:{type:'reward',opts:[{t:'card',c:'8H'},{t:'sig',k:'aff'},{t:'art',k:'occ'}]}}s.g='regix';s.gid='t'+w;return{s,io:0,opts:{}}}"""
+    for w in ('', 'reward', 'forge'):
+        for f in viste.FORMATI:
+            await viste.formato(pg, f); await ev(viste.APRI, await ev(TORRE, w)); m = viste.problemi(await ev(viste.MISURE)); check(not m, f'torre {w or "mappa"} {f}: tutto in vista ({m})')
     check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
 
 async def sc_armonie_e_cascata(b, srv):

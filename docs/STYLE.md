@@ -12,7 +12,7 @@ Aggiornata dal `game-hud-designer`. Decisioni già prese dall'utente:
 - Riferimenti per l'HUD (non da copiare): Hearthstone, Slay the Spire, Balatro, Diablo, Valheim.
 
 ## HUD comune delle partite
-Scheletro unico in `app/22ga-hud.js` (`HUD.html`) e `css/47-hud.css` (prefisso `h2-`): lo usano Briscola, Scopa, Burraco, Machiavelli, Banda, Sabotatori, le due Menti, Raccolto, Cascata, Dungeon, Furfante, Isola, Regicidio: la Campagna, Azulejos, Coloni, Armonie, Forgia e Ricercato. Altri nove giochi hanno ancora il primo guscio (`fixH`, `22g-fisso.js`), Regicidio e Regicidio X la loro disposizione; **i pezzi qui sotto valgono per tutti e tre** e nessun gioco li ridisegna.
+Scheletro unico in `app/22ga-hud.js` (`HUD.html`) e `css/47-hud.css` (prefisso `h2-`): lo usano Briscola, Scopa, Burraco, Machiavelli, Banda, Sabotatori, le due Menti, Raccolto, Cascata, Dungeon, Furfante, Isola, i tre Regicidi, Azulejos, Coloni, Armonie, Forgia e Ricercato. Altri nove giochi hanno ancora il primo guscio (`fixH`, `22g-fisso.js`); **i pezzi qui sotto valgono per tutti e due** e nessun gioco li ridisegna.
 
 | Pezzo | Come si usa |
 |---|---|
