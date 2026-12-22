@@ -1,6 +1,6 @@
 
 /* ================= pagina del gioco: tipo di partita, opzioni reali dell'app, regole ================= */
-var PSEL={},PENDSEL='',PAGE=-1,COVERS=[];
+var PENDSEL='',PAGE=-1,COVERS=[];
 function cover(i){if(!COVERS[i])COVERS[i]=copUrl(i)||boxTex(i).image.toDataURL();return COVERS[i]}
 function okG(i,N){return GAMES[i].g.ok(N==null?curN():N)}
 function optOf(i){var g=GAMES[i].g;if(!g.opts)return null;var u=A.ui();return (u.opts&&u.opts[g.id])||g.opts.vals[0][0]}

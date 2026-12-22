@@ -1,32 +1,3 @@
-<script>
-(function(){
-'use strict';
-var T=window.THREE;
-var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
-function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-var R=mulberry32(7);
-var rnd=function(a,b){return a+Math.random()*(b-a)};
-var mk=function(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c};
-var L=function(a,b,t){return a+(b-a)*t};
-var $=function(id){return document.getElementById(id)};
-var stage=$('stage'),app=$('app');
-
-/* ---------- renderer ---------- */
-var renderer;
-try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){console.error("GLERR "+e);$("fallback").style.display="flex";return}
-renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
-renderer.outputEncoding=T.sRGBEncoding;
-renderer.toneMapping=T.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.0;
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=T.PCFSoftShadowMap;
-stage.appendChild(renderer.domElement);
-var scene=new T.Scene();
-scene.background=new T.Color(0x07060d);
-scene.fog=new T.FogExp2(0x07060d,0.016);
-var camera=new T.PerspectiveCamera(30,1,1,200);
-var ANIS=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-
 /* ---------- texture procedurali ---------- */
 function grain(g,w,h,amt){var d=g.getImageData(0,0,w,h),a=d.data;for(var i=0;i<a.length;i+=4){var n=(R()-.5)*amt;a[i]+=n;a[i+1]+=n;a[i+2]+=n}g.putImageData(d,0,0)}
 function tex(c,rx,ry,srgb){var t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.anisotropy=ANIS;if(srgb!==false)t.encoding=T.sRGBEncoding;return t}
@@ -74,17 +45,7 @@ function stoneCanvas(){
   while(y<H){var h=56+R()*22,x=row%2?-40:0;while(x<W){var w=90+R()*70,v=70+R()*50;g.fillStyle='rgb('+v+','+(v-4)+','+(v-10)+')';g.fillRect(x+3,y+3,w-6,h-6);var gr=g.createLinearGradient(x,y,x,y+h);gr.addColorStop(0,'rgba(255,255,255,.1)');gr.addColorStop(1,'rgba(0,0,0,.25)');g.fillStyle=gr;g.fillRect(x+3,y+3,w-6,h-6);x+=w}y+=h;row++}
   grain(g,W,H,30);return c;
 }
-function windowCanvas(){
-  var W=256,H=320,c=mk(W,H),g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,H);
-  gr.addColorStop(0,'#0d1435');gr.addColorStop(1,'#34468a');g.fillStyle=gr;g.fillRect(0,0,W,H);
-  for(var i=0;i<70;i++){g.fillStyle='rgba(255,246,210,'+(.3+R()*.7)+')';var s=R()<.15?2.2:1.2;g.fillRect(R()*W,R()*H*.8,s,s)}
-  var mg=g.createRadialGradient(170,90,4,170,90,70);mg.addColorStop(0,'rgba(255,248,220,.95)');mg.addColorStop(.18,'rgba(255,244,205,.5)');mg.addColorStop(1,'rgba(255,244,205,0)');g.fillStyle=mg;g.fillRect(0,0,W,H);
-  g.fillStyle='#fff6d8';g.beginPath();g.arc(170,90,22,0,7);g.fill();g.fillStyle='rgba(180,170,140,.35)';g.beginPath();g.arc(162,84,6,0,7);g.arc(178,98,4,0,7);g.fill();
-  g.fillStyle='rgba(6,8,22,.9)';g.beginPath();g.moveTo(0,H);g.lineTo(0,250);g.lineTo(60,236);g.lineTo(120,258);g.lineTo(190,232);g.lineTo(256,250);g.lineTo(256,H);g.fill();
-  return c;
-}
 function spriteCanvas(stops){var c=mk(128,128),g=c.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);stops.forEach(function(s){gr.addColorStop(s[0],s[1])});g.fillStyle=gr;g.fillRect(0,0,128,128);return c}
-function flameCanvas(){var c=mk(128,192),g=c.getContext('2d'),gr=g.createRadialGradient(64,120,2,64,120,64);gr.addColorStop(0,'rgba(255,250,200,1)');gr.addColorStop(.25,'rgba(255,190,70,.95)');gr.addColorStop(.6,'rgba(255,90,20,.55)');gr.addColorStop(1,'rgba(200,30,0,0)');g.save();g.translate(64,120);g.scale(.8,1.5);g.translate(-64,-120);g.fillStyle=gr;g.fillRect(0,0,128,240);g.restore();return c}
 
 /* ---------- materiali ---------- */
 var floorTex=tex(wood(1024,1024,'#4b2f1c',{plank:128,lines:420,knots:6}),5,5);

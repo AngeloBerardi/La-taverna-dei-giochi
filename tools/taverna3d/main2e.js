@@ -11,20 +11,10 @@ function openList(){
   $('glist').classList.add('on');$('glist').setAttribute('aria-hidden','false');
 }
 /* ---- chat ---- */
-function okFor(r,N){if(r.indexOf(' o ')>=0)return r.split(' o ').map(Number).indexOf(N)>=0;var p=r.split('–').map(Number);return p.length===1?N===p[0]:(N>=p[0]&&N<=p[1])}
 var GREY=[],GREYC=[];function greyPaint(i){var c=GREYC[i],x=c.getContext('2d');x.clearRect(0,0,BXW,BXH);x.filter='grayscale(1) brightness(.55)';x.drawImage(boxTex(i).image,0,0);if(x.filter!=='grayscale(1) brightness(.55)'){x.fillStyle='rgba(60,60,60,.65)';x.fillRect(0,0,BXW,BXH)}}
 function greyTex(i){if(!GREY[i]){GREYC[i]=mk(BXW,BXH);greyPaint(i);GREY[i]=tex(GREYC[i],1,1)}return GREY[i]}
 function GREYUP(i){if(GREY[i]){greyPaint(i);GREY[i].needsUpdate=true}}
 function curN(){return A.seats().length}
-function openPage(i){
-  var G=GAMES[i],N=curN(),ok=okFor(G.r,N);PAGE=i;
-  $('gp-k').textContent=G.k;$('gp-img').src=cover(i);$('gp-img').alt='Scatola di '+G.t;$('gp-img').style.filter=ok?'':'grayscale(1) brightness(.6)';$('gp-t').textContent=G.t;
-  $('gp-m').innerHTML='<span>'+G.r+(G.r==='1'?' giocatore':' giocatori')+'</span><span>'+G.k+'</span>'+(ok?'':'<span style="border-color:#c8434a;color:#ff9a8a">Non disponibile in '+N+'</span>');
-  $('gp-d').textContent=G.s;$('gp-v').style.display='none';
-  $('gp-go').disabled=!ok;$('gp-go').style.opacity=ok?1:.4;$('gp-go').textContent=ok?'Porta al tavolo':'Servono '+G.r;
-  $('gpage').classList.add('on');$('gpage').setAttribute('aria-hidden','false');
-}
-$('gp-go').onclick=function(){if(PAGE<0)return;var i=PAGE;if(!okFor(GAMES[i].r,curN()))return;closePage();closeList();if(cur&&cur.propose)cur.propose(i,null);else if(cur&&cur.setGame)cur.setGame(i)};
 function chatPush(name,text,cls){
   var d=document.createElement('div');d.className='cm'+(cls?' '+cls:'');d.innerHTML=(name?'<b>'+esc(name)+'</b>':'')+esc(text);
   var L=$('clog');L.appendChild(d);while(L.children.length>40)L.removeChild(L.firstChild);
@@ -35,7 +25,6 @@ function chatSend(){var v=$('cin').value.trim();if(!v)return;$('cin').value='';E
 $('csend').onclick=chatSend;
 $('cin').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();chatSend()}});
 
-var NPCN=['Giulia','Marco','Anselmo','Bice','Tano','Nora','Ugo','Lia','Rocco'];
 var CHATTER=['Chi ha finito la birra?','Stasera a Briscola vi distruggo','Oste! Un altro giro!','Il gatto mi sta fissando','Qualcuno ha visto il mio cappello?','Marco bara, lo sanno tutti','Proviamo La Mente?','Passami il formaggio','Questa panca traballa','In miniera? Non mi fido di nessuno'];
 var REPLY=['Ahah, vero!','Ma che dici','Concordo','Seee, figurati','Giusto!','Dopo questo giro','Ci sto!'];
 var OUCH=['Ehi!','Me la paghi!','Ma sei matto?','Buona però…','Questa era alla crema'];
@@ -357,7 +346,6 @@ function sceneLocanda3(){
     if(0){S.chatT=7+Math.random()*7;var live=S.npc.filter(function(n){return !n.out});if(live.length){var n2=live[Math.floor(Math.random()*live.length)],w=CHATTER[Math.floor(Math.random()*CHATTER.length)];say(n2.f,w,3000);chatPush(n2.name,w)}}
     if(S.hearth)S.hearth.dim=S.zoomFire?.75:1;
     if(S.stoke>0){S.stoke=Math.max(0,S.stoke-dt);S.fireL.l.intensity=S.fireL.b*(1+S.stoke*1.6)}
-    for(var sk=S.sparks.length-1;sk>=0;sk--){var spk=S.sparks[sk];spk.t+=dt;spk.v.y-=1.2*dt;spk.m.position.addScaledVector(spk.v,dt);spk.m.material.opacity=1-spk.t/1.6;if(spk.t>1.6){g.remove(spk.m);spk.m.material.dispose();S.sparks.splice(sk,1)}}
     if(S.spinT>0){S.spinT=Math.max(0,S.spinT-dt/1.1);var su=1-S.spinT,se=su<.5?2*su*su:1-Math.pow(-2*su+2,2)/2;me.rotation.y=S.spinT>0?S.spinA0+se*PI*2:S.spinA0}
     S.tick2(t,dt);
     (function(F){var on=MUS.cur>=0;F.light.intensity+=((on?1.4:0)-F.light.intensity)*Math.min(1,dt*4);F.tube.emissiveIntensity=on?1.2+Math.sin(t*4)*.5:.5;
@@ -381,11 +369,10 @@ function sceneLocanda3(){
     return {pos:c.bc.localToWorld(new T.Vector3(0,cy+d*.12,c.zb+d)),look:c.bc.localToWorld(new T.Vector3(0,cy,c.zb))};
   }
   S.pageStep=function(d){if(S.zoom<0)return;var C=S.cases[S.zoom];if(C.pages<2)return;S.unpop();C.show(C.page+d);S.enterZoom(S.zoom)};
-  S.sparks=[];
   S.fireZoom=function(){
     S.zoomFire=true;S.view={pos:new T.Vector3(-1.2,4.6,1.2),look:new T.Vector3(-13.4,2.9,1.2),exp:.8};S.vp=null;me.visible=false;tu.el.style.visibility='hidden';flashFade();
     var zb=$('zbar');zb.innerHTML='<button type="button" class="on" style="--cc:#e8742c">Il camino</button><button type="button" id="stoke" style="--cc:#e8742c">🔥 Attizza il fuoco</button><button type="button" class="x">Esci</button>';
-    zb.children[1].onclick=function(){S.stoke=1.4;if(S.hearth)S.hearth.burst(40);return;for(var q=0;q<40;q++){var m=new T.Mesh(GEO('spark',function(){return new T.SphereGeometry(.05,4,3)}),new T.MeshBasicMaterial({color:0xffb050,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));m.position.set(-13.2+Math.random()*.6,.8+Math.random()*.6,1.2+(Math.random()-.5)*2.4);g.add(m);S.sparks.push({m:m,v:new T.Vector3(Math.random()*.8,2+Math.random()*3,(Math.random()-.5)*1.2),t:0})}};
+    zb.children[1].onclick=function(){S.stoke=1.4;if(S.hearth)S.hearth.burst(40)};
     zb.children[2].onclick=function(){S.exitFire()};zb.classList.add('show');$('sim').classList.remove('show');
   };
   S.exitFire=function(){if(!S.zoomFire)return;S.zoomFire=false;S.view=null;S.vp=null;me.visible=true;tu.el.style.visibility='';$('zbar').classList.remove('show');$('sim').classList.add('show');flashFade()};

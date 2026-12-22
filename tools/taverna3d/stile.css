@@ -1,5 +1,4 @@
-<title>Taverna 3D: ingresso e sala</title>
-<style>
+
 :root{--ink:#f2e3c0;--muted:#b9a98a;--amber:#ffb23e;--bg:#07060d;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:'Alegreya Sans',Georgia,serif;overflow:hidden}
@@ -150,39 +149,3 @@ body:has(.ov.on) #zbar,body:has(.ov.on) #zpg{display:none!important}
 #gp-o .gch button.on{background:linear-gradient(#ffc866,#e8962a);color:#1f1206;border-color:#ffd592}
 #vote .vh em{font:italic 500 13px "Alegreya Sans",sans-serif;color:var(--ink);opacity:.85}
 #fallback{display:none;position:absolute;inset:0;padding:32px;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:17px}
-</style>
-<div id="app">
-  <div id="stage"></div>
-  <div class="vig"></div>
-  <div id="tags"></div>
-  <div class="nav">
-    <div class="seg" id="seg"><button data-k="0" class="on">Ingresso</button><button data-k="1">Sala</button></div>
-    <div class="chips" id="chips"></div>
-  </div>
-  <div class="panel" id="login">
-    <label for="nm" id="lq">Come ti chiami?</label>
-    <input id="nm" maxlength="14" placeholder="Il tuo nome" autocomplete="off" autocapitalize="words" spellcheck="false">
-    <button class="btn" id="enter" type="button">Entra</button>
-  </div>
-  <div class="panel" id="sheet">
-    <h3 id="sh-t"></h3><p id="sh-s"></p><p class="hint" id="sh-c"></p>
-    <div class="row"><button class="btn ghost" id="sh-x" type="button">Chiudi</button><button class="btn" id="sh-go" type="button">Siediti</button></div>
-  </div>
-  <div id="chat"><div id="clog" aria-live="polite"></div><div id="cbar"><input id="cin" maxlength="80" placeholder="Scrivi alla stanza" autocomplete="off" aria-label="Messaggio"><button class="btn" id="csend" type="button">Invia</button></div></div>
-  <div id="sbar"><span id="sinfo"></span><button class="btn ghost" id="rtog" type="button" aria-label="Cambia stanza">🚪</button><button class="btn ghost" id="ctog" type="button" aria-label="Apri la chat">💬</button><button class="btn" id="open" type="button">Giochi</button></div>
-  <div id="sim"><span>Ospiti al tavolo<b id="simn">0</b></span><button type="button" id="sim-m" aria-label="Togli un ospite">−</button><button type="button" id="sim-p" aria-label="Aggiungi un ospite">+</button></div>
-  <div class="ov" id="glist" aria-hidden="true"><div class="hd"><b>Lo scaffale</b><button class="x" id="gl-x" type="button">Chiudi</button></div><input id="glq" placeholder="Cerca un gioco" autocomplete="off" aria-label="Cerca un gioco"><button id="glbig" type="button">Prova con un catalogo di 60 giochi</button><div id="gl-grid"></div></div>
-  <div id="zpg"></div>
-  <div class="ov" id="gpage" aria-hidden="true"><div class="hd"><b id="gp-k"></b><button class="x" id="gp-x" type="button">Torna nella locanda</button></div>
-    <div class="gp"><img id="gp-img" alt=""><h2 id="gp-t"></h2><div class="meta" id="gp-m"></div><p id="gp-d"></p><div id="gp-o"></div>
-    <div class="row"><button class="btn ghost" id="gp-v" type="button">Vota</button><button class="btn" id="gp-go" type="button">Porta al tavolo</button></div></div></div>
-  <div id="zbar"></div>
-  <div id="vote" role="dialog" aria-label="Proposta di gioco"></div>
-  <div class="ov" id="roomp" aria-hidden="true" style="justify-content:center;background:rgba(8,6,10,.78)"><div class="rp"><h3>Cambia stanza</h3><p>Sei nella stanza <b id="rp-cur"></b>. Scrivi il codice che ti hanno dato gli amici.</p><input id="rp-in" maxlength="4" placeholder="ES. W3NP" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Codice stanza"><small id="rp-err"></small><button class="btn" id="rp-go" type="button">Entra</button><button class="btn ghost" id="rp-new" type="button">Crea una stanza nuova</button><button class="x" id="rp-x" type="button">Annulla</button></div></div>
-  <div class="panel" id="juke" role="dialog" aria-label="Jukebox"></div>
-  <div class="panel" id="cust" role="dialog" aria-label="Personalizza il pupazzo"></div>
-  <div id="toast"></div>
-  <div id="fade"></div>
-  <div id="fallback">La taverna 3D richiede WebGL, che questo browser non ha attivo.</div>
-</div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

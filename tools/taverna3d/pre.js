@@ -3,9 +3,7 @@ var T=window.THREE;
 var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 var R=mulberry32(7);
-var rnd=function(a,b){return a+Math.random()*(b-a)};
 var mk=function(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c};
-var L=function(a,b,t){return a+(b-a)*t};
 var $=function(id){return document.getElementById(id)};
 var app=A.root,stage=$('stage');
 var renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});

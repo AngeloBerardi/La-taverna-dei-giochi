@@ -5,7 +5,7 @@ import os
 D=os.path.dirname(os.path.abspath(__file__))+'/'
 REPO=os.path.abspath(D+'../..')+'/'
 rd=lambda f:open(D+f).read()
-core=rd('core.js');core=core[core.index('/* ---------- texture procedurali'):]
+core=rd('core.js')
 inner='\n'.join([rd('pre.js'),core,rd('fig.js'),rd('fire.js'),rd('main1.js'),rd('main2.js'),rd('catalog.js'),rd('main2e.js'),rd('main2f.js'),rd('music.js'),rd('page.js'),rd('eng0.js'),rd('eng.js')])
 inner=inner.replace("$('toast')","$('l3dtoast')")
 mark=rd('markup.html').strip().replace('id="toast"','id="l3dtoast"').replace('`','\\`')
@@ -53,7 +53,7 @@ window.__L3D=(()=>{
 """
 open(REPO+'src/js/app/12c-lobby-3d.js','w').write(js)
 # CSS con ambito #l3d
-css=rd('head.html');css=css[css.index('<style>')+7:css.index('</style>')]+'\n'+rd('extra.css')
+css=rd('stile.css')+'\n'+rd('extra.css')
 def scope(block):
     out=[];i=0
     while i<len(block):

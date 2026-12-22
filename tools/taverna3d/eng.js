@@ -2,7 +2,7 @@
 /* ================= motore: collega la scena 3D ai dati veri dell'app ================= */
 var E={};
 var ocam=new T.OrthographicCamera(-1,1,1,-1,1,400),cam=ocam;
-var cur=null,area=null,busy=false,CACHE={},azOff=0;
+var cur=null,area=null,busy=false,CACHE={};
 function toast(s){var t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('on')},1900)}
 function rid(){return Math.random().toString(36).slice(2,10)}
 var NAME=A.ME().name||'';
