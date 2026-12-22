@@ -12,7 +12,7 @@ Aggiornata dal `game-hud-designer`. Decisioni già prese dall'utente:
 - Riferimenti per l'HUD (non da copiare): Hearthstone, Slay the Spire, Balatro, Diablo, Valheim.
 
 ## HUD comune delle partite
-Scheletro unico in `app/22ga-hud.js` (`HUD.html`) e `css/47-hud.css` (prefisso `h2-`): lo usano Briscola, Scopa, Burraco, Machiavelli, Banda, Sabotatori, le due Menti, Raccolto, Cascata, Dungeon, Furfante, Isola, i tre Regicidi, Azulejos, Coloni, Armonie, Forgia e Ricercato. Altri nove giochi hanno ancora il primo guscio (`fixH`, `22g-fisso.js`); **i pezzi qui sotto valgono per tutti e due** e nessun gioco li ridisegna.
+Scheletro unico in `app/22ga-hud.js` (`HUD.html`) e `css/47-hud.css` (prefisso `h2-`): lo usano tutti i giochi. Fa eccezione il Duello dei Coloni, che ha ancora il primo guscio (`fixH`, `22g-fisso.js`): non usarlo per giochi nuovi; **i pezzi qui sotto valgono per tutti e due** e nessun gioco li ridisegna.
 
 | Pezzo | Come si usa |
 |---|---|
@@ -23,6 +23,9 @@ Scheletro unico in `app/22ga-hud.js` (`HUD.html`) e `css/47-hud.css` (prefisso `
 | Ultima mossa e volo | una riga in `MOSSE` (`22gd-mosse.js`, o accanto alla vista se è lunga): `segna(evento)` → selettori, `vola(evento)` → da dove a dove. Sulle plance si marca l'elemento con `data-m` |
 | Tastiera | automatica (`22gb-tastiera.js`): numeri = mano o scelte, frecce = mosse possibili, Invio = `data-conferma` o l'ottone, Esc = `data-annulla`; `data-k` per scegliere i numeri a mano |
 | Ingrandisci carta | automatica (`22gc-lente.js`) su mouse fermo o tocco lungo; `data-lente` per altri pezzi |
+| Fogli dal basso | `HUD.foglio` (Giocatori, Registro) o `<div class="h2-fg" data-a=…><div class="h2-fc">…`: la × e il fondo hanno lo stesso `data-a`; i tocchi sul resto del foglio li ignora `07c-comandi.js`, mai `stopPropagation` (spegne anche la ×) |
+| Tasto scritto sul pulsante | `<kbd class="gtasto">P</kbd>`: si vede solo sul computer |
+| Tavoli con gli avversari attorno | `GIRO` (`22gf-giro.js`, `24a-giro.css`): Ultima Carta, Gattini, Bestie, Trono |
 | Tavoli di carte | `18a-tavolo-carte.js`: `mazzettoH` (prese), `manoRigheH` (mano lunga), `cartaMax` (carta più grande che ci sta), `Foglio` (carte ingrandite), `TIRA[gioco]` (trascinare), `LETTERE[gioco]` (tasti propri) |
 
 - **Fasce fisse, senza scorrimento**: titolo e icone · una riga di fatti (testo, non chip) · posti · tavolo (prende lo spazio che resta) · una riga di stato · comandi · mano · barra dei fogli (Giocatori, Registro, Regole).

@@ -106,16 +106,16 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/27-pets.css` | 6 |  |
 | `css/28-uno.css` | 7 |  |
 | `css/29-trono.css` | 7 |  |
-| `css/29b-spie.css` | 1 |  |
-| `css/29c-quiz.css` | 2 |  |
-| `css/29d-zucca.css` | 2 |  |
+| `css/29b-spie.css` | 5 |  |
+| `css/29c-quiz.css` | 4 |  |
+| `css/29d-zucca.css` | 5 |  |
 | `css/29e-fantasma.css` | 6 |  |
 | `css/29f-regicide-legacy.css` | 13 |  |
 | `css/29g-regicide-x.css` | 18 |  |
 | `css/29h-accordi.css` | 15 |  |
 | `css/29i-forgia.css` | 16 |  |
-| `css/30-adatta.css` | 4 |  |
-| `css/32-perudo.css` | 3 |  |
+| `css/30-adatta.css` | 3 |  |
+| `css/32-perudo.css` | 7 |  |
 | `css/33-dorsi.css` | 3 |  |
 | `css/34-account.css` | 2 |  |
 | `css/35-locandiere.css` | 1 |  |
@@ -219,7 +219,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22b-valle-selvaggia.js` | 15 | VHC, VPC, VGOAL, vPix, vEdgeTri, vHexPts, vTileSVG |
 | `js/app/22b2-valle-disegni.js` | 10 | VDC, vOc, VDA, vTok, vSvg, VAI, VPIG |
 | `js/app/22c-discesa-tascabile.js` | 23 | DSN, DSV, dIc, DPIP, ddieH, dMonFig, dSt |
-| `js/app/22d-perudo.js` | 6 | PDP, dieH, peruDefault, peruH, peruClick, PEFX |
+| `js/app/22d-perudo.js` | 12 | PDP, dieH, tastiDi, tkH, CUBO, tiraDado, camminaPedina |
 | `js/app/22e-gattini.js` | 14 | KST, KTX, kTx, KORD, kcardH, kbackH, kSort |
 | `js/app/22e2-gattini-arte.js` | 7 | KART, K, OCCHI, BOCCA, gatto, zampa, stella |
 | `js/app/22f-catan.js` | 15 | CPC, CKC, CRN, CRG, resI, CDV, CS |
@@ -228,11 +228,11 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22f4-catan-tavolo.js` | 26 | CTV, SEA_Y, T, TEX, mul, hex2, shade |
 | `js/app/22f5-catan-tv.js` | 4 | CTVP, catanTVstato, catanTVH |
 | `js/app/22f6-coloni-duello.js` | 25 | CDS_SHORT, cduMe, cduCost, cduStat, cduP, CDS_LAND, cduHouse |
-| `js/app/22g-fisso.js` | 7 | FIXED, fxOn, PCG, pcgOn, fxLogRows, fxLogH, stripH |
+| `js/app/22g-fisso.js` | 5 | fxOn, fxLogRows, fxLogH, stripH, fxSheetH, fixH, fanRowsH |
 | `js/app/22ga-hud.js` | 5 | HUD |
 | `js/app/22gb-tastiera.js` | 8 | Tasti |
 | `js/app/22gc-lente.js` | 3 | Lente |
-| `js/app/22gd-mosse.js` | 10 | mCd, mS, isXY, RGMOSSA, MIMOSSA, MOSSE, prepara |
+| `js/app/22gd-mosse.js` | 9 | mCd, mS, isXY, MOSSE, prepara, parti |
 | `js/app/22gd2-tasti-solitari.js` | 1 | TASTI_SOLI |
 | `js/app/22ge-catan-plancia.js` | 7 | CZ, czQui, czSu, czT, cVol, cTratti, cDiff |
 | `js/app/22gf-giro.js` | 4 | GIRO |
@@ -242,9 +242,9 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22i-uno.js` | 10 | UCOL, USVG, USYM, UORD, ucardH, ubackH, UVAL |
 | `js/app/22j-trono.js` | 11 | TCI, TTX, tcH, tcBack, tRischio, tMie, tLegH |
 | `js/app/22j2-trono-arte.js` | 5 | TART, K, busto, viso, bocca, D |
-| `js/app/22k-spie.js` | 4 | SPCOL, SPT, spieH, spieClick, SPFX |
-| `js/app/22l-quiz.js` | 6 | QPC, qcol, quizBoardH, quizH, quizClick, QZFX |
-| `js/app/22m-zucca.js` | 6 | ZPC, zcat, multiSq, nsqZ, zuccaBoardH, zuccaH, zuccaClick |
+| `js/app/22k-spie.js` | 7 | SPCOL, SPT, SPSEG, SPNOME, spSeg, spK, spParola |
+| `js/app/22l-quiz.js` | 9 | QPC, QIC, qcol, qXY, qSett, qIco, qRuota |
+| `js/app/22m-zucca.js` | 9 | ZPC, zcat, multiSq, nsqZ, ZIC, zSeg, zTipo |
 | `js/app/22n-fantasma.js` | 22 | FAC, FTK, FTV, FMC, FTI, fIc, fBig |
 | `js/app/22o-rl-arte.js` | 19 | RLA, ICO, icon, iconIn, P, C, EYE |
 | `js/app/22p-regicide-legacy.js` | 23 | RLV, rlegacyH, rlPercorsoH, rlPrepH, rlEndH, rlClick, RLFX |

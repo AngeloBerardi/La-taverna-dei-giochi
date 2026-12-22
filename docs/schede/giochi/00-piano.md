@@ -20,9 +20,8 @@ Limiti: non provati i dispositivi veri, le stanze online, la TV, le varianti/esp
 ## Onda 0 — comune, un solo agente, prima di tutto
 **Fatta** (dicembre 2026, una PR sola). Come si usano i pezzi: tabella in `docs/STYLE.md`. Per chi viene dopo:
 - La prova è `python3 tools/test-browser/run.py viste` (stati ripetibili in `tools/test-browser/stati/`, scatti con `viste.py scatti CARTELLA gioco…`). Nessuna eccezione rimasta.
-- Le mosse che partono al primo tocco (Sabotatori…) usano ancora il vecchio modo: la conferma con anteprima (`confermaH`) è pronta, oggi in Briscola, Scopa, Raccolto e nei giochi dell'onda 1.
 - Il Duello dei Coloni (`coloniduello`, arrivato dopo) usa già posti, ultima mossa, voli, tastiera e misure comuni, senza eccezioni.
-- `fixH` resta nel Duello dei Coloni e in 2C, 3C: chi rifà la vista passa a `HUD.html`.
+- `fixH` resta solo nel Duello dei Coloni: chi ne rifà la vista passa a `HUD.html` e toglie `fixH`, `stripH`, `26-fisso.css` e `30-adatta.css` (`.fx`).
 
 **0a · correzioni e terreno (piccolo)**
 - C1: in `48-computer.css` altezza fissa (`height:100dvh;overflow:hidden`) per `.wrap.pcg`. Provato iniettando la regola: la mano torna visibile a 1366×768 e 1920×1080 (Azulejos resta da rifinire nella sua scheda: la sua plancia arriva a 795 px).
@@ -52,22 +51,22 @@ Limiti: non provati i dispositivi veri, le stanze online, la TV, le varianti/esp
 | 1D | forgia |
 | 1E | fantasma |
 
-**Onda 2 — tavoli di carte**
+**Onda 2 — tavoli di carte** — **fatta** (dicembre 2026)
 | Agente | Giochi | Perché insieme |
 |---|---|---|
 | 2A | briscola, scopa, burraco, machiavelli | stesso `23-registri…` |
-| 2B — **fatta** | regicide, regix, rlegacy | stessa famiglia di viste |
+| 2B | regicide, regix, rlegacy | stessa famiglia di viste |
 | 2C | uno, kittens, pets, trono | stessa forma di tavolo: mano e avversari attorno |
 | 2D | gang, mind, mindx | cooperativi senza PC |
 
-**Onda 3 — il resto**
+**Onda 3 — il resto** — **fatta** (dicembre 2026)
 | Agente | Giochi |
 |---|---|
 | 3A | saboteur |
 | 3B | harvest, discesa, scoundrel, island |
 | 3C | perudo, quiz, zucca, spie |
 
-Sabotatori è fra i messi peggio: se si vuole, 3A parte insieme all'onda 1 (file solo suoi).
+Unite in un ramo solo (`feat/giochi-ondate-2-3`), con gli scatti di ogni gioco confrontati con quelli del suo ramo: gli unici scontri veri erano classi CSS corte con lo stesso nome (`.gk` nascondeva la mano della Banda, `.righe` spezzava quella della Campagna, `.tk` le righe del registro di Armonie).
 
 ## Regole per gli agenti paralleli
 - File vietati dopo l'onda 0: `07-nucleo.js`, `07c-comandi.js`, `22g*`, `47-hud.css`, `48-computer.css`, `30-adatta.css`, `06-effetti.js`. Se manca qualcosa di comune, si segnala e lo fa un agente solo, fra un'onda e l'altra.
