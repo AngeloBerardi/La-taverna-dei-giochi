@@ -24,16 +24,11 @@ Hub di giochi multiplayer per telefono (mobile-first, 390 px), UI in italiano. H
 | Azioni dei bottoni (`data-a`) | `src/js/app/07c-comandi.js` (un solo `switch`) |
 | Nuovo gioco | comando `/nuovo-gioco` |
 | Eseguire una scheda di lavoro | comando `/scheda <id>` (schede in `docs/schede/`, flusso e modelli in `docs/LAVORO.md`) |
-| Piano della Compagnia di ventura («Il Condottiero») | `/fase N` (una fase intera) o `/passo NN`; regole in `docs/passi/LEGGIMI.md`, controllo del piano `npm run passi` |
 
 ### Schede per area (**leggi solo quella che ti serve**, mai tutte)
 | Area | Scheda |
 |---|---|
-| Rete e stanze, lobby 3D e falò, PWA, Firebase, bottega, account ed ELO, Locandiere, partite a distanza, schermo comune e TV, eroi, stile legno e ottone, crocevia, isola, HUD comune | `docs/moduli/taverna.md` |
-| Cene con delitto: regia, segreti, serata in famiglie, kit cifrati | `docs/moduli/gialli.md` |
-| Avventura a capitoli: campagna, mondo, battaglia a turni, racconto, sessione, audio, co-op, 3D, difficoltà (A0–A13) | `docs/moduli/avventura.md` |
-| Avventura in tempo reale e resa pixel (B1–B6.5) | `docs/moduli/avventura-tempo.md` |
-| Compagnia di ventura: mondo libero, battaglie campali, zaino, co-op (piano C) | `docs/moduli/ventura.md` |
+| Rete e stanze, lobby 3D e falò, PWA, Firebase, bottega, account ed ELO, Locandiere, partite a distanza, schermo comune e TV, stile legno e ottone, crocevia, isola, HUD comune | `docs/moduli/taverna.md` |
 
 Mappa completa dei moduli e contratti: `docs/ARCHITECTURE.md`. Stile e HUD: `docs/STYLE.md`. Cartelle con regole proprie: vedi il `CLAUDE.md` dentro `src/css/`, `src/js/app/`, `src/js/motori/`, `tests/`, `tools/taverna3d/`.
 
@@ -47,7 +42,7 @@ Mappa completa dei moduli e contratti: `docs/ARCHITECTURE.md`. Stile e HUD: `doc
 `architetto` (progetta e scrive la scheda, non codice), `programmer` (codice e test dalla scheda), `artist` (asset e animazioni), `game-hud-designer` (stile e HUD, scrive solo docs/mockup), `rules-scout` (ricerca giochi e regole), `revisore` (legge solo il diff). Il modello di ognuno è fissato nella sua scheda. Si passano file, mai testo lungo: leggi la scheda che ti serve, scrivi il risultato in un file, rispondi con meno di 150 parole e i percorsi toccati.
 
 ## Git
-- Mai lavorare su `main`. Rami: `design/…`, `art/…`, `rules/…`, `feat/…`, `fix/…`, `passo/NN-…` (piano in `docs/passi/`). Commit piccoli, messaggio in italiano all'imperativo breve.
+- Mai lavorare su `main`. Rami: `design/…`, `art/…`, `rules/…`, `feat/…`, `fix/…`. Commit piccoli, messaggio in italiano all'imperativo breve.
 - Push del proprio ramo; l'unione in `main` la fa l'orchestratore dopo l'verifica approvata dall'utente.
 - Un solo push alla volta (il proxy git limita le operazioni concorrenti). Prima di pushare: `git fetch origin main` e rebase.
 

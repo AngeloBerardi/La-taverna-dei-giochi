@@ -50,41 +50,6 @@
             ".write": "auth != null && root.child('stanze').child($code).child('dv').child($dev).val() === auth.uid",
             ".validate": "newData.hasChild('t')"
           }
-        },
-        "r": {
-          ".write": "auth != null && ((newData.val() === auth.uid && (!data.exists() || data.val() === auth.uid) && root.child('stanze').child($code).child('k').child(auth.uid).exists()) || (!newData.exists() && (data.val() === auth.uid || root.child('stanze').child($code).child('k').child(auth.uid).exists())))",
-          ".validate": "newData.isString() && newData.val().length <= 128"
-        }
-      }
-    },
-    "regia": {
-      "$code": {
-        ".read": "auth != null && root.child('stanze').child($code).child('r').val() === auth.uid",
-        ".write": "auth != null && root.child('stanze').child($code).child('r').val() === auth.uid",
-        ".validate": "$code.matches(/^[\\w-]{1,16}$/) && newData.hasChild('j') && newData.child('j').isString() && newData.child('j').val().length <= 900000"
-      }
-    },
-    "segreti": {
-      "$code": {
-        ".read": "auth != null && root.child('stanze').child($code).child('r').val() === auth.uid",
-        ".write": "auth != null && root.child('stanze').child($code).child('r').val() === auth.uid",
-        "$uid": {
-          ".read": "auth != null && auth.uid === $uid",
-          "$k": {
-            ".validate": "$k.matches(/^[\\w-]{1,32}$/) && newData.hasChild('j') && newData.child('j').isString() && newData.child('j').val().length <= 60000"
-          }
-        }
-      }
-    },
-    "azioni": {
-      "$code": {
-        ".read": "auth != null && root.child('stanze').child($code).child('r').val() === auth.uid",
-        ".write": "auth != null && root.child('stanze').child($code).child('r').val() === auth.uid",
-        "$uid": {
-          ".write": "auth != null && auth.uid === $uid && root.child('stanze').child($code).child('k').child(auth.uid).exists()",
-          "$id": {
-            ".validate": "$id.matches(/^[\\w-]{1,40}$/) && newData.hasChild('j') && newData.child('j').isString() && newData.child('j').val().length <= 4000"
-          }
         }
       }
     },

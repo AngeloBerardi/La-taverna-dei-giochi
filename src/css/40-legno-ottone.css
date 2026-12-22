@@ -10,7 +10,7 @@
 .chip,.ib{clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}.chip.on,.fl.on{background:linear-gradient(180deg,#f0c166,#cf8f2c);color:#4a2a08;text-shadow:0 1px 0 rgba(255,255,255,.4)}
 .modal .box,.panel,.tile,.acc-in,.sel{border-radius:4px}
 .tile .ti{display:inline-grid;place-items:center}
-#plancia{position:fixed;left:0;right:0;bottom:0;z-index:80;display:none;grid-template-columns:repeat(5,1fr);height:calc(64px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;background:repeating-linear-gradient(90deg,transparent 0 6px,rgba(0,0,0,.25) 6px 7px,transparent 7px 15px),#2a1b0f;border-top:3px solid #cf8f2c}
+#plancia{position:fixed;left:0;right:0;bottom:0;z-index:80;display:none;grid-template-columns:repeat(4,1fr);height:calc(64px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;background:repeating-linear-gradient(90deg,transparent 0 6px,rgba(0,0,0,.25) 6px 7px,transparent 7px 15px),#2a1b0f;border-top:3px solid #cf8f2c}
 .has-pl #plancia{display:grid}
 .cust-open #plancia,.cust-open #dock{display:none!important}/* Specchio/Guardaroba della lobby 3D: il pannello occupa il fondo */
 #plancia button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-right:1px solid rgba(0,0,0,.35);background:none;color:#d9bf92;font:700 11px var(--f-b);cursor:pointer;min-width:0}
@@ -28,15 +28,12 @@
 /* dock della Taverna */
 #dock{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:94;display:none}
 .has-dk #dock{display:block}
-#dock .cells3{display:grid;grid-template-columns:repeat(3,1fr);background:#1d1510;border-top:1px solid rgba(245,205,150,.2)}
-#dock .cells3 button{height:52px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-right:1px solid rgba(245,205,150,.16);background:none;color:#e6cfa3;font:700 13px var(--f-b);cursor:pointer}
-#dock .cells3 button:last-child{border-right:0}#dock .cells3 button[disabled]{opacity:.4;cursor:default}
 #dock .pri{display:flex;align-items:center;justify-content:space-between;width:100%;height:60px;padding:0 20px;border:0;background:linear-gradient(180deg,#f0c166,#cf8f2c);color:#4a2a08;font:800 21px var(--f-d);text-shadow:0 1px 0 rgba(255,255,255,.45);cursor:pointer}
 #dock .pri[disabled]{filter:grayscale(.6) brightness(.8);cursor:default}
 .has-dk #app{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px))}
 .has-dk .tvnext{display:none}
 
-/* Avventura, Amici e Profilo: le finestre diventano pagine intere, con la plancia sempre visibile */
+/* Amici e Profilo: le finestre diventano pagine intere, con la plancia sempre visibile */
 .pg .modal{background:var(--bg,#15100d);inset:0;padding:0 0 calc(64px + env(safe-area-inset-bottom,0px));place-items:start stretch;overflow:auto;z-index:92}
 /* le pagine della barra coprono tutto fino in fondo (sotto la barra): niente striscia della pagina di prima quando il browser cambia altezza
    (barra degli indirizzi che compare e scompare); la pagina di sotto resta al suo posto ma non si vede */
@@ -77,7 +74,7 @@
 .av2{width:34px;height:34px;display:grid;place-items:center;background:#3a2d22;border:2px solid #cf8f2c;color:#f0c166;font:800 15px var(--f-d)}.av2.gs{border-color:#6b5a48;color:#b8a68d}
 .x2{width:40px;height:40px;border:0;background:none;color:var(--mu,#b8a68d);cursor:pointer}
 /* Taverna (lobby personale) */
-.hm{padding:18px 16px 0}.hm-top{display:flex;align-items:center;gap:12px}.hm-top>div{flex:1}.hm-top small{font-size:12px;color:var(--mu,#b8a68d)}.hm-top h1{margin:0;font:800 30px var(--f-d)}
+.hm{padding:18px 16px 0}
 .hm-st{font:700 12px var(--f-b);color:var(--mu,#b8a68d);display:inline-flex;align-items:center;gap:6px}.hm-st::before{content:'';width:8px;height:8px;border-radius:50%;background:#8a7558}.hm-st.on{color:#bfe9d0}.hm-st.on::before{background:#5fbf8a}
 /* Home: il palo del crocevia con le insegne a freccia (una per via); l'ottone resta solo «Gioca ora» */
 .hm-cro{position:relative;display:flex;flex-direction:column;gap:8px;margin-top:-26px;padding-bottom:14px}

@@ -1,11 +1,8 @@
 /* ================= L'ISOLA DEI PREDATORI ================= */
 const itop=st=>st[st.length-1];
-const KK='stroke="#2a1a10" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"';
-const iEye=(x,y,r=4.6)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#2a1a10" stroke-width="1.4"/><circle cx="${x+r*.2}" cy="${y+r*.25}" r="${r*.52}" fill="#2a1a10"/>`;
 const IBG=['#8fd16a,#2f8a3f','#e08a5a,#8a3a1c','#a58be0,#4a2c8a','#c9c9d6,#6a6a80','#8ee07a,#2c8a3a','#b89a82,#6a4a32','#9a7ad0,#3a2468','#bfe07a,#5a8a1c','#b0b0bc,#4a4a58','#ffb061,#c4571a','#ecd09a,#8a6a2c','#a9b8cf,#4a5a78','#ffc24a,#c47a00','#78d08a,#1f6a3a','#ffd27a,#b8631a','#e6f4ff,#7aa6d0'];
 const IBGW={shark:'#7ad0ff,#1a5a9a',whale:'#6a9aff,#1a2a7a'};
 
-const IVAL=(id)=>typeof id==='number'?id:'';
 function isleCard(id,o={}){const w=typeof id==='string',bg=(w?IBGW[id]:IBG[id]).split(',');
  return`<div class="ic ${o.cls||''}${o.n>1?' pila':''}${ISCENA[id]?' sc':''}" style="--a:${bg[0]};--b:${bg[1]}" ${o.attrs||''}>${isleArt(id)}${w?'':`<b class="iv">${id}</b>`}${o.n>1?`<em class="ist">×${o.n}</em>`:''}</div>`}
 const EATS=id=>id===0?'—':[...Array(3).keys()].map(i=>id-1-i).filter(v=>v>=0).join(' / ');

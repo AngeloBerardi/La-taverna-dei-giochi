@@ -1,8 +1,6 @@
 /* ---- audio: colonna sonora per atto e effetti sintetizzati ---- */
 const Snd=(()=>{let ctx=null,mg,sg,comp,mus=ST('rg-mus')!=='0',sfx=ST('rg-sfx')!=='0',tm=null,st=0,nt=0,track='menu',want='menu';const mf=m=>440*Math.pow(2,(m-69)/12);
  const TR={
-  giallo:{sd:60/84/2,bar:8,swing:.33,prog:[[45,1],[41,0],[44,0],[40,1]],arp:[0,2,1,3,2,1,2,1],lead:'bell',drum:'jazz',
-   mel:[[69,0,0,72,0,71,0,69],[68,0,0,0,65,0,64,0],[69,0,72,0,76,0,75,0],[74,0,0,71,0,68,0,0],[72,0,0,76,0,74,0,72],[71,0,0,0,68,0,64,0],[65,0,68,0,71,0,74,0],[69,0,0,0,0,0,0,0]]},
   accordi:{sd:.17,bar:6,prog:[[53,1],[50,0],[46,1],[48,1],[53,1],[57,0],[46,1],[48,1]],arp:[0,2,1,3,1,2],lead:'bell',drum:'tav',
    mel:[[77,0,0,81,79,77],[74,0,72,74,0,0],[70,0,74,77,0,79],[79,0,77,76,0,0],[77,0,81,84,0,81],[81,0,79,77,0,76],[74,0,77,79,0,76],[77,0,0,0,0,0]]},
   forgia:{sd:60/108/2,bar:8,swing:.1,prog:[[45,1],[41,0],[43,0],[40,1]],arp:[0,2,1,3,2,1,3,1],lead:'bell',drum:'march',
@@ -71,15 +69,6 @@ const Snd=(()=>{let ctx=null,mg,sg,comp,mus=ST('rg-mus')!=='0',sfx=ST('rg-sfx')!
   pad:(fs,t,d,v,o)=>fs.forEach(f=>{osc('sawtooth',f,t,d,v,o,{at:.7,lp:850,det:-9});osc('sawtooth',f,t,d,v,o,{at:.7,lp:850,det:9})}),
   bass:(f,t,d,v,o)=>{osc('triangle',f,t,d,v,o);osc('sine',f/2,t,d,v*.7,o)},
   timp:(f,t,v,o)=>{osc('sine',f,t,1,v,o,{sl:f*.6,slt:.25});noise(t,.07,v*.35,o,180,'lowpass')}};
- /* effetti a «partitura»: liste di note primitive registrate da fuori con `Snd.fx(nome, lista)` (per esempio i suoni dell'Avventura, motori/28c-avv-audio.js) e suonate da `Snd.play(nome)`.
-    Nota: {k:'osc',w,f,t,d,v,sl?,slt?,lp?,lpE?,det?,at?} · {k:'noise',t,d,v,f,ty,sw?} · {k:'bell'|'pluck',m,t,v} · {k:'flute'|'brass',m,t,v,d} · {k:'timp',f,t,v} · {k:'pad',m:[…],t,d,v}  (t = ritardo in s, m = nota MIDI, f = Hz). */
- const FX={};
- function suonaFx(P,t0,o){for(const n of P){const t=t0+(n.t||0);switch(n.k){
-  case'osc':osc(n.w,n.f,t,n.d,n.v,o,{sl:n.sl,slt:n.slt,lp:n.lp,lpE:n.lpE,det:n.det,at:n.at});break;
-  case'noise':{const fl=noise(t,n.d,n.v,o,n.f,n.ty);if(n.sw)fl.frequency.exponentialRampToValueAtTime(Math.max(20,n.sw),t+n.d*.8);break}
-  case'bell':I.bell(mf(n.m),t,n.v,o);break;case'pluck':I.pluck(mf(n.m),t,n.v,o);break;
-  case'flute':I.flute(mf(n.m),t,n.v,o,n.d);break;case'brass':I.brass(mf(n.m),t,n.v,o,n.d);break;
-  case'timp':I.timp(n.f,t,n.v,o);break;case'pad':I.pad(n.m.map(mf),t,n.d,n.v,o);break}}}
  function sched(){if(!ctx)return;if(!mus){nt=ctx.currentTime+.1;return}if(nt<ctx.currentTime-.4)nt=ctx.currentTime+.05;
   while(nt<ctx.currentTime+.3){let T=TR[track],i=st%T.bar;if(i===0&&want!==track){track=want;st=0;T=TR[track];i=0}
    const b=Math.floor(st/T.bar)%8,c=T.prog[b%T.prog.length],iv=c[1]?[0,4,7,12,16]:[0,3,7,12,15],t=nt+(T.swing&&i%2?T.sd*T.swing:0),barLen=T.sd*T.bar;
@@ -126,45 +115,10 @@ const Snd=(()=>{let ctx=null,mg,sg,comp,mus=ST('rg-mus')!=='0',sfx=ST('rg-sfx')!
   case'alarm':[0,.35,.7].forEach(d=>{osc('sawtooth',600,t+d,.32,.12,o,{sl:950,slt:.3,lp:2500})});break;
   case'forgia':noise(t,.05,.35,o,3200,'bandpass');osc('triangle',1760,t,.35,.12,o,{sl:1500});I.bell(mf(88),t,.1,o);I.timp(80,t+.02,.3,o);I.bell(mf(76),t+.16,.07,o);break;
   case'vault':I.timp(55,t,.6,o);osc('square',90,t,.4,.1,o,{lp:500});[0,4,7,12].forEach((k,i)=>I.bell(mf(76+k),t+.3+i*.08,.1,o));break;
-  /* cene con delitto (app/24w-scena.js): stacchi dei momenti di scena */
-  case'gtuono':noise(t,2.6,.5,o,180,'lowpass');noise(t+.05,.5,.25,o,900,'lowpass');I.timp(42,t,.6,o);I.timp(36,t+.5,.4,o);break;
-  case'gcampana':[0,1.1,2.2].forEach(d=>{I.bell(mf(55),t+d,.22,o);osc('sine',mf(43),t+d,2.4,.12,o)});break;
-  case'gorologio':[76,72,74,67].forEach((m,i)=>I.bell(mf(m),t+i*.55,.13,o));[0,1.4].forEach(d=>{I.bell(mf(48),t+2.4+d,.22,o);osc('sine',mf(36),t+2.4+d,2,.1,o)});break;
-  case'gsparo':noise(t,.08,.9,o,1200);noise(t,.6,.4,o,300,'lowpass');I.timp(60,t,.5,o);break;
-  case'gbattito':I.timp(48,t,.5,o);I.timp(44,t+.2,.38,o);break;
-  case'grullo':for(let i=0;i<34;i++)noise(t+i*.075,.06,.04+i*.004,o,1800,'bandpass');I.timp(40,t+2.6,.8,o);noise(t+2.6,.5,.4,o,4000);I.brass(mf(50),t+2.6,.12,o,1.2);I.brass(mf(53),t+2.6,.1,o,1.2);I.brass(mf(57),t+2.6,.1,o,1.2);break;
-  case'gstacco':I.timp(45,t,.7,o);I.brass(mf(57),t,.1,o,.9);I.brass(mf(60),t,.08,o,.9);I.brass(mf(64),t,.08,o,.9);noise(t,.4,.12,o,3000);break;
-  case'gcarta':{const f=noise(t,.45,.16,o,1800,'bandpass');f.frequency.exponentialRampToValueAtTime(5200,t+.4);I.bell(mf(88),t+.3,.05,o);break}
-  case'gbusta':noise(t,.18,.1,o,3000,'bandpass');I.bell(mf(84),t+.12,.08,o);I.bell(mf(91),t+.24,.06,o);break;
-  case'gtelegramma':for(let i=0;i<9;i++){noise(t+i*.09+Math.random()*.03,.03,.22,o,2500,'bandpass');osc('square',180,t+i*.09,.02,.04,o)}I.bell(mf(96),t+.95,.12,o);break;
-  case'gapplauso':for(let i=0;i<70;i++)noise(t+Math.random()*2.6,.04,.05+Math.random()*.08,o,1500+Math.random()*2500,'bandpass');break;
-  case'gbuio':osc('sawtooth',180,t,.9,.12,o,{sl:40,lp:900});noise(t+.85,.04,.3,o,2000);break;
   case'err':osc('sawtooth',110,t,.18,.15,o,{lp:900});break;case'ok':osc('triangle',900,t,.06,.1,o);noise(t,.015,.06,o,4000);break;
-  default:if(FX[n])suonaFx(FX[n],t,o)}}
- /* ambienti sonori continui (pioggia, vento, fuoco, folla, orologio, mare): rumore filtrato, niente file. Seguono l'interruttore degli effetti. */
- const AMB={},AT={};let ag=null,nb=null;
- function rumore(){if(nb)return nb;const n=ctx.sampleRate*3|0;nb=ctx.createBuffer(1,n,ctx.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;return nb}
- function filtro(type,f,q){const x=ctx.createBiquadFilter();x.type=type;x.frequency.value=f;if(q)x.Q.value=q;return x}
- function lfo(par,hz,depth){const x=ctx.createOscillator(),g=ctx.createGain();x.frequency.value=hz;g.gain.value=depth;x.connect(g);g.connect(par);x.start();return x}
- function loop(catena,vol){const src=ctx.createBufferSource();src.buffer=rumore();src.loop=true;src.loopStart=Math.random();let n=src;catena.forEach(f=>{n.connect(f);n=f});const g=ctx.createGain();g.gain.value=vol;n.connect(g);g.connect(ag);src.start();return{src,g}}
- function ambAvvia(k){const H={nodi:[],tm:[]},t0=()=>ctx.currentTime;
-  if(k==='pioggia'){const a=loop([filtro('highpass',900),filtro('lowpass',6500)],.11);H.nodi.push(a.src);H.tm.push(setInterval(()=>{if(Math.random()<.5)noise(t0(),.02,.02+Math.random()*.03,ag,4000+Math.random()*3000,'bandpass')},120))}
-  else if(k==='vento'){const bp=filtro('bandpass',500,1.2),a=loop([bp],.09);H.nodi.push(a.src,lfo(bp.frequency,.07,280),lfo(a.g.gain,.05,.05))}
-  else if(k==='fuoco'){const a=loop([filtro('lowpass',420)],.06);H.nodi.push(a.src);H.tm.push(setInterval(()=>{if(Math.random()<.45)noise(t0(),.012+Math.random()*.02,.02+Math.random()*.07,ag,2200+Math.random()*3000,'highpass')},90))}
-  else if(k==='folla'){const b1=filtro('bandpass',520,.8),b2=filtro('bandpass',1150,2.5),a=loop([b1],.05),c=loop([b2],.025);H.nodi.push(a.src,c.src,lfo(c.g.gain,.31,.02),lfo(b2.frequency,.19,260),lfo(a.g.gain,.11,.02))}
-  else if(k==='orologio'){let p=0;H.tm.push(setInterval(()=>{const t=t0()+.01;osc('square',p++%2?1500:1900,t,.025,.03,ag,{lp:3000});noise(t,.015,.03,ag,5000)},1000))}
-  else if(k==='mare'){const a=loop([filtro('lowpass',700)],.07);H.nodi.push(a.src,lfo(a.g.gain,.11,.06))}
-  return H}
- function ambFerma(H){H.tm.forEach(clearInterval);H.nodi.forEach(n=>{try{n.stop()}catch(e){/* già fermo */}})}
- function amb(chiesti){AT.lista=chiesti||[];const lista=sfx?AT.lista:[];if(lista.length&&!init())return;if(lista.length&&!ag){ag=ctx.createGain();ag.gain.value=.6;ag.connect(comp)}
-  for(const k of Object.keys(AMB))if(!lista.includes(k)){ambFerma(AMB[k]);delete AMB[k]}
-  for(const k of lista)if(!AMB[k])AMB[k]=ambAvvia(k)}
- return{start,play,init,amb,get mus(){return mus},get sfx(){return sfx},track(k){want=TR[k]?k:'menu'},
-  // un tema in più (per esempio la musica di un kit giallo): stesso formato delle tracce qui sopra
-  def(k,T){TR[k]=T},
-  // un effetto in più a partitura (vedi `suonaFx`); `quale()` dice la traccia richiesta (per le prove), `fx(k)` se l'effetto esiste
-  fx(k,P){if(P)FX[k]=P;return !!FX[k]},quale(){return want},
+  }}
+ return{start,play,init,get mus(){return mus},get sfx(){return sfx},track(k){want=TR[k]?k:'menu'},
   setMus(v){mus=v;ST('rg-mus',v?'1':'0');if(v){start();if(mg)mg.gain.setTargetAtTime(.5,ctx.currentTime,.15)}else if(mg)mg.gain.setTargetAtTime(0,ctx.currentTime,.1)},
-  setSfx(v){sfx=v;ST('rg-sfx',v?'1':'0');amb(AT.lista)},
+  setSfx(v){sfx=v;ST('rg-sfx',v?'1':'0')},
   duck(v){if(ctx&&mg)mg.gain.setTargetAtTime(v||!mus?0:.5,ctx.currentTime,.4)}}})();
 document.addEventListener('pointerdown',()=>{if(Snd.mus)Snd.start()},{once:true,capture:true});

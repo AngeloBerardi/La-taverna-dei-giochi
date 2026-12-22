@@ -6,7 +6,6 @@ const IMMTXT={H:'niente cure ♥',D:'niente pescate ♦',C:'niente danno doppio 
 const ACTS={J:['Atto I','Le Mura'],Q:['Atto II','Le Sale della Corte'],K:['Atto III','La Sala del Trono']};
 const STORY=['Una magia oscura ha corrotto i sovrani del regno.','Fanti, Regine e Re ora governano col terrore dalle loro torri.','Dalla Taverna partono gli ultimi eroi, con i loro fidi Animali.','Espugnate il castello. Sconfiggeteli... o redimeteli.'];
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-net={db:undefined,uid:null,code:'',ref:null,host:'',seats:[],phase:'',players:[],rev:0,un:[],names:[],doc:null};
 let theme='tavolo'; // tema unico: legno, ottone e tavolo verde
 let fc=ST('rg-fc')==='1';
 let dorsoSel=ST('rg-dorso')||'';

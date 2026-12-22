@@ -1,9 +1,9 @@
-/* ---- Plancia: barra in basso a cinque destinazioni (Taverna, Giochi, Avventura, Amici, Profilo). Visibile nelle lobby, non in partita ---- */
+/* ---- Plancia: barra in basso a quattro destinazioni (Taverna, Giochi, Amici, Profilo). Visibile nelle lobby, non in partita ---- */
 const Plancia={
  last:'',
- vis(){return ui.screen==='room'&&!ui.tv&&!ui.bat&&!ui.camp&&!ui.dia&&!ui.ses&&!ui.ven},
- attivo(){return ui.avv||ui.ven||ui.eroi||ui.camp||ui.inv||ui.bat||ui.dia||ui.ses?'avventura':ui.amici||ui.dist||ui.tvm?'amici':ui.acc||ui.shop||ui.oste||ui.cfg?'profilo':ui.glist||ui.tab==='games'?'giochi':'taverna'},
- VOCI:[['taverna','Taverna','casa'],['giochi','Giochi','dado'],['avventura','Avventura','mappa'],['amici','Amici','amici'],['profilo','Profilo','utente']],
+ vis(){return ui.screen==='room'&&!ui.tv},
+ attivo(){return ui.amici||ui.dist||ui.tvm?'amici':ui.acc||ui.shop||ui.oste||ui.cfg?'profilo':ui.glist||ui.tab==='games'?'giochi':'taverna'},
+ VOCI:[['taverna','Taverna','casa'],['giochi','Giochi','dado'],['amici','Amici','amici'],['profilo','Profilo','utente']],
  draw(){let el=document.getElementById('plancia');if(!el){el=document.createElement('nav');el.id='plancia';el.setAttribute('aria-label','Navigazione principale');document.body.appendChild(el)}
   if(R.code!==Plancia.rc){Plancia.rc=R.code;if(R.code&&!isGen())ui.inroom=true}
   if(!Plancia.init){Plancia.init=1;if(/[?&](room|b|dist)=/.test(location.search))ui.inroom=true}
@@ -50,7 +50,7 @@ ${resume?`<div class="sh2">Da riprendere</div>${resume}`:''}
 </div>`},
  // Giochi: catalogo con ricerca, categorie, gioco in evidenza e scheda di dettaglio
  giochiH(){const N=lobbySeats().length,T=tally(N),MD=multiDev(),busy=R.on&&R.doc&&R.doc.phase==='play',myKeys=[{k:'m',name:R.mine.name||ME.name},...(R.mine.guests||[]).map(g=>({k:g.k,name:g.name}))];
-  const list=GAMES.filter(g=>g.id!=='ventura'&&(!ui.solo||g.ok(1))).map(g=>({g,ok:g.ok(N),v:MD?T[g.id]||0:0})).sort((x,y)=>(y.ok-x.ok)||(y.v-x.v)),cat=ui.cat||'tutti',q=(ui.q||'').trim().toLowerCase(),
+  const list=GAMES.filter(g=>!ui.solo||g.ok(1)).map(g=>({g,ok:g.ok(N),v:MD?T[g.id]||0:0})).sort((x,y)=>(y.ok-x.ok)||(y.v-x.v)),cat=ui.cat||'tutti',q=(ui.q||'').trim().toLowerCase(),
    order=['classici','strategia','squadra','festa'].filter(k=>list.some(x=>tvInfo(x.g)[0]===k)),
    vis=list.filter(x=>(cat==='tutti'||(cat==='solo'?x.g.ok(1):tvInfo(x.g)[0]===cat))&&(!q||x.g.name.toLowerCase().includes(q))),
    pick=list.find(x=>x.g.id===ui.pick),feat=list.find(x=>x.ok&&x.v>0)||list.find(x=>x.ok);
@@ -74,12 +74,11 @@ ${resume?`<div class="sh2">Da riprendere</div>${resume}`:''}
 ${R.on?`<div class="sh2">Un altro tavolo</div><div class="row"><input type="text" id="plc" maxlength="6" placeholder="Codice" class="acc-in" autocomplete="off" autocapitalize="characters" style="flex:1;text-transform:uppercase;letter-spacing:.2em"><button class="b gold sm" data-a="join">Entra</button></div><div class="row"><button class="b sm" data-a="newroom" style="flex:1">Nuovo tavolo privato</button>${gen?'':'<button class="b sm" data-a="genroom" style="flex:1">Stanza generale</button>'}</div>`:''}
 ${tiles?`<div class="sh2">Più modi di giocare</div><div class="cfgtiles">${tiles}</div>`:''}
 <p class="acc-msg" role="status">${esc(ui.err||'')}</p></div></div>`},
- chiudi(){ui.amici=false;ui.solo=false;ui.pick=null;ui.cfg=ui.acc=ui.shop=ui.oste=ui.dist=ui.tvm=ui.eroi=ui.camp=ui.inv=ui.avv=ui.bat=ui.dia=ui.ses=ui.rules=ui.ven=false},
+ chiudi(){ui.amici=false;ui.solo=false;ui.pick=null;ui.cfg=ui.acc=ui.shop=ui.oste=ui.dist=ui.tvm=ui.rules=false},
  act(v){Plancia.chiudi();ui.err='';
   if(v==='taverna'){const era=!ui.glist&&!ui.amici&&ui.tab!=='games'&&ui.inroom;ui.glist=false;ui.solo=false;ui.tab='room';if(era)ui.inroom=false;return render()}
   if(v==='solo'){ui.solo=true;ui.glist=true;ui.tab='games';ui.cat='tutti';ui.pick=null;ui.q='';return render()}
   if(v==='entra'){ui.inroom=true;ui.glist=false;ui.tab='room';return render()}
   if(v==='giochi'){ui.glist=true;ui.tab='games';return render()}
-  if(v==='avventura')return Avv.act('avv');
   if(v==='amici'){ui.amici=true;return render()}
   ui.cfg=true;render()}};

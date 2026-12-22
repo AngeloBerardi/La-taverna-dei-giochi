@@ -190,7 +190,6 @@ const P0=c=>({r:c.slice(0,-1),s:c.slice(-1)});
 function enq(it){if(queue.length>6&&it.k==='hit')return;queue.push(it)}
 function sync(s,en,evs,first,g){geo=g;if(!T||!actor)return;
  const n=s.n,seed=hsh((s.gid||'')+':'+s.evn),rnd=mulb(seed);
- const seatOf=p=>geo.seat(p);
  if(first){reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);lastEvn=s.evn;if(en){want=en.c;if(s.evn<=1&&!reduce){queue.length=0;cur=null;enq({k:'enter',v:PICK(rnd,Object.keys(ENT),'enter'),c:en.c,d:0,tower:geo.tower(s)})}else spawn(en.c,true)}return}
  if(s.evn!==lastEvn){lastEvn=s.evn;
   (evs||[]).forEach(e=>{

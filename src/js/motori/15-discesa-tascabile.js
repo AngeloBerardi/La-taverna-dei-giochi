@@ -113,7 +113,6 @@ function newGame(n,names,o={}){const adv=ADV[o.adv]?o.adv:'base';
  const s={g:'discesa',n:1,names:[names[0]||'Tu'],hands:[[]],cur:0,log:[],ev:[],evn:0,over:null,teams:1,adv,level:1,turn:0,phase:'setup',
   hero:{x:2,y:5,hp:6,S:1,A:1,D:1,R:2},cls:'nessuna',mods:{chest:false,items:false,boss:false,stone:false},items:[],pool:[],dice:null,die:null,mon:[],map:MAPS[adv][0].map(r=>r.replace(/[123S]/g,'.')),once:{},tmp:{},spent:{S:0,A:0}};
  L(s,ADV[adv].n+': scegli la classe e le espansioni, poi scendi');return s}
-function classesFor(s){return Object.keys(CLS).filter(k=>!CLS[k].x||CLS[k].x==='scettro'||CLS[k].x===s.adv||true)}
 function act(st,a){if(st.over)return{err:'Partita finita'};const s=clone(st);s.ev=[];s.score=()=>s.level*10+s.hero.hp;const h=s.hero;const ok=()=>{delete s.score;s.evn=(s.evn||0)+1;return{s}};const err=t=>({err:t});
  if(a.t==='setup'){if(s.phase!=='setup')return err('Già iniziata');if(a.cls&&!CLS[a.cls])return err('Classe sconosciuta');s.cls=a.cls||'nessuna';
   s.mods={chest:!!a.chest,items:!!a.items,boss:!!a.boss,stone:!!a.stone};

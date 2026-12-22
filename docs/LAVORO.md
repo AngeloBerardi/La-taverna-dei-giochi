@@ -5,7 +5,7 @@ un compito preciso per volta, il modello forte solo dove decide qualcosa.
 
 ## Il giro di una funzione
 1. **Progetto** (modello forte, sessione breve): l'`architetto` legge la scheda dell'area in `docs/moduli/` e i pezzi di codice che servono,
-   decide, e scrive `docs/schede/<id>.md`. Non scrive codice. Le schede V1–V6 della Ventura sono già scritte.
+   decide, e scrive `docs/schede/<id>.md`. Non scrive codice.
 2. **Esecuzione** (Sonnet, sessione nuova): `/scheda <id>`. Chi esegue legge la scheda e solo i file che la scheda nomina. Una scheda = un ramo = una PR.
 3. **Cancelli** (automatici, non dipendono dal modello): `npm run verifica`, i test mirati della scheda, lo scenario browser della scheda.
 4. **Revisione** (modello forte, solo sul diff): il `revisore` legge `git diff origin/main...` e la scheda, non il progetto.

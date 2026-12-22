@@ -67,29 +67,6 @@ const FB={
  eloInfo(ns){const S=seatsNow(),w=ELO.vincitori(ns);if(!w||S.length<2||S.length!==ns.n||!FB.uid)return null;
   const u=S.map(x=>x.uid);if(!S.every(x=>x.k==='m'&&x.uid)||new Set(u).size!==u.length)return null;
   const me=S.findIndex(x=>x.dev===ME.dev);return me<0||u[me]!==FB.uid?null:{g:ns.g,u,me:FB.uid,w:w.map(i=>u[i])}},
- // ---- eroi delle campagne (players/{uid}/eroi/e1..e5, vedi motori/27-eroi.js) ----
- async eroi(){const F=FB.m.F,q=await F.getDocs(F.collection(FB.db,'players',FB.uid,'eroi')),m={};for(const d of q.docs)m[d.id]=d.data();return m},
- async salvaEroe(slot,h){const F=FB.m.F;await F.setDoc(F.doc(FB.db,'players',FB.uid,'eroi',slot),h)},
- // aggiorna i progressi di un eroe (A9: fine sessione). Chi guadagna esperienza o oro scrive anche `agg`: le regole lo pretendono e impongono l'attesa (EROI.LIMITI)
- async avanzaEroe(slot,h,prima){const F=FB.m.F,guad=h.xp>prima.xp||h.oro>prima.oro,d={liv:h.liv,xp:h.xp,oro:h.oro,hp:h.hp,hpMax:h.hpMax,equip:h.equip};if(guad)d.agg=F.serverTimestamp();await F.updateDoc(F.doc(FB.db,'players',FB.uid,'eroi',slot),d)},
- // poteri e talenti scelti ai livelli (campo `scelte`, vedi motori/27e-avv-poteri.js)
- async scegliEroe(slot,scelte){const F=FB.m.F;await F.updateDoc(F.doc(FB.db,'players',FB.uid,'eroi',slot),{scelte})},
- async eliminaEroe(slot){const F=FB.m.F;await F.deleteDoc(F.doc(FB.db,'players',FB.uid,'eroi',slot))},
- // ---- salvataggi dell'Avventura (players/{uid}/avventure/a1..a3, vedi motori/28a-avv-orchestratore.js) ----
- async avventure(){const F=FB.m.F,q=await F.getDocs(F.collection(FB.db,'players',FB.uid,'avventure')),m={};for(const d of q.docs)m[d.id]=d.data();return m},
- async salvaAvventura(slot,sal){const F=FB.m.F;await F.setDoc(F.doc(FB.db,'players',FB.uid,'avventure',slot),{...sal,agg:F.serverTimestamp()})},
- async eliminaAvventura(slot){const F=FB.m.F;await F.deleteDoc(F.doc(FB.db,'players',FB.uid,'avventure',slot))},
- // rientro sull'account (A9, motori/28b-avv-rientro.js): una tappa per eroe e il salvataggio col conto aggiornato in UNA scrittura, così non si accredita due volte.
- // tappe: [{ slot, h (scheda dopo la tappa), prima (scheda di adesso) }]; chi guadagna scrive `agg` (le regole impongono 60 s dall'ultimo guadagno)
- async rientro(tappe,slot,sal){const F=FB.m.F,b=F.writeBatch(FB.db);
-  for(const t of tappe){const h=t.h,d={liv:h.liv,xp:h.xp,oro:h.oro,hp:h.hp,hpMax:h.hpMax,equip:h.equip,zaino:h.zaino||[],cintura:h.cintura||[]};if(h.xp>t.prima.xp||h.oro>t.prima.oro)d.agg=F.serverTimestamp();b.update(F.doc(FB.db,'players',FB.uid,'eroi',t.slot),d)}
-  b.set(F.doc(FB.db,'players',FB.uid,'avventure',slot),{...sal,agg:F.serverTimestamp()});await b.commit()},
- // il rientro di stanza (A11): solo le schede dei propri eroi, senza toccare i salvataggi; il conto di quanto è già tornato lo tiene la stanza
- async rientroEroi(tappe){const F=FB.m.F,b=F.writeBatch(FB.db);
-  for(const t of tappe){const h=t.h,d={liv:h.liv,xp:h.xp,oro:h.oro,hp:h.hp,hpMax:h.hpMax,equip:h.equip,zaino:h.zaino||[],cintura:h.cintura||[]};if(h.xp>t.prima.xp||h.oro>t.prima.oro)d.agg=F.serverTimestamp();b.update(F.doc(FB.db,'players',FB.uid,'eroi',t.slot),d)}
-  await b.commit()},
- // il premio della fine del capitolo: passa dalla coda dei premi (le regole accettano al massimo 30 monete per volta, una ogni 50 s)
- premiaAvventura(monete){if(!(monete>0))return;FB.q.push({n:Math.min(30,monete|0),won:true,gid:'avventura'});FB.saveQ();FB.flush()},
  // ---- account: l'anonimo si collega a un'email (stesso profilo), o si entra in un profilo già legato ----
  mail(){return FB.auth&&FB.auth.currentUser&&FB.auth.currentUser.email||''},
  async collega(email,pw){const Au=FB.m.Au;await Au.linkWithCredential(FB.auth.currentUser,Au.EmailAuthProvider.credential(email,pw))},
@@ -98,7 +75,7 @@ const FB={
   try{await Au.linkWithPopup(FB.auth.currentUser,p)}
   catch(e){if(e&&(e.code==='auth/credential-already-in-use'||e.code==='auth/email-already-in-use')){const c=Au.GoogleAuthProvider.credentialFromError(e);if(!c)throw e;await Au.signInWithCredential(FB.auth,c);await FB.cambiaProfilo()}else throw e}
   const u=FB.auth.currentUser;if(u&&u.reload)await u.reload()},
- async cambiaProfilo(){if(R.mode==='fs')await Dist.esci();Eroi.lista=null;FB.uid=FB.auth.currentUser.uid;FB.p=null;await FB.load();Shop.sync();R.mine.uid=FB.uid;if(R.on)savePos();FB.q=FB.q.map(r=>({...r,elo:null}));FB.saveQ()},
+ async cambiaProfilo(){if(R.mode==='fs')await Dist.esci();FB.uid=FB.auth.currentUser.uid;FB.p=null;await FB.load();Shop.sync();R.mine.uid=FB.uid;if(R.on)savePos();FB.q=FB.q.map(r=>({...r,elo:null}));FB.saveQ()},
  async entra(email,pw){await FB.m.Au.signInWithEmailAndPassword(FB.auth,email,pw);await FB.cambiaProfilo()},
  async reset(email){await FB.m.Au.sendPasswordResetEmail(FB.auth,email)},
  async esci(){await FB.m.Au.signOut(FB.auth);await FB.m.Au.signInAnonymously(FB.auth);await FB.cambiaProfilo()},

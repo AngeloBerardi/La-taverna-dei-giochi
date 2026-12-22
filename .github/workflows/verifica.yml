@@ -4,22 +4,29 @@ on:
   pull_request:
   push:
     branches-ignore: [main]
+# Un ramo del repository con la richiesta di unione aperta fa partire due eventi: vale quello del push.
+# La richiesta di unione serve solo per i rami di altri repository (copie).
+concurrency:
+  group: verifica-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   verifica:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
-        with: { node-version: 20 }
+        with: { node-version-file: '.nvmrc' }
       - run: npm run verifica
   # Le stesse regole provate sull'emulatore vero di Firebase (non blocca la verifica se l'emulatore non parte)
   emulatore:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
-        with: { node-version: 20 }
+        with: { node-version-file: '.nvmrc' }
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21 }
       - run: npm run test:emulatore

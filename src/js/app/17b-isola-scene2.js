@@ -1,7 +1,6 @@
 /* ===== L'ISOLA: le altre scene a figura intera (stesso stile di 17a: piatto, senza contorni, carta 100×138) ===== */
 const IC=(cx,cy,r,f,x='')=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${f}" ${x}/>`,IR=(f,y=0,h=138)=>`<rect y="${y}" width="100" height="${h}" fill="${f}"/>`;
 const IOM=(cx,cy,rx,c='#000',o=.3)=>IE(cx,cy,rx,3.6,c,`opacity="${o}"`);
-const ISPEC=s=>`<g transform="translate(100 0) scale(-1 1)">${s}</g>`;
 Object.assign(ISCENA,{
  /* Pianta: un fiore in mezzo al prato */
  0:()=>IR('#cfeed8')+IC(76,28,12,'#fff6c8')+IP('M-2 84C20 70 44 80 66 72C82 67 94 74 102 71V140H-2Z','#a5d67a')+IP('M-2 104C24 94 50 102 72 96C86 93 96 98 102 96V140H-2Z','#7dbb55')

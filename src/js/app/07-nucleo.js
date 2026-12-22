@@ -2,16 +2,16 @@
 let G=null,fxDone=null;
 const ui={lobby:(()=>{try{const l=ST('rg-lb');return l==='iso'?l:'3d'}catch(e){return'3d'}})(),screen:'name',sel:[],tsel:[],shown:-1,err:'',busy:false,anim:false,rules:null,cfg:false,story:false,viewEn:null,view:null,opts:{},bsort:'suit',confirm:false};
 
-/* Una sola finestra aperta alla volta: ui.modal ('cfg'|'shop'|'acc'|'top'|'oste'|'dist'|'tvm'|'amici'|'eroi'|'camp'|'inv'|'avv'|null).
+/* Una sola finestra aperta alla volta: ui.modal ('cfg'|'shop'|'acc'|'top'|'oste'|'dist'|'tvm'|'amici'|null).
    I vecchi flag (ui.cfg, ui.shop, ui.acc…) restano come accessori sopra ui.modal: aprirne uno chiude l'altro, chiudere quello sbagliato non fa nulla. */
-['cfg','shop','oste','dist','tvm','amici','eroi','camp','inv','avv'].forEach(k=>Object.defineProperty(ui,k,{enumerable:true,configurable:true,
+['cfg','shop','oste','dist','tvm','amici'].forEach(k=>Object.defineProperty(ui,k,{enumerable:true,configurable:true,
  get:()=>ui.modal===k,set:v=>{if(v)ui.modal=k;else if(ui.modal===k)ui.modal=null}}));
 Object.defineProperty(ui,'acc',{enumerable:true,configurable:true,get:()=>ui.modal==='acc'||ui.modal==='top'?ui.modal:false,
  set:v=>{if(v)ui.modal=v;else if(ui.modal==='acc'||ui.modal==='top')ui.modal=null}});
 ui.modal=null;
 const ME={name:ST('rg-name')||'',dev:'local'};
 const R={on:false,db:null,tried:false,code:'',ref:null,doc:null,members:[],pos:{},chat:[],un:[],rev:0,mine:{name:'',t:0,guests:[],votes:{}},offSeats:null};
-const ENG={regicide:RG,briscola:IT.BRIS,scopa:IT.SCOPA,burraco:BURR,gang:GANG,saboteur:SAB,azul:AZUL,island:ISLE,machiavelli:MACH,mind:MIND,mindx:MIND,harvest:HARV,scoundrel:SCOUN,trono:THRONE,uno:UNO,fantasma:FANTASMA,zucca:ZUCCA,quiz:QUIZ,spie:SPIE,pets:PETS,catan:CATAN,kittens:KITT,perudo:PERU,valle:VALLE,accordi:ACC,forgia:FORG,discesa:DISC,rlegacy:RLEG,regix:RGX,avventura:{newGame:(n,names,o)=>AvvStanza.nuova(n,names,o),act:(s,a)=>AST.act(s,a,Ses.cap)},ventura:{newGame:(n,names,o)=>VenStanza.nuova(n,names,o),act:(s,a)=>VST.act(s,a)}};
+const ENG={regicide:RG,briscola:IT.BRIS,scopa:IT.SCOPA,burraco:BURR,gang:GANG,saboteur:SAB,azul:AZUL,island:ISLE,machiavelli:MACH,mind:MIND,mindx:MIND,harvest:HARV,scoundrel:SCOUN,trono:THRONE,uno:UNO,fantasma:FANTASMA,zucca:ZUCCA,quiz:QUIZ,spie:SPIE,pets:PETS,catan:CATAN,kittens:KITT,perudo:PERU,valle:VALLE,accordi:ACC,forgia:FORG,discesa:DISC,rlegacy:RLEG,regix:RGX};
 /* Regicidio e la sua variante con classi e tratti condividono vista, effetti e schermo comune */
 const isRG=g=>g==='regicide'||g==='regix';
 const COPIMG=/*COPIMG*/[]; // id dei giochi che hanno la copertina in assets/copertine/<id>.webp (lo riempie il build)
@@ -39,18 +39,12 @@ GAMES.push({id:'quiz',name:'Trivia a Spicchi',desc:'Gira sul percorso, rispondi 
 GAMES.push({id:'zucca',prep:true,name:'Teste Matte',desc:'Squadre contro squadre: mimo, disegno, enigmi, canto e cultura. Fai indovinare ai compagni e corri fino al traguardo.',range:'2–6',ok:n=>n>=2&&n<=6,mode:n=>n+' squadre · prove miste'});
 GAMES.push({id:'fantasma',prep:true,name:'Il Ricercato di Londra',desc:'Un fuggitivo nascosto in città contro i detective: taxi, bus e metro, biglietti contati e il Fantasma che si fa vedere solo ogni tanto.',range:'3–6',ok:n=>n>=3&&n<=6,mode:n=>'1 Fantasma + '+(n-1)+' detective · 24 round'});
 GAMES.push({id:'trono',name:'Dietro il Trono',desc:'Pesca carte sempre più basse, raccogli i personaggi di corte e distruggi i mazzetti rivali. Quando esce la Fine del regno vince chi ha più punti.',range:'2–4',ok:n=>n>=2&&n<=4,mode:n=>n+' giocatori · fino a 5 carte per fila'});
-GAMES.push({id:'giallo',name:'Cena con delitto',desc:'Una serata giallo nella stessa stanza: la TV racconta, ogni telefono è un personaggio con i suoi segreti. Interrogate, mostrate gli indizi, accusate.',get range(){return GIA.range()},ok:n=>GIA.ok(n),mode:n=>n+' sospettati · serve lo schermo comune',opts:{k:'kit',label:'Giallo',get vals(){return GIA.kits()}},check:(S,o)=>GIA.check(S,o)});
-GAMES.push({id:'serata',name:'Cena con delitto in famiglie',desc:'Fino a 40 persone divise in famiglie: la TV conduce, un narratore guida dal telefono, ogni ospite ha il suo dossier. Di mattina annunci, di pomeriggio si gira libero, di sera si parla solo in famiglia.',get range(){return SER.range()},ok:n=>SER.ok(n),mode:n=>n+' telefoni · serve lo schermo comune',opts:{k:'kit',label:'Serata',get vals(){return SER.kits()}},check:(S,o)=>SER.check(S,o)});
-GAMES.push({id:'ventura',name:'Compagnia di ventura',desc:'Un mondo libero in compagnia: un capitano a testa, una sola compagnia. Si gira la mappa, si recluta, si commercia e in battaglia ognuno guida il suo capitano.',range:'1–4',ok:n=>n>=1&&n<=4,mode:n=>n+(n===1?' capitano':' capitani')+' · mondo libero · battaglie in tempo reale'});
-GAMES.push({id:'avventura',name:'Cronache del Crocevia',desc:'La campagna a capitoli in compagnia: un eroe a testa sul proprio telefono, la mappa e gli scontri sulla TV, le scelte della storia a votazione.',range:'1–4',ok:n=>n>=1&&n<=4,mode:n=>n+(n===1?' eroe':' eroi')+' · campagna a capitoli · meglio con lo schermo comune'});
 GAMES.push({id:'scoundrel',name:'Il Furfante',desc:'Solitario roguelike con un mazzo di carte: affronta il dungeon, scegli le armi, scappa (ma non due volte di fila).',range:'1',ok:n=>n===1,mode:n=>'Solitario · 20 vite'});
 GAMES.push({id:'machiavelli',name:'Machiavelli',desc:'Cala tris e scale, riorganizza il tavolo e svuota per primo la mano.',range:'2–5',ok:n=>n>=2&&n<=5,mode:n=>n+' giocatori · 2 mazzi + 4 jolly'});
 GAMES.push({id:'azul',name:'Azulejos',desc:'Decora il palazzo di Evora con azulejos: prendi, incastra, posa sul muro.',range:'2–4',ok:n=>n>=2&&n<=4,mode:n=>n+' decoratori · '+({2:5,3:7,4:9}[n])+' fabbriche',opts:{k:'wall',label:'Muro',vals:[['classic','Classico'],['grey','Libero (variante)']]}});
 GAMES.push({id:'saboteur',name:'Sabotatori',desc:'Nani cercatori d’oro contro sabotatori nascosti: scava le gallerie, ma di chi ti fidi?',range:'3–10',ok:n=>n>=3&&n<=10,mode:n=>{const r={3:'1 sabotatore',4:'1 sabotatore',5:'2 sabotatori',6:'2 sabotatori',7:'3 sabotatori',8:'3 sabotatori',9:'3 sabotatori',10:'4 sabotatori'}[n];return n+' nani · '+r},opts:{k:'exp',label:'Edizione',vals:[['base','Gioco base'],['sab2','Con Saboteur 2']]}});
 GAMES.push({id:'regix',name:'Regicidio X',desc:'Regicidio contro i mostri: vampiri, golem, spiriti del bosco e non morti. Ogni eroe ha una classe con un potere, Regine e Re hanno un tratto, e da soli si scala la torre in campagna.',range:'1–4',ok:n=>n>=1&&n<=4,mode:n=>(n===1?'Solitario con 2 Jolly':n+' eroi in cooperazione')+' · classi a caso, tutte diverse',check:(S,o)=>o&&o.tratti==='campagna'&&S.length!==1?'La campagna di Regicidio X si gioca da soli':'',opts:{k:'tratti',label:'Modalità',vals:[['si','Castello: Regine e Re con un tratto'],['no','Castello: solo le classi'],['campagna','Campagna: scalata della torre (da soli)']]}});
 GAMES.push({id:'rlegacy',name:'Regicidio: la Campagna',desc:'Campagna cooperativa in 12 missioni: la Compagnia cresce, si corrompe e cambia per sempre. Nuove classi, reliquie, mercenari e un finale da salvare.',range:'1–4',ok:n=>n>=1&&n<=4,mode:n=>(n===1?'Solitario con 2 giullari':n+' eroi in cooperazione')+' · campagna salvata sul telefono',opts:{k:'modo',label:'Modalità',vals:[['camp','Campagna (prossima missione)'],['libera','Spedizione libera (dopo la campagna)']]}});
-/* siamo in una stanza di Cronache del Crocevia (A11, app/24hm-avv-stanza.js): le viste dell'Avventura mandano le loro azioni come mosse di stanza */
-const inAvv=()=>!!(G&&G.g==='avventura');
 const GN=id=>(GAMES.find(g=>g.id===id)||{}).name||id;
 /* posti: chi gioca su questo dispositivo */
 const seatsNow=()=>(R.on?(R.doc&&R.doc.seats):R.offSeats)||[];

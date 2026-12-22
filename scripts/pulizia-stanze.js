@@ -10,7 +10,7 @@
 // Cosa cancella:
 //  - stanze/CODICE (tutto il ramo) se l'ultimo salvataggio della stanza (d/t) è più vecchio di --giorni e nessun telefono
 //    è presente da meno di --giorni (p/DEV/t). Senza d (stanza mai partita) conta solo la presenza.
-//  - regia/, segreti/, azioni/ di codici che non hanno più la stanza (cene con delitto finite o abbandonate).
+//  - regia/, segreti/, azioni/ di codici che non hanno più la stanza (residui dei vecchi giochi con regia, non più scrivibili).
 //  - errori/ più vecchi di --errori giorni (la chiave inizia con il momento in millisecondi).
 // La stanza generale (PIAZZA) non si cancella mai.
 'use strict';

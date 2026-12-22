@@ -52,4 +52,4 @@
 .rtv.d3 .rtv-top .rtv-state{flex:1;max-width:46vw;font-size:3.2vh}
 .rtv.d3 .rtv-right{grid-column:2;grid-row:2;background:linear-gradient(180deg,#3a2616,#2a1b0f);border:.4vh solid #c9973b;border-radius:1.6vh;padding:1.6vh 1vw;box-shadow:0 1vh 3vh rgba(0,0,0,.5)}
 .rtv.d3 .rtv-foot{grid-column:1/-1;background:linear-gradient(0deg,rgba(20,12,6,.9),rgba(20,12,6,0))}
-html[data-rtv3] #tvpanel{display:none}
+html[data-rtv3="1"] #tvpanel{display:none}

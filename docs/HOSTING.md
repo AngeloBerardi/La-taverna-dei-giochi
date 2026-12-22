@@ -7,10 +7,11 @@ Limiti Spark: 10 GB di file, ~360 MB/giorno di traffico. Il service worker tiene
 1. Console Firebase → Hosting → «Inizia» (crea il sito).
 2. Segreto per la pubblicazione automatica: Impostazioni progetto → Account di servizio → «Genera nuova chiave privata»; su GitHub, Settings → Secrets → Actions → `FIREBASE_SERVICE_ACCOUNT` = contenuto del file JSON.
    (In alternativa, da un computer: `npx firebase-tools init hosting:github` fa tutto da solo.)
+Serve Node 22 (`.nvmrc`); le versioni di `firebase-tools` della pubblicazione sono fissate in `.github/workflows/pubblica.yml`.
 3. Unisci questo ramo in main: da quel momento ogni unione pubblica il sito.
 
 ## A mano (senza GitHub Actions)
-`node scripts/check.js && npx firebase-tools deploy --only hosting,firestore:rules,database`
+`node scripts/check.js && npx firebase-tools@16.0.1 deploy --only hosting,firestore:rules,database`
 
 A ogni unione in main la pubblicazione automatica (`.github/workflows/pubblica.yml`) esegue prima `npm run verifica`, poi pubblica le regole (database e Firestore), poi il sito. Se l account di servizio non ha il permesso «Firebase Rules Admin» il passo delle regole dà solo un avviso: pubblicale a mano. Ogni ramo e ogni richiesta di unione sono controllati da `verifica.yml`.
 
@@ -31,4 +32,4 @@ Nessun dato di Google (nome, email, foto) viene scritto in Firestore né nel pro
 `scripts/pulizia-stanze.js` cancella dal Realtime Database le stanze ferme da almeno 7 giorni senza nessuno dentro (mai la `PIAZZA`), i rami `regia/`, `segreti/`, `azioni/` rimasti senza stanza e gli `errori/` più vecchi di 30 giorni. Legge solo il momento dell'ultimo salvataggio e la presenza, mai lo stato delle partite (poco traffico). Decisione provata in `tests/test_pulizia.js`.
 - **In automatico:** ogni lunedì alle 3:17 UTC (`.github/workflows/pulizia.yml`), con il segreto `FIREBASE_SERVICE_ACCOUNT`. A mano: GitHub → Actions → «Pulizia stanze» → Run workflow (con «Solo prova» elenca senza cancellare).
 - **Permesso (una volta):** l'account di servizio del segreto di solito ha solo i ruoli per Hosting. In Google Cloud Console → IAM e amministrazione → IAM → riga dell'account di servizio (quello del file JSON, `…@la-taverna-dei-giochi.iam.gserviceaccount.com`) → matita → «Aggiungi un altro ruolo» → **Firebase Realtime Database Admin** → Salva. Senza, il job fallisce con 401/403 e non cancella niente.
-- **Da un computer:** `npm i --no-save firebase-admin@12`, poi `FIREBASE_SERVICE_ACCOUNT="$(cat chiave.json)" npm run pulizia` (prova) e `npm run pulizia -- --cancella`. Opzioni `--giorni=N`, `--errori=N`.
+- **Da un computer:** `npm i --no-save firebase-admin@12.7.0`, poi `FIREBASE_SERVICE_ACCOUNT="$(cat chiave.json)" npm run pulizia` (prova) e `npm run pulizia -- --cancella`. Opzioni `--giorni=N`, `--errori=N`.

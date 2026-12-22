@@ -4,13 +4,15 @@ name: Pubblica
 on:
   push:
     branches: [main]
+concurrency: # due unioni ravvicinate si pubblicano una dopo l'altra, mai insieme
+  group: pubblica
 jobs:
   pubblica:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
-        with: { node-version: 22 }
+        with: { node-version-file: '.nvmrc' }
       - run: npm run verifica
       - name: Regole di Realtime Database e Firestore
         id: regole
@@ -19,7 +21,7 @@ jobs:
           SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
-          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" npx --yes firebase-tools@13 deploy --only database,firestore:rules --project la-taverna-dei-giochi --non-interactive
+          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" npx --yes firebase-tools@13.35.1 deploy --only database,firestore:rules --project la-taverna-dei-giochi --non-interactive
           rm -f "$RUNNER_TEMP/sa.json"
       - name: Avviso se le regole non sono state pubblicate
         if: steps.regole.outcome == 'failure'
@@ -30,3 +32,4 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           channelId: live
           projectId: la-taverna-dei-giochi
+          firebaseToolsVersion: '16.0.1' # senza, l'azione scarica l'ultima uscita e una pubblicazione può rompersi da sola

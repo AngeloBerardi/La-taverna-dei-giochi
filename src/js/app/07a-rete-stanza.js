@@ -3,17 +3,14 @@
 async function netInit(){if(R.tried)return;try{await netInit0()}finally{R.net=R.on?'ok':'off'}}
 /* Il trasporto delle stanze è UNO: il Realtime Database (R.mode='rt'). Se non risponde si riprova con calma (3 tentativi) e poi si resta
    «Offline» con il pulsante per riprovare (e un nuovo tentativo da solo quando torna la rete): niente ripiego silenzioso su altri
-   trasporti, che davano stanze diverse a telefoni diversi. PeerJS/MQTT (?net=p2p) e il database di Claude (?net=db) restano solo per prove. */
+   trasporti, che davano stanze diverse a telefoni diversi. PeerJS/MQTT (?net=p2p) restano solo per prove. */
 async function netInit0(){R.tried=true;const nq=new URLSearchParams(location.search).get('net');
  ME.dev=ST('rg-dev')||('d'+rid()+rid());ST('rg-dev',ME.dev);
  if(nq==='p2p'){if(await VENDOR.prova('peerjs',8000)&&await p2pProbe()){R.mode='p2p';R.on=true}return}
- if(nq!=='db'&&!window.__NETDB){
-  for(let k=0;k<3;k++){
-   if(await RT.prova(k?8000:12000)){R.mode='rt';R.db=RT;R.on=true;return}
-   if(!RT.attivo()||navigator.onLine===false)break;
-   await new Promise(r=>setTimeout(r,1500*(k+1)))}
-  return}
- try{const c=window.claude;if(!c)return;const[d,u]=await Promise.all([c.use('db'),c.use('user')]);const id=u?await u.id():null;if(d&&id){R.db=d;ME.dev=id;R.on=true;R.mode='db'}}catch(e){ERR.n(e)}}
+ for(let k=0;k<3;k++){
+  if(await RT.prova(k?8000:12000)){R.mode='rt';R.db=RT;R.on=true;return}
+  if(!RT.attivo()||navigator.onLine===false)break;
+  await new Promise(r=>setTimeout(r,1500*(k+1)))}}
 function retryNet(){R.tried=false;R.on=false;R.mode=null;R.net='prova';ui.err='';return enterHub()}
 /* tornata la rete (o l'app in primo piano) mentre si è Offline fuori partita: si riprova da soli */
 {const auto=()=>{if(R.net==='off'&&!R.on&&ui.screen!=='game'&&!document.hidden&&navigator.onLine!==false)retryNet()};
@@ -55,7 +52,6 @@ async function joinRoom(code,spett){const old=R.code;unsubAll();
  const meRef=R.db.doc('rooms/'+code+'/members/'+ME.dev),ex=await meRef.get(),pv=ex.exists?ex.data():null;
  R.mine={name:ME.name,uid:FB.uid||null,t:pv?pv.t:Date.now(),guests:pv?pv.guests||[]:R.mine.guests||[],votes:pv?pv.votes||{}:{}};{const av=(pv&&pv.av)||R.mine.av||(()=>{try{return JSON.parse(ST('rg-av')||'null')}catch(e){return null}})();if(av)R.mine.av=av}await meRef.set(R.mine);ST('rg-room',code);if(INV&&code===INV)try{history.replaceState(null,'',location.pathname)}catch(e){ERR.n(e)}subscribe()}
 function subscribe(){
- if(R.mode==='rt')REGIA.guarda(R.code,()=>{if(ui.screen==='game'||ui.screen==='tv')render()});
  R.un.push(R.ref.onSnapshot(sn=>{if(!sn.exists){ST('rg-room','');R.code='';unsubAll();if(ui.tv){ui.screen='tv';ui.err='Il tavolo non c’è più';G=null;render();setTimeout(()=>TV.avvia(),6000);return}if(R.mode==='fs'){say('La partita è stata eliminata',3000);Dist.esci();return}enterHub();return}
   const d=sn.data();R.doc=d;const seated=d.phase==='play'&&!!d.s&&(ui.tv||(d.seats||[]).some(x=>x.dev===ME.dev)),was=ui.screen;
   ui.screen=ui.screen==='name'?'name':seated?'game':ui.tv?'tv':'room';
