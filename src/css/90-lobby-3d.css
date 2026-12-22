@@ -11,10 +11,10 @@
 #l3d .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(130% 95% at 50% 46%,transparent 52%,rgba(0,0,0,.6))}
 #l3d #fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .55s}
 #l3d .nav{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);display:flex;flex-direction:column;gap:6px;z-index:5}
-#l3d .seg,#l3d .chips{display:flex;gap:6px}
-#l3d .seg button,#l3d .chips button{flex:1;height:32px;border-radius:999px;border:1px solid rgba(255,214,150,.28);background:rgba(14,10,8,.72);color:var(--muted);font:700 13px "Alegreya SC",Georgia,serif;letter-spacing:.05em;cursor:pointer;backdrop-filter:blur(4px)}
+#l3d .chips{display:flex;gap:6px}
+#l3d .chips button{flex:1;height:32px;border-radius:999px;border:1px solid rgba(255,214,150,.28);background:rgba(14,10,8,.72);color:var(--muted);font:700 13px "Alegreya SC",Georgia,serif;letter-spacing:.05em;cursor:pointer;backdrop-filter:blur(4px)}
 #l3d .chips button{height:28px;font:500 12px "Alegreya Sans",sans-serif;letter-spacing:0}
-#l3d .seg button.on,#l3d .chips button.on{color:#1f1206;background:linear-gradient(#ffc866,#e8962a);border-color:#ffd592}
+#l3d .chips button.on{color:#1f1206;background:linear-gradient(#ffc866,#e8962a);border-color:#ffd592}
 #l3d #tags{position:absolute;inset:0;pointer-events:none}
 #l3d .tag{position:absolute;left:0;top:0;white-space:nowrap;padding:3px 10px 4px;border-radius:999px;background:rgba(14,10,8,.78);border:1px solid rgba(255,214,150,.3);font:700 13px "Alegreya SC",Georgia,serif;letter-spacing:.04em;color:var(--ink);will-change:transform;transition:border-color .25s,color .25s,box-shadow .25s}
 #l3d .tag small{font:500 12px "Alegreya Sans",sans-serif;color:var(--muted);margin-left:6px;letter-spacing:0}
@@ -28,12 +28,8 @@
 #l3d .panel input:focus{border-color:var(--amber);box-shadow:0 0 0 2px rgba(255,178,62,.3)}
 #l3d .btn{height:48px;padding:0 22px;border:0;cursor:pointer;border-radius:4px;background:linear-gradient(#ffc866,#e8962a);color:#1f1206;font:700 18px "Alegreya SC",Georgia,serif;letter-spacing:.06em;box-shadow:0 1px 0 #ffe2a8 inset,0 -3px 0 #a8650f inset,0 8px 18px rgba(0,0,0,.55)}
 #l3d .btn.ghost{background:rgba(255,255,255,.06);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,214,150,.3)}
-#l3d .btn:focus-visible,#l3d .seg button:focus-visible,#l3d .chips button:focus-visible,#l3d .panel input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#l3d .btn:focus-visible,#l3d .chips button:focus-visible,#l3d .panel input:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #l3d .hint{font:500 13px "Alegreya Sans",sans-serif;color:var(--muted)}
-#l3d #sheet h3{margin:0;font:700 22px "Alegreya SC",Georgia,serif;letter-spacing:.05em;color:var(--amber)}
-#l3d #sheet p{margin:0;font:500 15px "Alegreya Sans",sans-serif;color:var(--ink)}
-#l3d #sheet .row{display:flex;gap:10px}
-#l3d #sheet .row .btn{flex:1}
 #l3d #sbar{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px + var(--pl,0px));display:none;align-items:center;justify-content:space-between;gap:10px;z-index:3}
 #l3d #sbar.show{display:flex}
 #l3d #sbar span{padding:7px 14px;border-radius:999px;background:rgba(10,7,6,.7);border:1px solid rgba(255,214,150,.2);font:500 15px "Alegreya Sans",sans-serif}
@@ -91,7 +87,6 @@ body:has(.ov.on) #zbar,#l3d body:has(.ov.on) #zpg{display:none!important}
 #l3d #zpg span{font:600 14px "Alegreya Sans",sans-serif;color:var(--ink);padding:0 4px}
 #l3d #zpg button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,214,150,.4);background:#2a1a10;color:var(--amber);font:700 22px/1 Georgia,serif;cursor:pointer}
 #l3d #glq{margin:0 16px 4px;height:42px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,214,150,.3);background:rgba(255,255,255,.05);color:var(--ink);font:500 16px "Alegreya Sans",sans-serif;outline:none;user-select:text;-webkit-user-select:text}
-#l3d #glbig{margin:0 16px 8px;align-self:flex-start;height:30px;padding:0 12px;border-radius:999px;border:1px dashed rgba(255,214,150,.4);background:none;color:var(--muted);font:500 13px "Alegreya Sans",sans-serif;cursor:pointer}
 #l3d #zbar.show{display:flex}
 #l3d #zbar button{flex:0 0 auto;height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--cc,rgba(255,214,150,.3));background:rgba(14,10,8,.8);color:var(--ink);font:700 12px "Alegreya SC",Georgia,serif;letter-spacing:.04em;cursor:pointer}
 #l3d #zbar button.x{position:sticky;right:0;margin-left:auto;background:#2a1a10}
@@ -171,7 +166,6 @@ body:has(.ov.on) #zbar,#l3d body:has(.ov.on) #zpg{display:none!important}
 #l3d #gp-o .gch button{min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid rgba(255,214,150,.35);background:#2a1a10;color:var(--ink);font:600 14px "Alegreya Sans",sans-serif;cursor:pointer}
 #l3d #gp-o .gch button.on{background:linear-gradient(#ffc866,#e8962a);color:#1f1206;border-color:#ffd592}
 #l3d #vote .vh em{font:italic 500 13px "Alegreya Sans",sans-serif;color:var(--ink);opacity:.85}
-#l3d #fallback{display:none;position:absolute;inset:0;padding:32px;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:17px}
 #l3d .hudr{position:absolute;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);display:flex;gap:6px;z-index:6}
 #l3d .hudr .hb{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,214,150,.35);background:rgba(14,10,8,.75);color:var(--amber);font:700 16px/1 Georgia,serif;cursor:pointer}
 #l3d #sim{top:calc(env(safe-area-inset-top,0px) + 52px)!important}

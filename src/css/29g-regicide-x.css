@@ -44,7 +44,7 @@
    carte di pergamena bruciata ai bordi con angolari di ferro, dorso cremisi con spade incrociate. */
 html[data-rx="1"]{--bg:#120a0c;--s1:#5a1418;--s2:#3a2410;--s3:#1c1c26;--panel:rgba(22,12,14,.82);--line:rgba(232,120,70,.32);--fg:#f6e8dc;--muted:#c0a8a0;
  --accent:#ff9a3c;--accent-fg:#2a0e04;--gold1:#ffe2b0;--gold2:#d98a3a;--gold3:#6a2a0e;--cardbg:#f1e4cc;--cardedge:#2a1a14;--ink:#1d1a22;--red:#b8262a;--blk:#1d1a22;
- --cb:#5a1418;--cb2:#1c1014;--faceA:#efdcc0;--faceB:#c8945a;--xi:#7a3518;--xiron:#3c3e4e;color-scheme:dark}
+ --cb:#5a1418;--cb2:#1c1014;--faceA:#efdcc0;--faceB:#c8945a;--xi:#7a3518;color-scheme:dark}
 /* carte: pergamena bruciata, filetto di rame, angolari di ferro */
 html[data-rx="1"] .card:not(.back){background:radial-gradient(130% 100% at 50% 42%,transparent 60%,rgba(120,48,18,.26)),radial-gradient(120% 90% at 30% 15%,rgba(255,255,255,.55),transparent 60%),var(--cardbg);
  box-shadow:inset 0 0 0 calc(var(--cw)*.035) var(--cardbg),inset 0 0 0 calc(var(--cw)*.05) rgba(150,60,28,.62),0 4px 0 rgba(0,0,0,.4),0 8px 14px rgba(0,0,0,.5)}
