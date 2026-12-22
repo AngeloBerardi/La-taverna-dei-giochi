@@ -1203,6 +1203,38 @@ async def sc_ultima_mossa_e_volo(b, srv):
     check('gioca' in r['briscola']['ult'], f"briscola: il posto dice l'ultima azione ({r['briscola']['ult']})")
     check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
 
+async def sc_solitari_e_raccolto(b, srv):
+    # Raccolto, Dungeon, Furfante, Isola: tavolo intero, che cosa succede prima di confermare, scorciatoie; nei due formati
+    for f in viste.FORMATI:
+        ctx, pg = await apri_vista(b, srv, f); ev = pg.evaluate
+        async def apri(gid, cambia='s=>s'):
+            st = viste.stato(gid); st['s'] = await ev("([s,m])=>(0,eval)('('+m+')')(s)", [st['s'], cambia]); await ev('ui.smor=ui.wm=ui.dst=ui.hdove=null'); await ev(viste.APRI, st)
+        # Raccolto: valle vuota al primo turno, punti previsti su ogni casella
+        await ev(viste.APRI, await ev(viste.MASSIMO, ['harvest', viste.NOMI])); n = await ev("[document.querySelectorAll('.hcell').length,G.cap]"); check(n[0] >= n[1] >= 30, f'{f}, raccolto: valle intera al primo turno {n}')
+        await ev("document.querySelector('.hmarket [data-v=farm]').click()"); check(await ev("[...document.querySelectorAll('.hcell.tgt')].length===HARV.spots(G).length&&[...document.querySelectorAll('.hcell.tgt')].every(e=>e.querySelector('.hdl'))"), f'{f}, raccolto: ogni casella legale dice i punti')
+        emoji = "/\\p{Extended_Pictographic}/u.test(document.querySelector('.h2').innerText.replace(/[♥♦♣♠]/g,''))"; check(not await ev(emoji), f'{f}, raccolto: nessuna emoji')
+        # Dungeon: frase del primo passo, dado trascinato, raggio subito visibile, danno previsto uguale a quello vero
+        await apri('discesa', "s=>{s.turn=1;return s}"); check('Primo passo' in await ev("document.querySelector('.h2-cosa').textContent") and not await ev(emoji), f'{f}, dungeon: il primo passo è scritto, niente emoji')
+        q = await ev("['.ddie[data-v=\"0\"]','.dst[data-v=A]'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]})")
+        await pg.mouse.move(*q[0]); await pg.mouse.down(); await pg.mouse.move(q[0][0] + 20, q[0][1] + 20); await pg.mouse.move(*q[1]); await pg.mouse.up(); await pg.wait_for_timeout(120)
+        check(await ev('ui.dst.asg.A===0') and not await ev("document.querySelector('.trasc')"), f'{f}, dungeon: il dado trascinato va sulla caratteristica')
+        await pg.keyboard.press('2'); check(await ev("ui.dst.sel===1&&document.querySelectorAll('.dreach').length>0"), f'{f}, dungeon: scelto il dado si vede il raggio'); await pg.keyboard.press('v'); await pg.wait_for_timeout(80)
+        check(await ev("Object.keys(ui.dst.asg).length===3"), f'{f}, dungeon: V lo mette su Velocità e il terzo va da solo'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(500)
+        p = await ev("[G.phase,G.hero.hp,DISC.previsione(G).danno,document.querySelector('.dper').textContent]"); check(p[0] == 'hero' and 'Se finisci ora' in p[3], f'{f}, dungeon: danno previsto scritto {p}')
+        await pg.keyboard.press('Enter'); await pg.wait_for_timeout(1500); check(await ev('G.hero.hp') == max(0, p[1] - p[2]), f'{f}, dungeon: danno vero come previsto')
+        # Furfante: carte grandi, danno con e senza arma, un tocco, avviso se la mossa uccide
+        await apri('scoundrel', "s=>{s.room=['C5','S14','D6','H4'];s.weapon={c:'D7',stack:[],last:null};s.life=12;return s}")
+        h = await ev("[...document.querySelectorAll('.sroom .mcd')].map(e=>e.getBoundingClientRect().height)"); check(min(h) >= 150, f'{f}, furfante: carte alte almeno 150 px {h}')
+        check(await ev("[...document.querySelectorAll('.sroom .mcd.C .sbt b,.sroom .mcd.S .sbt b')].map(e=>e.textContent).join()") == '0,−5,−7,−14', f'{f}, furfante: danno con arma e a mani su ogni mostro')
+        e0 = await ev('G.evn'); await ev("document.querySelector('[data-v=b1]').click()"); check(await ev('G.evn') == e0 and 'uccide' in await ev("document.querySelector('.h2-cosa').textContent"), f'{f}, furfante: la mossa mortale chiede conferma')
+        await pg.keyboard.press('Escape'); await pg.keyboard.press('1'); await pg.keyboard.press('a'); await pg.wait_for_timeout(500); check(await ev('G.life===12&&G.weapon.last===5'), f'{f}, furfante: 1 e A colpiscono con l’arma')
+        # Isola: prede illuminate, avviso se non ce ne sono, Ctrl+Z
+        await apri('island'); h = await ev("document.querySelector('.icell.full').getBoundingClientRect().height"); check(h >= (120 if f == 'computer' else 80), f'{f}, isola: carte alte {h:.0f} px'); check(await ev("document.querySelectorAll('.ifr').length===ISLE.eatOpts(G,false).length"), f'{f}, isola: una freccia per ogni preda')
+        await ev("document.querySelector('#ic2_2').click()"); check('nessuna preda' in await ev("document.querySelector('.h2-st').textContent"), f'{f}, isola: dice che non ci sono prede')
+        await ev("document.querySelector('#ic0_2').click()"); check(await ev("document.querySelectorAll('.icell.hot').length") == 2, f'{f}, isola: due prede illuminate'); await ev("document.querySelector('.icell.hot').click()"); await pg.wait_for_timeout(1800)
+        k = await ev('Object.keys(G.cells).length'); await pg.keyboard.press('Control+z'); await pg.wait_for_timeout(300); check(k == 15 and await ev('Object.keys(G.cells).length') == 16, f'{f}, isola: Ctrl+Z annulla la mossa')
+        check(not pg.errs, f'{f}: nessun errore JS {pg.errs[:2]}'); await ctx.close()
+
 async def sc_lente_e_conferma(b, srv):
     # computer: fermarsi su una carta la ingrandisce; telefono: tenerla premuta la ingrandisce e non la gioca
     ctx, pg = await apri_vista(b, srv); await pg.evaluate(viste.APRI, viste.stato('uno')); q = await pg.evaluate("(()=>{const r=document.querySelector('.uhand .uc').getBoundingClientRect();return[r.left+12,r.top+r.height/2]})()")
