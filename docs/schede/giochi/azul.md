@@ -1,6 +1,6 @@
 # azul — Azulejos
 
-Taglia: **grande** · Onda: **1B** · Stato: traccia (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
+Taglia: **grande** · Onda: **1B** · Stato: **fatta** (dicembre 2026) (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
 
 ## Scopo
 Fabbriche, centro e la propria plancia in una schermata: scegli colore, scegli riga, vedi l’effetto.

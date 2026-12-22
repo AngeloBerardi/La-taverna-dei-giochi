@@ -10,6 +10,17 @@ function canLine(s,b,r,c){const ln=b.lines[r];if(ln.k>=r+1)return false;if(ln.k&
 function freeCols(b,r,c){const out=[];for(let col=0;col<5;col++)if(b.wall[r][col]<0&&!colHas(b,col,c))out.push(col);return out}
 function adj(b,r,col){let h=1,v=1;for(let x=col-1;x>=0&&b.wall[r][x]>=0;x--)h++;for(let x=col+1;x<5&&b.wall[r][x]>=0;x++)h++;for(let y=r-1;y>=0&&b.wall[y][col]>=0;y--)v++;for(let y=r+1;y<5&&b.wall[y][col]>=0;y++)v++;
  if(h>1&&v>1)return h+v;return Math.max(h,v)}
+/* PREVISIONE (pubblica, per l'anteprima): che cosa succederebbe a fine round alla plancia p con le righe e il pavimento di adesso.
+   muro = punti delle righe piene (nel muro libero la colonna che rende di più), terra = penalità, col[r] = colonna usata */
+function stima(s,p){const b=clone(s.boards[p]),col=[null,null,null,null,null],pt=[0,0,0,0,0];let muro=0;
+ for(let r=0;r<5;r++){const ln=b.lines[r];if(ln.k!==r+1)continue;let best=null;for(const c of s.grey?freeCols(b,r,ln.c):[colOf(s,r,ln.c)]){const v=adj(b,r,c);if(!best||v>best.v)best={v,c}}
+  if(!best){for(let k=0;k<=r&&b.floor.length<7;k++)b.floor.push(ln.c);continue}b.wall[r][best.c]=ln.c;col[r]=best.c;pt[r]=best.v;muro+=best.v}
+ const terra=b.floor.reduce((t,_,i)=>t+FLOOR[i],0);return{muro,terra,punti:muro+terra,col,pt}}
+/* la presa vera e propria, uguale per la mossa e per la prova: sposta le piastrelle e dice quante in riga e quante a terra */
+function prendi(s,b,a){const src=a.src==='c'?s.center:s.factories[a.src],got=src.filter(t=>t===a.color),rest=src.filter(t=>t!==a.color);let primo=false,riga=0;
+ if(a.src==='c'){s.center=rest;if(s.firstInCenter){s.firstInCenter=false;floorAdd(s,b,['F']);primo=true}}else{s.factories[a.src]=[];s.center.push(...rest)}
+ if(a.line!=='f'){const ln=b.lines[a.line];riga=Math.min(a.line+1-ln.k,got.length);ln.c=a.color;ln.k+=riga}
+ const terra=got.length-riga;floorAdd(s,b,Array(terra).fill(a.color));return{n:got.length,riga,terra,primo}}
 function fill(s){for(let f=0;f<s.factories.length;f++){const F=[];for(let k=0;k<4;k++){if(!s.bag.length){if(!s.lid.length)break;s.bag=shuffle(s.lid);s.lid=[]}F.push(s.bag.pop())}s.factories[f]=F}}
 function newRound(s){s.round++;s.center=[];s.firstInCenter=true;fill(s);s.phase='pick';s.cur=s.startNext;E(s,{t:'round',r:s.round});L(s,'Round '+s.round+': fabbriche piene')}
 function floorAdd(s,b,tiles){for(const t of tiles){if(b.floor.length<7)b.floor.push(t);else if(t!=='F')s.lid.push(t)}}
@@ -36,15 +47,17 @@ const AZUL={id:'azul',name:'Azulejos',ok:n=>n>=2&&n<=4,CN,CN1,FLOOR,canLine,free
   if(s.phase!=='pick'||a.t!=='take')return{err:'Non ora'};
   const src=a.src==='c'?s.center:s.factories[a.src];if(!src||!src.includes(a.color))return{err:'Lì non ci sono piastrelle di quel colore'};
   if(a.line!=='f'&&!canLine(s,b,a.line,a.color))return{err:'Non puoi metterle in quella riga: '+(b.lines[a.line]&&b.lines[a.line].k>=a.line+1?'è piena':b.lines[a.line].k&&b.lines[a.line].c!==a.color?'contiene un altro colore':'quel colore è già sul muro in quella riga')};
-  const got=src.filter(t=>t===a.color),rest=src.filter(t=>t!==a.color);
-  if(a.src==='c'){s.center=rest;if(s.firstInCenter){s.firstInCenter=false;floorAdd(s,b,['F']);E(s,{t:'first',p})}}else{s.factories[a.src]=[];s.center.push(...rest)}
-  let over=got.length;if(a.line!=='f'){const ln=b.lines[a.line],room=a.line+1-ln.k,put=Math.min(room,got.length);ln.c=a.color;ln.k+=put;over=got.length-put}
-  floorAdd(s,b,Array(over).fill(a.color));
-  E(s,{t:'take',p,src:a.src,color:a.color,n:got.length,line:a.line,over});L(s,nm+' prende '+got.length+' '+(got.length>1?CN[a.color]:CN1[a.color])+(a.line==='f'?' e le butta sul pavimento':' per la riga '+(a.line+1))+(over&&a.line!=='f'?' ('+over+' cadono sul pavimento)':''));
+  const g=prendi(s,b,a),over=g.terra;if(g.primo)E(s,{t:'first',p});
+  E(s,{t:'take',p,src:a.src,color:a.color,n:g.n,line:a.line,over});L(s,nm+' prende '+g.n+' '+(g.n>1?CN[a.color]:CN1[a.color])+(a.line==='f'?' e le butta sul pavimento':' per la riga '+(a.line+1))+(over&&a.line!=='f'?' ('+over+' cadono sul pavimento)':''));
   if(s.factories.every(f=>!f.length)&&!s.center.length){E(s,{t:'tiling'});
    if(!s.grey){tileAll(s);return ok()}
    s.phase='tile';s.tileStart=0;const first=[...Array(s.n).keys()].find(q=>s.boards[q].lines.some((ln,i)=>ln.k===i+1));if(first==null){endTiling(s);return ok()}s.tileStart=first;s.cur=first;return ok()}
   s.cur=(p+1)%s.n;return ok()},
+ stima,vicine:adj,
+ /* prova di una presa senza farla: {n, riga, terra, primo, piena, col, punti: variazione del punteggio previsto a fine round} oppure null se non si può */
+ prova(st,a){if(st.over||st.phase!=='pick')return null;const src=a.src==='c'?st.center:st.factories[a.src];if(!src||!src.includes(a.color))return null;
+  if(a.line!=='f'&&!canLine(st,st.boards[st.cur],a.line,a.color))return null;const s=clone(st),p=s.cur,b=s.boards[p],g=prendi(s,b,a),q=stima(s,p);
+  return{...g,piena:a.line!=='f'&&b.lines[a.line].k===a.line+1,col:a.line==='f'?null:q.col[a.line],punti:q.punti-stima(st,p).punti}},
  setRnd:f=>{RND=f}};
 return AZUL})();
 
