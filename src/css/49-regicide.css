@@ -1,23 +1,46 @@
-/* ---- Regicidio e Regicidio X: disposizione in orizzontale e sul computer (base in 02, 03, 04; colori dell'X in 29g) ---- */
-@media (min-width:820px),(orientation:landscape) and (max-height:520px){
- .rgx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:2px 10px;align-items:start}
- .rgA{grid-column:1}.rgB{grid-column:2}.rgH{grid-column:1/3;position:static;margin:0}
- .rgx .card.xl{--cw:clamp(70px,16vh,110px)}
- .rgx .hand{padding:6px 4px 4px;min-height:0}.rgx .hand .card{--cw:clamp(38px,9vh,70px)}.rgx .slot.sel{transform:translateY(-12px) scale(1.08)}
- .rgx .arena3{grid-template-columns:44px 1fr 44px}.rgx .nameplate em,.rgx .nameplate .hpbar{display:none}
- .rgx .battle{min-height:0;padding:2px}.rgx .players{margin:0}.rgx .bubble{padding:3px 8px;font-size:12px}.rgx .bubble small{display:none}.rgx .prev{display:none}
- .rgx .ctl .b{padding:5px 10px;font-size:13px}
+/* ---- Regicidio e Regicidio X nel guscio comune (HUD.html): il tavolo del castello, su telefono e computer. Pezzi di base in 02, 03, 04; colori dell'X in 29g.
+   Le parti .rg-* (campo per giocatore, riga di stato, anteprime) servono anche alla Campagna (29f). ---- */
+.rgt{flex:1;min-height:0;display:grid;grid-template:"cas boss pil" minmax(0,1fr) "nome nome nome" auto "campo campo campo" auto/62px minmax(0,1fr) 62px;gap:4px 2px}
+.rgt .cas{grid-area:cas;justify-content:center}.rgt .pil{grid-area:pil;justify-content:center;gap:12px}.rgt .nameplate{grid-area:nome;margin:0 auto;width:100%;max-width:340px}.rgt .rg-campo{grid-area:campo}
+.rgt .pile{color:#cfe0d6}
+/* il nemico è grande quanto il riquadro permette (--cel, Misura in 22g-fisso.js) */
+.rg-mis{grid-area:boss;min-width:0;min-height:0;display:grid;place-items:center;padding:13px 20px 12px}.rg-mis .card.xl{--cw:calc(var(--cel,140px) - 10px)}
+.rgt .nameplate em{font-size:14px;line-height:1.2;color:#cfe0d6}
+.hpbar,.rl-hp{position:relative}.hpbar i.via,html[data-rx="1"] .hpbar i.via,.rl-hp i.via{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(135deg,#ffe27a 0 4px,#8a5a10 4px 8px);transition:none}
+/* dopo la giocata: quanto resta di attacco e vita, accanto alle gemme */
+.rg-dopo{position:absolute;z-index:4;bottom:38px;min-width:36px;height:26px;padding:0 6px;display:flex;align-items:center;justify-content:center;gap:2px;font:900 17px/1 var(--f-d);color:#2a1d03;background:#ffe27a;border:2px solid #1a1206;border-radius:4px}
+.rg-dopo .ico{display:none}.rg-dopo::before{content:"→";font:800 14px/1 var(--f-b)}.rg-dopo.att{left:-20px}.rg-dopo.vita{right:-20px}.rg-dopo.ko{color:#fff;background:#2f6b3a}.rg-dopo.ko::before{content:none}.rg-dopo.ko .ico{display:block}
+/* campo di battaglia: un gruppo per giocatore, col nome; le carte si sovrappongono quanto serve, valore e seme restano scoperti */
+.rg-campo{flex-wrap:nowrap;align-items:flex-end;gap:10px;min-height:92px;padding:5px 8px 7px;border-radius:6px;overflow:hidden}
+.rg-gr{flex:0 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}.rg-gr>small{font:700 12px/1.1 var(--f-b);color:#f3e3cf;white-space:nowrap}
+.rg-ca{--fw:46px;display:flex;min-width:0;padding-right:2px}.rg-ca>span{flex:0 1 calc(var(--fw) + 4px);min-width:15px}.rg-ca>span:last-child{flex:none}.rg-ca .card.sm{--cw:var(--fw);transform:none}
+/* riga di stato: altezza fissa, così scegliere le carte non sposta il tavolo */
+.rg-st{order:4;flex:none}.rg-st .h2-cosa{width:100%}.rg-campo>.muted{align-self:center;margin:auto}.rg-st .h2-st{min-height:78px;padding:4px 8px;gap:2px}.rg-st .h2-st>b{display:flex;align-items:center;justify-content:center;gap:6px}
+.rg-prev{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;min-height:28px;width:100%}.rg-prev .chip{font:800 13px/1.15 var(--f-b);padding:3px 7px;border-width:1px;border-radius:4px;box-shadow:none}.rg-prev .chip.poi{background:#6a4a1a;color:#ffe9bd}.rg-prev .chip.hl{background:#2f6b3a}.rg-prev .chip.off{text-decoration:none;color:#d7dde2}.rg-prev .meter{max-width:300px;height:26px;border-radius:4px}
+.rg-st.colpo .h2-st{background:linear-gradient(180deg,rgba(168,34,26,.92),rgba(104,14,10,.92))}.rg-st.colpo .h2-st>b{color:#fff}.rg-st.colpo .h2-nar{color:#ffd9cf}
+/* valore da scartare: in basso a sinistra, lontano da valore e seme anche quando le carte si coprono */
+:is(.g-regicide,.g-regix,.g-rlegacy) .hand .card .dv{right:auto;top:auto;left:-3px;bottom:-9px;z-index:4}
+:is(.g-regicide,.g-regix,.g-rlegacy) .h2-n small>i:not(.rxc){font-style:normal}
+:is(.g-regicide,.g-regix,.g-rlegacy) .hand:not(.righe){padding:20px 4px 18px}
+/* la carta scelta si alza e basta: ingrandita coprirebbe valore e seme della vicina */
+.h2:is(.g-regicide,.g-regix,.g-rlegacy) .hand:not(.righe) .slot.sel{transform:translateY(-15px);z-index:auto}
+/* poco spazio in altezza (telefoni bassi o girati): nemico a sinistra; a destra nome, campo e pile in fila */
+@media (orientation:landscape) and (max-height:520px){:is(.g-regicide,.g-regix,.g-rlegacy) .hand:not(.righe){padding:16px 4px 22px}.rg-st .h2-st{min-height:58px}}
+@media (max-height:700px) and (orientation:portrait),(orientation:landscape) and (max-height:520px){
+ .rgt{grid-template:"boss nome nome" auto "boss campo campo" minmax(0,1fr) "boss cas pil" auto/minmax(0,.8fr) minmax(0,.36fr) minmax(0,.72fr);gap:3px 6px}.rgt .cas,.rgt .pil{flex-direction:row;gap:12px;padding-top:8px}
+ .rgt .pile .stk,.g-regix .rgt .pile .stk{width:22px;height:31px;margin-bottom:1px}.rgt .pile .stk .card,.g-regix .rgt .pile .stk .card{--cw:22px}.rgt .pile .stk .card:nth-child(n+2){transform:none}
+ .rgt .nameplate em{display:none}.rgt .nameplate .rib{font-size:15px;padding:3px 16px}.rg-mis{padding:12px 14px 8px}.rgt .gem{width:40px;height:40px;font-size:17px}.rgt .gem.sh{width:32px;height:32px;font-size:13px;top:20px}.rg-dopo{bottom:30px;height:22px;font-size:14px}
+ .rg-campo{min-height:0;padding:3px 6px 4px;gap:6px}.rg-ca,.rl-field .rg-ca{--fw:30px}.rgt .rg-campo:not(:has(.rg-gr)){font-size:13px}.rg-st .h2-st{min-height:66px;gap:0}.rxbar{min-height:46px}
+ .rl-giu .rg-campo{min-height:64px}.g-regix .rg-campo{padding:1px 4px 2px}.g-regix .rg-gr{gap:0}.g-regix .rg-ca{--fw:23px}
 }
-/* nemico e campo di battaglia nella cornice a sinistra, giocatori e registro a destra, la mano sotto a tutta larghezza */
+/* computer: tavolo in cornice; pile a sinistra, nemico al centro alto quanto il tavolo, campo di battaglia a destra */
 @media (min-width:1100px) and (min-height:600px){
- .pcg .rgx{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) var(--col);grid-template-rows:minmax(0,1fr) auto;gap:10px 18px;align-items:stretch}
- .pcg .rgA{gap:10px;padding:12px;align-items:stretch}.pcg .rgB{display:flex;flex-direction:column;gap:10px;min-height:0}.pcg .rgB .fx-side{flex:1}
- .pcg .rgx .card.xl{--cw:clamp(100px,22vh,240px)}.pcg .rgx .hand .card{--cw:clamp(64px,12vh,125px)}.pcg .rgx .hand{padding:24px 4px 22px}.pcg .rgx .slot.sel{transform:translateY(-22px) scale(1.08)}
- .pcg .rgx .arena3{grid-template-columns:minmax(90px,1fr) auto minmax(90px,1fr);gap:18px}.pcg .rgx .side{gap:20px}
- .pcg .rgx .battle{min-height:calc(56px*var(--kk));padding:8px}.pcg .rgx .battle .card.sm{--cw:calc(40px*var(--kk))}
- .pcg .rgx .nameplate em,.pcg .rgx .nameplate .hpbar{display:block}.pcg .rgx .nameplate{max-width:420px}.pcg .rgx .nameplate .rib{font-size:22px}
- .pcg .rgx .bubble small,.pcg .rgx .prev{display:flex}.pcg .rgx .bubble small{display:block}.pcg .rgx .prev{min-height:36px}
- .pcg .rgx .ctl .b{padding:10px 18px;font-size:16px}.pcg .rgx .bubble{padding:8px 14px;font-size:17px}.pcg .rgx .bubble small{font-size:14px}
- .pcg .rgx .pile .stk{width:calc(42px*var(--kd));height:calc(59px*var(--kd))}.pcg .rgx .pile .stk .card{--cw:calc(42px*var(--kd))}.pcg .rgx .pile{font-size:13px}
+ .rgt{grid-template:"cas boss campo" minmax(0,1fr) "pil boss campo" minmax(0,2fr) "pil nome campo" auto/auto minmax(0,1fr) minmax(0,1fr);gap:6px 18px;padding:12px 16px;border:12px solid #5b3a1e;border-radius:16px;box-shadow:inset 0 0 0 3px #c9a24a,inset 0 0 60px #000b,0 0 0 2px #1d1208,0 6px 18px #0009;background:radial-gradient(ellipse at 40% 45%,#1f6a54,#124236 75%)}
+ .rgt .side{padding:12px 14px 0}.rgt .cas{justify-content:flex-start}.rgt .pil{gap:18px;justify-content:flex-end;padding-bottom:4px}.h2 .rgt .pile{font-size:14px}.h2 .rgt .pile .stk{width:clamp(48px,8.8vh,100px);height:clamp(67px,12.3vh,140px)}.h2 .rgt .pile .stk .card{--cw:clamp(48px,8.8vh,100px)}
+ .rg-mis{padding:16px 30px 16px}.rgt .nameplate{max-width:440px}.rgt .nameplate .rib{font-size:22px}.rgt .nameplate em{font-size:16px;margin:4px 0}.hpbar{height:10px;max-width:300px}
+ .rgt .gem{width:60px;height:60px;font-size:27px}.rgt .gem.sh{width:46px;height:46px;font-size:18px}.rgt .gem small{font-size:12px}.rgt .imm{font-size:14px;top:-13px}.rg-dopo{bottom:52px;height:32px;font-size:22px}
+ .rgt .rg-campo{flex-wrap:wrap;align-content:center;align-items:flex-end;gap:14px 20px;padding:14px;min-height:0}.rgt .rg-gr{max-width:100%}.rgt .rg-ca{--fw:clamp(56px,10.4vh,116px)}.rg-gr>small{font-size:15px}
+ .rgt .rg-campo:has(.rg-gr:nth-child(3)) .rg-ca{--fw:clamp(48px,8.4vh,96px)}
+ .rg-st .h2-st{min-height:112px;border:1px solid rgba(245,205,150,.16)}.rg-prev{min-height:58px;gap:6px}.rg-prev .chip{font-size:16px;padding:5px 9px}.rg-prev .meter{max-width:none;height:32px}.rg-prev .meter b{font-size:18px}
+ :is(.g-regicide,.g-regix) .hand .card .dv,.g-rlegacy .hand .card .dv{font-size:16px;padding:5px 9px}
 }
-.rgB>.h2-posti{margin:0}@media (min-width:1100px){.rgB>.h2-posti:not(.q1,.q2){grid-template-columns:1fr 1fr}.rgB>.h2-posti:not(.q1,.q2) .h2-p{padding:4px 8px;column-gap:8px}}.rgx .h2-n>small{gap:0 4px}

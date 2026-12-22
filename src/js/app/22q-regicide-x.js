@@ -16,40 +16,42 @@ const RX={
   return`<div class="card fz eroe ${k} ${o.cls||''}" ${o.attrs||''} ${o.style?`style="${o.style}"`:''}><div class="ix">${ic(c.ic,16)}</div>${FACE.eroe(k)}<div class="enm">${c.n}</div></div>`},
  /* sigillo di ceralacca col tratto del nemico, appeso alla cornice del boss */
  sigillo(en,cls=''){if(!en||!en.tr)return'';const t=RGX.TR[en.tr];
-  return`<button class="sigillo ${cls}" data-a="rxtr" aria-label="Tratto del nemico: ${t.n}">${ic(t.ic,22)}<span>${t.n}</span></button>`},
+  return`<button class="sigillo ${cls}" data-a="rxtr" data-lente title="${t.n}: ${esc(t.d)}" aria-label="Tratto del nemico, ${t.n}: ${esc(t.d)}">${ic(t.ic,22)}<span>${t.n}</span></button>`},
  imm(en){if(en.can)return'immunità annullata';const su=P(en.c).s;return IMMTXT[su]+(en.im2?' e '+IMMTXT[en.im2]:'')},
  simboli(en){return SYM[P(en.c).s]+(en.im2?' '+SYM[en.im2]:'')},
- /* chi può ancora usare il potere: per i gettoni dei giocatori */
- mini(s,i){const k=s.cls[i];if(!k)return'';return`<i class="rxc ${s.pw[i]?'usato':''}" title="${RGX.CLS[k].n}: ${RGX.CLS[k].p}${s.pw[i]?' (usato)':''}">${ic(RGX.CLS[k].ic,14)}</i>`},
+ /* classe e potere di ciascuno nei posti: icona sempre, nome dove c'è spazio; il testo intero al passaggio del mouse, al tocco lungo e nel foglio Giocatori */
+ dice(k,usato){const c=RGX.CLS[k];return`${c.n}, ${c.p}${usato?' (usato)':''}: ${esc(c.d)}`},
+ mini(s,i){const k=s.cls[i];if(!k)return'';return`<i class="rxc ${s.pw[i]?'usato':''}" data-lente title="${RX.dice(k,s.pw[i])}">${ic(RGX.CLS[k].ic,14)}</i><i class="rxn">${RGX.CLS[k].n}</i>`},
  /* Bastione: il Guardiano lo alza anche quando non è il suo turno (motore: azione ward con by) */
  puoBastione(s,i){return s.cls[i]==='gua'&&!s.pw[i]&&s.phase==='discard'&&s.owed>0&&!s.over&&isMine(i)&&!ui.busy&&!ui.anim&&!ui.story},
- /* barra dell'eroe sul telefono: carta dipinta, potere e il suo bottone */
- barra(s,owner){if(owner<0||!s.cls[owner])return'';const k=s.cls[owner],c=RGX.CLS[k],usato=s.pw[owner],turno=owner===s.cur&&myTurn();
-  let btn='',stato='pronto';
-  if(usato)stato='usato';
-  else if(c.use==='play'&&turno&&s.phase==='play')btn=`<button class="b ${ui.pw?'gold':'grn'} sm" data-a="rxpw" aria-pressed="${!!ui.pw}">${ui.pw?'Pronto con l’attacco':'Prepara '+c.p}</button>`;
-  else if(c.use==='vision'&&turno&&s.phase==='play')btn=`<button class="b grn sm" data-a="rxvis">${c.p}: pesca 2</button>`;
-  else if(c.use==='ward'&&RX.puoBastione(s,owner))btn=`<button class="b disc sm" data-a="rxward" data-v="${owner}">${c.p}: −5 danni</button>`;
-  return`<div class="rxbar ${stato} ${ui.pw&&!usato?'armato':''}">${RX.carta(k,{cls:'sm2',attrs:`data-a="rxinfo" data-v="eroe:${owner}" tabindex="0" role="button" aria-label="Carta di ${esc(c.n)}"`})}
-   <div class="rxp"><b>${c.p}${usato?' <small>usato</small>':''}</b><span>${usato?'Torna disponibile col prossimo nemico.':esc(c.d)}</span>${s.camp&&s.art.length?`<div class="rxarts">${s.art.map(k=>RX.medaglia(k,'art')).join('')}</div>`:''}</div>${btn}</div>`},
+ /* potere di classe in una riga sola: icona, nome e bottone; il testo intero al tocco (sul computer c'è posto anche per quello) */
+ barra(s,owner){if(owner<0||!s.cls[owner])return'';const k=s.cls[owner],c=RGX.CLS[k],usato=s.pw[owner],turno=owner===s.cur&&myTurn();let btn='';
+  if(usato)btn='<span class="rxst">usato</span>';
+  else if(c.use==='play'&&turno&&s.phase==='play')btn=`<button class="b ${ui.pw?'on':''}" data-a="rxpw" aria-pressed="${!!ui.pw}">${ui.pw?'Pronto':'Prepara'}</button>`;
+  else if(c.use==='vision'&&turno&&s.phase==='play')btn='<button class="b" data-a="rxvis">Pesca 2</button>';
+  else if(c.use==='ward'&&RX.puoBastione(s,owner))btn=`<button class="b on" data-a="rxward" data-v="${owner}">−5 danni</button>`;
+  else btn='<span class="rxst ok">pronto</span>';
+  const art=s.camp&&s.art.length?`<button class="b rxab" data-a="rxinfo" data-v="arts">Artefatti ${s.art.length}</button><span class="rxarts">${s.art.map(k=>RX.medaglia(k,'art')).join('')}</span>`:'';
+  return`<div class="rxbar ${usato?'usato':''} ${ui.pw&&!usato?'armato':''}"><button class="rxp" data-a="rxinfo" data-v="eroe:${owner}" aria-label="${RX.dice(k,usato)}"><i class="rxc ${usato?'usato':''}">${ic(c.ic,18)}</i>${RX.carta(k,{cls:'sm2',attrs:`aria-label="${RX.dice(k,usato)}"`})}<span><b>${c.p}</b><small>${c.n}</small><em>${usato?'Torna disponibile col prossimo nemico.':esc(c.d)}</em></span></button>${art}${btn}</div>`},
  /* finestra di dettaglio: carta grande dell'eroe o sigillo del tratto */
  info(s){const i=ui.rxinfo;if(!i)return'';let h='';
   if(i.startsWith('eroe:')){const p=+i.slice(5),k=s.cls[p],c=RGX.CLS[k];if(!c)return'';
    h=`<div class="rxzoom">${RX.carta(k,{style:'--cw:min(56vw,230px)'})}</div><h2>${c.n} · ${esc(s.names[p])}</h2><p><b>${c.p}.</b> ${esc(c.d)}</p><p class="muted">Una volta per nemico: si ricarica quando ne arriva uno nuovo.</p>`}
+  else if(i==='arts'){h=`<h2>I tuoi artefatti</h2><div class="rxlista">${(s.art||[]).map(k=>`<div>${RX.medaglia(k,'art')}<span><b>${RGX.ART[k].n}</b><small>${esc(RGX.ART[k].d)}</small></span></div>`).join('')}</div>`}
   else if(i.startsWith('art:')||i.startsWith('sig:')){const t=i.slice(0,3),k=i.slice(4),d=t==='art'?RGX.ART[k]:RGX.SIG[k];if(!d)return'';
    h=`<div class="rxzoom">${RX.medaglia(k,t,'big')}</div><h2>${d.n}</h2><p>${esc(d.d)}</p><p class="muted">${t==='art'?'Artefatto: vale per tutta la scalata.':'Sigillo: vale per la carta su cui è impresso.'}</p>`}
   else{const en=s.en;if(!en||!en.tr)return'';const t=RGX.TR[en.tr];
    h=`<div class="rxzoom">${RX.sigillo(en,'big')}</div><h2>${t.n}</h2><p>${esc(t.d)}</p><p class="muted">${RN[P(en.c).r]} di ${SN[P(en.c).s]}: ${RX.imm(en)}.</p>`}
-  return`<div class="modal" data-a="rxinfox"><div class="box col rxinfo">${h}<button class="b gold" data-a="rxinfox">Chiudi</button></div></div>`},
+  return`<div class="modal" data-a="rxinfox"><div class="box col rxinfo">${h}<button class="b play" data-annulla data-a="rxinfox">Chiudi</button></div></div>`},
  /* ---- campagna (solitario): scalata della torre in 8 piani, stessa estetica delle carte dipinte ---- */
  tappa(s){const r=s.camp,n=r.map[r.at]&&r.map[r.at].find(x=>x.id===r.node);return`Torre · piano ${r.at+1} di ${RGX.LAYERS}${n?' · '+RGX.NODE[n.type].n:''}`},
  sig(s,c){const k=((s.camp&&s.fase!=='fight'?s.camp.sig:s.sig)||{})[c];return k?`<i class="rxsig" title="${RGX.SIG[k].n}: ${esc(RGX.SIG[k].d)}">${ic(RGX.SIG[k].ic,12)}</i>`:''},
- medaglia(k,tipo,cls=''){const d=tipo==='art'?RGX.ART[k]:RGX.SIG[k];return`<button class="rxmed ${tipo} ${cls}" data-a="rxinfo" data-v="${tipo}:${k}" aria-label="${d.n}">${ic(d.ic,cls==='big'?30:18)}</button>`},
+ medaglia(k,tipo,cls=''){const d=tipo==='art'?RGX.ART[k]:RGX.SIG[k];return`<button class="rxmed ${tipo} ${cls}" data-a="rxinfo" data-v="${tipo}:${k}" data-lente title="${d.n}: ${esc(d.d)}" aria-label="${d.n}: ${esc(d.d)}">${ic(d.ic,cls==='big'?30:18)}</button>`},
  testa(s){const r=s.camp;
   return`<div class="rxtop">${RX.carta(r.cls,{cls:'sm3',attrs:`data-a="rxinfo" data-v="eroe:0" tabindex="0" role="button" aria-label="La tua classe"`})}
    <div class="rxtop-i"><b>Piano ${Math.max(0,r.at+1)} di ${RGX.LAYERS}</b><span>${ic('star',14)} ${r.jl} Jolly · ${r.deck.length} carte</span>
    <div class="rxarts">${r.art.map(k=>RX.medaglia(k,'art')).join('')}${Array.from({length:RGX.MAXART-r.art.length},()=>'<i class="rxmed vuoto"></i>').join('')}</div></div>
-   <button class="b sm" data-a="rxdeck">Mazzo</button></div>`},
+   ${ui.tv?'<button class="b sm" data-a="rxdeck">Mazzo</button>':''}</div>`},
  mappa(s){const r=s.camp,H=RGX.LAYERS,reach=RGX.reachable(r),W=340,ST=62,top=26,pos=(l,i,w)=>({x:Math.round(W/2+(i-(w-1)/2)*(w>2?104:120)),y:top+(H-1-l)*ST});
   let lines='',nodes='';
   r.map.forEach((ly,l)=>ly.forEach((n,i)=>{const a=pos(l,i,ly.length);
@@ -63,7 +65,7 @@ const RX={
   return`<button class="rxopt ${o.t}" data-a="rxtake" data-v="${i}"><span class="rxmed ${o.t} big">${ic(d.ic,30)}</span><b>${d.n}</b><small>${o.t==='sig'?'Sigillo · ':'Artefatto · '}${esc(d.d)}</small></button>`},
  griglia(s,act,sel){const r=s.camp;return`<div class="rxdeck">${r.deck.slice().sort((a,b)=>'HDCS'.indexOf(RGX.P(a).s)-'HDCS'.indexOf(RGX.P(b).s)||RGX.cv(a)-RGX.cv(b)).map(c=>`<button class="rxdc ${c===sel?'sel':''}" ${act?`data-a="${act}" data-v="${c}"`:''} aria-label="${RGX.fmt(c)}">${cardH(c,{style:'--cw:52px'})}${RX.sig(s,c)}</button>`).join('')}</div>`},
  tile(a,v,icn,t,d){return`<button class="rxopt" data-a="${a}" data-v="${v}"><span class="rxmed big">${ic(icn,30)}</span><b>${t}</b><small>${d}</small></button>`},
- sceltaH(s){const r=s.camp,ch=r.choice;if(!ch)return'';const salta='<button class="b sm" data-a="rxskip">Salta</button>';
+ sceltaH(s){const r=s.camp,ch=r.choice;if(!ch)return'';const salta=ui.tv?'<button class="b sm" data-a="rxskip">Salta</button>':'';
   if(ch.type==='reward')return`<h3 class="rxh">Bottino</h3><div class="rxopts">${ch.opts.map(RX.opzione).join('')}</div>${salta}`;
   if(ch.type==='chest')return`<h3 class="rxh">Tesoro: scegli un artefatto</h3><div class="rxopts">${ch.opts.map(RX.opzione).join('')}</div>${salta}`;
   if(ch.type==='fadd')return`<h3 class="rxh">Fucina: forgia una carta</h3><div class="rxopts">${ch.opts.map(RX.opzione).join('')}</div>${salta}`;
@@ -73,9 +75,16 @@ const RX={
   if(ch.type==='rest')return`<h3 class="rxh">Falò</h3><div class="rxopts">${RX.tile('rxrest','jl','star','Riposa','+1 Jolly (massimo 4)')+RX.tile('rxrest','purge','x','Medita','Togli una carta dal mazzo')}</div>${salta}`;
   if(ch.type==='fuse')return`<h3 class="rxh">Fondi due carte dello stesso seme</h3><p class="muted rxp2">${ch.first?'Prima carta: '+RGX.fmt(ch.first)+'. Scegli la seconda (somma massimo 10).':'Scegli la prima carta.'}</p>${RX.griglia(s,'rxfuse',ch.first)}${salta}`;
   if(ch.type==='purge')return`<h3 class="rxh">Togli una carta dal mazzo</h3>${RX.griglia(s,'rxpurge')}${salta}`;return''},
- campH(s){const r=s.camp,body=r.phase==='map'?`<h3 class="rxh">Scegli la prossima tappa</h3>${RX.mappa(s)}`:RX.sceltaH(s);
-  return`${hudH(GN(s.g))}<div class="acttag">Scalata della torre · ${r.cleared} nemici sconfitti</div><div class="rxcamp">${RX.testa(s)}${body}<div class="err" role="alert">${esc(ui.err)}</div></div>
-   ${ui.rxdeck?`<div class="modal" data-a="rxdeck"><div class="box col"><h2>Il tuo mazzo (${r.deck.length})</h2>${RX.griglia(s,'')}<button class="b gold" data-a="rxdeck">Chiudi</button></div></div>`:''}${RX.info(s)}${endH()}${rulesH()}${cfgH()}`},
+ TITOLI:{reward:'Bottino: scegli un premio',chest:'Tesoro: scegli un artefatto',fadd:'Fucina: forgia una carta',fsig:'Fucina: scegli un sigillo',apply:'Scegli la carta da imprimere',forge:'Fucina: che cosa fai?',rest:'Falò: riposa o medita',fuse:'Fondi due carte dello stesso seme',purge:'Togli una carta dal mazzo'},
+ mazzoH(s){const r=s.camp;return ui.rxdeck?`<div class="modal" data-a="rxdeck"><div class="box col"><h2>Il tuo mazzo (${r.deck.length})</h2>${RX.griglia(s,'')}<button class="b play" data-annulla data-a="rxdeck">Chiudi</button></div></div>`:''},
+ campH(s){const r=s.camp,mappa=r.phase==='map';
+  /* schermo comune: la stessa scalata, senza il guscio del telefono */
+  if(ui.tv)return`${hudH(GN(s.g))}<div class="acttag">Scalata della torre · ${r.cleared} nemici sconfitti</div><div class="rxcamp">${RX.testa(s)}${mappa?`<h3 class="rxh">Scegli la prossima tappa</h3>${RX.mappa(s)}`:RX.sceltaH(s)}<div class="err" role="alert">${esc(ui.err)}</div></div>${RX.mazzoH(s)}${RX.info(s)}${endH()}${rulesH()}${cfgH()}`;
+  const salta=!mappa&&r.choice&&r.choice.type!=='apply',forte=s.over||ui.anim?'&nbsp;':mappa?'Scegli la prossima tappa':RX.TITOLI[(r.choice||{}).type]||'&nbsp;';
+  return HUD.html({titolo:GN(s.g),cls:'torre',fatti:[`Piano <b>${Math.max(0,r.at+1)}</b> di ${RGX.LAYERS}`,`Nemici sconfitti <b>${r.cleared}</b>`],
+   tavolo:mappa?`<div class="rgt mappa"><div class="mis" data-misura="pieno:1.7"><div class="rxmw">${RX.mappa(s)}</div></div></div>`:`<div class="rgt scelta"><div class="rxcamp">${RX.sceltaH(s)}</div></div>`,
+   scheda:RX.testa(s),stato:RGV.stato(forte,mappa?'tocca una tappa accesa':(r.choice||{}).type==='apply'?'il sigillo resta sulla carta per tutta la scalata':'una sola scelta',myTurn()),
+   azioni:`<button class="b" data-a="rxdeck">Mazzo (${r.deck.length})</button>${salta?'<button class="b" data-a="rxskip">Salta</button>':''}`,fine:`${RX.mazzoH(s)}${RX.info(s)}${endH()}`})},
  click(a,v){const s=G;
   if(a==='rxpw'){ui.pw=!ui.pw;Snd.play(ui.pw?'sel':'unsel');return render(),true}
   if(a==='rxvis'){ui.pw=false;return dispatch({t:'vision'}),true}
@@ -96,3 +105,7 @@ const RX={
 };
 const titolo=c=>(G&&G.g==='regix'?RX.TITLES:TITLES)[c]||'';
 const motto=c=>(G&&G.g==='regix'?RX.QUOTES:QUOTES)[c]||'';
+/* Regicidio e Regicidio X usano il guscio comune (HUD.html): pagina fissa, niente disposizione propria */
+['regicide','regix'].forEach(g=>{FIXED.add(g);PCG.delete(g)});
+/* ultima mossa: solo le carte appena giocate, non tutto il campo */
+MOSSE.regicide=MOSSE.regix={segna:e=>e.t==='play'?e.c.map(c=>`#played [data-c="${c}"]`):e.t==='disc'?'#pdisc .stk':e.t==='next'?'#boss .frame':null};
