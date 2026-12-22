@@ -12,5 +12,8 @@ Nessuna (possibili: niente jolly, apertura minima).
 In un tris non si possono avere due carte dello stesso seme (con 2 mazzi capita). Il pulsante «Suggerisci» usa un solutore con limite di tempo: se non trova nulla, ripiega su calate dalla sola mano.
 ## Test del motore (3)
 `tests/test_machiavelli.js`: 108 carte sempre presenti, tavolo sempre valido, partite a 2, 3, 5 concluse; bot col solutore vince contro chi cala solo dalla mano.
+## Riferimento visivo
+Un solo panno comune, tutte le combinazioni affiancate e scoperte con gli indici in vista, mano di ognuno in basso, tallone da un lato. Stesse carte francesi del Burraco (`11b-carte-francesi.js`), dorso unico per i due mazzi.
+Vista (`19-machiavelli.js`, `17-machiavelli.css`): la carta è la più grande con cui tutte le combinazioni ci stanno (mai sotto 44 px sul telefono, poi scorre il panno); in rosso ciò che non è valido, in verde dove le carte scelte stanno bene, contorno verde sulle carte calate in questo turno.
 ## Fonti
 Regole tradizionali, voce «Machiavelli (gioco di carte)» di Wikipedia italiana.

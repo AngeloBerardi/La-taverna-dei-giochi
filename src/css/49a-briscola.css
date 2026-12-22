@@ -1,9 +1,31 @@
-/* ---- Briscola ---- */
-.trick .tc{width:auto;height:auto;border:0;background:none;box-shadow:none;padding:0;color:#f3e9cf}.trick .tc::before{display:none}
-/* Briscola: mazzo e briscola in alto, la presa al centro */
-.h2 .felt.brisc{flex-direction:column;flex-wrap:nowrap;justify-content:center;gap:14px}
-.h2 .felt.brisc .deckbox{position:absolute;left:12px;top:12px}.h2 .felt.brisc .trick{flex:none;min-height:124px;gap:10px}.h2 .felt.brisc .tc .card{--cw:72px}
+/* ---- Briscola: ognuno gioca davanti al proprio posto, attorno al centro. --bc = larghezza della carta giocata, misurata sul panno ---- */
+.h2 .felt.brisc{container-type:size;padding:8px}
+.br-t{--bc:min(31cqw,calc((50cqh - 32px)/1.4),190px);width:100%;height:100%;display:grid;gap:8px;place-items:center;min-height:0}
+.n2 .br-t{grid-template:"m su" 1fr "m giu" 1fr/minmax(0,.85fr) minmax(0,2fr)}
+.n3 .br-t{grid-template:"sx dx" 1fr "m giu" 1fr/1fr 1fr}
+.n4 .br-t{--bc:min(25cqw,calc((50cqh - 32px)/1.4),190px);position:relative;grid-template:"su" 1fr "giu" 1fr/1fr}
+.br-m{grid-area:m;position:relative;display:flex;align-items:center;justify-content:center;z-index:1}.br-p{position:relative;display:grid;grid-template:"c m" auto "n m" 24px/auto auto;column-gap:6px;align-items:center;justify-items:center}
+.p-su{grid-area:su}.p-giu{grid-area:giu}.p-dx{grid-area:dx}.p-sx{grid-area:sx}
+.br-c{grid-area:c;width:var(--bc);height:calc(var(--bc)*1.4)}.br-c .card{--cw:var(--bc)}
+.br-v{display:grid;place-items:center;width:100%;height:100%;border:2px dashed rgba(243,233,207,.28);border-radius:calc(var(--bc)*.09);color:#ffe27a;font-style:normal}.br-p.act .br-v{border:2px solid #f0c166;background:rgba(240,193,102,.12)}
+.br-n{grid-area:n;display:flex;align-items:center;gap:6px;max-width:calc(var(--bc) + 34px);font:800 14px/1.1 var(--f-b);color:#f3e9cf;white-space:nowrap}.br-n b{overflow:hidden;text-overflow:ellipsis}.br-n em{font:800 12px/1 var(--f-b);padding:3px 6px;border-radius:4px;background:#f0c166;color:#2a1d03}
+.brisc .mzp{grid-area:m;flex-direction:column;gap:3px;align-items:center;text-align:center;padding:4px 2px}.brisc .mzn>b{display:none}
+.br-p.act .br-n b{color:#ffd98a}.br-p.t0 .br-c{box-shadow:0 0 0 3px #b9781f;border-radius:calc(var(--bc)*.09)}.br-p.t1 .br-c{box-shadow:0 0 0 3px #3f74b5;border-radius:calc(var(--bc)*.09)}
+.br-p.win .card{box-shadow:0 0 0 4px #ffd34d,0 0 22px #ffd34d}.br-p.t0 .br-n b{color:#f3bd63}.br-p.t1 .br-n b{color:#a8ccf7}
+/* in quattro: compagni in alto e in basso, avversari ai lati; il mazzetto sta sotto alla carta ai lati, di fianco in alto e in basso */
+.n4 .p-sx,.n4 .p-dx{position:absolute;left:1cqw;top:24cqh;grid-template:"c" auto "n" 22px "m" auto/auto;row-gap:1px}.n4 .p-dx{left:auto;right:1cqw}
+.n4 .p-su,.n4 .p-giu{grid-template:"c" auto "n" 22px/auto}.n4 .p-su{align-self:start}.n4 .p-giu{align-self:end}.n4 .p-su .mzp,.n4 .p-giu .mzp{position:absolute;left:calc(100% + 12px);width:62px}.n4 .p-su .mzp{top:0}.n4 .p-giu .mzp{bottom:-4px}
+.n4 .br-m{position:absolute;left:1cqw;top:2px}
+/* mazzo sopra la briscola scoperta, messa di traverso come sul tavolo vero */
+.h2 .felt.brisc .pile{position:relative;font-size:12px}.h2 .felt.brisc .pile .stk{width:calc(var(--bc)*.56);height:calc(var(--bc)*.8)}.h2 .felt.brisc .pile .stk .card{--cw:calc(var(--bc)*.56)}
+.h2 .brisc .trumpc{position:absolute;margin:0;left:50%;top:calc(var(--bc)*.4);transform:translate(-50%,-50%) rotate(90deg) translateY(calc(var(--bc)*-.36))}.h2 .brisc .trumpc .card{--cw:calc(var(--bc)*.56)}.br-m{transform:translateX(calc(var(--bc)*-.16))}
+.n4 .br-m{transform:none}
+@media (max-width:1099px),(max-height:599px){.h2 .n4.brisc .pile .stk,.h2 .n4.brisc .pile .stk .card,.h2 .n4.brisc .trumpc .card{--cw:46px}.h2 .n4.brisc .pile .stk{width:46px;height:62px}}
 @media (min-width:1100px) and (min-height:600px){
- .h2 .felt.brisc{flex-direction:row;gap:0;padding:0 5%}.h2 .felt.brisc .deckbox{position:static;flex:none}.h2 .felt.brisc .trick{flex:1;min-height:0;gap:clamp(16px,3vw,56px)}
- .h2 .felt.brisc .tc{font-size:15px;gap:8px}.h2 .felt.brisc .tc .card{--cw:clamp(100px,19vh,210px)}
+ .h2 .felt.brisc{padding:16px}.br-t{--bc:min(17cqw,calc((50cqh - 36px)/1.4),240px);justify-content:center;column-gap:4cqw}
+ .n2 .br-t{grid-template-columns:24cqw 36cqw}.n3 .br-t{grid-template:"m sx dx" 1fr "m giu giu" 1fr/24cqw 26cqw 26cqw}.n4 .br-t{--bc:min(15cqw,calc((50cqh - 36px)/1.4),240px);grid-template:"m sx su dx" 1fr "m sx giu dx" 1fr/15cqw 20cqw 20cqw 20cqw}
+ .n4 .p-sx,.n4 .p-dx,.n4 .br-m{position:relative;inset:auto}.n4 .p-su,.n4 .p-giu{align-self:center}
+ .br-n{font-size:16px}.n4 .p-su .mzp,.n4 .p-giu .mzp{width:72px;left:calc(100% + 4px)}
 }
+/* la presa sulla TV (app/24y-tv-tavoli.js): senza il riquadro delle carte del Trono, che usa la stessa classe */
+.trick .tc{width:auto;height:auto;border:0;background:none;box-shadow:none;padding:0;color:#f3e9cf}.trick .tc::before{display:none}

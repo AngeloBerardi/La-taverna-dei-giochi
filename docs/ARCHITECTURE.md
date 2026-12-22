@@ -81,14 +81,14 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/07-stanza-e-lobby.css` | 1 |  |
 | `css/08-tavoli.css` | 2 |  |
 | `css/09-carte-napoletane.css` | 1 |  |
-| `css/10-burraco.css` | 3 |  |
+| `css/10-burraco.css` | 5 |  |
 | `css/11-tabelle-punti.css` | 1 |  |
 | `css/12-the-gang.css` | 6 |  |
 | `css/13-saboteur-la-miniera.css` | 4 |  |
 | `css/14-azul.css` | 12 |  |
 | `css/15-piacentine.css` | 1 |  |
 | `css/16-isola.css` | 5 |  |
-| `css/17-machiavelli.css` | 2 |  |
+| `css/17-machiavelli.css` | 3 |  |
 | `css/18-lobby-falo.css` | 7 |  |
 | `css/19-lobby-iso.css` | 1 |  |
 | `css/20-lobby-campeggio-e-sala.css` | 9 |  |
@@ -129,8 +129,9 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/47-hud.css` | 13 |  |
 | `css/48-computer.css` | 3 |  |
 | `css/49-regicide.css` | 7 |  |
-| `css/49a-briscola.css` | 1 |  |
-| `css/49b-scopa.css` | 1 |  |
+| `css/49a-briscola.css` | 4 |  |
+| `css/49b-scopa.css` | 2 |  |
+| `css/49c-tavoli-di-carte.css` | 5 |  |
 | `css/90-lobby-3d.css` | 20 |  |
 | `html/mid.html` | 1 |  |
 | `js/motori/01-regicide.js` | 8 | RG, SU, HAND, RND, P, cv, clone |
@@ -191,6 +192,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/07f-viste-gioco.js` | 11 | coverH, iWon, endH, deltaH, confermaH, playersH, carteTxt |
 | `js/app/10-carte-piacentine.js` | 4 | pstyle, PSU, PSC, psv, pfig |
 | `js/app/11-carte-napoletane.js` | 12 | NAP |
+| `js/app/11b-carte-francesi.js` | 6 | FRA, frcardH |
 | `js/app/12b-lobby-diorama.js` | 17 | ISO, N, PAL, SPR, FIX, EMO, STUMPS |
 | `js/app/12c-lobby-3d.js` | 165 |  |
 | `js/app/12d-lobby-3d-guscio.js` | 1 | L3D |
@@ -203,7 +205,9 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/17a-isola-scene.js` | 8 | IP, IL, ISCENA, isleArt, ISOLA_D, isleSfondo, isleNuota |
 | `js/app/17b-isola-scene2.js` | 16 | IC, IOM |
 | `js/app/18-isola.js` | 10 | itop, IBG, IBGW, isleCard, EATS, isleBig, islandH |
-| `js/app/19-machiavelli.js` | 5 | mWork, mOrig, mRemove, mCompact, mCardH, machH, machSummary |
+| `js/app/18a-tavolo-carte.js` | 7 | SQT, primoQ, stretto, mazzettoH, manoRigheH, cartaMax, Foglio |
+| `js/app/19-machiavelli.js` | 9 | mWork, mOrig, mPasso, mTogli, mSposta, mCardH, mOrdina |
+| `js/app/19a-burraco.js` | 11 | bcardH, burPunti, burOrdina, burMete, burTipo, burMeldH, burFasciaH |
 | `js/app/20-the-mind.js` | 6 | MCOL, mcardH, mindH, mindClick, MIFX |
 | `js/app/21-harvest-valley.js` | 6 | HPC, hcardH, harvH, harvMossa, harvEnd, harvClick, HVFX |
 | `js/app/22-scoundrel.js` | 3 | SSY, scardH, scoundH, sclClick, SCFXX |
@@ -237,7 +241,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22r-accordi.js` | 14 | ACOL, APC, ANEED, acMotif, acMix, acDisc, acStack |
 | `js/app/22r2-accordi-vista.js` | 20 | acLive, acReset, AC_VOCI, acPatWords, acPreview, acCubeMap, acSheetH |
 | `js/app/22s-forgia.js` | 28 | FPC, FGI, fgIco, fgVal, FGA, fgArt, FGT |
-| `js/app/23-registri-briscola-scopa-burraco.js` | 18 | ISU, IFIG, icardH, bcardH, deckH, briscolaH, brisClick |
+| `js/app/23-registri-briscola-scopa-burraco.js` | 16 | ISU, IFIG, icardH, deckH, BR_POSTI, preseTxt, briscolaH |
 | `js/app/24-pwa.js` | 2 | PWA |
 | `js/app/24a-firebase.js` | 10 | FB |
 | `js/app/24b-bottega.js` | 2 | Shop |

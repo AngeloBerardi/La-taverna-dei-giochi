@@ -1,6 +1,6 @@
 # burraco — Burraco
 
-Taglia: **grande** · Onda: **2A** · Stato: traccia (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
+Taglia: **grande** · Onda: **2A** · Stato: **fatta** (dicembre 2026)
 
 ## Scopo
 Le proprie combinazioni, gli scarti e la mano stanno sempre insieme sullo schermo.
@@ -34,3 +34,6 @@ Le proprie combinazioni, gli scarti e la mano stanno sempre insieme sullo scherm
 - src/css/10-burraco.css
 - CSS desktop (dall’onda 0)
 - tests/test_burraco.js
+
+## Com'è finita
+Vista spostata in `19a-burraco.js`; carte in `11b-carte-francesi.js`. Pezzi condivisi (mazzetto, mano lunga, foglio, trascinamento, lettere) in `src/js/app/18a-tavolo-carte.js` e `src/css/49c-tavoli-di-carte.css`; prova: `run.py tavoli_di_carte`.

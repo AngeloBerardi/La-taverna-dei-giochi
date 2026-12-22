@@ -23,6 +23,7 @@ Scheletro unico in `app/22ga-hud.js` (`HUD.html`) e `css/47-hud.css` (prefisso `
 | Ultima mossa e volo | una riga in `MOSSE` (`22gd-mosse.js`, o accanto alla vista se è lunga): `segna(evento)` → selettori, `vola(evento)` → da dove a dove. Sulle plance si marca l'elemento con `data-m` |
 | Tastiera | automatica (`22gb-tastiera.js`): numeri = mano o scelte, frecce = mosse possibili, Invio = `data-conferma` o l'ottone, Esc = `data-annulla`; `data-k` per scegliere i numeri a mano |
 | Ingrandisci carta | automatica (`22gc-lente.js`) su mouse fermo o tocco lungo; `data-lente` per altri pezzi |
+| Tavoli di carte | `18a-tavolo-carte.js`: `mazzettoH` (prese), `manoRigheH` (mano lunga), `cartaMax` (carta più grande che ci sta), `Foglio` (carte ingrandite), `TIRA[gioco]` (trascinare), `LETTERE[gioco]` (tasti propri) |
 
 - **Fasce fisse, senza scorrimento**: titolo e icone · una riga di fatti (testo, non chip) · posti · tavolo (prende lo spazio che resta) · una riga di stato · comandi · mano · barra dei fogli (Giocatori, Registro, Regole).
 - **Tre livelli di pulsante**: un solo ottone per schermata (`.b.play`), legno per i secondari (`.b`), testo sottolineato per il resto (`.h2-txt`).
