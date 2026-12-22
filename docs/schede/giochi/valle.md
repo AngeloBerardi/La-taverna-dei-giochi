@@ -1,6 +1,6 @@
 # valle — Terre di Cascata
 
-Taglia: **medio** · Onda: **1C** · Stato: traccia (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
+Taglia: **medio** · Onda: **1C** · Stato: **fatta** (dicembre 2026) (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
 
 ## Scopo
 La propria valle grande, il sentiero sotto il dito, gli obiettivi a richiesta.
@@ -29,7 +29,7 @@ La propria valle grande, il sentiero sotto il dito, gli obiettivi a richiesta.
 - Valgono i criteri comuni di `00-piano.md`; `npm run verifica` e il test del gioco passano.
 
 ## File
-- src/js/app/22b-valle-selvaggia.js
+- src/js/app/22b-valle-selvaggia.js (vista), src/js/app/22b2-valle-disegni.js (disegni e mappa)
 - src/css/21-valle-selvaggia.css
 - src/js/motori/14-valle-selvaggia.js (solo lettura)
 - tests/test_valle.js

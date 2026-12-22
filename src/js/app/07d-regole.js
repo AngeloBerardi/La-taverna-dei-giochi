@@ -27,11 +27,11 @@ const RULES={
 <li><b>4 · Azione extra</b>: una volta per turno, dopo la prima azione, pagando <b>2 sole</b> ne fai una seconda.</li>
 <li><b>Carte impresa</b>: hanno punti gloria stampati che si contano alla fine. Alcune danno risorse <b>subito</b>, altre sono <b>rinforzi</b> che rendono a ogni turno, altre danno punti <b>a fine partita</b> (per ogni faccia forgiata, per ogni carta posseduta). Ogni pila ha tante carte quanti sono i giocatori.</li>
 <li><b>Fine</b>: dopo l’ultimo turno dell’ultimo giro conta la gloria accumulata più i punti delle carte e i bonus finali. Pareggio: vittoria condivisa.</li></ul>`,
- valle:`<p>Ognuno costruisce la propria <b>valle</b> con tessere esagonali di habitat (🏔️ montagna, 🌲 foresta, 🌾 prateria, 🪷 palude, 🌊 fiume) e la popola di animali. Si giocano <b>20 turni a testa</b>, poi si contano i punti.</p>
+ valle:`<p>Ognuno costruisce la propria <b>valle</b> con tessere esagonali di habitat (montagna, foresta, prateria, palude, fiume) e la popola di animali. Si giocano <b>20 turni a testa</b>, poi si contano i punti.</p>
 <ul><li><b>Turno</b>: prendi una delle 4 coppie <b>tessera + animale</b> del sentiero. Posa la tessera accanto alla tua valle (puoi ruotarla), poi metti l’animale su una tua tessera libera che lo mostra, oppure lascialo andare.</li>
-<li><b>Pigne 🌰</b>: le tessere col cerchio tratteggiato ospitano un solo animale; metterlo lì ti dà una pigna. Una pigna permette di prendere tessera e animale da coppie diverse, oppure di cambiare gli animali del sentiero che vuoi. Ogni pigna rimasta vale 1 punto.</li>
+<li><b>Pigne</b>: le tessere col cerchio tratteggiato ospitano un solo animale; metterlo lì ti dà una pigna. Una pigna permette di prendere tessera e animale da coppie diverse, oppure di cambiare gli animali del sentiero che vuoi. Ogni pigna rimasta vale 1 punto.</li>
 <li><b>Sovrappopolazione</b>: 4 animali uguali sul sentiero vengono rimescolati da soli; con 3 uguali puoi rimescolarli tu, una volta per turno.</li>
-<li><b>Animali</b>: 🐻 coppie di orsi isolate (4/11/19/27); 🦌 alci in fila dritta (2/5/9/13 per lunghezza 1–4); 🐟 corsi di salmoni senza bivi (2/4/7/11/15/20/26); 🦅 falchi senza falchi vicini (2/5/8/11/14/18/22/26); 🦊 ogni volpe vale 1 per ogni specie diversa accanto.</li>
+<li><b>Animali</b>: coppie di orsi isolate (4/11/19/27); alci in fila dritta (2/5/9/13 per lunghezza 1–4); corsi di salmoni senza bivi (2/4/7/11/15/20/26); falchi senza falchi vicini (2/5/8/11/14/18/22/26); ogni volpe vale 1 per ogni specie diversa accanto.</li>
 <li><b>Corridoi</b>: per ogni habitat conta il gruppo più grande di tessere collegate da lati dello stesso habitat (1 punto a tessera). Bonus al corridoio più lungo: in 2 giocatori +2 (pari: +1 a testa); in 3–4 +3 al primo e +1 al secondo; in solitario +2 se arriva a 7.</li>
 <li><b>Fine</b>: vince chi ha più punti; in caso di pareggio chi ha più pigne.</li></ul>`,
 

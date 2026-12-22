@@ -1071,7 +1071,7 @@ async def sc_hud_comune(b, srv):
 async def sc_viste(b, srv):
     """Ogni gioco, telefono e computer, a metà partita e col massimo dei giocatori: la pagina non scorre né sborda, mano, comandi e nomi si vedono interi, testi ≥ 11 px.
     ECCEZIONI: ciò che un'onda successiva deve ancora sistemare (docs/schede/giochi/); ogni lavoro accorcia l'elenco, e un'eccezione che non serve più fa fallire la prova."""
-    ECCEZIONI = {('forgia', 'testo'), ('accordi', 'testo'), ('azul', 'testo'), ('regix', 'testo')}
+    ECCEZIONI = {('forgia', 'testo'), ('azul', 'testo'), ('regix', 'testo')}
     usate = set(); ids = list(viste.POSTI)
     async def gruppo(lista):
         ctx = await new_context(b, srv.port, name='Anna'); pg = await page(ctx, srv.url, 2500)
@@ -1167,6 +1167,59 @@ async def sc_lente_e_conferma(b, srv):
     check(await pg.evaluate("!document.querySelector('.lente')&&ui.sel.length===0"), 'telefono: lasciando si chiude e la carta non è scelta')
     await pg.touchscreen.tap(*q); await pg.wait_for_timeout(200); check(await pg.evaluate('ui.sel.length===1'), 'telefono: un tocco breve la sceglie')
     check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
+
+async def sc_armonie_e_cascata(b, srv):
+    """Armonie e Terre di Cascata: esagoni e segnalini grandi, anteprima, annulla e conferma; la mappa si trascina, si pizzica e si ingrandisce."""
+    ctx, pg = await apri_vista(b, srv, 'telefono', touch=True); ev = pg.evaluate
+    largo = "(q=>Math.min(...[...document.querySelectorAll(q)].filter(e=>e.getBoundingClientRect().width>0).map(e=>e.getBoundingClientRect().width)))"
+    await ev(viste.APRI, viste.stato('accordi')); e0 = await ev('G.evn')
+    check(await ev(largo + "('.ac-tap')") >= 48, 'armonie, telefono: caselle di almeno 48 px')
+    await ev("document.querySelector('.ac-tap').dispatchEvent(new MouseEvent('click',{bubbles:true}))"); await pg.wait_for_timeout(100)
+    check(await ev(f"G.evn==={e0}&&!!document.querySelector('.ac-ghost')&&!!document.querySelector('.cfb-d')") and await ev(largo + "('.ac-tap')") >= 48, 'armonie: il disco si vede in anteprima, coi punti, e la plancia resta grande')
+    await ev("document.querySelector('[data-a=acno]').click()"); await pg.wait_for_timeout(80); check(await ev("!ui.acp&&!document.querySelector('.ac-ghost')"), 'armonie: Annulla toglie il disco')
+    await ev("(()=>{ui.acrow='mine';render()})()"); await pg.wait_for_timeout(80)
+    check(await ev("(()=>{const t=document.querySelector('.ac-tabs').getBoundingClientRect(),r=document.querySelector('.ac-row').getBoundingClientRect();return r.top-t.bottom<4})()"), 'armonie: il contenuto sta subito sotto le linguette')
+    await ev(viste.APRI, viste.stato('valle')); e0 = await ev('G.evn')
+    check(await ev(largo + "('.vboard .vtk')") >= 17, f"cascata, telefono: animali ammessi leggibili ({await ev(largo + '(`.vboard .vtk`)'):.0f} px)")
+    c = await ctx.new_cdp_session(pg); q = await ev("(()=>{const r=document.querySelector('.vwrap').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]})()")
+    async def tocca(t, *p): await c.send('Input.dispatchTouchEvent', {'type': t, 'touchPoints': [{'x': x, 'y': y, 'id': i} for i, (x, y) in enumerate(p)]}); await pg.wait_for_timeout(30)
+    await tocca('touchStart', q); await tocca('touchMove', (q[0] + 30, q[1])); await tocca('touchMove', (q[0] + 60, q[1] + 20)); await tocca('touchEnd')
+    check(await ev("VMap.x>0&&VMap.y>0&&VMap.s===1"), 'cascata: un dito trascina la mappa')
+    await tocca('touchStart', (q[0] - 30, q[1]), (q[0] + 30, q[1])); await tocca('touchMove', (q[0] - 50, q[1]), (q[0] + 50, q[1])); await tocca('touchMove', (q[0] - 80, q[1]), (q[0] + 80, q[1])); await tocca('touchEnd')
+    check(await ev("VMap.s>1.5"), f"cascata: due dita ingrandiscono ({await ev('VMap.s'):.2f})")
+    await ev("render()"); await pg.wait_for_timeout(120); check(await ev("VMap.s>1.5&&document.querySelector('.vmap').getAttribute('transform').includes(VMap.s.toFixed(3))"), "cascata: l'ingrandimento resta dopo un ridisegno")
+    await pg.tap('.vzoom .ce'); check(await ev("!VMap.fuori"), 'cascata: Centra rimette a posto la mappa')
+    check(not pg.errs, f'telefono: nessun errore JS {pg.errs[:2]}'); await ctx.close()
+    ctx, pg = await apri_vista(b, srv); ev = pg.evaluate
+    for gid in ('accordi', 'valle'):
+        for w in (1100, 1366, 1920):
+            await pg.set_viewport_size({'width': w, 'height': 800}); await ev(viste.APRI, viste.stato(gid))
+            r = await ev("(()=>{const l=[...document.querySelectorAll('.h2-top button,.h2-top .logo,.h2-fatti span,.h2-tab button,.h2-posti,.h2-tav')].map(e=>e.getBoundingClientRect()).filter(r=>r.width),x=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1,c=(a,b)=>a.left<=b.left&&a.right>=b.right&&a.top<=b.top&&a.bottom>=b.bottom;return l.some((a,i)=>l.slice(i+1).some(b=>x(a,b)&&!c(a,b)&&!c(b,a)))})()")
+            check(not r, f'{gid} a {w} px: niente si sovrappone in alto e ai lati')
+    await viste.formato(pg, 'computer'); await ev(viste.APRI, viste.stato('accordi')); await pg.keyboard.press('2'); await pg.wait_for_timeout(80); check(await ev('ui.acj===1'), 'armonie: 2 sceglie il secondo disco')
+    await ev(viste.APRI, viste.stato('valle')); e0 = await ev('G.evn'); await pg.keyboard.press('1'); await pg.wait_for_timeout(80)
+    q = await ev("(()=>{const r=document.querySelector('.vboard [data-a=vspot]').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]})()"); await pg.mouse.move(*q); await pg.wait_for_timeout(100)
+    check(await ev("document.querySelectorAll('.vhov polygon').length>5&&!ui.vspot"), 'cascata: al passaggio del mouse si vede la tessera')
+    await pg.keyboard.press('r'); await pg.wait_for_timeout(100); check(await ev('ui.vrot===5&&!ui.rules'), 'cascata: R gira la tessera e non apre le regole')
+    await pg.mouse.wheel(0, -240); await pg.wait_for_timeout(60); check(await ev('VMap.s>1'), 'cascata: la rotella ingrandisce'); await ev("VMap.passo('0')")
+    await pg.mouse.click(*q); await pg.wait_for_timeout(100); check(await ev(f"!!ui.vspot&&G.evn==={e0}&&!!document.querySelector('.cfb-d')"), 'cascata: anteprima coi punti previsti'); await pg.keyboard.press('Escape'); check(await ev('!ui.vspot&&ui.vtile===0'), 'cascata: Esc toglie il posto ma non la tessera')
+    await pg.mouse.click(*q); await pg.keyboard.press('Enter'); await pg.wait_for_function(f'G.evn>{e0}&&!ui.anim&&!ui.busy', timeout=8000); check(await ev("G.phase==='token'||G.cur!==0"), 'cascata: Invio posa la tessera')
+    if await ev("G.phase==='token'&&myTurn()"):
+        e0 = await ev('G.evn'); await ev("document.querySelector('.vboard [data-a=vtok]').dispatchEvent(new MouseEvent('click',{bubbles:true}))"); await pg.wait_for_timeout(100)
+        check(await ev(f"G.evn==={e0}&&!!document.querySelector('[data-a=vtgo]')&&!!document.querySelector('.cfb-d')"), "cascata: anche l'animale ha anteprima e punti"); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(500); check(await ev(f'G.evn>{e0}'), "cascata: Invio posa l'animale")
+    check(not pg.errs, f'computer: nessun errore JS {pg.errs[:2]}'); await ctx.close()
+    # partite intere giocate dall'interfaccia, un posto solo: si arriva sempre alla tabella finale
+    async def intera(gid):
+        cx, p = await apri_vista(b, srv, 'telefono')
+        await p.evaluate("async(g)=>{await startGame(g,[{dev:ME.dev,k:'m',name:'Anna'}],defOpts(g));await Q;ui.story=false;__rg.SP=.001;render()}", gid)
+        fine = await p.evaluate("""async()=>{const t0=Date.now(),no=/^(rules|cfg|fxsheet|tasti|askstopx?|tolobby|rematch|mus|vzoom|vview|acview|vgoal|acgoal|chatd|vcancel|acno|acsx|acrow|acopen|vwmode|vfree|vrot|achold)$/;let k=3;const cas=n=>{k=(k*1664525+1013904223)%4294967296;return k%n};
+          while(!G.over&&Date.now()-t0<90000){if(ui.anim||ui.busy){await new Promise(r=>setTimeout(r,4));continue}
+           let l=[...document.querySelectorAll('#app .ac-sheet [data-a],#app .modal [data-a]')].filter(e=>!e.disabled&&!no.test(e.dataset.a));if(!l.length&&ui.acs){ui.acs=null;render()}
+           if(!l.length)l=[...document.querySelectorAll('#app [data-conferma]')];if(!l.length)l=[...document.querySelectorAll('#app [data-a]')].filter(e=>!e.disabled&&!no.test(e.dataset.a));
+           if(!l.length){if(G.hold&&G.hold.length){ui.acj=((ui.acj||0)+1)%G.hold.length;render()}}else l[cas(l.length)].dispatchEvent(new MouseEvent('click',{bubbles:true}));await new Promise(r=>setTimeout(r,2))}
+          for(let i=0;i<60&&!document.querySelector('.vscore');i++)await new Promise(r=>setTimeout(r,100));return[!!G.over,!!document.querySelector('.vscore'),G.turn||G.evn]}""")
+        check(fine[0] and fine[1], f"{gid}: una partita intera dall'interfaccia arriva ai punti {fine}"); check(not p.errs, f'{gid}: nessun errore JS {p.errs[:2]}'); await cx.close()
+    await intera('valle'); await intera('accordi')
 
 async def sc_passa_il_telefono(b, srv):
     # due o più giocatori sullo stesso telefono: ogni gioco con informazioni segrete ha il pulsante per scoprirle (prima, in tre giochi, la partita restava ferma)

@@ -95,7 +95,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/20a-mente.css` | 2 |  |
 | `css/20b-raccolto.css` | 3 |  |
 | `css/20c-furfante.css` | 2 |  |
-| `css/21-valle-selvaggia.css` | 3 |  |
+| `css/21-valle-selvaggia.css` | 8 |  |
 | `css/22-discesa-tascabile.css` | 4 |  |
 | `css/23-scaffale-scatole.css` | 4 |  |
 | `css/24-gattini.css` | 3 |  |
@@ -111,7 +111,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/29e-fantasma.css` | 1 |  |
 | `css/29f-regicide-legacy.css` | 10 |  |
 | `css/29g-regicide-x.css` | 15 |  |
-| `css/29h-accordi.css` | 19 |  |
+| `css/29h-accordi.css` | 15 |  |
 | `css/29i-forgia.css` | 11 |  |
 | `css/30-adatta.css` | 4 |  |
 | `css/32-perudo.css` | 3 |  |
@@ -207,7 +207,8 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/20-the-mind.js` | 6 | MCOL, mcardH, mindH, mindClick, MIFX |
 | `js/app/21-harvest-valley.js` | 6 | HPC, hcardH, harvH, harvMossa, harvEnd, harvClick, HVFX |
 | `js/app/22-scoundrel.js` | 3 | SSY, scardH, scoundH, sclClick, SCFXX |
-| `js/app/22b-valle-selvaggia.js` | 11 | VHC, VHI, VAI, VGOAL, vPix, vCorner, vEdgeTri |
+| `js/app/22b-valle-selvaggia.js` | 15 | VHC, VPC, VGOAL, vPix, vEdgeTri, vHexPts, vTileSVG |
+| `js/app/22b2-valle-disegni.js` | 10 | VDC, vOc, VDA, vTok, vSvg, VAI, VPIG |
 | `js/app/22c-discesa-tascabile.js` | 14 | DMEA, DSN, DPIP, ddieH, dMonIcon, dGridH, dStatsH |
 | `js/app/22d-perudo.js` | 6 | PDP, dieH, peruDefault, peruH, peruClick, PEFX |
 | `js/app/22e-gattini.js` | 12 | KST, KORD, kcardH, kSort, kEffTxt, kittH, kittClick |
@@ -232,7 +233,8 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22o-rl-arte.js` | 19 | RLA, ICO, icon, iconIn, P, C, EYE |
 | `js/app/22p-regicide-legacy.js` | 20 | RLV, rlegacyH, rlPrepH, rlEndH, rlClick, RLFX |
 | `js/app/22q-regicide-x.js` | 12 | RX, titolo, motto |
-| `js/app/22r-accordi.js` | 34 | ACOL, APC, ANEED, acMotif, acMix, acDisc, acStack |
+| `js/app/22r-accordi.js` | 14 | ACOL, APC, ANEED, acMotif, acMix, acDisc, acStack |
+| `js/app/22r2-accordi-vista.js` | 20 | acLive, acReset, AC_VOCI, acPatWords, acPreview, acCubeMap, acSheetH |
 | `js/app/22s-forgia.js` | 14 | FPC, FGI, fgIco, fgFace, fgLastGot, fgPoolH, fgFeatH |
 | `js/app/23-registri-briscola-scopa-burraco.js` | 18 | ISU, IFIG, icardH, bcardH, deckH, briscolaH, brisClick |
 | `js/app/24-pwa.js` | 2 | PWA |
