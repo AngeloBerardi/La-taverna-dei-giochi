@@ -1,6 +1,6 @@
 # catan — I Coloni
 
-Taglia: **grande** · Onda: **1A** · Stato: traccia (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
+Taglia: **grande** · Onda: **1A** · Stato: **fatta** (dicembre 2026; vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
 
 ## Scopo
 L’isola grande, costi e scambi a portata, dadi e produzione che si vedono.
@@ -35,8 +35,16 @@ L’isola grande, costi e scambi a portata, dadi e produzione che si vedono.
 - Le espansioni (marinai, città e cavalieri, 7–8) restano intere.
 - Valgono i criteri comuni di `00-piano.md`; `npm run verifica` e il test del gioco passano.
 
+## Com'è fatto
+- La vista usa `HUD.html`; ogni mossa sulla plancia passa da `ui.cpos` (anteprima, poi `confermaH`, Invio o secondo tocco).
+- `app/22ge-catan-plancia.js`: ingrandimento (`CZ`), punto legale più vicino al tocco, tasti R/S/E e la riga `MOSSE.catan`, che sostituisce quella in `22gd-mosse.js` (vietato durante l'onda: la vecchia riga si può togliere).
+- Le mappe dei Marinai sono larghe quanto lo schermo, ma gli esagoni restano piccoli sul telefono: si ingrandisce.
+- Prove: scenari `catan_tocchi` e `catan_plancia`.
+- Residui comuni da togliere tra un'onda e l'altra: regole di `.cwrap`, `.chand`, `.crc`, `.cdev`, `.ckbar`, `.cbtn` in `26-fisso.css` e `30-adatta.css`.
+
 ## File
 - src/js/app/22f-catan.js, 22f2, 22f3, 22f4
+- src/js/app/22ge-catan-plancia.js
 - src/css/25-catan.css
 - src/js/motori/18-catan.js (solo lettura)
 - tests/test_catan*.js
