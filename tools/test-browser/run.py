@@ -1071,7 +1071,7 @@ async def sc_hud_comune(b, srv):
 async def sc_viste(b, srv):
     """Ogni gioco, telefono e computer, a metà partita e col massimo dei giocatori: la pagina non scorre né sborda, mano, comandi e nomi si vedono interi, testi ≥ 11 px.
     ECCEZIONI: ciò che un'onda successiva deve ancora sistemare (docs/schede/giochi/); ogni lavoro accorcia l'elenco, e un'eccezione che non serve più fa fallire la prova."""
-    ECCEZIONI = {('forgia', 'testo'), ('accordi', 'testo'), ('azul', 'testo'), ('regix', 'testo')}
+    ECCEZIONI = {('accordi', 'testo'), ('azul', 'testo'), ('regix', 'testo')}
     usate = set(); ids = list(viste.POSTI)
     async def gruppo(lista):
         ctx = await new_context(b, srv.port, name='Anna'); pg = await page(ctx, srv.url, 2500)
@@ -1225,6 +1225,36 @@ async def sc_render_stabile(b, srv):
     await pg.wait_for_timeout(1000)
     st = await pg.evaluate("[document.querySelectorAll('.sg-velo').length,Soglia.attesa,Soglia.fatto]")
     check(st == [0, False, True], f'finita l\'attesa: velo tolto, ridisegno ripreso {st}')
+    check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
+
+async def sc_forgia(b, srv):
+    """La Forgia dei Dadi: il tiro di tutti resta in vista 1,5 s, faccia trascinata sul dado, carta letta e compiuta al tocco, tasto F, telefono basso con le linguette."""
+    st = viste.stato('forgia'); s = st['s']; s['hands'][2] = ['sirena', 'maglio']; s['pl'][0]['isle'] = 0; s['pl'][2].update(o=6, s=2, l=2)
+    ctx, pg = await apri_vista(b, srv); await pg.evaluate(viste.APRI, st)
+    centro = lambda q: pg.evaluate("q=>{const r=document.querySelector(q).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}", q)
+    fermo = lambda: pg.wait_for_function('!ui.anim&&!ui.busy', timeout=15000)
+    a, c = await centro('.fg-pool[data-v="0"] .fg-face'), await centro('.fg-cell[data-v="1:0"]')
+    await pg.mouse.move(*a); await pg.mouse.down(); await pg.mouse.move(a[0] + 20, a[1] + 20); await pg.mouse.move(*c, steps=4); await pg.wait_for_timeout(120); await pg.mouse.move(c[0] + 2, c[1])
+    r = await pg.evaluate("[!!document.querySelector('.fg-tira'),!!document.querySelector('.fg-cell.sopra'),document.querySelectorAll('.fg-cell.tgt').length]"); check(all(r), f"la faccia segue il mouse e il dado mostra dove cade ({r})")
+    await pg.mouse.up(); check(await pg.evaluate("!document.querySelector('.fg-tira')&&ui.fgp===0&&ui.fgt.d===1&&ui.fgt.f===0&&G.pl[2].o===6"), 'lasciandola si vede in anteprima, non ancora forgiata')
+    await pg.keyboard.press('Enter'); await fermo(); check(await pg.evaluate("G.pl[2].dice[1][0]==='o3'&&G.pl[2].o===4"), 'Invio la forgia e paga 2 oro')
+    await pg.click('.fg-feat[data-v="0"]'); check(await pg.evaluate("/Hai già fatto/.test(document.querySelector('.h2-az').innerText)&&!document.querySelector('[data-conferma]')"), 'una carta si legge anche quando non si può compiere, col motivo')
+    await pg.keyboard.press('Escape'); await pg.click('[data-a=fgextra]'); await fermo(); await pg.click('.fg-feat[data-v="0"]'); await pg.click('[data-a=fgbuy]'); await pg.wait_for_timeout(200)
+    await fermo(); check(await pg.evaluate("G.hands[2].includes('corno')&&G.pl[2].isle===0&&G.pl[0].isle===-1&&!!document.querySelector('.fg-isle.i0 .fg-eroe')"), 'Compi: carta presa, eroe sull’isola, l’altro scacciato')
+    r = await pg.evaluate("""async()=>{const vis=()=>!!document.querySelector('.fg-tiro.fermi:not(.via)');let a=0,z=0,n=0,casi=0,prima=G.pl.map(p=>[p.o,p.s,p.l].join()).join('|');document.dispatchEvent(new KeyboardEvent('keydown',{key:'f',bubbles:true}));
+      const t0=performance.now();while(performance.now()-t0<9000){const v=vis(),t=performance.now();if(v&&!a){a=t;n=document.querySelectorAll('.fg-tr').length;casi=[...document.querySelectorAll('.fg-tr')].every(e=>{const p=+e.dataset.p;return[...e.querySelectorAll('.fg-cu')].every((c,i)=>+c.dataset.q===G.last[p][i>>1].d[i%2])})}if(a&&!v){z=t;break}await new Promise(r=>setTimeout(r,20))}return{ms:z-a,n,casi,cur:G.cur}}""")
+    await fermo(); check(r['ms'] >= 1500 and r['n'] == 3 and r['casi'] and r['cur'] == 0, f'F chiude il turno; i dadi di tutti, fermi sulle facce uscite, restano in vista almeno 1,5 s ({r})')
+    check(await pg.evaluate("!document.querySelector('.fg-tiro')&&!document.querySelector('#fx .fg-vr')&&document.querySelector('.fg-board').dataset.p==='2'"), 'poi non resta nulla in volo e rivedo la mia plancia')
+    # passare senza aver fatto nulla chiede conferma
+    await pg.evaluate(viste.APRI, st); await pg.keyboard.press('f'); await pg.wait_for_timeout(100); check(await pg.evaluate("G.cur===2&&!!document.querySelector('[data-conferma]')"), 'F senza azioni chiede conferma')
+    await pg.keyboard.press('Escape'); await pg.click('.fg-own[data-v=sirena]'); await pg.click('[data-a=fgrin]'); await fermo(); check(await pg.evaluate("G.pl[2].o===8&&G.used.length===1"), 'il rinforzo si usa dalla plancia')
+    # telefono basso: una cosa alla volta, bersagli comodi
+    for w, h in ((390, 844), (390, 640), (360, 640)):
+        await pg.set_viewport_size({'width': w, 'height': h}); await pg.evaluate(viste.APRI, st); await pg.wait_for_timeout(200)
+        for t in ('forge', 'isle'):
+            if await pg.evaluate("!!document.querySelector('.fg-tabs').offsetWidth"): await pg.click(f'.fg-tab[data-v={t}]')
+            m = viste.problemi(await pg.evaluate(viste.MISURE)); q = await pg.evaluate("Math.round(Math.min(...[...document.querySelectorAll('.fg-pool,.fg-feat,.fg-cell,.fg-own')].map(e=>e.getBoundingClientRect()).filter(r=>r.width).map(r=>Math.min(r.width,r.height))))")
+            check(not m and q >= (44 if h > 700 else 40), f'{w}x{h} {t}: tutto in vista, bersaglio minimo {q}px {m}')
     check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
 
 async def sc_coloni_duello(b, srv):

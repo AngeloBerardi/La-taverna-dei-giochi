@@ -1,6 +1,6 @@
 # forgia — La Forgia dei Dadi
 
-Taglia: **grande** · Onda: **1D** · Stato: traccia (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
+Taglia: **grande** · Onda: **1D** · Stato: **fatta** (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
 
 ## Scopo
 Tiro, risorse e cosa posso comprare: tre cose chiare senza leggere dodici testi.
