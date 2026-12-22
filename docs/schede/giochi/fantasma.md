@@ -1,6 +1,6 @@
 # fantasma — Il Ricercato di Londra
 
-Taglia: **grande** · Onda: **1E** · Stato: traccia (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
+Taglia: **grande** · Onda: **1E** · Stato: **fatta** (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
 
 ## Scopo
 La mappa è il gioco: tutta visibile, zoom a piacere, mosse possibili con il mezzo.
@@ -25,7 +25,7 @@ La mappa è il gioco: tutta visibile, zoom a piacere, mosse possibili con il mez
 - [Componenti del gioco vero](https://en.wikipedia.org/wiki/Scotland_Yard_(board_game)); `docs/rules/caccia-al-fantasma.md`.
 
 ## Fatto quando
-- Apertura: tutti i 64 nodi visibili su entrambi.
+- Apertura: tutti i 72 nodi visibili su entrambi.
 - Si legge in ogni momento la sequenza dei mezzi usati dal fuggitivo.
 - Valgono i criteri comuni di `00-piano.md`; `npm run verifica` e il test del gioco passano.
 

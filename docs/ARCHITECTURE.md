@@ -108,7 +108,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/29b-spie.css` | 1 |  |
 | `css/29c-quiz.css` | 2 |  |
 | `css/29d-zucca.css` | 2 |  |
-| `css/29e-fantasma.css` | 1 |  |
+| `css/29e-fantasma.css` | 6 |  |
 | `css/29f-regicide-legacy.css` | 10 |  |
 | `css/29g-regicide-x.css` | 15 |  |
 | `css/29h-accordi.css` | 19 |  |
@@ -228,7 +228,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22k-spie.js` | 4 | SPCOL, SPT, spieH, spieClick, SPFX |
 | `js/app/22l-quiz.js` | 6 | QPC, qcol, quizBoardH, quizH, quizClick, QZFX |
 | `js/app/22m-zucca.js` | 6 | ZPC, zcat, multiSq, nsqZ, zuccaBoardH, zuccaH, zuccaClick |
-| `js/app/22n-fantasma.js` | 10 | FAC, FTK, FSX, fpos, FZ, fantasmaMapH, fleg |
+| `js/app/22n-fantasma.js` | 22 | FAC, FTK, FTV, FMC, FTI, fIc, fBig |
 | `js/app/22o-rl-arte.js` | 19 | RLA, ICO, icon, iconIn, P, C, EYE |
 | `js/app/22p-regicide-legacy.js` | 20 | RLV, rlegacyH, rlPrepH, rlEndH, rlClick, RLFX |
 | `js/app/22q-regicide-x.js` | 12 | RX, titolo, motto |

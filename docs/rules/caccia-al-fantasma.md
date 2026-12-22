@@ -12,5 +12,13 @@ Nessuna per ora (possibile: traghetto, mappa più grande).
 Nessuno entra su un detective; solo i detective possono entrare nella casella del Fantasma; la doppia mossa non si usa all'ultimo round.
 ## Test del motore (3)
 `tests/test_fantasma.js`: mappa connessa e simmetrica; biglietti, cattura, rivelazioni, doppia mossa, blocco; detective che vedono il Fantasma (≥90%) e Fantasma abile contro detective a caso (≥80%).
+## Riferimento visivo
+Dalla conoscenza del genere (le foto in rete non erano raggiungibili dalla sessione: da riconfrontare).
+- **Tabellone**: pianta di città dai toni di carta, isolati beige, parchi verdi, fiume azzurro con i ponti; niente fondo scuro. Le linee seguono le strade: taxi giallo sottile, bus verde, metro rossa spessa, traghetto nero punteggiato.
+- **Caselle**: cerchi chiari numerati, bordo e linguette del colore dei mezzi che ci fermano.
+- **Pedine**: una per colore; il Fantasma è scuro, con la mascherina.
+- **Registro del fuggitivo**: 24 posti numerati che si coprono con il biglietto usato; quelli delle apparizioni (3, 8, 13, 18, 24) hanno il bordo d'ottone.
+- **Biglietti**: un colore e un simbolo per mezzo, sempre insieme (si leggono anche senza distinguere i colori).
+- Monumenti, isolati e simboli sono disegni nostri. La mappa cambia proporzioni con il riquadro (`FMAP.proietta`), non le strade.
 ## Fonti
 Meccanica generale del genere; mappa, grafica e testi originali.
