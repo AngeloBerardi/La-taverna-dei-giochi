@@ -1,6 +1,6 @@
 # harvest — Valle del Raccolto
 
-Taglia: **grande** · Onda: **3B** · Stato: traccia (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
+Taglia: **grande** · Onda: **3B** · Stato: **fatta** (dicembre 2026: valle recintata intera, punti previsti su ogni casella, tessere illustrate) (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
 
 ## Scopo
 Si vede la valle intera come un tabellone, con le fattorie di ognuno e i punti.

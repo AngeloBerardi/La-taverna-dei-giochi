@@ -84,27 +84,28 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/10-burraco.css` | 5 |  |
 | `css/11-tabelle-punti.css` | 1 |  |
 | `css/12-the-gang.css` | 10 |  |
-| `css/13-saboteur-la-miniera.css` | 4 |  |
+| `css/13-saboteur-la-miniera.css` | 9 |  |
 | `css/14-azul.css` | 12 |  |
 | `css/15-piacentine.css` | 1 |  |
-| `css/16-isola.css` | 5 |  |
+| `css/16-isola.css` | 6 |  |
 | `css/17-machiavelli.css` | 3 |  |
 | `css/18-lobby-falo.css` | 7 |  |
 | `css/19-lobby-iso.css` | 1 |  |
 | `css/20-lobby-campeggio-e-sala.css` | 9 |  |
 | `css/20a-mente.css` | 10 |  |
-| `css/20b-raccolto.css` | 3 |  |
-| `css/20c-furfante.css` | 2 |  |
+| `css/20b-raccolto.css` | 5 |  |
+| `css/20c-furfante.css` | 6 |  |
 | `css/21-valle-selvaggia.css` | 8 |  |
-| `css/22-discesa-tascabile.css` | 4 |  |
+| `css/22-discesa-tascabile.css` | 7 |  |
 | `css/23-scaffale-scatole.css` | 4 |  |
-| `css/24-gattini.css` | 3 |  |
+| `css/24-gattini.css` | 6 |  |
+| `css/24a-giro.css` | 3 |  |
 | `css/25-catan.css` | 22 |  |
 | `css/25b-coloni-duello.css` | 10 |  |
 | `css/26-fisso.css` | 3 |  |
-| `css/27-pets.css` | 2 |  |
-| `css/28-uno.css` | 4 |  |
-| `css/29-trono.css` | 6 |  |
+| `css/27-pets.css` | 6 |  |
+| `css/28-uno.css` | 7 |  |
+| `css/29-trono.css` | 7 |  |
 | `css/29b-spie.css` | 1 |  |
 | `css/29c-quiz.css` | 2 |  |
 | `css/29d-zucca.css` | 2 |  |
@@ -145,10 +146,10 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/vendor/09c-three.min.js` | 589 |  |
 | `js/motori/10-coda.js` | 1 |  |
 | `js/motori/11-the-mind.js` | 7 | MIND, RND, MAXL, REW, BLIND, cap, col |
-| `js/motori/12-harvest-valley.js` | 6 | HARV, RND, DIMS, deckList, key, newGame, cells |
-| `js/motori/13-scoundrel.js` | 3 | SCOUN, RND, val, NAMES, deck, L, deal |
+| `js/motori/12-harvest-valley.js` | 8 | HARV, RND, DIMS, deckList, key, newGame, cells |
+| `js/motori/13-scoundrel.js` | 4 | SCOUN, RND, val, NAMES, deck, L, deal |
 | `js/motori/14-valle-selvaggia.js` | 10 | VALLE, RND, clone, HAB, HN, K, L |
-| `js/motori/15-discesa-tascabile.js` | 20 | DISC, RND, W, L, MAPS, BOSSMAP, MON |
+| `js/motori/15-discesa-tascabile.js` | 21 | DISC, RND, W, L, MAPS, BOSSMAP, MON |
 | `js/motori/16-perudo.js` | 5 | PERU, RND, FN, clone, L, alive, total |
 | `js/motori/17-gattini.js` | 11 | KITT, RND, clone, T, NAMES, CATS, IMPC |
 | `js/motori/18-catan.js` | 32 | CATAN, RND, clone, EXT, X, XS, RES |
@@ -199,23 +200,28 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/12e-soglia.js` | 1 | Soglia |
 | `js/app/13-regicide.js` | 10 | pileH, RGV, SEMETXT, regicideH, regClick, regPre |
 | `js/app/14-the-gang.js` | 13 | GCOL, gcardH, GSTELLA, gStelle, chipH, gIco, GPOSTI |
-| `js/app/15-saboteur.js` | 11 | SEP, tileSVG, SAI, SAN, sabCardH, sabTargets, sabotH |
+| `js/app/15-saboteur.js` | 14 | SBDIR, sabImbocchi, sabRiquadro, sabTargets, sabFermo, sabCaselle, sabGiocabile |
+| `js/app/15a-saboteur-disegni.js` | 16 | SEP, sabTratto, SAB_STRATI, sabScavo, sabSeg, sabSasso, sabFrana |
+| `js/app/15b-saboteur-miniera.js` | 6 | SZ, szQui, szSu, szT, sabRuota, sabDove |
 | `js/app/16-azul.js` | 15 | AZC, azT, azFirst, azBoard, azSegno, azSel, azProva |
 | `js/app/17-isola-arte.js` | 10 | ISD, OLN, SH, EL, PA, LN, EY |
 | `js/app/17a-isola-scene.js` | 8 | IP, IL, ISCENA, isleArt, ISOLA_D, isleSfondo, isleNuota |
 | `js/app/17b-isola-scene2.js` | 16 | IC, IOM |
-| `js/app/18-isola.js` | 10 | itop, IBG, IBGW, isleCard, EATS, isleBig, islandH |
+| `js/app/18-isola.js` | 13 | itop, IBG, IBGW, isleCard, EATS, isleBig, islandH |
 | `js/app/18a-tavolo-carte.js` | 7 | SQT, primoQ, stretto, mazzettoH, manoRigheH, cartaMax, Foglio |
 | `js/app/19-machiavelli.js` | 9 | mWork, mOrig, mPasso, mTogli, mSposta, mCardH, mOrdina |
 | `js/app/19a-burraco.js` | 11 | bcardH, burPunti, burOrdina, burMete, burTipo, burMeldH, burFasciaH |
 | `js/app/20-the-mind.js` | 10 | MCOL, mcardH, mStella, MBruc, mPila, mPosti, mindH |
-| `js/app/21-harvest-valley.js` | 6 | HPC, hcardH, harvH, harvMossa, harvEnd, harvClick, HVFX |
-| `js/app/22-scoundrel.js` | 3 | SSY, scardH, scoundH, sclClick, SCFXX |
+| `js/app/21-harvest-valley.js` | 7 | HPC, hcardH, harvSrc, harvMossa, hvDelta, harvAiuto, harvH |
+| `js/app/21a-raccolto-arte.js` | 8 | HVP, hvAt, HVPIANTA, hvErba, HVART, hvSvg, hvIco |
+| `js/app/22-scoundrel.js` | 6 | SSY, scardH, scSottoH, scoundH, scPrendi, sclClick, SCFXX |
+| `js/app/22a-mostri-arte.js` | 17 | DINK, dLin, DARMA, DCAPO, dUmano, BST, DUM |
 | `js/app/22b-valle-selvaggia.js` | 15 | VHC, VPC, VGOAL, vPix, vEdgeTri, vHexPts, vTileSVG |
 | `js/app/22b2-valle-disegni.js` | 10 | VDC, vOc, VDA, vTok, vSvg, VAI, VPIG |
-| `js/app/22c-discesa-tascabile.js` | 14 | DMEA, DSN, DPIP, ddieH, dMonIcon, dGridH, dStatsH |
+| `js/app/22c-discesa-tascabile.js` | 23 | DSN, DSV, dIc, DPIP, ddieH, dMonFig, dSt |
 | `js/app/22d-perudo.js` | 6 | PDP, dieH, peruDefault, peruH, peruClick, PEFX |
-| `js/app/22e-gattini.js` | 12 | KST, KORD, kcardH, kSort, kEffTxt, kittH, kittClick |
+| `js/app/22e-gattini.js` | 14 | KST, KTX, kTx, KORD, kcardH, kbackH, kSort |
+| `js/app/22e2-gattini-arte.js` | 7 | KART, K, OCCHI, BOCCA, gatto, zampa, stella |
 | `js/app/22f-catan.js` | 15 | CPC, CKC, CRN, CRG, resI, CDV, CS |
 | `js/app/22f2-catan-mano.js` | 30 | CXUI, cxs, cScr, CKEYS, cName, cNN, costH |
 | `js/app/22f3-catan-cek.js` | 13 | CTK, cekE, cekKn, cekAct, cekTrack, cekDie, cKnG |
@@ -226,12 +232,16 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22ga-hud.js` | 5 | HUD |
 | `js/app/22gb-tastiera.js` | 8 | Tasti |
 | `js/app/22gc-lente.js` | 3 | Lente |
-| `js/app/22gd-mosse.js` | 9 | mCd, mS, isXY, RGMOSSA, MIMOSSA, MOSSE, prepara |
+| `js/app/22gd-mosse.js` | 10 | mCd, mS, isXY, RGMOSSA, MIMOSSA, MOSSE, prepara |
+| `js/app/22gd2-tasti-solitari.js` | 1 | TASTI_SOLI |
 | `js/app/22ge-catan-plancia.js` | 7 | CZ, czQui, czSu, czT, cVol, cTratti, cDiff |
+| `js/app/22gf-giro.js` | 4 | GIRO |
 | `js/app/22gf-mosse-banda-mente.js` | 2 | gVolo |
-| `js/app/22h-pets.js` | 8 | PPI, PTX, pcardH, petsH, petsClick, PTFX |
-| `js/app/22i-uno.js` | 10 | UCOL, USVG, USYM, UORD, ucardH, ubackH, uSort |
-| `js/app/22j-trono.js` | 9 | TCI, TTX, tcH, tcBack, thH, thClick, THFX |
+| `js/app/22h-pets.js` | 11 | PPI, PTX, PSH, pcardH, pbackH, pgetH, pUscite |
+| `js/app/22h2-pets-arte.js` | 7 | PART, K, occ, D |
+| `js/app/22i-uno.js` | 10 | UCOL, USVG, USYM, UORD, ucardH, ubackH, UVAL |
+| `js/app/22j-trono.js` | 11 | TCI, TTX, tcH, tcBack, tRischio, tMie, tLegH |
+| `js/app/22j2-trono-arte.js` | 5 | TART, K, busto, viso, bocca, D |
 | `js/app/22k-spie.js` | 4 | SPCOL, SPT, spieH, spieClick, SPFX |
 | `js/app/22l-quiz.js` | 6 | QPC, qcol, quizBoardH, quizH, quizClick, QZFX |
 | `js/app/22m-zucca.js` | 6 | ZPC, zcat, multiSq, nsqZ, zuccaBoardH, zuccaH, zuccaClick |

@@ -1,6 +1,6 @@
 # scoundrel — Il Furfante
 
-Taglia: **piccolo** · Onda: **3B** · Stato: traccia (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
+Taglia: **piccolo** · Onda: **3B** · Stato: **fatta** (dicembre 2026: carte grandi 2×2, danno con arma e a mani su ogni mostro, tasti) (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
 
 ## Scopo
 Solitario rapido: un tocco per mossa, con l’effetto previsto.

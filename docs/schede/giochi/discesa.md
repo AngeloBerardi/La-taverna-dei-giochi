@@ -1,6 +1,6 @@
 # discesa — Dungeon in una Carta
 
-Taglia: **medio** · Onda: **3B** · Stato: traccia (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
+Taglia: **medio** · Onda: **3B** · Stato: **fatta** (dicembre 2026: dadi da toccare o trascinare, raggio e bersagli subito, danno previsto, zona minacciata) (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
 
 ## Scopo
 Assegnare i dadi alle azioni si capisce senza il manuale.

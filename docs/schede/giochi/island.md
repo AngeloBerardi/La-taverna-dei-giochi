@@ -1,6 +1,6 @@
 # island — L’isola dei predatori
 
-Taglia: **piccolo** · Onda: **3B** · Stato: traccia (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
+Taglia: **piccolo** · Onda: **3B** · Stato: **fatta** (dicembre 2026: frecce verso le prede, prede illuminate, carte più grandi, potere al passaggio del mouse, Ctrl+Z) (vedi `00-piano.md`, i componenti comuni si usano e non si riscrivono)
 
 ## Scopo
 Si capisce chi può mangiare chi prima di toccare.
