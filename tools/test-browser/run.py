@@ -1288,6 +1288,58 @@ async def sc_passa_il_telefono(b, srv):
         check(not r[0] or (r[1] and r[2]), f'{gid}: si passa il telefono e si gioca {r}')
     check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
 
+async def sc_dudo_trivia_teste_parole(b, srv):
+    """Dudo, Trivia, Teste Matte, Parole in Codice: scorciatoie, misure, conta dei dadi, pedine che camminano, cronometro, doppio tocco; poi partite intere dall'interfaccia."""
+    ctx, pg = await apri_vista(b, srv); ev = pg.evaluate
+    ferma = lambda t=15000: pg.wait_for_function('!ui.anim&&!ui.busy', timeout=t)
+    async def premi(*t):
+        for k in t: await pg.keyboard.press(k); await pg.wait_for_timeout(50)
+    # Dudo
+    await ev(viste.APRI, viste.stato('perudo')); await ev('__rg.SP=.3'); q = await ev('ui.pq'); await premi('ArrowUp', 'ArrowRight', 'ArrowDown', '4')
+    check(await ev(f'ui.pq==={q + 1}&&ui.pf===4'), 'dudo: frecce = quantità, 1–6 = faccia')
+    check(await ev("document.querySelectorAll('.pseat .pcup').length===4&&document.querySelectorAll('.pstoria>span').length===1"), 'dudo: bicchieri di tutti e dichiarazioni precedenti sul tavolo')
+    await premi('d'); await pg.wait_for_function("document.querySelector('.pdtav.conta')", timeout=4000)
+    n = await ev("(async()=>{const v=new Set();while(document.querySelector('.pdtav.conta')){v.add(document.getElementById('pcount').textContent);await new Promise(r=>setTimeout(r,8))}return[...v].map(Number)})()"); await ferma()
+    check(len(n) > 2 and n == sorted(n) and await ev("+document.getElementById('pcount').textContent===G.res.count&&document.querySelectorAll('.pscop .pd.hit').length===G.res.count&&getComputedStyle(document.querySelector('.pverdict')).visibility==='visible'"), f'dudo: D scopre, il conteggio sale {n} e arriva il verdetto')
+    # Trivia
+    for f, minimo in (('telefono', 360), ('computer', 620)):
+        await viste.formato(pg, f); await ev(viste.APRI, viste.stato('quiz')); d = await ev("document.querySelector('.qb').getBoundingClientRect().width"); check(d >= minimo, f'trivia, {f}: tabellone di {d:.0f} px (almeno {minimo})')
+    await ev("(()=>{const s=JSON.parse(JSON.stringify(G));s.phase='roll';s.pos[0]=0;G=s;ui.anim=false;render()})()"); await premi('r'); check(await ev("G.phase==='move'&&!ui.rules&&!!document.querySelector('.cubo')"), 'trivia: R tira e il dado rotola'); await ferma()
+    await premi('r'); check(await ev('!!ui.rules'), 'trivia: quando non si tira, R apre le regole'); await premi('Escape')
+    await ev("(()=>{const s=JSON.parse(JSON.stringify(G));s.roll=4;G=s;render()})()"); await premi('2')
+    giro = await ev("(async()=>{const p=[];while(ui.anim){const e=document.querySelector('#fx>[style*=fixed]');if(e){const r=e.getBoundingClientRect();p.push([r.left+r.width/2,r.top+r.height/2])}await new Promise(r=>setTimeout(r,8))}const b=document.querySelector('.qb').getBoundingClientRect(),c=[b.left+b.width/2,b.top+b.height/2];return[p.length,Math.min(...p.map(q=>Math.hypot(q[0]-c[0],q[1]-c[1])))/b.width*2]})()")
+    check(giro[0] > 5 and giro[1] > .7, f'trivia: la pedina percorre l\'anello, casella per casella {giro}')
+    check(await ev("G.phase==='ask'&&document.querySelectorAll('.qz-r[data-k]').length===4"), 'trivia: la domanda prende la scena'); giusta = await ev('G.q.a'); await premi(str((giusta + 1) % 4 + 1)); await pg.wait_for_timeout(120)
+    check(await ev(f"document.querySelectorAll('.qz-r')[{giusta}].matches('.si')&&!!document.querySelector('.qz-r.no')&&!!document.querySelector('.qz-es.no')"), 'trivia: 1–4 risponde, esito colorato'); await ferma()
+    # Teste Matte
+    for f in ('telefono', 'computer'):
+        await viste.formato(pg, f); await ev(viste.APRI, viste.stato('zucca'))
+        r = await ev("(()=>{const c=[...document.querySelectorAll('.zs')].map(e=>e.getBoundingClientRect()),m=r=>[r.left+r.width/2,r.top+r.height/2];return[c.length,c.slice(1).every((r,i)=>{const[a,b]=[m(c[i]),m(r)],dx=Math.abs(a[0]-b[0]),dy=Math.abs(a[1]-b[1]);return dx<2&&dy<r.height*1.5||dy<2&&dx<r.width*1.5}),[...document.querySelectorAll('.zs>b')].every(e=>e.textContent)]})()")
+        check(r == [40, True, True], f'teste matte, {f}: 40 caselle a serpente, ognuna accanto alla precedente e col suo nome {r}')
+    await premi('Enter'); await ferma(); check(await ev("!ZT.va()&&!!document.querySelector('#ztime')"), 'teste matte: Invio pesca, il cronometro è fermo')
+    await premi(' '); a = await ev('ZT.va()'); await premi(' '); check(a and await ev('!ZT.va()&&ZT.acc>0'), 'teste matte: Spazio avvia e ferma il tempo')
+    await ev("ZT.acc=59.9;ZT.avvia()"); await pg.wait_for_timeout(500); check(await ev("ZT.resta()===0&&!ZT.va()&&document.getElementById('ztime').disabled"), 'teste matte: allo scadere il tempo si ferma')
+    await ev("document.querySelector('[data-a=zres][data-v=\"1\"]').click()"); r = await ev("(async()=>{let d=0,v=0;while(ui.anim){d=d||!!document.querySelector('.cubo');v=v||!!document.querySelector('#fx>u,#fx>[style*=translate]');await new Promise(r=>setTimeout(r,8))}return[!!d,!!v,G.pos[0]>0]})()"); check(all(r), f'teste matte: dado, pedina che cammina, casella nuova {r}')
+    # Parole in Codice
+    await viste.formato(pg, 'telefono'); st = viste.stato('spie'); st['s']['words'] = await ev("SPIE.WORDS.slice().sort((a,b)=>b.length-a.length).slice(0,25)"); await ev(viste.APRI, st)
+    r = await ev("[...document.querySelectorAll('.spw')].map(e=>{const b=e.firstChild,q=b.getBoundingClientRect(),c=e.getBoundingClientRect();return[parseFloat(getComputedStyle(b).fontSize),q.width<=c.width+.5&&q.height<parseFloat(getComputedStyle(b).fontSize)*1.5]})")
+    check(len(r) == 25 and all(x[0] >= 12 and x[1] for x in r), f'parole in codice, 390 px: le 25 parole più lunghe stanno intere su una riga ({min(x[0] for x in r)} px)')
+    check(await ev("new Set([...document.querySelectorAll('.spc.hint .spseg path,.spc.hint .spseg circle')].map(e=>e.outerHTML)).size===4"), 'parole in codice: quattro segni diversi nella chiave')
+    await viste.formato(pg, 'computer'); await ev(viste.APRI, viste.stato('spie')); await pg.click('#spw'); await pg.keyboard.type('zenzero'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(200)
+    check(await ev("G.phase==='guess'&&G.clue.w==='zenzero'") and 'zenzero' in await pg.inner_text('.sppc'), "parole in codice: Invio manda l'indizio, che resta nello storico")
+    await ferma(); s = await ev('JSON.parse(JSON.stringify(G))'); await ev(viste.APRI, {'s': s, 'io': s['cur'], 'opts': {}}); check(await ev("!document.querySelector('.spc.hint')"), 'parole in codice: un agente non vede la chiave')
+    e0 = await ev('G.evn'); await pg.click('.spc[data-v="0"]'); check(await ev(f"G.evn==={e0}&&!!document.querySelector('.spc.sel')"), 'parole in codice: il primo tocco sceglie soltanto'); await pg.click('.spc[data-v="0"]'); await pg.wait_for_timeout(100); check(await ev(f'G.evn>{e0}'), 'parole in codice: il secondo conferma')
+    await ferma(); check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
+    # partite intere su un telefono solo, toccando ciò che si vede
+    for gid, n in (('perudo', 3), ('quiz', 2), ('zucca', 3), ('spie', 4)):
+        ctx, pg = await apri_vista(b, srv, 'telefono')
+        r = await pg.evaluate("""async([g,n])=>{await startGame(g,Array.from({length:n},(_,i)=>({dev:ME.dev,k:i?'g'+i:'m',name:'G'+i})),defOpts(g));await Q;__rg.SP=.001;const t0=Date.now(),no=/^(rules|cfg|fxsheet|tasti|askstopx?|tolobby|rematch|mus|leave|chatd|pq|pf|spno)$/;let k=3;const cas=n=>{k=(k*1664525+1013904223)%4294967296;return k%n};
+          while(!G.over&&Date.now()-t0<60000){if(ui.anim||ui.busy){await new Promise(r=>setTimeout(r,3));continue}const w=document.getElementById('spw');if(w)w.value=ui.spw=['zenzero','quarzo','bislacco'][cas(3)];
+           let l=[...document.querySelectorAll('#app [data-a]')].filter(e=>!e.disabled&&!no.test(e.dataset.a));if(G.g==='quiz'&&G.phase==='ask')l=[document.querySelectorAll('.qz-r')[cas(4)?G.q.a:0]];if(!l.length)return['fermo',G.phase];
+           l[cas(l.length)].dispatchEvent(new MouseEvent('click',{bubbles:true}));await new Promise(r=>setTimeout(r,2))}
+          for(let i=0;i<60&&!document.querySelector('.endbox');i++)await new Promise(r=>setTimeout(r,50));return[!!G.over,!!document.querySelector('.endbox'),G.evn]}""", [gid, n])
+        check(r[0] is True and r[1], f"{gid}: una partita intera dall'interfaccia arriva alla fine {r}"); check(not pg.errs, f'{gid}: nessun errore JS {pg.errs[:2]}'); await ctx.close()
+
 async def sc_mani_a_ventaglio(b, srv):
     # fanH (mano a ventaglio con le carte disegnate) non deve essere coperta da fanRowsH del layout fisso
     ctx = await new_context(b, srv.port); pg = await page(ctx, srv.url, 2500)
