@@ -85,7 +85,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/11-tabelle-punti.css` | 1 |  |
 | `css/12-the-gang.css` | 6 |  |
 | `css/13-saboteur-la-miniera.css` | 4 |  |
-| `css/14-azul.css` | 5 |  |
+| `css/14-azul.css` | 12 |  |
 | `css/15-piacentine.css` | 1 |  |
 | `css/16-isola.css` | 5 |  |
 | `css/17-machiavelli.css` | 2 |  |
@@ -112,7 +112,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/29f-regicide-legacy.css` | 10 |  |
 | `css/29g-regicide-x.css` | 15 |  |
 | `css/29h-accordi.css` | 15 |  |
-| `css/29i-forgia.css` | 11 |  |
+| `css/29i-forgia.css` | 16 |  |
 | `css/30-adatta.css` | 4 |  |
 | `css/32-perudo.css` | 3 |  |
 | `css/33-dorsi.css` | 3 |  |
@@ -138,7 +138,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/motori/03-burraco.js` | 8 | BURR, RND, shuffle, clone, P, PTS, SYM |
 | `js/motori/04-the-gang.js` | 14 | GANG, RND, clone, P, SYM, COL, CAT |
 | `js/motori/05-saboteur.js` | 14 | SAB, RND, clone, N, rot, C, TOOLS |
-| `js/motori/06-azul.js` | 7 | AZUL, RND, clone, FLOOR, L, colOf, rowHas |
+| `js/motori/06-azul.js` | 8 | AZUL, RND, clone, FLOOR, L, colOf, rowHas |
 | `js/motori/07-isola.js` | 9 | ISLE, RND, clone, NAMES, POW, LO, top |
 | `js/motori/08-machiavelli.js` | 8 | MACH, RND, clone, SU, parse, isJ, base |
 | `js/vendor/09c-three.min.js` | 589 |  |
@@ -198,7 +198,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/13-regicide.js` | 8 | pileH, regicideH, regClick, regPre |
 | `js/app/14-the-gang.js` | 11 | GCOL, gcardH, chipH, gangH, specPanel, gcardModal, handGuide |
 | `js/app/15-saboteur.js` | 11 | SEP, tileSVG, SAI, SAN, sabCardH, sabTargets, sabotH |
-| `js/app/16-azul.js` | 8 | AZC, azT, azFirst, azBoard, azulH, azSummary, azClick |
+| `js/app/16-azul.js` | 15 | AZC, azT, azFirst, azBoard, azSegno, azSel, azProva |
 | `js/app/17-isola-arte.js` | 10 | ISD, OLN, SH, EL, PA, LN, EY |
 | `js/app/17a-isola-scene.js` | 8 | IP, IL, ISCENA, isleArt, ISOLA_D, isleSfondo, isleNuota |
 | `js/app/17b-isola-scene2.js` | 16 | IC, IOM |
@@ -236,7 +236,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22q-regicide-x.js` | 12 | RX, titolo, motto |
 | `js/app/22r-accordi.js` | 14 | ACOL, APC, ANEED, acMotif, acMix, acDisc, acStack |
 | `js/app/22r2-accordi-vista.js` | 20 | acLive, acReset, AC_VOCI, acPatWords, acPreview, acCubeMap, acSheetH |
-| `js/app/22s-forgia.js` | 14 | FPC, FGI, fgIco, fgFace, fgLastGot, fgPoolH, fgFeatH |
+| `js/app/22s-forgia.js` | 28 | FPC, FGI, fgIco, fgVal, FGA, fgArt, FGT |
 | `js/app/23-registri-briscola-scopa-burraco.js` | 18 | ISU, IFIG, icardH, bcardH, deckH, briscolaH, brisClick |
 | `js/app/24-pwa.js` | 2 | PWA |
 | `js/app/24a-firebase.js` | 10 | FB |
