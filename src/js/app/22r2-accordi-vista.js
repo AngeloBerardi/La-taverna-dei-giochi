@@ -18,8 +18,8 @@ function acCubeMap(s,me){const b=s.pl[me],m=new Map(),add=(k,x)=>{if(!m.has(k))m
  if(b.spirit&&!b.spirit.n)ACC.cubeSpots(s,me,b.spirit.id).forEach(k=>add(k,{c:'spirit',id:b.spirit.id,k:'s'}));return m}
 /* foglio dal basso: carta ingrandita con spiegazione e comandi */
 function acSheetH(s,me,own){const x=ui.acs;if(!x)return'';const b=s.pl[me];let id,n=0,btn='',st='';
- if(x.w==='d'){id=s.disp[x.i];const full=ACC.held(b)>=4;btn=own?`<button class="b play" data-a="actakec" ${!s.tookCard&&!full?'':'disabled'}>Prendi la carta</button>${s.n===1&&!s.tookCard&&!s.swapped?'<button class="b" data-a="acswap">Scarta dalla fila</button>':''}`:'';
-  st=!own?'':s.tookCard?'Hai già preso una carta in questo turno.':full?'Hai già 4 carte da completare.':''}
+ if(x.w==='d'){id=s.disp[x.i];const full=ACC.held(b)>=4;btn=own?`<button class="b play" data-a="actakec" ${!s.tookCard&&!s.swapped&&!full?'':'disabled'}>Prendi la carta</button>${s.n===1&&!s.tookCard&&!s.swapped?'<button class="b" data-a="acswap">Scarta dalla fila</button>':''}`:'';
+  st=!own?'':s.tookCard?'Hai già preso una carta in questo turno.':s.swapped?'Hai scartato una carta: ne prendi dal prossimo turno.':full?'Hai già 4 carte da completare.':''}
  else if(x.w==='r'){id=s.rdisp[x.i];const full=ACC.held(b)>=4;btn=own?`<button class="b play" data-a="actaker" ${!s.tookRif&&!full?'':'disabled'}>Progetta il rifugio</button>`:'';}
  else{const vb=s.pl[x.p],h=x.i==='spirit'?vb.spirit:x.i==='rif'?null:vb.hand[x.i];id=x.id||(h&&h.id);n=h?h.n:0;
   if(own&&x.p===me&&h){const C=ACC.CARDS[id],k=ACC.cubeSpots(s,me,id).length;st=k?`Lo schema è pronto in ${k} ${k>1?'caselle':'casella'}: tocca il segnalino ambra sulla plancia.`:'Lo schema non è ancora sulla plancia.';
@@ -28,7 +28,7 @@ function acSheetH(s,me,own){const x=ui.acs;if(!x)return'';const b=s.pl[me];let i
  let txt=C.k==='f'?`Pila di 4: ${C.st.split('').map(c=>ACC.CN[c]).join(', ')} dal basso. Normalmente vietata, con questo rifugio se ne può fare una. Completo: 3 punti per ogni casella vicina con in cima ${ACC.CN[C.cols[0]]} o ${ACC.CN[C.cols[1]]}, e accoglie l’ultimo cubetto di un animale di quel colore.`
   :C.k==='s'?`${esc(C.txt)}. Vale solo se metti il suo cubetto: ${acPatWords(id).toLowerCase()}.`
   :C.k==='w'?`${acPatWords(id)}. Due cubetti; ognuno vale 5 se sta con un cubetto animale o del Custode, 2 da solo.`
-  :`${acPatWords(id)}. Girato o specchiato come vuoi, altezze esatte. Vale l’ultimo numero scoperto: ${C.pts.join(' → ')}.`;
+  :`${acPatWords(id)}. Lo puoi girare ma non specchiare, altezze esatte. Vale l’ultimo numero scoperto: ${C.pts.join(' → ')}.`;
  return`<div class="ac-sheet" role="dialog" aria-label="${esc(C.nm)}"><div class="ac-sbox"><div class="ac-big">${acCardH(id,n,{})}</div><div class="ac-sinfo"><h3>${esc(C.nm)}</h3><p>${txt}</p>${st?`<p class="ac-st">${st}</p>`:''}<div class="col">${btn}<button class="b" data-annulla data-a="acsx">Chiudi</button></div></div></div></div>`}
 /* scelta della carta quando più carte possono mettere il cubetto nella stessa casella */
 function acPickH(s,me){if(!ui.ack)return'';const L=acCubeMap(s,me).get(ui.ack)||[];if(!L.length)return'';
@@ -64,7 +64,7 @@ function accordiH(){acPrecarica();if(ui.tv)return accordiTVH();const s=G,mine=my
  let tgt=new Set(),cub=new Map();if(own&&s.hold[ui.acj]){const c=s.hold[ui.acj];for(const k in b.cells)if(ACC.canPut(s,me,k,c))tgt.add(k)}
  if(own)cub=acCubeMap(s,me);
  const prev=own&&ui.acp&&s.hold[ui.acj]?ui.acp:null,q=own&&!prev&&ui.acq&&cub.has(ui.acq.k)?ui.acq:null;
- const live=own&&s.took==null&&!b.offer,scelto=live&&s.slots[ui.actk]?ui.actk:null,canCard=own&&s.took!=null&&!s.hold.length&&!s.tookCard&&ACC.held(b)<4&&!b.offer;
+ const live=own&&s.took==null&&!b.offer,scelto=live&&s.slots[ui.actk]?ui.actk:null,canCard=own&&s.took!=null&&!s.hold.length&&!s.tookCard&&!s.swapped&&ACC.held(b)<4&&!b.offer;
  const board=`<div class="ac-wrap"><div class="ac-cap" style="--pc:${APC[view]}"><i></i><b>${esc(s.names[view])}</b>${seatTag(view)}<span>${pt(view)} punti</span></div>${acBoardSVG(s,view,{tgt,act:'acput',cub,prev,cubP:q&&{k:q.k,t:q.id?ACC.CARDS[q.id].k:'a',id:q.id},W:420,fill:1})}</div>`;
  /* carte del paesaggio guardato: linguetta sul telefono, colonna accanto alla plancia sul computer */
  const myC=[...vb.hand.map((h,i)=>({id:h.id,n:h.n,v:i})),...(vb.spirit&&!vb.spirit.n?[{id:vb.spirit.id,n:0,v:'spirit'}]:[])];
@@ -97,12 +97,12 @@ function accordiH(){acPrecarica();if(ui.tv)return accordiTVH();const s=G,mine=my
   stato:HUD.stato(s,'',cosa),azioni:az,mano,fine:offer+acSheetH(s,me,own)+(own?acPickH(s,me):'')+(ui.acgoal?acGoalsH(s,sc[view],s.names[view],voci):'')+(s.over&&!ui.anim?acEndH(s):'')})}
 /* foglio «Come si conta»: la regola di ogni voce e i punti che vale adesso nel paesaggio guardato */
 function acGoalsH(s,d,nome,voci){const sd=s.side,T={tree:'alto 1, 2, 3: 1, 3, 7 punti'+(sd==='D'?', non sulle caselle aride':''),mount:'alto 1, 2, 3: 1, 3, 7 punti, solo se tocca un altro monte',field:`gruppo di almeno 2 campi: ${sd==='D'?6:5} punti`,house:sd==='C'?'8 punti con 4 colori diversi attorno':'5 punti con 3 colori diversi attorno',
-  water:sd==='B'?'5 punti per ogni isola':'fiume più lungo: 2, 5, 8, 11, 15 punti da 2 a 6 dischi, poi 4 in più a disco',anim:'per ogni carta, l’ultimo valore raggiunto dai cubetti',fol:'5 punti con un cubetto animale, 2 da soli',rif:'3 punti per ogni vicino di uno dei due colori',spi:'il suo obiettivo, se hai messo il cubetto'};
+  water:sd==='B'?'5 punti per ogni isola: caselle, anche vuote, separate dall’acqua':'fiume più lungo: 2, 5, 8, 11, 15 punti da 2 a 6 dischi, poi 4 in più a disco',anim:'per ogni carta, l’ultimo valore raggiunto dai cubetti',fol:'5 punti con un cubetto animale, 2 da soli',rif:'3 punti per ogni vicino di uno dei due colori',spi:'il suo obiettivo, se hai messo il cubetto'};
  return`<div class="ac-sheet" data-a="acgoal"><div class="ac-sbox ac-goals" role="dialog" aria-label="Come si conta"><h3>Come si conta</h3><p>Punti di ${esc(nome)} adesso</p>${voci.map(v=>`<div>${acIco(v[2])}<span><b>${v[1]}</b> ${T[v[0]]}</span><strong>${d[v[0]]||0}</strong></div>`).join('')}<button class="b" data-annulla data-a="acgoal">Chiudi</button></div></div>`}
 function acEndH(s){const o=s.over,w=o.win,R=[['tree','Alberi'],['mount','Monti'],['field','Campi'],['house','Case'],['water',s.side==='B'?'Isole':'Fiume'],['anim','Animali']];
  if(s.cfg.fol)R.push(['fol','Folletti']);if(s.cfg.rif)R.push(['rif','Rifugi']);if(s.cfg.spi)R.push(['spi','Custode']);
  const row=(k,lab)=>`<tr><th>${lab}</th>${s.names.map((_,i)=>`<td>${o.det[i][k]}</td>`).join('')}</tr>`;
- const sun=o.suns!=null?`<p class="ac-suns">${Array.from({length:6},(_,i)=>`<span class="${i<o.suns?'on':''}">${ic('sole',22)}</span>`).join('')}</p>`:'';
+ const sun=o.suns!=null?`<p class="ac-suns">${Array.from({length:Math.max(ACC.SUNS.length,o.suns)},(_,i)=>`<span class="${i<o.suns?'on':''}">${ic('sole',22)}</span>`).join('')}</p>`:'';
  return`<div class="modal late" style="--late:${(.6*SP).toFixed(2)}s"><div class="box endbox win"><div class="crown">${ic(w==null&&s.n>1?'stretta':'corona',48)}</div><h2>${s.n===1?o.scores[0]+' punti':w==null?'Pareggio!':'Vince '+esc(s.names[w])+'!'}</h2>${sun}
  <table class="vscore"><tr><th></th>${s.names.map(n=>`<th>${esc(n)}</th>`).join('')}</tr>${R.map(r=>row(r[0],r[1])).join('')}<tr class="tot"><th>Totale</th>${o.scores.map((v,i)=>`<td class="${o.winners.includes(i)?'w':''}">${v}</td>`).join('')}</tr></table>
  <div class="col"><button class="b play" data-a="rematch">Rivincita</button><button class="b disc" data-a="tolobby">Torna alla stanza</button></div></div></div>`}

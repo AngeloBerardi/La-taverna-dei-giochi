@@ -1,5 +1,5 @@
 /* ARMONIE (1-4) – paesaggi a pile di dischi e animali che li abitano.
-   Meccaniche ispirate a un gioco commerciale del 2024 e alle sue due espansioni; nomi, animali, schemi, punteggi e testi sono nostri.
+   Meccaniche ispirate a un gioco commerciale del 2024 e alle sue due espansioni; nomi, grafica e testi sono nostri.
    Dischi: b acqua, g roccia, m tronco, v chioma, y campo, r tetto. Una casella tiene una pila (stringa dal basso all'alto, es. 'mmv').
    Coordinate assiali 'q,r' (esagoni a punta in su). Moduli (opzione x): Custodi, Battito (animali a tre paesaggi), Fortissimo
    (Rifugi, Folletti, lati C e D della plancia). */
@@ -20,19 +20,20 @@ const SIDES={A:'Fiume',B:'Isole',C:'Cratere',D:'Terre aride'};
 /* ---------- carte: schema = celle [dq,dr,bisogno], la prima è dove va il cubetto ----------
    bisogni: b acqua, y campo, g/gg/ggg monte alto 1-3, v/mv/mmv albero alto 1-3, H casa (tetto su un disco) */
 const P=s=>s.split(';').map(x=>{const[n,q,r]=x.split(/[@,]/);return[+(q||0),+(r||0),n]});
+/* Schemi e punteggi: gli stessi delle 32 carte del gioco di riferimento (l'animale uguale ha la sua carta); nomi e disegni nostri */
 const A_BASE=[
- ['lontra','Lontra','b;b@1,0;v@0,1',[3,7,12,18]],['airone','Airone','b;y@1,0',[2,5,8,12,16]],['rana','Rana','b;v@1,0',[2,5,8,12,17]],
- ['martin','Martin pescatore','mv;b@1,0;b@-1,0',[5,11,18]],['castoro','Castoro','b;mv@1,0;mv@-1,0',[6,13,21]],['trota','Trota','b;b@1,0;g@-1,0',[3,7,12,18]],
- ['fenicottero','Fenicottero','b;b@1,0;y@0,1',[4,9,15]],['cervo','Cervo','mmv;y@1,0',[5,11,18]],['capriolo','Capriolo','y;mv@1,0',[3,7,12,18]],
- ['lepre','Lepre','y;y@1,0;v@1,-1',[3,7,12,18]],['volpe','Volpe','H;y@1,0',[4,9,15]],['riccio','Riccio','v;v@1,0;y@0,1',[4,9,15]],
- ['tasso','Tasso','mv;g@1,0',[4,9,15]],['cinghiale','Cinghiale','mmv;mmv@1,0',[9,19]],['scoiattolo','Scoiattolo','mmv;v@1,0',[5,11,18]],
- ['picchio','Picchio','mmv;mv@1,0;v@-1,0',[8,17,27]],['gufo','Gufo','mmv;H@1,0',[6,13,21]],['lupo','Lupo','mmv;gg@1,0',[7,15,24]],
- ['orso','Orso','ggg;mmv@1,0',[9,19]],['camoscio','Camoscio','gg;gg@1,0',[4,9,15]],['stambecco','Stambecco','ggg;g@1,0',[5,11,17]],
- ['aquila','Aquila','ggg;gg@1,0;g@-1,0',[9,17]],['marmotta','Marmotta','g;y@1,0',[2,5,9,14]],['falco','Falco','gg;b@1,0',[3,7,12,17]],
- ['rondine','Rondine','H;H@1,0',[5,11,18]],['pipistrello','Pipistrello','H;mmv@1,0',[7,15]],['gatto','Gatto selvatico','H;v@1,0',[3,7,12,18]],
- ['cicogna','Cicogna','H;b@1,0',[4,9,15]],['ape','Ape','y;y@1,0;y@0,1',[3,7,12,18]],['farfalla','Farfalla','y;v@1,0;v@-1,0',[4,9,15]],
- ['salamandra','Salamandra','g;b@1,0;b@0,1',[3,7,12,18]],['gabbiano','Gabbiano','b;H@1,0',[4,9,15]]];
-const A_TRE=[ /* Battito: tre paesaggi diversi, schemi asimmetrici (lo specchio conta) */
+ ['lontra','Lontra','b;v@1,0;v@2,0',[5,10,16]],['airone','Airone','b;H@1,0',[2,4,8,13]],['rana','Rana','b;v@1,0',[2,4,6,10,15]],
+ ['martin','Martin pescatore','mmv;b@1,0;b@-1,1',[5,11,18]],['castoro','Castoro','b;b@1,0;mmv@2,0',[4,9,15]],['trota','Trota','b;ggg@1,0',[3,6,10,16]],
+ ['fenicottero','Fenicottero','b;y@-1,1;y@0,1',[4,10,16]],['cervo','Cervo','y;mv@1,0;mv@2,0',[5,11]],['capriolo','Capriolo','y;y@1,0;gg@2,0',[5,12]],
+ ['lepre','Lepre','v;v@1,0;H@2,0',[5,10,17]],['volpe','Volpe','y;mv@1,0;mv@-1,1',[5,10,17]],['riccio','Riccio','H;mv@-1,1;mv@0,1',[5,12]],
+ ['tasso','Tasso','y;b@1,0;b@0,1;b@-1,1',[6,12]],['cinghiale','Cinghiale','mv;H@1,0',[4,8,13]],['scoiattolo','Scoiattolo','H;mmv@1,0',[4,9,15]],
+ ['picchio','Picchio','mv;b@-1,1;b@0,1',[4,9,14]],['gufo','Gufo','mv;v@1,0',[3,6,10,15]],['lupo','Lupo','mmv;y@-1,1;y@0,1',[4,10,16]],
+ ['orso','Orso','v;gg@-1,1;gg@0,1',[5,11]],['camoscio','Camoscio','g;g@1,0;y@2,0',[4,9,16]],['stambecco','Stambecco','gg;b@-1,1;b@0,1',[5,11]],
+ ['aquila','Aquila','ggg;y@1,0',[5,11]],['marmotta','Marmotta','g;y@1,0',[2,5,9,14]],['falco','Falco','H;y@1,0;y@2,0',[5,10,16]],
+ ['rondine','Rondine','H;b@1,0;b@-1,1',[5,10,17]],['pipistrello','Pipistrello','g;mmv@1,0',[3,6,10,15]],['gatto','Gatto selvatico','H;y@1,0;y@-1,1',[5,10,17]],
+ ['cicogna','Cicogna','y;H@1,0;H@-1,1',[4,9]],['ape','Ape','mv;y@1,0;y@0,1;y@-1,1',[8,18]],['farfalla','Farfalla','y;v@1,0',[2,5,8,12,17]],
+ ['salamandra','Salamandra','b;g@-1,1;g@0,1',[4,10,16]],['gabbiano','Gabbiano','g;b@1,0;b@-1,1',[4,10,16]]];
+const A_TRE=[ /* Battito: tre paesaggi diversi, schemi asimmetrici (il verso conta) */
  ['lince','Lince','mmv;gg@1,0;y@0,1',[8,17,27]],['tritone','Tritone','b;v@1,0;g@0,1',[6,13,21]],['upupa','Upupa','y;H@1,0;mv@1,-1',[7,15,24]],
  ['cervovolante','Cervo volante','mv;y@1,0;b@-1,0',[5,11,18]],['gru','Gru','b;y@1,0;H@1,-1',[6,13,21]],['allocco','Allocco','mmv;H@1,0;b@0,1',[9,19]],
  ['ermellino','Ermellino','gg;v@1,0;y@2,0',[7,15]],['martora','Martora','mv;gg@1,0;b@1,-1',[8,17]],['tartaruga','Tartaruga','b;b@1,0;y@0,1;v@-1,1',[6,13,21]],
@@ -41,8 +42,8 @@ const A_FOL=[ /* Folletti: due cubetti, possono stare insieme a un cubetto anima
  ['lucciola','Lucciola','v'],['fungo','Fungo','mmv'],['muschio','Muschio','g;v@1,0'],['quarzo','Quarzo','ggg'],['corallo','Corallo','b;b@1,0'],
  ['ninfea','Ninfea','b;y@1,0'],['lichene','Lichene','gg;g@1,0'],['papavero','Papavero','y;y@1,0'],['edera','Edera','H;v@1,0'],['felce','Felce','mv;mv@1,0']];
 const SPIRITI=[ /* Custodi: un cubetto e un punteggio di fine partita */
- ['campi','Custode dei campi','y;y@1,0','Ogni campo di 3 o più dischi gialli: 8 punti; i campi più piccoli: 2'],
- ['monti','Custode delle vette','ggg','4 punti per ogni monte alto 3'],
+ ['campi','Custode dei campi','y;y@1,0','Ogni campo di 3 o più dischi gialli: 10 punti; i campi più piccoli: 2',1],
+ ['monti','Custode delle vette','ggg','4 punti per ogni monte alto 2 o 3'],
  ['bosco','Custode del bosco','mmv','2 punti per ogni albero'],
  ['acque','Custode delle acque','b;b@1,0','1 punto per ogni disco d’acqua'],
  ['borghi','Custode dei borghi','H','4 punti per ogni casa'],
@@ -58,7 +59,7 @@ const CARDS={};
 A_BASE.forEach(([id,nm,p,pts])=>CARDS[id]={id,nm,k:'a',pat:P(p),pts,set:'base'});
 A_TRE.forEach(([id,nm,p,pts])=>CARDS[id]={id,nm,k:'a',pat:P(p),pts,set:'tre'});
 A_FOL.forEach(([id,nm,p])=>CARDS[id]={id,nm,k:'w',pat:P(p),pts:[2,4],set:'fol'});
-SPIRITI.forEach(([id,nm,p,txt])=>CARDS[id]={id,nm,k:'s',pat:P(p),pts:[0],txt,set:'spi'});
+SPIRITI.forEach(([id,nm,p,txt,gruppi])=>CARDS[id]={id,nm,k:'s',pat:P(p),pts:[0],txt,set:'spi',gruppi:gruppi||0});
 RIFUGI.forEach(([id,nm,st])=>CARDS[id]={id,nm,k:'f',st,cols:[...new Set(st)],set:'rif'});
 const topC=need=>need==='H'?'r':need[need.length-1];
 /* ---------- preparazioni (opzione x) ---------- */
@@ -77,9 +78,9 @@ function canPut(s,p,k,c){const b=s.pl[p],cell=b.cells[k];if(!cell||cell.a||cell.
  if(legal(st,c))return{};
  const i=b.rif.findIndex(f=>f.site==null&&CARDS[f.id].st.startsWith(st+c));return i>=0?{rif:i}:null}
 const isSite=(b,k)=>b.rif.some(f=>f.site===k)||b.rifOk.some(f=>f.k===k);
-/* ---------- schemi e simmetrie (6 rotazioni x specchio) ---------- */
-const rot=([q,r])=>[-r,q+r],mir=([q,r])=>[r,q];
-const SYM=(()=>{const out=[];for(let m=0;m<2;m++)for(let k=0;k<6;k++)out.push(v=>{let x=m?mir(v):v;for(let i=0;i<k;i++)x=rot(x);return x});return out})();
+/* ---------- schemi: si possono girare (6 rotazioni), non specchiare ---------- */
+const rot=([q,r])=>[-r,q+r];
+const SYM=Array.from({length:6},(_,k)=>v=>{let x=v;for(let i=0;i<k;i++)x=rot(x);return x});
 const fits=(st,need)=>need==='H'?st.length===2&&st[1]==='r':st===need;
 /* lo schema della carta id è completo con il cubetto in k? restituisce le caselle dello schema o null */
 function matchAt(cells,id,k){const c=CARDS[id],[q0,r0]=QR(k);
@@ -101,17 +102,18 @@ function scoreP(s,p){const b=s.pl[p],C=b.cells,side=s.side,d={tree:0,mount:0,fie
   if(isMount(st)&&nbs(k).some(y=>C[y]&&isMount(C[y].s)))d.mount+=MOUNT[st.length];
   if(isHouse(st)){const cols=new Set(nbs(k).filter(y=>C[y]&&C[y].s).map(y=>C[y].s[C[y].s.length-1]));d.house+=side==='C'?(cols.size>=4?8:0):(cols.size>=3?5:0)}}
  for(const g of groups(C,st=>st==='y'))if(g.length>=2&&(side!=='D'||g.some(k=>wet(C,k,side))))d.field+=side==='D'?6:5;
- if(side==='B')d.water=5*groups(C,st=>st&&st!=='b').length;
+ /* lato B: un'isola è ogni gruppo di caselle, anche vuote, separato dagli altri dall'acqua */
+ if(side==='B')d.water=5*groups(C,st=>st!=='b').length;
  else{let m=0;for(const g of groups(C,st=>st==='b'))m=Math.max(m,diam(g));d.water=river(m)}
- for(const h of b.hand.concat(b.done)){const c=CARDS[h.id];if(c.k==='a'&&h.n>0)d.anim+=c.pts[h.n-1]}
+ for(const h of b.hand.concat(b.done)){const c=CARDS[h.id];if(c.k==='a'&&h.n>0)d.anim+=c.pts[Math.min(h.n,c.pts.length)-1]} /* il min: partite salvate quando la traccia era più lunga */
  for(const k in C)if(C[k].w)d.fol+=C[k].a?5:2;
  for(const f of b.rifOk){const cols=CARDS[f.id].cols;d.rif+=3*nbs(f.k).filter(y=>C[y]&&C[y].s&&cols.includes(C[y].s[C[y].s.length-1])).length}
  if(b.spirit&&b.spirit.n)d.spi=spiritScore(s,p,b.spirit.id);
  d.tot=d.tree+d.mount+d.field+d.house+d.water+d.anim+d.fol+d.spi+d.rif;d.cubes=cubes(b);return d}
 function spiritScore(s,p,id){const b=s.pl[p],C=b.cells,ks=Object.keys(C),cnt=f=>ks.filter(k=>C[k].s&&f(C[k].s,k)).length;
  switch(id){
-  case'campi':return groups(C,st=>st==='y').reduce((a,g)=>a+(g.length>=3?8:2),0);
-  case'monti':return 4*cnt(st=>st==='ggg');
+  case'campi':return groups(C,st=>st==='y').reduce((a,g)=>a+(g.length>=3?10:2),0);
+  case'monti':return 4*cnt(st=>st==='gg'||st==='ggg');
   case'bosco':return 2*cnt(isTree);
   case'acque':return cnt(st=>st==='b');
   case'borghi':return 4*cnt(isHouse);
@@ -123,8 +125,10 @@ function spiritScore(s,p,id){const b=s.pl[p],C=b.cells,ks=Object.keys(C),cnt=f=>
  return 0}
 function cubes(b){let n=0;for(const k in b.cells){if(b.cells[k].a)n++}b.rifOk.forEach(f=>n+=f.cubes);return n}
 const score=s=>s.pl.map((_,p)=>scoreP(s,p));
-const SUNS=[40,60,80,100,120,140];
-const suns=v=>SUNS.filter(t=>v>=t).length;
+/* solitario: soli per soglie di punti, poi +1 sul lato A e, per il Custode, +2 se si gioca senza, +1 se il suo obiettivo è a gruppi */
+const SUNS=[40,70,90,110,130,140,150,160];
+function suns(v,side,spirit){const n=SUNS.filter(t=>v>=t).length;if(!n)return 0;
+ return n+(side==='A'?1:0)+(spirit?(CARDS[spirit.id].gruppi?1:0):2)}
 /* ---------- centro, sacchetto ---------- */
 const empty=(s,p)=>Object.values(s.pl[p].cells).filter(c=>!c.s).length;
 function draw(s){return s.bag.length?s.bag.splice(Math.floor(RND()*s.bag.length),1)[0]:null}
@@ -142,7 +146,7 @@ function endTurn(s){const p=s.cur,nm=s.names[p];
  const nx=(p+1)%s.n;
  if(s.endTrig&&nx===0){const det=score(s),sc=det.map(d=>d.tot),mx=Math.max(...sc);let ws=sc.map((v,i)=>v===mx?i:-1).filter(i=>i>=0);
   if(ws.length>1){const mc=Math.max(...ws.map(i=>det[i].cubes));ws=ws.filter(i=>det[i].cubes===mc)}
-  s.over={scores:sc,det,win:ws.length===1?ws[0]:null,winners:ws,suns:s.n===1?suns(sc[0]):null};s.phase='summary';E(s,{t:'end'});L(s,'Il paesaggio è completo!');return}
+  s.over={scores:sc,det,win:ws.length===1?ws[0]:null,winners:ws,suns:s.n===1?suns(sc[0],s.side,s.pl[0].spirit):null};s.phase='summary';E(s,{t:'end'});L(s,'Il paesaggio è completo!');return}
  s.cur=nx;s.turn++;E(s,{t:'turn',p:nx})}
 /* ---------- motore ---------- */
 const ACCE={id:'accordi',name:'Armonie',ok:n=>n>=1&&n<=4,COL,CN,NTOK,DIRS,K,QR,CARDS,SIDES,ARID,PRESETS,presets,cfgOf,shape,legal,canPut,matchAt,cubeSpots,score,scoreP,suns,SUNS,fits,topC,nbs,isSite,held,empty,river,
@@ -165,7 +169,7 @@ const ACCE={id:'accordi',name:'Armonie',ok:n=>n>=1&&n<=4,COL,CN,NTOK,DIRS,K,QR,C
    const cell=b.cells[k];cell.s+=c;s.hold.splice(j,1);E(s,{t:'put',p,k,c});
    if(r.rif!=null){const f=b.rif[r.rif];f.site=k;if(cell.s===CARDS[f.id].st){b.rif.splice(r.rif,1);b.rifOk.push({id:f.id,k,cubes:0});E(s,{t:'rifok',p,k});L(s,nm+' completa il rifugio '+CARDS[f.id].nm)}}
    return ok()}
-  if(a.t==='card'){if(s.tookCard)return{err:'Una sola carta per turno'};if(held(b)>=4)return{err:'Hai già 4 carte da completare'};const id=s.disp[a.i|0];if(!id)return{err:'Scegli una carta'};
+  if(a.t==='card'){if(s.tookCard)return{err:'Una sola carta per turno'};if(s.swapped)return{err:'Hai scartato una carta: ne prendi dal prossimo turno'};if(held(b)>=4)return{err:'Hai già 4 carte da completare'};const id=s.disp[a.i|0];if(!id)return{err:'Scegli una carta'};
    s.disp.splice(a.i|0,1);b.hand.push({id,n:0});s.tookCard=true;E(s,{t:'card',p,id});L(s,nm+' prende '+CARDS[id].nm);return ok()}
   if(a.t==='rif'){if(!s.cfg.rif)return{err:'Rifugi non in gioco'};if(s.tookRif)return{err:'Un solo rifugio per turno'};if(held(b)>=4)return{err:'Hai già 4 carte da completare'};
    const id=s.rdisp[a.i|0];if(!id)return{err:'Scegli un rifugio'};s.rdisp.splice(a.i|0,1);b.rif.push({id,site:null});s.tookRif=true;E(s,{t:'rifc',p,id});L(s,nm+' progetta '+CARDS[id].nm);return ok()}

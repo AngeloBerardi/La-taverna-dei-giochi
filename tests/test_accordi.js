@@ -1,4 +1,4 @@
-// Armonie: impilamento, schemi con rotazioni e specchio, punteggi a mano (lati A-D, Rifugi, Folletti, Custodi),
+// Armonie: impilamento, schemi con le rotazioni, punteggi a mano (lati A-D, Rifugi, Folletti, Custodi),
 // conservazione dei 120 dischi, partite da 1 a 4 in tutte le preparazioni, errori, bot goloso che batte il casuale.
 const A=require('../src/js/motori/38-accordi.js'),carica=require('./carica.js'),assert=require('assert');
 const K=A.K;
@@ -13,18 +13,18 @@ assert(A.legal('m','m')&&!A.legal('mm','m'),'tronchi fino a 2');
 assert(A.legal('m','v')&&A.legal('mm','v')&&!A.legal('g','v')&&!A.legal('v','v'),'chioma su 0-2 tronchi');
 assert(A.legal('g','r')&&A.legal('m','r')&&A.legal('r','r')&&!A.legal('gg','r')&&!A.legal('b','r'),'tetto su un solo disco');
 assert(!A.legal('b','b')&&!A.legal('y','y')&&!A.legal('y','g'),'acqua e campi non si impilano');
-// --- schemi: rotazioni e specchio ---
-{const s=st('A',{[P(1,1)]:'mmv',[P(2,1)]:'gg',[P(2,2)]:'y'});
+// --- schemi: si girano, non si specchiano ---
+{const si=A.matchAt(st('A',{[P(1,1)]:'mmv',[P(2,1)]:'gg',[P(2,2)]:'y'}).pl[0].cells,'lince',P(1,1));
  // lince: mmv; gg a est; y a sud-est (dal punto di vista dell'albero). Qui: albero (1,1), gg (2,1) est, y (1,2) riga sotto
- const ok=A.matchAt(s.pl[0].cells,'lince',P(1,1));const okM=(()=>{const t=st('A',{[P(1,1)]:'mmv',[P(0,1)]:'gg',[P(1,2)]:'y'});return A.matchAt(t.pl[0].cells,'lince',P(1,1))})();
- assert(ok&&okM,'la lince si riconosce, anche allo specchio');
- // lo specchio: tutte le 12 simmetrie di uno schema asimmetrico devono essere trovate
- const c=A.CARDS.ghiro;let found=0;const rot=([q,r])=>[-r,q+r],mir=([q,r])=>[r,q];
+ const no=A.matchAt(st('A',{[P(1,1)]:'mmv',[P(0,1)]:'gg',[P(1,2)]:'y'}).pl[0].cells,'lince',P(1,1));
+ assert(si,'la lince si riconosce');assert(!no,'la lince allo specchio non vale');
+ // di uno schema asimmetrico valgono le 6 rotazioni e nessuno dei 6 riflessi
+ const c=A.CARDS.ghiro,rot=([q,r])=>[-r,q+r],mir=([q,r])=>[r,q],found=[0,0];
  for(let m=0;m<2;m++)for(let k=0;k<6;k++){const t=st('A',{});const cells=t.pl[0].cells,ctr=P(2,2).split(',').map(Number);
   const f=v=>{let x=m?mir(v):v;for(let i=0;i<k;i++)x=rot(x);return x};let fit=true;
   for(const[dq,dr,need]of c.pat){const[x,y]=f([dq,dr]),kk=K(ctr[0]+x,ctr[1]+y);if(!cells[kk]){fit=false;break}cells[kk].s=need==='H'?'gr':need}
-  if(fit&&A.matchAt(cells,'ghiro',P(2,2)))found++}
- assert.strictEqual(found,12,'12 orientamenti riconosciuti (rotazioni e specchio)');}
+  if(fit&&A.matchAt(cells,'ghiro',P(2,2)))found[m]++}
+ assert.deepStrictEqual(found,[6,0],'6 rotazioni riconosciute, nessuno specchio');}
 // --- punteggi a mano, lato A ---
 {const d=A.scoreP(st('A',{[P(0,0)]:'v',[P(1,0)]:'mv',[P(2,0)]:'mmv'}),0);assert.strictEqual(d.tree,11,'alberi 1+3+7');}
 {const d=A.scoreP(st('A',{[P(0,0)]:'ggg',[P(1,0)]:'g',[P(3,0)]:'gg'}),0);assert.strictEqual(d.mount,8,'monti solo se toccano un monte: 7+1');}
@@ -34,7 +34,15 @@ assert(!A.legal('b','b')&&!A.legal('y','y')&&!A.legal('y','g'),'acqua e campi no
 {const d=A.scoreP(st('A',{[P(0,0)]:'b',[P(1,0)]:'b',[P(2,0)]:'b',[P(3,0)]:'b'}),0);assert.strictEqual(d.water,8,'fiume da 4');}
 assert.strictEqual(A.river(8),23,'fiume da 8: 15 + 4 + 4');
 // --- lato B: isole ---
-{const d=A.scoreP(st('B',{[P(0,0)]:'y',[P(1,0)]:'b',[P(2,0)]:'g',[P(0,2)]:'v'}),0);assert.strictEqual(d.water,15,'tre isole');}
+{const d=A.scoreP(st('B',{[P(0,0)]:'y',[P(1,0)]:'b',[P(2,0)]:'g',[P(0,2)]:'v'}),0);assert.strictEqual(d.water,5,'un disco d’acqua non separa: le caselle vuote fanno un’isola sola');}
+assert.strictEqual(A.scoreP(st('B',{}),0).water,5,'senza acqua c’è sempre un’isola');
+{const d=A.scoreP(st('B',{[P(2,0)]:'b',[P(1,1)]:'b',[P(2,2)]:'b',[P(1,3)]:'b',[P(2,4)]:'b'}),0);assert.strictEqual(d.water,10,'una colonna d’acqua divide la plancia in due isole');}
+// --- solitario: soli e scarto della carta ---
+assert.deepStrictEqual([39,40,69,70,159,160].map(v=>A.suns(v,'B',{id:'monti'})),[0,1,1,2,7,8],'soglie dei soli');
+assert.strictEqual(A.suns(130,'A',null),8,'5 soli, +1 lato A, +2 senza Custode');
+assert.strictEqual(A.suns(130,'A',{id:'campi'}),7,'Custode a gruppi: +1');
+assert.strictEqual(A.suns(30,'A',null),0,'sotto i 40 nessun sole');
+{A.setRnd(Math.random);const s=A.newGame(1,['x'],{x:'A'}),r=A.act(s,{t:'swap',i:0});assert(!r.err,r.err);assert(A.act(r.s,{t:'card',i:0}).err,'dopo lo scarto niente carta nello stesso turno');}
 // --- lato C: niente centro, case a 4 colori valgono 8 ---
 {const s=st('C',{});assert(!s.pl[0].cells[P(2,2)],'centro mancante');assert.strictEqual(Object.keys(s.pl[0].cells).length,22);
  const t=st('C',{[P(1,1)]:'gr',[P(1,0)]:'b',[P(2,0)]:'y',[P(0,1)]:'v',[P(2,1)]:'g'});assert.strictEqual(A.scoreP(t,0).house,8,'casa a 4 colori');}
@@ -43,26 +51,28 @@ assert.strictEqual(A.river(8),23,'fiume da 8: 15 + 4 + 4');
  s.pl[0].cells[P(1,0)].s='b';assert.strictEqual(A.scoreP(s,0).tree,7,'irrigato dall’acqua accanto');
  const f=st('D',{[P(0,2)]:'y',[P(0,1)]:'y'});assert.strictEqual(A.scoreP(f,0).field,6,'campo da 6 con una casella ordinaria');}
 // --- carte animali, folletti, custodi ---
-{const s=st('A',{[P(1,1)]:'b',[P(2,1)]:'y'});let r=A.act(s,{t:'take',i:0});s.disp=['airone'];r=A.act(Object.assign(s,{}),{t:'card',i:0});assert(!r.err);
+{const s=st('A',{[P(1,1)]:'b',[P(2,1)]:'gr'});let r=A.act(s,{t:'take',i:0});s.disp=['airone'];r=A.act(Object.assign(s,{}),{t:'card',i:0});assert(!r.err);
  let t=r.s;r=A.act(t,{t:'cube',c:0,k:P(1,1)});assert(!r.err,'cubetto airone');assert.strictEqual(A.scoreP(r.s,0).anim,2);
  assert(A.act(r.s,{t:'cube',c:0,k:P(1,1)}).err,'non due cubetti nella stessa casella');
  assert(A.act(r.s,{t:'cube',c:0,k:P(2,1)}).err,'schema incompleto');
  assert(A.act(r.s,{t:'put',j:0,k:P(1,1)}).err,'niente dischi sopra un cubetto');}
-{const s=st('A',{[P(1,1)]:'v'});s.cfg.fol=1;s.pl[0].hand=[{id:'lucciola',n:0},{id:'gatto',n:0}];
+{const s=st('A',{[P(1,1)]:'v'});s.cfg.fol=1;s.pl[0].hand=[{id:'lucciola',n:0},{id:'farfalla',n:0}];
  let r=A.act(s,{t:'cube',c:0,k:P(1,1)});assert(!r.err);assert.strictEqual(A.scoreP(r.s,0).fol,2,'folletto da solo: 2');
- r.s.pl[0].cells[P(2,1)].s='gr';const r2=A.act(r.s,{t:'cube',c:1,k:P(2,1)});assert(!r2.err);
+ r.s.pl[0].cells[P(2,1)].s='y';const r2=A.act(r.s,{t:'cube',c:1,k:P(2,1)});assert(!r2.err);
  r2.s.pl[0].cells[P(1,1)].a='a';assert.strictEqual(A.scoreP(r2.s,0).fol,5,'folletto con animale: 5');}
-{const s=st('A',{[P(0,0)]:'y',[P(1,0)]:'y',[P(2,0)]:'y',[P(4,4)]:'y'});s.pl[0].spirit={id:'campi',n:1};assert.strictEqual(A.scoreP(s,0).spi,10,'custode dei campi: 8+2');
+{const s=st('A',{[P(0,0)]:'y',[P(1,0)]:'y',[P(2,0)]:'y',[P(4,4)]:'y'});s.pl[0].spirit={id:'campi',n:1};assert.strictEqual(A.scoreP(s,0).spi,12,'custode dei campi: 10+2');
  s.pl[0].spirit.n=0;assert.strictEqual(A.scoreP(s,0).spi,0,'senza cubetto il custode non vale');}
+{const s=st('A',{[P(0,0)]:'g',[P(2,0)]:'gg',[P(4,0)]:'ggg'});s.pl[0].spirit={id:'monti',n:1};assert.strictEqual(A.scoreP(s,0).spi,8,'custode delle vette: monti alti 2 o 3');}
 // --- rifugi ---
 {const s=st('A',{});s.cfg.rif=1;s.pl[0].rif=[{id:'sorgente',site:null}];s.hold=['g','g','b','b'];s.took=0;
  let t=s;for(const k of[0,0,0,0]){const r=A.act(t,{t:'put',j:0,k:P(2,2)});assert(!r.err,r.err);t=r.s}
  assert.strictEqual(t.pl[0].rifOk.length,1,'rifugio completato');assert.strictEqual(t.pl[0].cells[P(2,2)].s,'ggbb');
  const u=A.act(st('A',{[P(2,2)]:'gg'}),{t:'take',i:0}).s;u.hold=['b'];assert(A.act(u,{t:'put',j:0,k:P(2,2)}).err,'senza rifugio niente acqua sul monte');
  t.pl[0].cells[P(2,1)].s='b';t.pl[0].cells[P(3,2)].s='g';t.pl[0].cells[P(1,2)].s='y';assert.strictEqual(A.scoreP(t,0).rif,6,'3 punti per vicino di colore giusto');
- t.pl[0].hand=[{id:'falco',n:3}];const r=A.act(t,{t:'cuberif',c:0,f:0});assert(!r.err,r.err);assert.strictEqual(r.s.pl[0].done.length,1,'ultimo cubetto sul rifugio');
- t.pl[0].hand=[{id:'falco',n:2}];assert(A.act(t,{t:'cuberif',c:0,f:0}).err,'solo l’ultimo cubetto');
- t.pl[0].hand=[{id:'cervo',n:2}];assert(A.act(t,{t:'cuberif',c:0,f:0}).err,'colore sbagliato');}
+ t.pl[0].hand=[{id:'trota',n:3}];const r=A.act(t,{t:'cuberif',c:0,f:0});assert(!r.err,r.err);assert.strictEqual(r.s.pl[0].done.length,1,'ultimo cubetto sul rifugio');
+ t.pl[0].hand=[{id:'trota',n:2}];assert(A.act(t,{t:'cuberif',c:0,f:0}).err,'solo l’ultimo cubetto');
+ t.pl[0].hand=[{id:'cervo',n:1}];assert(A.act(t,{t:'cuberif',c:0,f:0}).err,'colore sbagliato');}
+{const s=st('A',{});s.pl[0].done=[{id:'cervo',n:3}];assert.strictEqual(A.scoreP(s,0).anim,11,'partita salvata con la traccia vecchia più lunga');}
 console.log('casi a mano: ok');
 // --- partite ---
 const R=carica.rng(11);
