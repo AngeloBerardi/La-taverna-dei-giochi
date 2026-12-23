@@ -13,7 +13,7 @@ Plancia personale di 23 caselle (righe 5/4/5/4/5). Tutti usano lo stesso lato:
 ## Turno
 1. **Obbligatorio**: prendi i 3 dischi di uno spazio del centro e mettili tutti sulla tua plancia.
 2. Facoltativo, una volta: prendi una carta della fila (al massimo 4 carte da completare davanti a te, contando Rifugi in costruzione e Custode senza cubetto).
-3. Facoltativo, quante volte vuoi: quando lo schema di una carta è sulla plancia (girato o specchiato come vuoi, altezze esatte), metti un cubetto sulla casella indicata. Una casella tiene un solo cubetto animale; sopra un cubetto non si impila più. Carta finita: va da parte e libera il posto.
+3. Facoltativo, quante volte vuoi: quando lo schema di una carta è sulla plancia (girato come vuoi ma mai specchiato, altezze esatte), metti un cubetto sulla casella indicata. Una casella tiene un solo cubetto animale; sopra un cubetto non si impila più. Carta finita: va da parte e libera il posto.
 4. Fine turno: si riempiono lo spazio vuoto del centro e la fila di carte.
 
 **Impilamento**: tutto va su una casella vuota. Roccia su roccia fino a 3. Tronco su tronco fino a 2. Chioma su 0-2 tronchi (albero alto 1-3). Tetto su un solo disco di roccia, tronco o tetto (casa alta 2). Acqua e campo non si impilano e non reggono niente.
@@ -39,7 +39,7 @@ Pareggio: vince chi ha messo più cubetti.
 - Foto di riferimento: pagine del gioco sul sito dell'editore (www.libellud.com) e foto dell'utente nella conversazione del 28 ottobre 2026 (non salvate nel repo).
 ## Varianti (opzione «Preparazione»)
 - **Custodi** (incluso nel base): al primo turno scegli 1 tra 2 Custodi. Il suo schema ospita un cubetto; se lo metti, a fine partita vale il suo obiettivo (10 Custodi nostri).
-- **Battito** (espansione piccola): 10 animali con schemi a tre paesaggi, asimmetrici: lo specchio diventa decisivo.
+- **Battito** (espansione piccola): 10 animali con schemi a tre paesaggi, asimmetrici: il verso diventa decisivo.
 - **Fortissimo** (espansione grande), tre moduli combinabili:
   - **Rifugi**: 3 tessere scoperte; una volta per turno ne prendi una (conta nel limite di 4). Permette una pila di 4 dischi altrimenti vietata (es. due acque sopra un monte alto 2), una sola per tessera. Completo: vale 3 punti per ogni casella vicina con in cima uno dei suoi due colori, e può accogliere l'ultimo cubetto di una carta animale del suo colore. Incompleto: nessuna penalità.
   - **Folletti**: 10 carte nel mazzo animali, 2 cubetti ciascuna, schemi piccoli. Il cubetto folletto può stare con un cubetto animale o del Custode: 5 punti; da solo: 2.

@@ -32,7 +32,7 @@ const A_BASE=[
  ['rondine','Rondine','H;H@1,0',[5,11,18]],['pipistrello','Pipistrello','H;mmv@1,0',[7,15]],['gatto','Gatto selvatico','H;v@1,0',[3,7,12,18]],
  ['cicogna','Cicogna','H;b@1,0',[4,9,15]],['ape','Ape','y;y@1,0;y@0,1',[3,7,12,18]],['farfalla','Farfalla','y;v@1,0;v@-1,0',[4,9,15]],
  ['salamandra','Salamandra','g;b@1,0;b@0,1',[3,7,12,18]],['gabbiano','Gabbiano','b;H@1,0',[4,9,15]]];
-const A_TRE=[ /* Battito: tre paesaggi diversi, schemi asimmetrici (lo specchio conta) */
+const A_TRE=[ /* Battito: tre paesaggi diversi, schemi asimmetrici (il verso conta) */
  ['lince','Lince','mmv;gg@1,0;y@0,1',[8,17,27]],['tritone','Tritone','b;v@1,0;g@0,1',[6,13,21]],['upupa','Upupa','y;H@1,0;mv@1,-1',[7,15,24]],
  ['cervovolante','Cervo volante','mv;y@1,0;b@-1,0',[5,11,18]],['gru','Gru','b;y@1,0;H@1,-1',[6,13,21]],['allocco','Allocco','mmv;H@1,0;b@0,1',[9,19]],
  ['ermellino','Ermellino','gg;v@1,0;y@2,0',[7,15]],['martora','Martora','mv;gg@1,0;b@1,-1',[8,17]],['tartaruga','Tartaruga','b;b@1,0;y@0,1;v@-1,1',[6,13,21]],
@@ -77,9 +77,9 @@ function canPut(s,p,k,c){const b=s.pl[p],cell=b.cells[k];if(!cell||cell.a||cell.
  if(legal(st,c))return{};
  const i=b.rif.findIndex(f=>f.site==null&&CARDS[f.id].st.startsWith(st+c));return i>=0?{rif:i}:null}
 const isSite=(b,k)=>b.rif.some(f=>f.site===k)||b.rifOk.some(f=>f.k===k);
-/* ---------- schemi e simmetrie (6 rotazioni x specchio) ---------- */
-const rot=([q,r])=>[-r,q+r],mir=([q,r])=>[r,q];
-const SYM=(()=>{const out=[];for(let m=0;m<2;m++)for(let k=0;k<6;k++)out.push(v=>{let x=m?mir(v):v;for(let i=0;i<k;i++)x=rot(x);return x});return out})();
+/* ---------- schemi: si possono girare (6 rotazioni), non specchiare ---------- */
+const rot=([q,r])=>[-r,q+r];
+const SYM=Array.from({length:6},(_,k)=>v=>{let x=v;for(let i=0;i<k;i++)x=rot(x);return x});
 const fits=(st,need)=>need==='H'?st.length===2&&st[1]==='r':st===need;
 /* lo schema della carta id è completo con il cubetto in k? restituisce le caselle dello schema o null */
 function matchAt(cells,id,k){const c=CARDS[id],[q0,r0]=QR(k);

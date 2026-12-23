@@ -28,7 +28,7 @@ function acSheetH(s,me,own){const x=ui.acs;if(!x)return'';const b=s.pl[me];let i
  let txt=C.k==='f'?`Pila di 4: ${C.st.split('').map(c=>ACC.CN[c]).join(', ')} dal basso. Normalmente vietata, con questo rifugio se ne può fare una. Completo: 3 punti per ogni casella vicina con in cima ${ACC.CN[C.cols[0]]} o ${ACC.CN[C.cols[1]]}, e accoglie l’ultimo cubetto di un animale di quel colore.`
   :C.k==='s'?`${esc(C.txt)}. Vale solo se metti il suo cubetto: ${acPatWords(id).toLowerCase()}.`
   :C.k==='w'?`${acPatWords(id)}. Due cubetti; ognuno vale 5 se sta con un cubetto animale o del Custode, 2 da solo.`
-  :`${acPatWords(id)}. Girato o specchiato come vuoi, altezze esatte. Vale l’ultimo numero scoperto: ${C.pts.join(' → ')}.`;
+  :`${acPatWords(id)}. Lo puoi girare ma non specchiare, altezze esatte. Vale l’ultimo numero scoperto: ${C.pts.join(' → ')}.`;
  return`<div class="ac-sheet" role="dialog" aria-label="${esc(C.nm)}"><div class="ac-sbox"><div class="ac-big">${acCardH(id,n,{})}</div><div class="ac-sinfo"><h3>${esc(C.nm)}</h3><p>${txt}</p>${st?`<p class="ac-st">${st}</p>`:''}<div class="col">${btn}<button class="b" data-annulla data-a="acsx">Chiudi</button></div></div></div></div>`}
 /* scelta della carta quando più carte possono mettere il cubetto nella stessa casella */
 function acPickH(s,me){if(!ui.ack)return'';const L=acCubeMap(s,me).get(ui.ack)||[];if(!L.length)return'';

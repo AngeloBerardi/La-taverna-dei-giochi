@@ -1,4 +1,4 @@
-// Armonie: impilamento, schemi con rotazioni e specchio, punteggi a mano (lati A-D, Rifugi, Folletti, Custodi),
+// Armonie: impilamento, schemi con le rotazioni, punteggi a mano (lati A-D, Rifugi, Folletti, Custodi),
 // conservazione dei 120 dischi, partite da 1 a 4 in tutte le preparazioni, errori, bot goloso che batte il casuale.
 const A=require('../src/js/motori/38-accordi.js'),carica=require('./carica.js'),assert=require('assert');
 const K=A.K;
@@ -13,18 +13,18 @@ assert(A.legal('m','m')&&!A.legal('mm','m'),'tronchi fino a 2');
 assert(A.legal('m','v')&&A.legal('mm','v')&&!A.legal('g','v')&&!A.legal('v','v'),'chioma su 0-2 tronchi');
 assert(A.legal('g','r')&&A.legal('m','r')&&A.legal('r','r')&&!A.legal('gg','r')&&!A.legal('b','r'),'tetto su un solo disco');
 assert(!A.legal('b','b')&&!A.legal('y','y')&&!A.legal('y','g'),'acqua e campi non si impilano');
-// --- schemi: rotazioni e specchio ---
-{const s=st('A',{[P(1,1)]:'mmv',[P(2,1)]:'gg',[P(2,2)]:'y'});
+// --- schemi: si girano, non si specchiano ---
+{const si=A.matchAt(st('A',{[P(1,1)]:'mmv',[P(2,1)]:'gg',[P(2,2)]:'y'}).pl[0].cells,'lince',P(1,1));
  // lince: mmv; gg a est; y a sud-est (dal punto di vista dell'albero). Qui: albero (1,1), gg (2,1) est, y (1,2) riga sotto
- const ok=A.matchAt(s.pl[0].cells,'lince',P(1,1));const okM=(()=>{const t=st('A',{[P(1,1)]:'mmv',[P(0,1)]:'gg',[P(1,2)]:'y'});return A.matchAt(t.pl[0].cells,'lince',P(1,1))})();
- assert(ok&&okM,'la lince si riconosce, anche allo specchio');
- // lo specchio: tutte le 12 simmetrie di uno schema asimmetrico devono essere trovate
- const c=A.CARDS.ghiro;let found=0;const rot=([q,r])=>[-r,q+r],mir=([q,r])=>[r,q];
+ const no=A.matchAt(st('A',{[P(1,1)]:'mmv',[P(0,1)]:'gg',[P(1,2)]:'y'}).pl[0].cells,'lince',P(1,1));
+ assert(si,'la lince si riconosce');assert(!no,'la lince allo specchio non vale');
+ // di uno schema asimmetrico valgono le 6 rotazioni e nessuno dei 6 riflessi
+ const c=A.CARDS.ghiro,rot=([q,r])=>[-r,q+r],mir=([q,r])=>[r,q],found=[0,0];
  for(let m=0;m<2;m++)for(let k=0;k<6;k++){const t=st('A',{});const cells=t.pl[0].cells,ctr=P(2,2).split(',').map(Number);
   const f=v=>{let x=m?mir(v):v;for(let i=0;i<k;i++)x=rot(x);return x};let fit=true;
   for(const[dq,dr,need]of c.pat){const[x,y]=f([dq,dr]),kk=K(ctr[0]+x,ctr[1]+y);if(!cells[kk]){fit=false;break}cells[kk].s=need==='H'?'gr':need}
-  if(fit&&A.matchAt(cells,'ghiro',P(2,2)))found++}
- assert.strictEqual(found,12,'12 orientamenti riconosciuti (rotazioni e specchio)');}
+  if(fit&&A.matchAt(cells,'ghiro',P(2,2)))found[m]++}
+ assert.deepStrictEqual(found,[6,0],'6 rotazioni riconosciute, nessuno specchio');}
 // --- punteggi a mano, lato A ---
 {const d=A.scoreP(st('A',{[P(0,0)]:'v',[P(1,0)]:'mv',[P(2,0)]:'mmv'}),0);assert.strictEqual(d.tree,11,'alberi 1+3+7');}
 {const d=A.scoreP(st('A',{[P(0,0)]:'ggg',[P(1,0)]:'g',[P(3,0)]:'gg'}),0);assert.strictEqual(d.mount,8,'monti solo se toccano un monte: 7+1');}
