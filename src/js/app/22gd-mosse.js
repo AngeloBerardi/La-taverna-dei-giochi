@@ -29,11 +29,7 @@ const MOSSE={
  scoundrel:{segna:e=>e.t==='weapon'||(e.t==='fight'&&e.weapon)?'.swc .mcd:last-child':null,
   vola:e=>e.t==='weapon'?{da:`.sroom [data-c="${e.c}"]`,a:'.swp',dopo:1}:e.t==='fight'?{da:`.sroom [data-c="${e.c}"]`,a:e.weapon?'.swp':'.slife',scale:.5,fade:!e.weapon}:e.t==='potion'?{da:`.sroom [data-c="${e.c}"]`,a:'.slife',scale:.4,fade:true}:null},
  island:{segna:e=>e.t==='move'||e.t==='eat'||e.t==='whale'?isXY(e.at||e.to):e.t==='swap'?[isXY(e.a),isXY(e.b)]:null},
- coloniduello:{segna:e=>e.t==='build'?mCd(e):e.t==='card'?(e.side?mCd(e):mAv(e.p)):e.t==='prod'?mS('cd'+e.p+':'+e.ref):e.t==='trade'?mS('cd'+e.p+':'+e.to):e.t==='steal'?mS('cd'+e.from+':'+e.ref):e.t==='raid'?mAv(e.p):null,
-  vola:(e,s,pr,mia)=>e.t==='build'?{html:`<svg viewBox="0 0 48 40" width="44" height="37">${e.w==='strada'?'<rect x="4" y="15" width="40" height="10" rx="2" fill="#9a6a34" stroke="#3a2a12" stroke-width="2"/>':cduHouse(13,20,22,e.w==='citta'?'#a5471f':'#8a5a22')}</svg>`,da:mAv(e.p),a:mCd(e),dopo:1}
-   :e.t==='card'&&e.side?{html:mia?null:cduCardH(e.id,'',''),da:mia?'.dqhand .dqc.sel':mAv(e.p),a:mCd(e),dopo:1}
-   :e.t==='draw'?{da:`.dqstack[data-v="${e.k}"]`,a:mia?'.dqhand':mAv(e.p),scale:.8}
-   :e.t==='steal'?{html:'<span class="vol-c"></span>',da:mS('cd'+e.from+':'+e.ref),a:mAv(e.p)}:null},
+ coloniduello:CDMOSSE,
  pets:{segna:e=>e.t==='play'?mS('gp'+e.p)+' .pc:last-child':e.t==='forced'||e.t==='out'?mS('gp'+e.p):null,
   vola:(e,s,pr,mia)=>e.t==='play'?{da:mia?'.phand .pc.sel':null,html:mia?null:pcardH(e.c),p:e.p,a:mS('gp'+e.p),scale:.7}:e.t==='draw'?{html:pbackH(),da:'.pmazzo .pc',a:GIRO.sel(e.p),scale:.8}
    :e.t==='swap'&&e.q!=null?[{html:pbackH(),da:GIRO.sel(e.p),a:GIRO.sel(e.q)},{html:pbackH(),da:GIRO.sel(e.q),a:GIRO.sel(e.p)}]:null},

@@ -1784,10 +1784,10 @@ async def sc_coloni_duello(b, srv):
     await pg.click('[data-a=cdskip]'); await pg.wait_for_timeout(600)
     check(await stato("s.turn===1&&s.phase==='roll'"), 'saltando lo scambio il turno passa all’avversario')
     check(not await pg.evaluate("/undefined|NaN/.test(document.body.innerText)"), 'nessun testo vuoto o NaN')
-    # computer: principati affiancati dentro il tavolo, carte con la descrizione, tasto Esci in alto a destra
+    # computer: principati uno di fronte all'altro con i mazzi in mezzo, tasto Esci in alto a destra
     await pg.set_viewport_size({'width': 1366, 'height': 768}); await pg.wait_for_timeout(900)
-    pc = await pg.evaluate("(()=>{const r=q=>document.querySelector(q).getBoundingClientRect(),m=r('.fx-mid'),a=r('.dqside.me .dqb'),o=r('.dqside.op .dqb'),x=r('.fx-top [data-a=leave],.fx-top .ib:last-of-type');return[a.right<=o.left+1,a.top>=m.top-1&&a.bottom<=m.bottom+1&&o.bottom<=m.bottom+1,document.documentElement.scrollHeight<=innerHeight+2,x.right>innerWidth-80&&x.top<80]})()")
-    check(all(pc), f'computer: affiancati, dentro il tavolo, senza scorrimento, Esci in alto a destra ({pc})')
+    pc = await pg.evaluate("(()=>{const r=q=>document.querySelector(q).getBoundingClientRect(),m=r('.h2-tav'),a=r('.dqside.me .dqb'),o=r('.dqside.op .dqb'),z=r('.dq-mezzo'),x=r('.h2-top [data-a=leave],.h2-top .ib:last-of-type');return[o.bottom<=z.top+1&&z.bottom<=a.top+1,o.top>=m.top-1&&a.bottom<=m.bottom+1&&a.right<=m.right+1,document.documentElement.scrollHeight<=innerHeight+2,x.right>innerWidth-80&&x.top<80]})()")
+    check(all(pc), f'computer: di fronte coi mazzi in mezzo, dentro il tavolo, senza scorrimento, Esci in alto a destra ({pc})')
     # schermo basso: un principato alla volta, con il tasto per guardare l'avversario
     await pg.set_viewport_size({'width': 390, 'height': 667}); await pg.evaluate("render()"); await pg.wait_for_timeout(700)
     n = await pg.evaluate("document.querySelectorAll('.dqb').length"); await pg.click('[data-a=cdsee]'); await pg.wait_for_timeout(500)
