@@ -105,15 +105,15 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/26-fisso.css` | 3 |  |
 | `css/27-pets.css` | 6 |  |
 | `css/28-uno.css` | 7 |  |
-| `css/29-trono.css` | 16 |  |
+| `css/29-trono.css` | 18 |  |
 | `css/29b-spie.css` | 5 |  |
 | `css/29c-quiz.css` | 4 |  |
 | `css/29d-zucca.css` | 5 |  |
-| `css/29e-fantasma.css` | 6 |  |
+| `css/29e-fantasma.css` | 16 |  |
 | `css/29f-regicide-legacy.css` | 13 |  |
 | `css/29g-regicide-x.css` | 18 |  |
 | `css/29h-accordi.css` | 17 |  |
-| `css/29i-forgia.css` | 20 |  |
+| `css/29i-forgia.css` | 26 |  |
 | `css/29z-cielo.css` | 2 |  |
 | `css/30-adatta.css` | 3 |  |
 | `css/32-perudo.css` | 7 |  |
@@ -125,7 +125,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/40-legno-ottone.css` | 16 |  |
 | `css/41-regicide-tv.css` | 6 |  |
 | `css/42-catan-tv.css` | 5 |  |
-| `css/43-tv-lowpoly.css` | 9 |  |
+| `css/43-tv-lowpoly.css` | 8 |  |
 | `css/44-voto.css` | 2 |  |
 | `css/46-tv-tavoli.css` | 11 |  |
 | `css/47-hud.css` | 13 |  |
@@ -175,8 +175,8 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/motori/35-sync.js` | 4 | SYNC |
 | `js/motori/36-regicide-legacy.js` | 31 | RLEG, RND, clone, shuffle, pick, HL, CL |
 | `js/motori/37-regicide-x.js` | 25 | RGX, SU, HAND, RND, P, cv, clone |
-| `js/motori/38-accordi.js` | 18 | ACC, RND, clone, COL, NTOK, DIRS, K |
-| `js/motori/39-forgia.js` | 10 | FORG, RND, clone, RES, L, FACES, START |
+| `js/motori/38-accordi.js` | 19 | ACC, RND, clone, COL, NTOK, DIRS, K |
+| `js/motori/39-forgia.js` | 11 | FORG, RND, clone, RES, L, FACES, START |
 | `js/app/01-base.js` | 2 | $, ERR, SYM, ST, RM, SP |
 | `js/app/01a-vendor.js` | 2 |  |
 | `js/app/01b-icone.js` | 4 | ICONE, ic |
@@ -243,17 +243,18 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22h-pets.js` | 11 | PPI, PTX, PSH, pcardH, pbackH, pgetH, pUscite |
 | `js/app/22h2-pets-arte.js` | 7 | PART, K, occ, D |
 | `js/app/22i-uno.js` | 10 | UCOL, USVG, USYM, UORD, ucardH, ubackH, UVAL |
-| `js/app/22j-trono.js` | 13 | TCI, TTX, TPC, tcImg, tcH, tcBack, tcStatua |
+| `js/app/22j-trono.js` | 13 | TCI, TCAT, TTAG, TGRP, TTX, TPC, tcImg |
 | `js/app/22k-spie.js` | 7 | SPCOL, SPT, SPSEG, SPNOME, spSeg, spK, spParola |
 | `js/app/22l-quiz.js` | 9 | QPC, QIC, qcol, qXY, qSett, qIco, qRuota |
 | `js/app/22m-zucca.js` | 9 | ZPC, zcat, multiSq, nsqZ, ZIC, zSeg, zTipo |
-| `js/app/22n-fantasma.js` | 22 | FAC, FTK, FTV, FMC, FTI, fIc, fBig |
+| `js/app/22n-fantasma.js` | 15 | FAC, FTK, FTV, FMC, FTI, fIc, fBig |
+| `js/app/22n2-fantasma-vista.js` | 20 | LDN, fTik, fantasmaMapH, fantasmaFumettoH, fantasmaBinarioH, fleg, fManif |
 | `js/app/22o-rl-arte.js` | 19 | RLA, ICO, icon, iconIn, P, C, EYE |
 | `js/app/22p-regicide-legacy.js` | 23 | RLV, rlegacyH, rlPercorsoH, rlPrepH, rlEndH, rlClick, RLFX |
 | `js/app/22q-regicide-x.js` | 14 | RX, titolo, motto |
 | `js/app/22r-accordi.js` | 13 | ACOL, APC, ANEED, acN, acImg, acDisc, acStack |
 | `js/app/22r2-accordi-vista.js` | 20 | acLive, acReset, AC_VOCI, acPatWords, acPreview, acCubeMap, acSheetH |
-| `js/app/22s-forgia.js` | 23 | FPC, FGAS, fgImg, fgIco, fgVal, fgArt, fgEroe |
+| `js/app/22s-forgia.js` | 25 | FPC, FGAS, fgImg, fgIco, fgVal, fgArt, fgEroe |
 | `js/app/23-registri-briscola-scopa-burraco.js` | 16 | ISU, IFIG, icardH, deckH, BR_POSTI, preseTxt, briscolaH |
 | `js/app/24-pwa.js` | 2 | PWA |
 | `js/app/24a-firebase.js` | 10 | FB |
@@ -273,10 +274,10 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/24p-valle-tv.js` | 9 | VL3, R_, ZR, HC, pix, cells, maj |
 | `js/app/24q-voto.js` | 4 | Voto, seen, devs, nomi, attiva, ans, resto |
 | `js/app/24r-squadre.js` | 5 | Prep, TN, rnd, open, mescola, fixSpies, valid |
-| `js/app/24s-tv-giochi.js` | 16 | TVM, dkc, bmesh, pawn, SPTV, spieTVH, QZTV |
+| `js/app/24s-tv-giochi.js` | 13 | TVM, dkc, bmesh, pawn, SPTV, spieTVH, QZTV |
 | `js/app/24t-copertine.js` | 44 | COP, P, FAC, svg |
 | `js/app/24u-regicide-legacy-tv.js` | 8 | RLTEX, rlTex, rlCard3, rlFace, RLC, RLTV, rlegacyTVH |
-| `js/app/24y-tv-tavoli.js` | 30 | TVT, briscolaTVH, scopaTVH, burracoTVH, machTVH, unoTVH, peruTVH |
+| `js/app/24y-tv-tavoli.js` | 31 | TVT, briscolaTVH, scopaTVH, burracoTVH, machTVH, unoTVH, peruTVH |
 | `js/app/24z-accordi-tv.js` | 2 | accordiTVH |
 | `js/app/25-avvio.js` | 1 |  |
 | `html/tail.html` | 1 |  |
