@@ -14,7 +14,15 @@ Meccaniche del gioco di carte omonimo; nomi, grafica e testi sono nostri. Motore
 - Primo giocatore a caso; "Rinuncia" fa saltare la fila di propria scelta; il Profeta si può usare anche a fila vuota.
 
 ## Riferimento visivo
-Fonti (dicembre 2026, link alle pagine, nessuna immagine copiata): la scheda dell'editore <https://aresgames.eu/games/card-games/behind-the-throne> (82 carte: nove personaggi in nove copie e la carta di fine) e la recensione <https://gamingtrend.com/feature/reviews/to-court-danger-behind-the-throne-review> (corte disegnata in caricatura, ogni carta mostra il proprio potere).
-- **Tavolo**: una fila di carte scoperte al centro, i mazzetti per personaggio davanti a ciascuno, mazzo a lato.
-- **Carte**: ritratto del personaggio con l'oggetto del suo potere, valore nell'angolo, nome in una fascia, un colore per personaggio.
-- **Stile**: corte da fiaba con figure caricate e riconoscibili dalla sagoma. Qui sono nostri pupazzi modellati e resi in Blender (`tools/trono3d/corte.py` → `assets/trono/`): ritratti per le carte, figure in piedi per la fila e le comparsate, il dorso col trono e la spia, la sala del trono come sfondo.
+Fonti (dicembre 2026, solo link, nessuna immagine copiata):
+- presentazione in fiera dell'editore: <https://www.youtube.com/watch?v=pQZFzZjtbK4> (fotogrammi <https://i.ytimg.com/vi/pQZFzZjtbK4/maxresdefault.jpg>, `maxres2.jpg`);
+- un tutorial filmato: fotogrammi <https://i.ytimg.com/vi/IktqPzgbEyw/maxres1.jpg>, `maxres2.jpg`, `maxres3.jpg`;
+- la scheda dell'editore: <https://aresgames.eu/games/card-games/behind-the-throne>.
+
+Che cosa si vede, e che cosa ne abbiamo fatto:
+- **Carte**: bianche, valore in un tondo in alto a sinistra, personaggio a figura intera e colorata dentro uno scudo di un colore suo; le due carte più alte hanno la cornice a strisce. Così le nostre (figure e scudi disegnati da noi), più il nome e un'etichetta che dice il potere, che nel gioco vero è a icone.
+- **Colori**: il tondo del valore è rosso per i due limiti, verde per i poteri, blu per le difese.
+- **Mazzetti**: copie uguali sovrapposte, con i bordi che spuntano.
+- **Tavolo**: la fila scoperta al centro, i mazzetti davanti a ciascuno, il mazzo (dorso col trono) a lato.
+- **Sala**: trono, tappeto e stendardi (`tools/trono3d/corte.py` → `assets/trono/`).
+- **Da verificare**: dalle foto, Menestrello e Alchimista potrebbero valere 6 e 7 e non 2 e 1. I nomi sulle carte non si leggono, quindi i valori non sono stati toccati.

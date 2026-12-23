@@ -1,5 +1,5 @@
 # La corte di Dietro il Trono in Blender: nove caricature (testa grande, un oggetto che dice il potere), il dorso delle
-# carte e la sala del trono. Uso: corte.py CARTELLA [c-|p-]nome ... | dorso | sala (senza nomi: tutto).
+# carte e la sala del trono. Uso: corte.py CARTELLA p-nome ... | dorso | sala (senza nomi: tutto).
 import os, sys, math, random, bpy, bmesh
 QUI = os.path.dirname(os.path.abspath(__file__))
 for d in ('forgia3d', 'accordi3d'): sys.path.insert(0, os.path.join(QUI, '..', d))
@@ -411,36 +411,6 @@ def tenda(col, y, x0, x1, z0, z1, passo=10.5, fondo=.1, nx=160, nz=30, raccolta=
         for i in range(nx): bm.faces.new((vs[j][i], vs[j][i + 1], vs[j + 1][i + 1], vs[j + 1][i]))
     return _nuovo('tenda', bm, mat(col, .62, grana=.05, scala=22), liscio=True)
 
-def fondale(col):
-    tenda(scura(col, .72), .95, -1.9, 1.9, -.4, 3.0, 11, .085)
-    for s in (-1, 1):
-        cil(mat('#d8c8a8', .85, grana=.14, scala=5), (s * 1.0, .72, 1.2), .15, 3.2, 28, smusso=.02, liscio=True)
-        for z in (.3, 2.05): toro(oro(), (s * 1.0, .72, z), .165, .035)
-    for c in (-.68, 0, .68):
-        for k, (giu, rr, tono) in enumerate(((.13, .05, .98), (.2, .045, .82), (.26, .03, 1.12))):
-            pts = [(c + (i / 14 - .5) * .68, .74 - k * .012, 2.27 - math.sin(math.pi * i / 14) * giu) for i in range(15)]
-            tubo(pts, [rr] * 15, mat(scura(col, tono), .55), 12)
-    for x in (-1.02, -.34, .34, 1.02):
-        palla(oro(), (x, .68, 2.25), .05, sub=2)
-        cil(oro(), (x, .68, 2.14), .045, .14, 16, r2=.012, smusso=.008)
-    cubo(mat('#6a4a30', .7, grana=.2, scala=6), (0, .3, -.14), (3.6, 1.6, .24), smusso=.02)
-
-def luci_ritratto(col):
-    sole(-34, 38, 3.0)
-    sole(55, 18, 1.0, (.7, .78, 1.0), 28)
-    sole(155, 34, 2.4, (1.0, .84, .55), 8)
-    lamp = bpy.data.lights.new('f', 'AREA'); lamp.energy = 14; lamp.size = 1.2; lamp.color = (1.0, .92, .72)
-    o = bpy.data.objects.new('f', lamp); bpy.context.scene.collection.objects.link(o)
-    o.location = (0, .35, 2.45); o.rotation_euler = (math.radians(42), 0, 0)
-
-def carta(nome, cartella):
-    fa, col = CORTE[nome]
-    scena(300, 400, 40)
-    sc = bpy.context.scene; sc.render.film_transparent = False
-    fa(); fondale(col); luci_ritratto(col)
-    camera(7, 2.24, (0, 0, 1.14))
-    scatta(os.path.join(cartella, 'c-' + nome + '.webp'), 86)
-
 def figura(nome, cartella):
     fa, col = CORTE[nome]
     scena(240, 300, 40)
@@ -559,13 +529,12 @@ def sala(cartella):
     o.rotation_euler = (mira - o.location).to_track_quat('-Z', 'Y').to_euler(); sc.camera = o
     scatta(os.path.join(cartella, 'sala.webp'), 82)
 
-TUTTI = ['c-' + n for n in CORTE] + ['p-' + n for n in CORTE] + ['dorso', 'sala']
+TUTTI = ['p-' + n for n in CORTE] + ['dorso', 'sala']
 
 if __name__ == '__main__':
     cartella = sys.argv[1]; os.makedirs(cartella, exist_ok=True)
     for nome in sys.argv[2:] or TUTTI:
         if nome == 'dorso': dorso(cartella)
         elif nome == 'sala': sala(cartella)
-        elif nome.startswith('c-'): carta(nome[2:], cartella)
         else: figura(nome[2:], cartella)
         print('fatto', nome, flush=True)

@@ -15,4 +15,4 @@
 - Eroi e statua di bronzo: personaggi «KayKit Adventurers» di Kay Lousberg (www.kaylousberg.com), licenza CC0 1.0, ricolorati e resi a fotogrammi.
 
 ## Dietro il Trono
-- La corte (ritratti e figure in piedi), il dorso delle carte e la sala del trono: modelli nostri, costruiti e resi in Blender (`tools/trono3d/` → `assets/trono/`).
+- La corte (le figure sulle carte), il dorso delle carte e la sala del trono: modelli nostri, costruiti e resi in Blender (`tools/trono3d/` → `assets/trono/`).
