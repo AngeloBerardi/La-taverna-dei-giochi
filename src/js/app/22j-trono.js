@@ -2,11 +2,11 @@
    Al centro la fila in corso con cinque posti e, accanto al mazzo, fin dove si può pescare e quanto si rischia. Attorno i mazzetti degli altri,
    in basso i miei. Scambio e distruzione: si tocca una carta, si vede come cambiano i punti, si conferma. */
 /* lo scudo ha il colore del personaggio; tondo del valore e targhetta hanno il colore del tipo di potere (limite, da usare, difesa) */
-const TCI={king:'#a9dcee',queen:'#f7aec8',general:'#93c2ec',jester:'#f8a84e',judge:'#f8d44c',assassin:'#bbaee6',prophet:'#c2de68',minstrel:'#c99ede',alchemist:'#f3e6bd'};
+const TCI={king:'#a9dcee',queen:'#f7aec8',alchemist:'#93c2ec',minstrel:'#f8a84e',judge:'#f8d44c',assassin:'#bbaee6',jester:'#c2de68',prophet:'#c99ede',general:'#f3e6bd'};
 const TCAT={king:'lim',queen:'lim',general:'pot',jester:'pot',judge:'pot',assassin:'pot',prophet:'pot',minstrel:'dif',alchemist:'dif'};
-const TTAG={king:['x','scambi'],queen:['x','colpi'],general:['','−3'],jester:['','±1'],judge:['','ripete'],assassin:['','−2'],prophet:['','guarda'],minstrel:['scudo','scambi'],alchemist:['scudo','colpi']};
+const TTAG={king:['x','scambi'],queen:['x','colpi'],general:['','−3'],jester:['','±1'],judge:['','sblocca'],assassin:['','−2'],prophet:['','guarda'],minstrel:['scudo','scambi'],alchemist:['scudo','colpi']};
 const TGRP={lim:'Limiti: valgono appena ne hai uno',pot:'Poteri: col mazzetto più grosso, una volta a turno',dif:'Difese: col mazzetto più grosso'};
-const TTX={king:'Per scambiare servono in fila tante carte quanti Re hai.',queen:'Per distruggere servono in fila più carte delle tue Regine.',general:'Toglie 3 all’ultima carta.',jester:'Aggiunge o toglie 1 all’ultima carta.',judge:'Riusa un tuo potere già speso.',assassin:'Toglie 2 all’ultima carta.',prophet:'Guardi la prossima carta del mazzo.',minstrel:'Chi scambia con te può prendere solo lui.',alchemist:'Chi ti colpisce può distruggere solo lui.'};
+const TTX={king:'Per scambiare servono in fila tante carte quanti Re hai.',queen:'Per distruggere servono in fila più carte delle tue Regine.',general:'Toglie 3 all’ultima carta.',jester:'Aggiunge o toglie 1 all’ultima carta.',judge:'Usa il potere di un tuo personaggio, anche se già speso o senza maggioranza.',assassin:'Toglie 2 all’ultima carta.',prophet:'Guardi la prossima carta del mazzo.',minstrel:'Chi scambia con te può prendere solo lui.',alchemist:'Chi ti colpisce può distruggere solo lui.'};
 /* le immagini sono in assets/trono (fatte in Blender, tools/trono3d): p- il personaggio a figura intera senza fondo, dorso e sala */
 const TPC=['#a3222e','#2f5fa8','#2f8a4c','#7a3fa0','#b8641f','#17706e'];
 const tcImg=t=>`/assets/trono/p-${t}.webp`,tcScudo=t=>`<i class="tsc"><img src="${tcImg(t)}" alt=""></i>`;
@@ -43,7 +43,7 @@ function thH(){const s=G,v=viewer(),cover=needCover(),mine=myTurn()&&!cover&&!s.
   else{const pw=[],B=(d,t,x)=>`<button class="b" data-a="tpow" data-v="${d}">${t}<b>${x}</b></button>`,nome=THRONE.NAMES;
    if(s.row.length){['general','assassin'].forEach(k=>{if(THRONE.avail(s,p,k))pw.push(B(k,nome[k],k==='general'?'−3':'−2'))});if(THRONE.avail(s,p,'jester'))pw.push(B('jester||-1','Giullare','−1'),B('jester||1','Giullare','+1'))}
    if(THRONE.avail(s,p,'prophet')&&!s.peek)pw.push(B('prophet','Profeta','guarda'));
-   if(THRONE.avail(s,p,'judge')&&s.row.length)['general','assassin','jester','prophet'].filter(k=>THRONE.largest(s,p,k)&&s.used[p][k]&&!(k==='prophet'&&s.peek)).forEach(k=>k==='jester'?pw.push(B('judge|jester|-1','Giudice','−1'),B('judge|jester|1','Giudice','+1')):pw.push(B('judge|'+k,'Giudice',k==='prophet'?'guarda':k==='general'?'−3':'−2')));
+   if(THRONE.avail(s,p,'judge'))['general','assassin','jester','prophet'].filter(k=>THRONE.cnt(s,p,k)&&!THRONE.avail(s,p,k)&&(k==='prophet'?!s.peek:s.row.length)).forEach(k=>k==='jester'?pw.push(B('judge|jester|-1','Giudice','−1'),B('judge|jester|1','Giudice','+1')):pw.push(B('judge|'+k,'Giudice',k==='prophet'?'guarda':k==='general'?'−3':'−2')));
    if(pw.length)scheda=`<div class="tpw">${pw.join('')}</div>`;
    const rac=s.row.length&&st!=='bust'?prova({t:'collect'}):null,piu=rac?THRONE.score(rac,p)-THRONE.score(s,p):0,pesca=can({t:'reveal'}),scambi=s.row.length&&st!=='bust'&&s.names.some((_,i)=>i!==p&&tMie(s,i).some(t=>can(mossa('swap',i,t)))),distr=st==='eq'&&!s.destroyed&&s.names.some((_,i)=>tMie(s,i).some(t=>can(mossa('destroy',i,t))));
    cosa=st==='bust'?'La carta è troppo alta':st==='eq'&&distr?'Pari! Puoi distruggere una carta sul tavolo':!s.row.length?'Pesca per cominciare la fila':pesca?'Pesca ancora o fermati':'Raccogli la fila o scambiala';
