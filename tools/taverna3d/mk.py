@@ -6,10 +6,12 @@ D=os.path.dirname(os.path.abspath(__file__))+'/'
 REPO=os.path.abspath(D+'../..')+'/'
 rd=lambda f:open(D+f).read()
 core=rd('core.js')
-inner='\n'.join([rd('pre.js'),core,rd('fig.js'),rd('fire.js'),rd('main1.js'),rd('main2.js'),rd('catalog.js'),rd('main2e.js'),rd('main2f.js'),rd('music.js'),rd('page.js'),rd('eng0.js'),rd('eng.js')])
+inner='\n'.join([rd('pre.js'),core,rd('fig.js'),rd('fire.js'),rd('main1.js'),rd('main2.js'),rd('catalog.js'),rd('mondo.js'),rd('fuori.js'),rd('main2e.js'),rd('music.js'),rd('page.js'),rd('eng0.js'),rd('eng.js')])
+import hashlib
+inner=inner.replace('/assets/mondo/mondo.bin','/assets/mondo/mondo.bin?v='+hashlib.md5(open(REPO+'assets/mondo/mondo.bin','rb').read()).hexdigest()[:8])
 inner=inner.replace("$('toast')","$('l3dtoast')")
 mark=rd('markup.html').strip().replace('id="toast"','id="l3dtoast"').replace('`','\\`')
-js="""/* ---- La Taverna 3D: ingresso, locanda e boschetto (estetica di base della lobby) ----
+js="""/* ---- La Taverna 3D: un solo mondo, cortile e sala (home e lobby) ----
    Solo aspetto e interazioni della lobby: legge stanza, membri, ospiti, chat ed emote dallo stato dell'app
    e usa le sue azioni (setname, addguest, join, copy, chatsend, emo, rules…) e startGame per avviare le partite.
    Motori, viste dei giochi e rete non sono toccati. Senza WebGL o se il 3D è troppo lento si torna al falò (modalità semplice).
@@ -22,7 +24,7 @@ window.__L3D=(()=>{
   busy:()=>!!(R.on&&R.doc&&R.doc.phase==='play'),
   canResume:()=>{if(R.on)return false;try{return!!(JSON.parse(ST('rg-off')||'null')||{}).game}catch(e){return false}},
   save:()=>saveMine(),savePos:()=>savePos(),start:(id,o)=>startGame(id,null,o),
-  daFuori:()=>{const d=ui.daFuori;ui.daFuori=false;return!!d},
+  ic:(n,k)=>ic(n,k),daFuori:()=>{const d=ui.daFuori;ui.daFuori=false;return!!d},
   act:(a,v)=>{const b=document.createElement('button');b.type='button';b.hidden=true;b.dataset.a=a;if(v!=null)b.dataset.v=v;(A.root||document.body).appendChild(b);b.click();b.remove()},
   duck:v=>{if(Snd.duck)Snd.duck(v)},audioKick:()=>{if(Snd.mus)Snd.start()},
   fallback:msg=>{state='fail';ui.lobby='iso';ST('rg-lb','iso');ui.err=msg;hide();render()}
@@ -49,8 +51,8 @@ window.__L3D=(()=>{
   ok:()=>state==='ready'||(state==='idle'&&!!window.THREE&&hasGL()),
   show:screen=>{if(!boot()){if(ui.lobby==='3d'){ui.lobby='iso';render()}return}wrap.style.display='';E.show(screen)},
   hide,dbg:()=>E,
-  // il pupazzo del giocatore, per la scena del crocevia (24ia): la locanda si prepara senza mostrarsi
-  pupazzo:()=>{const nuovo=state==='idle';if(!boot())return null;if(nuovo)hide();return E.pupazzo()},pronta:()=>E?E.pronta():Promise.resolve(false),sync:()=>{if(E&&wrap&&wrap.style.display!=='none')E.sync()},
+  vai:(n,cb)=>E?E.vai(n,cb):cb(),
+  pronta:()=>E?E.pronta():Promise.resolve(false),sync:()=>{if(E&&wrap&&wrap.style.display!=='none')E.sync()},
  };
 })();
 """
@@ -90,7 +92,7 @@ def scope(block):
     return '\n'.join(out)
 css=css.replace('#toast','#l3dtoast')
 sc=scope(css)
-sc="/* ---- La Taverna 3D (12c-lobby-3d.js): stile con ambito #l3d ---- */\n#l3d *,#l3d *::before,#l3d *::after{all:revert}\n#l3d [hidden]{display:none!important}\n#l3d{position:fixed;inset:0;z-index:80;background:#07060d}\n#l3d #l3dapp{max-width:560px!important}\n"+sc+"\n#l3d .hint{}\n"
+sc="/* ---- La Taverna 3D (12c-lobby-3d.js): stile con ambito #l3d ---- */\n#l3d *:not(svg,svg *),#l3d *::before,#l3d *::after{all:revert}\n#l3d [hidden]{display:none!important}\n#l3d{position:fixed;inset:0;z-index:80;background:#07060d}\n#l3d #l3dapp{max-width:none!important}\n"+sc+"\n#l3d .hint{}\n"
 open(REPO+'src/css/90-lobby-3d.css','w').write(sc)
 
 print(len(js),len(sc))

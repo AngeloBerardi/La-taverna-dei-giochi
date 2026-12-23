@@ -11,6 +11,6 @@ const L3D=(()=>{
   sync:()=>{if(vero)vero.sync()},
   dbg:()=>vero?vero.dbg():null,
   pronta:()=>vero&&vero.pronta?vero.pronta():Promise.resolve(false),
-  pupazzo:()=>vero&&vero.pupazzo?vero.pupazzo():null,
+  vai:(n,cb)=>vero?vero.vai(n,cb):cb(),
   avvia};
 })();

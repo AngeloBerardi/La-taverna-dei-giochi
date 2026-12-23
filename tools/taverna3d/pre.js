@@ -9,13 +9,13 @@ var app=A.root,stage=$('stage');
 var renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
 renderer.outputEncoding=T.sRGBEncoding;
-renderer.toneMapping=T.ACESFilmicToneMapping;
+renderer.toneMapping=T.LinearToneMapping; // colori pieni, come quelli del mondo
 renderer.toneMappingExposure=1.0;
-renderer.shadowMap.enabled=true;
+renderer.shadowMap.enabled=false; // le ombre del mondo sono già calcolate (mondo/cuoci.py); i pupazzi hanno la loro macchia d'ombra
 renderer.shadowMap.type=T.PCFSoftShadowMap;
 stage.appendChild(renderer.domElement);
 var scene=new T.Scene();
 scene.background=new T.Color(0x07060d);
-scene.fog=new T.FogExp2(0x07060d,0.016);
+scene.fog=new T.FogExp2(0x07060d,0);
 var camera=new T.PerspectiveCamera(30,1,4,300);
 var ANIS=Math.min(8,renderer.capabilities.getMaxAnisotropy());
