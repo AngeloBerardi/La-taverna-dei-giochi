@@ -4,7 +4,8 @@ const Crocevia=(()=>{
  const K={passa:false,verso:''};
  function parte(t){if(K.passa||RM||!casa3()||!L3D.dbg())return false;
   const a=t.dataset.a,v=t.dataset.v;K.verso=t.dataset.cv;const hm=document.querySelector('.hm');if(hm)hm.classList.add('via');
-  L3D.vai(K.verso,()=>{K.verso='';const b=document.querySelector(`.hm [data-cv][data-a="${a}"]${v?`[data-v="${v}"]`:''}`),h=document.querySelector('.hm.via');if(h)h.classList.remove('via');
-   if(!b||b.disabled)return;K.passa=true;b.click();K.passa=false});return true}
+  // in un secondo momento: un click() dentro il click dello stesso bottone il browser lo ignora
+  L3D.vai(K.verso,()=>setTimeout(()=>{K.verso='';const b=document.querySelector(`.hm [data-cv][data-a="${a}"]${v?`[data-v="${v}"]`:''}`),h=document.querySelector('.hm.via');if(h)h.classList.remove('via');
+   if(!b||b.disabled)return;K.passa=true;b.click();K.passa=false},0));return true}
  return{parte,K};
 })();

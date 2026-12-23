@@ -715,7 +715,7 @@ function fuoriScena(S,W,D){
   function inCasa(p){return p.x<W/2+.4&&p.z<D/2+.4&&p.x>-W/2-1&&p.z>-D/2-1}
   /* strada: si passa sempre dalla porta, e fuori si gira attorno allo spigolo della torretta */
   S.strada=function(d){var o=[],i=inCasa(S.pos),j=inCasa(d),c=S.pos;if(i&&!j){o.push(new T.Vector3(12.4,0,7),new T.Vector3(17,0,7));c=o[1]}
-    var m=j&&!i?new T.Vector3(17,0,7):d;if(!(i&&j)&&((c.x<15.5&&m.x>17.2&&m.z<13)||(m.x<15.5&&c.x>17.2&&c.z<13)||(m.x===17&&c.x<18&&c.z>10)))o.push(new T.Vector3(19,0,15.6));
+    var m=j&&!i?new T.Vector3(17,0,7):d;if(!(i&&j)&&((c.x<15.5&&m.x>17.2&&m.z<13)||(m.x<15.5&&c.x>17.2&&c.z<13)||(m.x<17.3&&m.z<10&&c.x<19.5&&c.z>12)))o.push(new T.Vector3(19,0,15.6));
     if(j&&!i)o.push(new T.Vector3(17,0,7),new T.Vector3(12.4,0,7));o.push(d.clone());S.siede=null;S.path=o;S.goal=S.path.shift()};
   S.entra=function(){S.pend='floor';S.arrivo=null;S.strada(new T.Vector3(6.4,0,8.6));S.saluto=true};
   S.esci=function(){MODO='fuori';uiFor();S.pend=null;S.arrivo=null;S.strada(new T.Vector3(19.5,0,12));chatPush('','Sei nel cortile: tocca la porta per rientrare','sys')};
@@ -725,7 +725,7 @@ function fuoriScena(S,W,D){
   /* mare di piccole cose: a ogni fotogramma */
   var cT=0,apPrec=-1;
   /* fuori il pupazzo è più grande (si deve vedere da lontano), sulla porta torna alla misura della sala */
-  S.mis=.78;S.fuoriTick=function(t,dt){var mm=inCasa(S.pos)||S.pos.x<17.2&&S.pos.z<9?.55:.78;S.mis+=(mm-S.mis)*Math.min(1,dt*5);S.me.scale.setScalar(S.mis);
+  S.mis=.78;S.fuoriTick=function(t,dt){var mm=S.cust||inCasa(S.pos)||S.pos.x<17.2&&S.pos.z<9?.55:.78;S.mis+=(mm-S.mis)*Math.min(1,dt*5);S.me.scale.setScalar(S.mis);
     var mira=MODO==='dentro'&&(S.ap>.02||S.pos.x<17.6)?1:0;if(RM)S.ap=mira;else{var v=dt*(mira?.85:1.15);S.ap+=Math.max(-v,Math.min(v,mira-S.ap))}
     MONDO.tick(t);cT-=dt;if(S.mondo&&(cT<=0||Math.abs(S.ap-apPrec)>.004)){cT=5;apPrec=S.ap;MONDO.cielo(S.ap);MONDO.apri(S.ap);S.colora();var mu=MONDO.gruppi.muri;S.ins.position.y=mu.position.y-mu.userData.y;S.ins.visible=mu.visible;S.dentroV(S.ap>.001)}
     fumi.forEach(function(s){var c=s.userData.c,p=(t*.06+s.userData.ph)%1;s.position.set(c[0]+p*3.4+Math.sin(t*.5+p*6)*.5*p,c[1]+p*8+(MONDO.gruppi.tetto?MONDO.gruppi.tetto.position.y-MONDO.gruppi.tetto.userData.y:0),c[2]);var k=1.3+p*4;s.scale.set(k,k,1);s.material.opacity=S.ap>.02?0:.42*Math.sin(p*PI);s.visible=S.ap<.02});
