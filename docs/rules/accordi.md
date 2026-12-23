@@ -25,7 +25,7 @@ La fine scatta quando il sacchetto non basta a riempire il centro, o quando a fi
 - **Campi**: 5 per ogni gruppo di almeno 2 campi vicini (lato D: 6, con almeno un campo su casella normale).
 - **Case**: 5 se tra le caselle vicine i dischi in cima hanno almeno 3 colori diversi (lato C: 8 con almeno 4 colori).
 - **Acqua, lati A/C/D**: fiume più lungo (percorso più breve tra i suoi estremi) 1→0, 2→2, 3→5, 4→8, 5→11, 6→15, poi +4 a disco.
-- **Acqua, lato B**: 5 per ogni isola (gruppo di caselle con dischi, separate dall'acqua).
+- **Acqua, lato B**: 5 per ogni isola: un gruppo di caselle vicine, con dischi o vuote, separato dagli altri dall'acqua. Senza acqua la plancia è un'isola sola.
 - **Animali**: il valore dell'ultimo cubetto messo sulla traccia della carta, anche se non finita.
 Pareggio: vince chi ha messo più cubetti.
 
@@ -47,7 +47,7 @@ Pareggio: vince chi ha messo più cubetti.
 Preparazioni proposte (come quelle consigliate dall'espansione): Rifugi + lato A; Folletti + lato D; Rifugi e Folletti + lato C; tutto + Custodi + lato B.
 
 ## Solitario
-3 spazi e 3 carte. A fine turno i 6 dischi rimasti vanno nella scatola e si riempiono di nuovo i 3 spazi. Se non hai preso una carta puoi scartarne una della fila. Valutazione in soli: 40, 60, 80, 100, 120, 140 punti → da 1 a 6 soli.
+3 spazi e 3 carte. A fine turno i 6 dischi rimasti vanno nella scatola e si riempiono di nuovo i 3 spazi. Se non hai preso una carta puoi scartarne una della fila (dopo lo scarto non se ne prendono fino al turno seguente). Valutazione in soli: 40, 70, 90, 110, 130, 140, 150, 160 punti → da 1 a 8 soli. Sopra i 40 punti si aggiunge: +1 col lato A; +2 se si gioca senza Custode, +1 se il Custode conta a gruppi (Custode dei campi), 0 per gli altri. Sotto i 40 punti: nessun sole (scelta nostra).
 
 ## Casi limite
 - Un disco preso che non entra da nessuna parte torna nella scatola a fine turno.

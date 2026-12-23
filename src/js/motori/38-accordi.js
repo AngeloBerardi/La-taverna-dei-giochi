@@ -41,8 +41,8 @@ const A_FOL=[ /* Folletti: due cubetti, possono stare insieme a un cubetto anima
  ['lucciola','Lucciola','v'],['fungo','Fungo','mmv'],['muschio','Muschio','g;v@1,0'],['quarzo','Quarzo','ggg'],['corallo','Corallo','b;b@1,0'],
  ['ninfea','Ninfea','b;y@1,0'],['lichene','Lichene','gg;g@1,0'],['papavero','Papavero','y;y@1,0'],['edera','Edera','H;v@1,0'],['felce','Felce','mv;mv@1,0']];
 const SPIRITI=[ /* Custodi: un cubetto e un punteggio di fine partita */
- ['campi','Custode dei campi','y;y@1,0','Ogni campo di 3 o più dischi gialli: 8 punti; i campi più piccoli: 2'],
- ['monti','Custode delle vette','ggg','4 punti per ogni monte alto 3'],
+ ['campi','Custode dei campi','y;y@1,0','Ogni campo di 3 o più dischi gialli: 10 punti; i campi più piccoli: 2',1],
+ ['monti','Custode delle vette','ggg','4 punti per ogni monte alto 2 o 3'],
  ['bosco','Custode del bosco','mmv','2 punti per ogni albero'],
  ['acque','Custode delle acque','b;b@1,0','1 punto per ogni disco d’acqua'],
  ['borghi','Custode dei borghi','H','4 punti per ogni casa'],
@@ -58,7 +58,7 @@ const CARDS={};
 A_BASE.forEach(([id,nm,p,pts])=>CARDS[id]={id,nm,k:'a',pat:P(p),pts,set:'base'});
 A_TRE.forEach(([id,nm,p,pts])=>CARDS[id]={id,nm,k:'a',pat:P(p),pts,set:'tre'});
 A_FOL.forEach(([id,nm,p])=>CARDS[id]={id,nm,k:'w',pat:P(p),pts:[2,4],set:'fol'});
-SPIRITI.forEach(([id,nm,p,txt])=>CARDS[id]={id,nm,k:'s',pat:P(p),pts:[0],txt,set:'spi'});
+SPIRITI.forEach(([id,nm,p,txt,gruppi])=>CARDS[id]={id,nm,k:'s',pat:P(p),pts:[0],txt,set:'spi',gruppi:gruppi||0});
 RIFUGI.forEach(([id,nm,st])=>CARDS[id]={id,nm,k:'f',st,cols:[...new Set(st)],set:'rif'});
 const topC=need=>need==='H'?'r':need[need.length-1];
 /* ---------- preparazioni (opzione x) ---------- */
@@ -101,7 +101,8 @@ function scoreP(s,p){const b=s.pl[p],C=b.cells,side=s.side,d={tree:0,mount:0,fie
   if(isMount(st)&&nbs(k).some(y=>C[y]&&isMount(C[y].s)))d.mount+=MOUNT[st.length];
   if(isHouse(st)){const cols=new Set(nbs(k).filter(y=>C[y]&&C[y].s).map(y=>C[y].s[C[y].s.length-1]));d.house+=side==='C'?(cols.size>=4?8:0):(cols.size>=3?5:0)}}
  for(const g of groups(C,st=>st==='y'))if(g.length>=2&&(side!=='D'||g.some(k=>wet(C,k,side))))d.field+=side==='D'?6:5;
- if(side==='B')d.water=5*groups(C,st=>st&&st!=='b').length;
+ /* lato B: un'isola è ogni gruppo di caselle, anche vuote, separato dagli altri dall'acqua */
+ if(side==='B')d.water=5*groups(C,st=>st!=='b').length;
  else{let m=0;for(const g of groups(C,st=>st==='b'))m=Math.max(m,diam(g));d.water=river(m)}
  for(const h of b.hand.concat(b.done)){const c=CARDS[h.id];if(c.k==='a'&&h.n>0)d.anim+=c.pts[h.n-1]}
  for(const k in C)if(C[k].w)d.fol+=C[k].a?5:2;
@@ -110,8 +111,8 @@ function scoreP(s,p){const b=s.pl[p],C=b.cells,side=s.side,d={tree:0,mount:0,fie
  d.tot=d.tree+d.mount+d.field+d.house+d.water+d.anim+d.fol+d.spi+d.rif;d.cubes=cubes(b);return d}
 function spiritScore(s,p,id){const b=s.pl[p],C=b.cells,ks=Object.keys(C),cnt=f=>ks.filter(k=>C[k].s&&f(C[k].s,k)).length;
  switch(id){
-  case'campi':return groups(C,st=>st==='y').reduce((a,g)=>a+(g.length>=3?8:2),0);
-  case'monti':return 4*cnt(st=>st==='ggg');
+  case'campi':return groups(C,st=>st==='y').reduce((a,g)=>a+(g.length>=3?10:2),0);
+  case'monti':return 4*cnt(st=>st==='gg'||st==='ggg');
   case'bosco':return 2*cnt(isTree);
   case'acque':return cnt(st=>st==='b');
   case'borghi':return 4*cnt(isHouse);
@@ -123,8 +124,10 @@ function spiritScore(s,p,id){const b=s.pl[p],C=b.cells,ks=Object.keys(C),cnt=f=>
  return 0}
 function cubes(b){let n=0;for(const k in b.cells){if(b.cells[k].a)n++}b.rifOk.forEach(f=>n+=f.cubes);return n}
 const score=s=>s.pl.map((_,p)=>scoreP(s,p));
-const SUNS=[40,60,80,100,120,140];
-const suns=v=>SUNS.filter(t=>v>=t).length;
+/* solitario: soli per soglie di punti, poi +1 sul lato A e, per il Custode, +2 se si gioca senza, +1 se il suo obiettivo è a gruppi */
+const SUNS=[40,70,90,110,130,140,150,160];
+function suns(v,side,spirit){const n=SUNS.filter(t=>v>=t).length;if(!n)return 0;
+ return n+(side==='A'?1:0)+(spirit?(CARDS[spirit.id].gruppi?1:0):2)}
 /* ---------- centro, sacchetto ---------- */
 const empty=(s,p)=>Object.values(s.pl[p].cells).filter(c=>!c.s).length;
 function draw(s){return s.bag.length?s.bag.splice(Math.floor(RND()*s.bag.length),1)[0]:null}
@@ -142,7 +145,7 @@ function endTurn(s){const p=s.cur,nm=s.names[p];
  const nx=(p+1)%s.n;
  if(s.endTrig&&nx===0){const det=score(s),sc=det.map(d=>d.tot),mx=Math.max(...sc);let ws=sc.map((v,i)=>v===mx?i:-1).filter(i=>i>=0);
   if(ws.length>1){const mc=Math.max(...ws.map(i=>det[i].cubes));ws=ws.filter(i=>det[i].cubes===mc)}
-  s.over={scores:sc,det,win:ws.length===1?ws[0]:null,winners:ws,suns:s.n===1?suns(sc[0]):null};s.phase='summary';E(s,{t:'end'});L(s,'Il paesaggio è completo!');return}
+  s.over={scores:sc,det,win:ws.length===1?ws[0]:null,winners:ws,suns:s.n===1?suns(sc[0],s.side,s.pl[0].spirit):null};s.phase='summary';E(s,{t:'end'});L(s,'Il paesaggio è completo!');return}
  s.cur=nx;s.turn++;E(s,{t:'turn',p:nx})}
 /* ---------- motore ---------- */
 const ACCE={id:'accordi',name:'Armonie',ok:n=>n>=1&&n<=4,COL,CN,NTOK,DIRS,K,QR,CARDS,SIDES,ARID,PRESETS,presets,cfgOf,shape,legal,canPut,matchAt,cubeSpots,score,scoreP,suns,SUNS,fits,topC,nbs,isSite,held,empty,river,
@@ -165,7 +168,7 @@ const ACCE={id:'accordi',name:'Armonie',ok:n=>n>=1&&n<=4,COL,CN,NTOK,DIRS,K,QR,C
    const cell=b.cells[k];cell.s+=c;s.hold.splice(j,1);E(s,{t:'put',p,k,c});
    if(r.rif!=null){const f=b.rif[r.rif];f.site=k;if(cell.s===CARDS[f.id].st){b.rif.splice(r.rif,1);b.rifOk.push({id:f.id,k,cubes:0});E(s,{t:'rifok',p,k});L(s,nm+' completa il rifugio '+CARDS[f.id].nm)}}
    return ok()}
-  if(a.t==='card'){if(s.tookCard)return{err:'Una sola carta per turno'};if(held(b)>=4)return{err:'Hai già 4 carte da completare'};const id=s.disp[a.i|0];if(!id)return{err:'Scegli una carta'};
+  if(a.t==='card'){if(s.tookCard)return{err:'Una sola carta per turno'};if(s.swapped)return{err:'Hai scartato una carta: ne prendi dal prossimo turno'};if(held(b)>=4)return{err:'Hai già 4 carte da completare'};const id=s.disp[a.i|0];if(!id)return{err:'Scegli una carta'};
    s.disp.splice(a.i|0,1);b.hand.push({id,n:0});s.tookCard=true;E(s,{t:'card',p,id});L(s,nm+' prende '+CARDS[id].nm);return ok()}
   if(a.t==='rif'){if(!s.cfg.rif)return{err:'Rifugi non in gioco'};if(s.tookRif)return{err:'Un solo rifugio per turno'};if(held(b)>=4)return{err:'Hai già 4 carte da completare'};
    const id=s.rdisp[a.i|0];if(!id)return{err:'Scegli un rifugio'};s.rdisp.splice(a.i|0,1);b.rif.push({id,site:null});s.tookRif=true;E(s,{t:'rifc',p,id});L(s,nm+' progetta '+CARDS[id].nm);return ok()}

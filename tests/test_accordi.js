@@ -34,7 +34,15 @@ assert(!A.legal('b','b')&&!A.legal('y','y')&&!A.legal('y','g'),'acqua e campi no
 {const d=A.scoreP(st('A',{[P(0,0)]:'b',[P(1,0)]:'b',[P(2,0)]:'b',[P(3,0)]:'b'}),0);assert.strictEqual(d.water,8,'fiume da 4');}
 assert.strictEqual(A.river(8),23,'fiume da 8: 15 + 4 + 4');
 // --- lato B: isole ---
-{const d=A.scoreP(st('B',{[P(0,0)]:'y',[P(1,0)]:'b',[P(2,0)]:'g',[P(0,2)]:'v'}),0);assert.strictEqual(d.water,15,'tre isole');}
+{const d=A.scoreP(st('B',{[P(0,0)]:'y',[P(1,0)]:'b',[P(2,0)]:'g',[P(0,2)]:'v'}),0);assert.strictEqual(d.water,5,'un disco d’acqua non separa: le caselle vuote fanno un’isola sola');}
+assert.strictEqual(A.scoreP(st('B',{}),0).water,5,'senza acqua c’è sempre un’isola');
+{const d=A.scoreP(st('B',{[P(2,0)]:'b',[P(1,1)]:'b',[P(2,2)]:'b',[P(1,3)]:'b',[P(2,4)]:'b'}),0);assert.strictEqual(d.water,10,'una colonna d’acqua divide la plancia in due isole');}
+// --- solitario: soli e scarto della carta ---
+assert.deepStrictEqual([39,40,69,70,159,160].map(v=>A.suns(v,'B',{id:'monti'})),[0,1,1,2,7,8],'soglie dei soli');
+assert.strictEqual(A.suns(130,'A',null),8,'5 soli, +1 lato A, +2 senza Custode');
+assert.strictEqual(A.suns(130,'A',{id:'campi'}),7,'Custode a gruppi: +1');
+assert.strictEqual(A.suns(30,'A',null),0,'sotto i 40 nessun sole');
+{A.setRnd(Math.random);const s=A.newGame(1,['x'],{x:'A'}),r=A.act(s,{t:'swap',i:0});assert(!r.err,r.err);assert(A.act(r.s,{t:'card',i:0}).err,'dopo lo scarto niente carta nello stesso turno');}
 // --- lato C: niente centro, case a 4 colori valgono 8 ---
 {const s=st('C',{});assert(!s.pl[0].cells[P(2,2)],'centro mancante');assert.strictEqual(Object.keys(s.pl[0].cells).length,22);
  const t=st('C',{[P(1,1)]:'gr',[P(1,0)]:'b',[P(2,0)]:'y',[P(0,1)]:'v',[P(2,1)]:'g'});assert.strictEqual(A.scoreP(t,0).house,8,'casa a 4 colori');}
@@ -52,8 +60,9 @@ assert.strictEqual(A.river(8),23,'fiume da 8: 15 + 4 + 4');
  let r=A.act(s,{t:'cube',c:0,k:P(1,1)});assert(!r.err);assert.strictEqual(A.scoreP(r.s,0).fol,2,'folletto da solo: 2');
  r.s.pl[0].cells[P(2,1)].s='gr';const r2=A.act(r.s,{t:'cube',c:1,k:P(2,1)});assert(!r2.err);
  r2.s.pl[0].cells[P(1,1)].a='a';assert.strictEqual(A.scoreP(r2.s,0).fol,5,'folletto con animale: 5');}
-{const s=st('A',{[P(0,0)]:'y',[P(1,0)]:'y',[P(2,0)]:'y',[P(4,4)]:'y'});s.pl[0].spirit={id:'campi',n:1};assert.strictEqual(A.scoreP(s,0).spi,10,'custode dei campi: 8+2');
+{const s=st('A',{[P(0,0)]:'y',[P(1,0)]:'y',[P(2,0)]:'y',[P(4,4)]:'y'});s.pl[0].spirit={id:'campi',n:1};assert.strictEqual(A.scoreP(s,0).spi,12,'custode dei campi: 10+2');
  s.pl[0].spirit.n=0;assert.strictEqual(A.scoreP(s,0).spi,0,'senza cubetto il custode non vale');}
+{const s=st('A',{[P(0,0)]:'g',[P(2,0)]:'gg',[P(4,0)]:'ggg'});s.pl[0].spirit={id:'monti',n:1};assert.strictEqual(A.scoreP(s,0).spi,8,'custode delle vette: monti alti 2 o 3');}
 // --- rifugi ---
 {const s=st('A',{});s.cfg.rif=1;s.pl[0].rif=[{id:'sorgente',site:null}];s.hold=['g','g','b','b'];s.took=0;
  let t=s;for(const k of[0,0,0,0]){const r=A.act(t,{t:'put',j:0,k:P(2,2)});assert(!r.err,r.err);t=r.s}
