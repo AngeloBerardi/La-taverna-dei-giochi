@@ -1,6 +1,6 @@
 /* HUD 2D sopra i tavoli low-poly dello schermo comune (app/24n-tv-lowpoly.js, 24o-azul-tv.js, 24p-valle-tv.js).
    Tutto in vh/vw per leggersi da lontano. I canvas 3D stanno dietro (#aztv3d, #vltv3d); senza WebGL il centro mostra il tavolo piatto (.tv3-mid). */
-#aztv3d,#vltv3d,#sptv3d,#qztv3d,#zutv3d,#fatv3d,#rltv3d{position:fixed;left:0;top:0;z-index:1;display:none;pointer-events:none}
+#aztv3d,#vltv3d,#sptv3d,#qztv3d,#zutv3d,#rltv3d{position:fixed;left:0;top:0;z-index:1;display:none;pointer-events:none}
 html[data-tv3="1"] #tvpanel{display:none}
 .tv3{position:fixed;inset:0;z-index:60;display:grid;grid-template-columns:minmax(0,1fr) clamp(250px,22vw,400px);grid-template-rows:auto 1fr auto;gap:1.4vh 1.6vw;padding:2vh 2vw;box-sizing:border-box;pointer-events:none;color:#f6ead0;font-family:var(--f-b,inherit)}
 .tv3:has(.tv3-mid){background:linear-gradient(180deg,#241a10,#130d07)}
@@ -58,7 +58,6 @@ html[data-tv3="1"] #tvpanel{display:none}
 .qztv-q{padding:1.4vh 1.2vw;border-radius:1.2vh;background:rgba(18,12,7,.85);border:.4vh solid var(--qc);display:flex;flex-direction:column;gap:1vh}
 .qztv-q small{color:var(--qc);font:800 2vh var(--f-d,Georgia,serif);text-transform:uppercase;letter-spacing:.1em}.qztv-q b{font:700 3.2vh/1.25 var(--f-d,Georgia,serif)}
 .qztv-q ol{margin:0;padding-left:2.2vw;font-size:2.6vh;display:flex;flex-direction:column;gap:.6vh;list-style:upper-alpha}
-.fatv .ftr{justify-content:flex-start;gap:.4vw}.fatv .ftr i{font-size:2vh;padding:.4vh .6vw;min-width:3vh}.fatv .ftr small{font-size:2vh;opacity:.7}
 .sptv-flat{display:grid;grid-template-columns:repeat(5,1fr);gap:.6vh;margin:auto;width:70%}.sptv-flat i{font-style:normal;padding:2vh 0;text-align:center;border-radius:.8vh;background:#e9dcb8;color:#2a1f12;font-size:2.4vh}
 .sptv-flat i.rR{background:#d8342c;color:#fff}.sptv-flat i.rB{background:#2468c9;color:#fff}.sptv-flat i.rN{background:#cdbb91}.sptv-flat i.rA{background:#1b1b24;color:#fff}
 .qztv .tv3-feed li:nth-child(n+3),.zutv .tv3-feed li:nth-child(n+4){display:none}
