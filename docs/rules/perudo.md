@@ -29,8 +29,15 @@ Nessuna nel gioco; palifico e calza sono già incluse come regole di casa comuni
 Regole di tradizione (varie edizioni); le regole di casa (calza, palifico) variano tra le edizioni: abbiamo adottato la forma descritta sopra.
 
 ## Riferimento visivo
-Scritto a memoria: la rete dell'ambiente di lavoro non permetteva di aprire foto; da confrontare con immagini del gioco vero alla prima occasione.
-- **Componenti**: un bicchiere di cuoio o plastica per giocatore, rovesciato sui suoi cinque dadi; dadi classici a sei facce; nessun tabellone.
-- **Tavolo**: bicchieri attorno, dichiarazione al centro. Qui: panno rosso scuro con cornice in legno, bicchieri di cuoio cuciti con fascia dorata, dadi avorio con gli assi rossi (jolly).
-- **Rivelazione**: i bicchieri si alzano e i dadi restano davanti a ognuno; quelli buoni si accendono uno alla volta e il conteggio al centro sale.
-- **Codice**: `src/js/app/22d-perudo.js`, `src/css/32-perudo.css`.
+Foto del gioco vero viste il 23 dicembre 2026 con una ricerca di immagini (per rivederle, ricerche equivalenti: [bicchieri e dadi](https://www.google.com/search?tbm=isch&q=dudo+dados+cubilete+per%C3%BA), [tessuti andini](https://www.google.com/search?tbm=isch&q=manta+andina+tejido+franjas)); qui solo osservazioni, nessuna copia.
+- **Bicchieri**: uno per giocatore, alti e conici, un po' scanalati, con l'orlo arrotolato; ognuno di un colore forte e tutto suo (rosso, giallo, blu, verde, arancio, nero o viola). Si capovolgono sui dadi.
+- **Dadi**: cinque a testa, piccoli, con gli angoli tondi, dello stesso colore del bicchiere e coi segni chiari; sull'asso c'è un simbolo al posto del punto.
+- **Tavolo**: si gioca spesso su un telo andino a strisce gialle, rosa, turchesi e nere, con bordi geometrici a gradini.
+
+**Come lo facciamo** (pezzi resi in Blender, `tools/dudo3d/`, in `assets/dudo/`):
+- Telo disegnato da noi filo per filo (scalette, croci e rombi a gradini, centro di lana chiara per leggere bene la dichiarazione), steso con le frange su assi di legno: una versione per telefono, una per computer, una in prospettiva per la TV.
+- Sei bicchieri, dieci figure ciascuno (capovolto, sollevato davanti, che si gira, bocca in su, rovesciato). Il colore non è mai l'unico segno: ognuno ha una **fascia intrecciata diversa** (zigzag, rombi, gradini, croci, onde quadre, colonnine), ripetuta sulla targa col nome.
+- Dadi nei sei colori, tre angoli da fermo più una riga che ruzzola. Sull'asso c'è il nostro **sole a otto punte**, il jolly. Sui dadi gialli segni scuri e sole rosso, perché quelli chiari non si leggevano.
+- **Telefono**: avversari attorno al telo, dichiarazione al centro, il mio bicchiere grande in basso con i dadi sotto (un tocco li copre e li scopre); comandi coi propri dadi e, sotto ogni valore, la quantità minima ammessa. **Computer**: telo largo, bicchieri tutt'intorno. **TV**: tutto il tavolo in prospettiva, la colonna di mezzo libera per la conta, mai un dado prima della rivelazione.
+- **Animazioni**: a inizio round i bicchieri si scuotono e sbattono sul tavolo, poi si sbircia; la dichiarazione parte dal bicchiere di chi parla e si posa al centro; alla sfida un grido, i bicchieri si alzano a turno (chi ha dichiarato per ultimo), i dadi buoni saltano uno alla volta nella fila dei dichiarati e il numero sale; poi il verdetto e il dado perso che ruzzola via o quello guadagnato che arriva. Chi esce ha il bicchiere rovesciato. Un tocco sul tavolo fa correre la conta; con le animazioni ridotte niente si sposta e sale solo il conteggio.
+- **Codice**: `src/js/app/22d-perudo.js`, `src/css/32-perudo.css`; TV in `24y-tv-tavoli.js` (`peruTVH`, stesso tavolo) e `46-tv-tavoli.css`.
