@@ -70,7 +70,7 @@ function cBox(C,s,tg){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const su=(x,y,m)=>{x0=Ma
 const cTgN=tg=>!tg?null:tg.k?Object.assign({},tg,{l:tg.l.map(x=>[tg.k,x]),on:(tg.on||[]).map(x=>tg.k+':'+x)}):Object.assign({on:[]},tg);
 /* bersagli toccabili: tg = {k:'v'|'e'|'h', l:[id…], on:[id già scelti]} oppure {l:[[k,id]…], lieve}; o.pezzo(k,id) → che cosa si poserebbe lì (ombra), o.col = colore di chi posa,
    o.pos = 'k:id' scelto e da confermare, o.lampo = {num, ms} esagoni che hanno appena prodotto, o.vista = riquadro ingrandito, o.mini = versione ridotta */
-function boardH(s,tg,o){o=o||{};tg=cTgN(tg);const C=Object.assign({},CATAN,CATAN.geo(s));cGeo=C;let g='';const lay=!!s.lay,box=cBox(C,s,tg);
+function boardH(s,tg,o){o=o||{};tg=cTgN(tg);const tre=typeof C3D!=='undefined'&&C3D.attivo&&!o.piatta,piano=Object.assign({},CATAN,CATAN.geo(s)),C=tre?C3D.proietta(piano):piano;cGeo=C;let g='';const lay=!!s.lay,box=cBox(C,s,tg);
  const sum=s.dice?s.dice[0]+s.dice[1]:0;
  s.hexes.forEach((x,i)=>{const H=C.HX[i],cx=H.x*CS,cy=H.y*CS,at=`transform="translate(${cx.toFixed(1)},${cy.toFixed(1)})"`;
   if(x.fog){g+=`<use href="#ct-fog" ${at}/><text class="cfq" x="${cx}" y="${cy+10}" text-anchor="middle">?</text>`;return}
@@ -95,4 +95,4 @@ function boardH(s,tg,o){o=o||{};tg=cTgN(tg);const C=Object.assign({},CATAN,CATAN
   let sg;if(k==='v')sg=`<circle class="cts" cx="${x}" cy="${y}" r="10"/>`;else{const[p,q]=[C.E[id].a,C.E[id].b].map(cV),m=.26;sg=`<line class="cts" x1="${p[0]+(q[0]-p[0])*m}" y1="${p[1]+(q[1]-p[1])*m}" x2="${q[0]-(q[0]-p[0])*m}" y2="${q[1]-(q[1]-p[1])*m}"/>`}
   g+=`<g class="${cls}" ${a}><circle class="ctz" cx="${x}" cy="${y}" r="20"/>${sg}<g class="cgh">${pz}</g></g>`});
  const tipi=[...new Set(s.hexes.map(x=>x.fog?'fog':x.t))].filter(t=>CTA[t]),b=o.vista?o.vista(box):box;
- return`<svg class="cboard${o.mini?' mini':''}${lay?' mare':''}" viewBox="${b.map(x=>x.toFixed(1)).join(' ')}" data-box="${box.map(x=>x.toFixed(1)).join(' ')}" role="group" aria-label="Plancia">${cDefs(tipi)}${g}</svg>`}
+ return`<svg class="cboard${tre?' tre':''}${o.mini?' mini':''}${lay?' mare':''}" viewBox="${b.map(x=>x.toFixed(1)).join(' ')}" data-box="${box.map(x=>x.toFixed(1)).join(' ')}" role="group" aria-label="Plancia">${cDefs(tipi)}<g class="c3m">${g}</g></svg>`}
