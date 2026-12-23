@@ -492,13 +492,13 @@ function thTVH() {
   ui.tk3 = key;
   const fila = s.row.length
     ? s.row
-        .map((t, k) => `<div class="tslot${k === last ? ' ora' : ''}" style="--tc:${TCI[t][0]}">${tcStatua(t, arriva && k === last)}<div class="tvk-base"><b>${THRONE.VAL[t]}</b><span>${THRONE.NAMES[t]}</span></div></div>`)
+        .map((t, k) => `<div class="tslot${k === last ? ' ora' : ''}">${tcH(t, { cls: k === last && arriva ? 'gira' : '' })}</div>`)
         .join('')
     : '<span class="tvk-empty">La sala aspetta il prossimo cortigiano</span>';
   const center = `<div class="tvk-mz">${tcBack()}<b>${s.deck.length}</b><small>nel mazzo · ${s.discard.length} scartate</small></div><div class="tvk-trow">${fila}</div>`;
   const stacks = i =>
     `<div class="tvk-stk">${tMie(s, i)
-      .map(t => tcH(t, { cls: THRONE.largest(s, i, t) ? 'forte' : '', n: THRONE.cnt(s, i, t) }))
+      .map(t => tcH(t, { cls: THRONE.largest(s, i, t) ? 'forte' : TCAT[t] !== 'lim' ? 'fiacco' : '', n: THRONE.cnt(s, i, t) }))
       .join('') || '<small>nessun mazzetto</small>'}</div>`;
   const end = o ? TVT.fine(true, 'Vince ' + o.wins.map(i => TVT.nm(s, i)).join(' e ') + '!', 'È uscita la Fine del regno', s.names.map((n, i) => ({ n: esc(n), v: o.scores[i] + ' punti', w: o.wins.includes(i) }))) : '';
   return TVT.page(s, {

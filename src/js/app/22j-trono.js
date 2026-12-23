@@ -1,31 +1,35 @@
 /* ================= DIETRO IL TRONO =================
    Al centro la fila in corso con cinque posti e, accanto al mazzo, fin dove si può pescare e quanto si rischia. Attorno i mazzetti degli altri,
    in basso i miei. Scambio e distruzione: si tocca una carta, si vede come cambiano i punti, si conferma. */
-const TCI={king:['#a87a10','#fbe9a8'],queen:['#8e2a6b','#f4cbe4'],general:['#a32a2a','#f6c4bc'],jester:['#1f7a4c','#bff0d2'],judge:['#33479a','#cad3f8'],assassin:['#353a48','#c4c9d6'],prophet:['#5a3a9a','#dccbf6'],minstrel:['#a8541a','#f8d8b4'],alchemist:['#17706e','#b8eeea']};
-const TTX={king:'Non scambi se in fila hai meno carte dei tuoi Re.',queen:'Non distruggi se in fila non hai più carte delle tue Regine.',general:'Una volta a turno: −3 alla carta.',jester:'Una volta a turno: +1 o −1 alla carta.',judge:'Ripeti un tuo potere già usato.',assassin:'Una volta a turno: −2 alla carta.',prophet:'Una volta a turno guardi la prima carta del mazzo.',minstrel:'Chi scambia con te può prendere solo lui.',alchemist:'Chi ti colpisce può distruggere solo lui.'};
-/* le immagini sono in assets/trono (fatte in Blender, tools/trono3d): c- ritratto per la carta, p- statuina senza fondo, dorso e sala */
+/* lo scudo ha il colore del personaggio; tondo del valore e targhetta hanno il colore del tipo di potere (limite, da usare, difesa) */
+const TCI={king:'#a9dcee',queen:'#f7aec8',general:'#93c2ec',jester:'#f8a84e',judge:'#f8d44c',assassin:'#bbaee6',prophet:'#c2de68',minstrel:'#c99ede',alchemist:'#f3e6bd'};
+const TCAT={king:'lim',queen:'lim',general:'pot',jester:'pot',judge:'pot',assassin:'pot',prophet:'pot',minstrel:'dif',alchemist:'dif'};
+const TTAG={king:['x','scambi'],queen:['x','colpi'],general:['','−3'],jester:['','±1'],judge:['','ripete'],assassin:['','−2'],prophet:['','guarda'],minstrel:['scudo','scambi'],alchemist:['scudo','colpi']};
+const TGRP={lim:'Limiti: valgono appena ne hai uno',pot:'Poteri: col mazzetto più grosso, una volta a turno',dif:'Difese: col mazzetto più grosso'};
+const TTX={king:'Per scambiare servono in fila tante carte quanti Re hai.',queen:'Per distruggere servono in fila più carte delle tue Regine.',general:'Toglie 3 all’ultima carta.',jester:'Aggiunge o toglie 1 all’ultima carta.',judge:'Riusa un tuo potere già speso.',assassin:'Toglie 2 all’ultima carta.',prophet:'Guardi la prossima carta del mazzo.',minstrel:'Chi scambia con te può prendere solo lui.',alchemist:'Chi ti colpisce può distruggere solo lui.'};
+/* le immagini sono in assets/trono (fatte in Blender, tools/trono3d): p- il personaggio a figura intera senza fondo, dorso e sala */
 const TPC=['#a3222e','#2f5fa8','#2f8a4c','#7a3fa0','#b8641f','#17706e'];
-const tcImg=(k,t)=>`/assets/trono/${k}-${t}.webp`,tcFaccia=t=>`style="background-image:url(${tcImg('c',t)})"`;
-const tcH=(t,o={})=>{const k=TCI[t],forte=/\bforte\b/.test(o.cls||'');return`<div class="tkc ${o.cls||''}${o.n>1?' pila':''}" style="--tc:${k[0]};--tl:${k[1]}" data-lente ${o.attrs||''} aria-label="${THRONE.NAMES[t]}, vale ${THRONE.VAL[t]}${o.n!=null?`, ${o.n} carte`:''}. ${TTX[t]}"><i ${tcFaccia(t)}></i><b class="tn">${THRONE.VAL[t]}</b><span>${THRONE.NAMES[t]}</span>${forte?`<u class="tcor">${ic('corona',14)}</u>`:''}${o.n!=null?`<em class="${o.n>1?'ok':''}">×${o.n}</em>`:''}</div>`};
+const tcImg=t=>`/assets/trono/p-${t}.webp`,tcScudo=t=>`<i class="tsc"><img src="${tcImg(t)}" alt=""></i>`;
+const tcH=(t,o={})=>{const forte=/\bforte\b/.test(o.cls||''),g=TTAG[t];return`<div class="tkc tk-${TCAT[t]} ${o.cls||''}${o.n>1?' pila f'+Math.min(5,o.n):''}" style="--tc:${TCI[t]}" data-lente data-grande="${t}" ${o.attrs||''} aria-label="${THRONE.NAMES[t]}, vale ${THRONE.VAL[t]}${o.n!=null?`, ${o.n} ${o.n>1?'carte':'carta'}`:''}. ${TTX[t]}">${tcScudo(t)}<b class="tn">${THRONE.VAL[t]}</b><span>${THRONE.NAMES[t]}</span><small class="tpot">${g[0]?ic(g[0],11):''}${g[1]}</small>${forte?`<u class="tcor">${ic('corona',14)}</u>`:''}${o.n!=null?`<em class="${o.n>1?'ok':''}">×${o.n}</em>`:''}</div>`};
 const tcBack=cls=>`<div class="tkc back ${cls||''}"><i></i></div>`;
-/* la statuina dell'ultimo arrivato, in piedi sulla sua carta: è quello da non superare */
-const tcStatua=(t,nuovo)=>`<img class="tc-pg${nuovo?' nuovo':''}" src="${tcImg('p',t)}" alt="">`;
+/* tenendo premuto compare la carta intera, anche da quelle piccole */
+Lente.grandi.trono=t=>{const d=document.createElement('div');d.innerHTML=tcH(t);return d.firstElementChild};
 /* fin dove si può pescare: valore stampato dell'ultima carta, più ciò che i miei poteri possono togliere. La composizione del mazzo si ricava
    da ciò che è sul tavolo e negli scarti, quindi il rischio non svela nulla; l'ordine resta segreto. */
 function tRischio(s){const n=s.row.length,m=s.deck.length?s.deck:s.discard,ult=n?THRONE.VAL[s.row[n-1]]:null,max=ult==null?9:Math.min(9,ult+THRONE.maxReduce(s,s.cur));
  return{ult,max,fine:m.includes('END'),carte:m.length,pc:m.length?Math.round(m.filter(t=>t!=='END'&&THRONE.VAL[t]>max).length/m.length*100):0}}
 const tMie=(s,i)=>THRONE.TYPES.filter(t=>THRONE.cnt(s,i,t));
-const tLegH=s=>THRONE.TYPES.map(t=>`<div class="tlr"><i style="--tc:${TCI[t][0]};background-image:url(${tcImg('c',t)})"></i><b>${THRONE.VAL[t]}</b><span><em>${THRONE.NAMES[t]}</em><small>${TTX[t]}</small></span></div>`).join('');
+const tLegH=s=>THRONE.TYPES.map((t,k)=>`${!k||TCAT[t]!==TCAT[THRONE.TYPES[k-1]]?`<h4>${TGRP[TCAT[t]]}</h4>`:''}<div class="tlr tk-${TCAT[t]}" style="--tc:${TCI[t]}">${tcScudo(t)}<b>${THRONE.VAL[t]}</b><span><em>${THRONE.NAMES[t]}</em><small>${TTX[t]}</small></span></div>`).join('');
 function thH(){const s=G,v=viewer(),cover=needCover(),mine=myTurn()&&!cover&&!s.over,ph=s.phase,p=s.cur;
  const key=s.gid+':'+s.evn,arriva=ui.tk2!==key&&(s.ev||[]).some(e=>e.t==='reveal');if(ui.tk2!==key){ui.tk2=key;ui.tm=null;ui.tj=null}
- if(!ui.tpre){ui.tpre=1;THRONE.TYPES.forEach(t=>['c','p'].forEach(k=>{new Image().src=tcImg(k,t)}))}
+ if(!ui.tpre){ui.tpre=1;THRONE.TYPES.forEach(t=>{new Image().src=tcImg(t)})}
  const st=THRONE.status(s),prova=a=>{const r=THRONE.act(s,a);return r.err?null:r.s},can=a=>!!prova(a),r=tRischio(s),last=s.row.length-1,eff=THRONE.curVal(s);
  /* carta toccabile per scambio o distruzione */
  const mossa=(m,i,t)=>m==='swap'?{t:'swap',to:i,take:t}:{t:'destroy',p:i,type:t},puo=(i,t)=>mine&&ui.tm&&can(mossa(ui.tm,i,t));
- const mazzetti=i=>tMie(s,i).map(t=>{const big=THRONE.largest(s,i,t),ok=puo(i,t);
-  return tcH(t,{cls:(big?'forte ':'')+(s.used[i][t]&&big?'usato ':'')+(ui.tm&&mine?(ok?'tgt ':'no ')+(ui.tj===i+':'+t?'sel':''):''),n:THRONE.cnt(s,i,t),attrs:ok?`data-a="ttg" data-v="${i}:${t}" role="button" tabindex="0"`:''})}).join('');
+ const mazzetti=(i,punti)=>tMie(s,i).map(t=>{const big=THRONE.largest(s,i,t),ok=puo(i,t),n=THRONE.cnt(s,i,t),c=tcH(t,{cls:(big?'forte ':TCAT[t]!=='lim'?'fiacco ':'')+(s.used[i][t]&&big?'usato ':'')+(ui.tm&&mine?(ok?'tgt ':'no ')+(ui.tj===i+':'+t?'sel':''):''),n,attrs:ok?`data-a="ttg" data-v="${i}:${t}" role="button" tabindex="0"`:''});
+  return punti?`<div class="tmz">${c}<small class="${n>1?'ok':''}">${n>1?'+'+THRONE.VAL[t]:0} punti</small></div>`:c}).join('');
  const posto=i=>GIRO.posto(s,i,{cls:'tpc'+i%6,nota:`<b class="tpt">${THRONE.score(s,i)}</b> punti`,corpo:`<div class="tst">${mazzetti(i)||'<small class="tnes">nessun mazzetto</small>'}</div>`});
- const fila=`<div class="trow${st==='bust'?' bust':st==='eq'?' pari':''}">${Array.from({length:5},(_,k)=>k<=last?`<div class="tslot${k===last?' ora':''}">${tcH(s.row[k],k===last&&arriva?{cls:'gira'}:{})}${k===last?tcStatua(s.row[k],arriva):''}${k===last&&s.mod?`<strong>${THRONE.VAL[s.row[k]]} → ${eff}</strong>`:''}</div>`:`<div class="tslot vuoto"><span>${k===last+1&&!s.over?(r.ult==null?'?':'≤ '+r.ult):''}</span></div>`).join('')}</div>`;
+ const fila=`<div class="trow${st==='bust'?' bust':st==='eq'?' pari':''}">${Array.from({length:5},(_,k)=>k<=last?`<div class="tslot${k===last?' ora':''}">${tcH(s.row[k],k===last&&arriva?{cls:'gira'}:{})}${k===last&&s.mod?`<strong>${THRONE.VAL[s.row[k]]} → ${eff}</strong>`:''}</div>`:`<div class="tslot vuoto"><span>${k===last+1&&!s.over?(r.ult==null?'?':'≤ '+r.ult):''}</span></div>`).join('')}</div>`;
  const vede=s.peek&&s.peek.p===v&&s.peek.card&&s.peek.card!=='END';
  const dice=st==='bust'?`<b class="ko">Troppo alta: ${eff} su ${THRONE.prevVal(s)}</b><small>abbassala con un potere o rinuncia</small>`:last>=4?'<b>Fila completa</b><small>raccogli o scambia</small>'
   :last<0?`<b>La prima carta va sempre bene</b><small>poi ognuna deve essere più bassa o pari</small>`:`<b>Puoi pescare fino a <u>${r.ult}</u></b><small>${r.max>r.ult?`fino a ${r.max} con i poteri · `:''}<span class="tris${r.pc>=40?' alto':''}">rischio ${r.pc}%</span></small>`;
@@ -51,7 +55,7 @@ function thH(){const s=G,v=viewer(),cover=needCover(),mine=myTurn()&&!cover&&!s.
  else if(!s.over&&!cover&&ph==='overflow')cosa='sceglie che cosa scartare';
  const posti=HUD.posti(s,i=>({punti:THRONE.score(s,i),sotto:'punti',c:TPC[i%6]}));
  const tavolo=`<div class="quadro gtavolo tpan cielo reggia"><aside class="gleg tleg">${tLegH(s)}</aside>${GIRO.html(s,{io:v,posto,centro,sopra:1})}</div>`;
- const mano=v>=0&&!cover?`<div class="thand" data-m="gp${v}">${tMie(s,v).length?mazzetti(v):'<p class="kfuori">I tuoi mazzetti staranno qui: valgono da due carte in su.</p>'}</div>`:'';
+ const mano=v>=0&&!cover?`<div class="thand" data-m="gp${v}">${tMie(s,v).length?mazzetti(v,1):'<p class="kfuori">I tuoi mazzetti staranno qui: valgono da due carte in su.</p>'}</div>`:'';
  const win=s.over?s.over.wins:[];
  let fine=GIRO.fine(s,s.over?`Vince ${win.map(i=>esc(s.names[i])).join(' e ')}!`:'','È uscita la Fine del regno.',s.over?s.names.map((n,i)=>[n,s.over.scores[i],'punti',win.includes(i)]):null);
  if(ui.tinf)fine+=GIRO.foglio('tinfo','I personaggi',`<div class="tleg">${tLegH(s)}</div><p class="pspi">I poteri valgono per chi ha il mazzetto più grosso di quel personaggio (bordo dorato).</p>`);
@@ -72,7 +76,7 @@ function thClick(a,v){
 function tcComparsa(t,dove,testo,modo='entra'){if(RM||SP<.02)return;const e=[...document.querySelectorAll(dove)].find(x=>x.getBoundingClientRect().width>0),r=e&&e.getBoundingClientRect(),
  x=r?r.left+r.width/2:innerWidth/2,y=r?r.top+r.height/2:innerHeight/2,d=document.createElement('div'),w=Math.min(170,innerWidth*.36);
  d.className='tc-cameo '+modo;d.style.cssText=`width:${w}px;left:${Math.min(innerWidth-w/2,Math.max(w/2,x))}px;top:${Math.min(innerHeight-20,Math.max(w*1.3,y+w*.55))}px;--dur:${(1.25*SP).toFixed(2)}s`;
- d.innerHTML=`<img src="${tcImg('p',t)}" alt="">${testo?`<b>${testo}</b>`:''}`;$('#fx').appendChild(d);setTimeout(()=>d.remove(),1400*SP+200)}
+ d.innerHTML=`<img src="${tcImg(t)}" alt="">${testo?`<b>${testo}</b>`:''}`;$('#fx').appendChild(d);setTimeout(()=>d.remove(),1400*SP+200)}
 const TPOT={general:'−3',assassin:'−2',jester:'±1',prophet:'vede il futuro',judge:'di nuovo!'};
 const THFX={async pre(){return{}},async run(prev,ns){const qui='.trow .tslot.ora,.tvk-trow .tslot.ora,.tmazzo,.tvk-mz';for(const e of ns.ev){
   if(e.t==='reveal'){Snd.play('deal');await W(260)}
