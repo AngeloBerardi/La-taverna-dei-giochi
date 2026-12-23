@@ -3,6 +3,7 @@
    vola(e,s,prima,mia) → {da, a, html?, dopo?, …opzioni di volaPezzi} o una lista: i pezzi che si spostano. Si parte dal tavolo com'era (da),
    si arriva sul tavolo com'è (a). I giochi che fanno già volare le carte da sé (FX.pre) qui hanno solo segna.
    Altri giochi scrivono la loro riga accanto alla vista: Azulejos (16-azul.js), Coloni (22ge-catan-plancia.js), Armonie (22r2-accordi-vista.js),
+   Terre di Cascata (22b3-valle-mosse.js),
    Banda e Menti (22gf-mosse-banda-mente.js), Trivia (22l-quiz.js), Teste Matte (22m-zucca.js), i Regicidi (22p-regicide-legacy.js, 22q-regicide-x.js).
    Mai mettere nei selettori o nei pezzi un'informazione che gli altri non devono avere (carte coperte, posizione del Fantasma). */
 const mCd=e=>mS('cd'+e.p+':'+(e.t==='card'?e.col+e.side+e.k:e.w==='strada'?e.side:'c'+e.col));
@@ -21,9 +22,7 @@ const MOSSE={
  harvest:{segna:e=>e.t==='tractor'?mS(e.to.join?e.to.join(','):e.to,'#hv '):e.t==='place'||e.t==='weeds'?mS(e.x+','+e.y,'#hv '):null,
   vola:(e,s,pr,mia)=>e.t==='place'?{da:mia&&document.querySelector('.hmarket .sel')?'.hmarket .sel':null,html:mia?null:`<div style="--cs:52px;width:52px;height:52px">${hcardH(e.card)}</div>`,p:e.p,a:mS(e.x+','+e.y,'#hv '),dopo:1}
    :e.t==='tractor'?{da:mS(e.x+','+e.y,'#hv ')+' .hc2',a:mS(e.to.join?e.to.join(','):e.to,'#hv '),dopo:1}:null},
- valle:{segna:e=>e.t==='place'||e.t==='token'?mS(e.p+':'+e.q+','+e.r):null,
-  vola:(e,s,pr,mia)=>e.t==='place'?{da:mia?'.vpair.sel .vpt svg':null,html:mia?null:vMiniTile(s.boards[e.p].cells[e.q+','+e.r].t),p:e.p,a:mS(e.p+':'+e.q+','+e.r),dopo:1}
-   :e.t==='token'?{html:`<span class="vheld">${VAI[e.an]}</span>`,da:mia?'.h2-az .vheld':mAv(e.p),a:mS(e.p+':'+e.q+','+e.r),scale:.6}:null},
+ valle:VMOSSE,
  discesa:{segna:(e,s)=>e.t==='move'?'.dhero':e.t==='hit'?mS(e.x+','+e.y):e.t==='mmove'?mS(e.to.join(',')):null,
   vola:e=>e.t==='move'?{da:'.dhero',a:mS(e.to.join(',')),arco:14,zoom:1,nascondi:'.dhero'}:e.t==='mmove'?{da:`.dmo[data-xy="${e.from.join(',')}"]`,a:mS(e.to.join(',')),arco:8,zoom:1,nascondi:`.dmo[data-xy="${e.to.join(',')}"]`}:null},
  scoundrel:{segna:e=>e.t==='weapon'||(e.t==='fight'&&e.weapon)?'.swc .mcd:last-child':null,

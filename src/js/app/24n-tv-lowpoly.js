@@ -110,7 +110,7 @@ function shell(o){const url=TV.linkGioco();
 const feedH=s=>'<div class="tv3-lt">Cronaca</div><ul class="tv3-feed">'+(s.log||[]).slice(-5).reverse().map((t,i)=>`<li class="${i?'':'new'}">${esc(t)}</li>`).join('')+'</ul>';
 const endH=(ok,title,sub,rows)=>`<div class="tv3-end"><div class="tv3-endbox"><div class="tv3-crown">${ic(ok?'corona':'stretta',72)}</div><h2>${title}</h2><p>${sub||''}</p>${rows||''}</div></div>`;
 /* chiamato da afterRender: fuori dal gioco i canvas si nascondono e il pannello QR di sinistra torna */
-function away(){const reg=Object.assign({},LP.reg||{});if(typeof AZ3!=='undefined')reg.azul=AZ3;if(typeof VL3!=='undefined')reg.valle=VL3;
+function away(){const reg=Object.assign({},LP.reg||{});if(typeof AZ3!=='undefined')reg.azul=AZ3;
  const on=ui.tv&&ui.screen==='game'&&G&&reg[G.g];if(!on)document.documentElement.dataset.tv3='';
  Object.keys(reg).forEach(k=>{if(!(on&&G.g===k))reg[k].hide()})}
 const LPreg={};
