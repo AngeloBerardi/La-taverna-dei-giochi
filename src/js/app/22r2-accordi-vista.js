@@ -34,9 +34,10 @@ function acSheetH(s,me,own){const x=ui.acs;if(!x)return'';const b=s.pl[me];let i
 function acPickH(s,me){if(!ui.ack)return'';const L=acCubeMap(s,me).get(ui.ack)||[];if(!L.length)return'';
  return`<div class="ac-sheet"><div class="ac-sbox ac-pick"><h3>Quale cubetto?</h3><div class="ac-row">${L.map(x=>acCardH(x.id,0,{a:'accube',v:ui.ack+'|'+x.c})).join('')}</div><button class="b" data-annulla data-a="acsx">Annulla</button></div></div>`}
 /* icona di una voce di punteggio: disco colorato, cubetto o rifugio */
-const acIco=k=>k==='a'||k==='w'||k==='s'?`<svg viewBox="-9 -10 18 20" width="14" height="14" aria-hidden="true">${acCube(0,0,7,k)}</svg>`:k==='f'?'<i class="ac-rico"></i>':`<svg viewBox="0 0 20 16" width="16" height="13" aria-hidden="true">${acDisc(k,10,6,8,5.6,4,0)}</svg>`;
+const acIco=k=>k==='a'||k==='w'||k==='s'?`<svg viewBox="-9 -10 18 20" width="14" height="14" aria-hidden="true">${acCube(0,0,7,k)}</svg>`:k==='f'?'<i class="ac-rico"></i>':`<svg viewBox="0 0 20 16" width="18" height="14" aria-hidden="true">${acDisc(k,10,7,9)}</svg>`;
 /* centro: uno spazio per ogni gruppo di 3 dischi; live = si può scegliere adesso */
-function acSlotSVG(sl){return`<svg viewBox="0 8 64 40" aria-hidden="true"><ellipse cx="32" cy="30" rx="30" ry="16" fill="#3b2616" stroke="#c9973b" stroke-width="1.5"/><ellipse cx="32" cy="30" rx="25.5" ry="12.6" fill="#22150a"/>${sl?sl.map((c,j)=>acDisc(c,[18,46,32][j],[25,25,34][j]-6,11.5,11.5*AC_DS,6,1)).join(''):''}</svg>`}
+const AC_INC=[[96,52],[64,98],[128,98]]; /* dove stanno le tre incavature del vassoio (192x176) */
+function acSlotSVG(sl){return`<svg viewBox="0 0 192 176" aria-hidden="true">${acImg('vassoio',0,0,192,176)}${sl?sl.map((c,j)=>acDisc(c,AC_INC[j][0],AC_INC[j][1]-7,36)).join(''):''}</svg>`}
 function acCentreH(s,live){return`<div class="ac-centre" style="--n:${s.slots.length}">${s.slots.map((sl,i)=>`<button data-m="sl${i}" class="ac-slot${sl?'':' empty'}${live&&sl?' go':''}${live&&ui.actk===i?' sel':''}" ${sl&&live?`data-a="acslot" data-v="${i}" data-k="${i+1}"`:'disabled'} aria-label="${sl?(live?'Prendi ':'Spazio con ')+sl.map(c=>ACC.CN[c]).join(', '):'Spazio vuoto'}">${acSlotSVG(sl)}</button>`).join('')}</div>`}
 /* registro che racconta: un blocco per turno, col nome a colori e i dischi presi come dischi; il più recente in alto */
 function acLogH(s){const inv={};for(const c in ACC.CN)inv[ACC.CN[c]]=c;const nms=s.names.map((n,i)=>[n,i]).sort((a,b)=>b[0].length-a[0].length),B=[];let cur=null,t=0;
@@ -53,7 +54,7 @@ function acLogH(s){const inv={};for(const c in ACC.CN)inv[ACC.CN[c]]=c;const nms
 const acVoci=s=>AC_VOCI.filter(v=>v[0]==='fol'?s.cfg.fol:v[0]==='rif'?s.cfg.rif:v[0]==='spi'?s.cfg.spi:true);
 /* punti previsti dal cubetto: provati sul motore */
 function acCubePrev(s,me,q){const r=ACC.act(s,{t:'cube',c:q.c,k:q.k});return r.err?null:ACC.scoreP(r.s,me).tot-ACC.scoreP(s,me).tot}
-function accordiH(){if(ui.tv)return accordiTVH();const s=G,mine=myTurn(),me=s.cur,L=local(),b=s.pl[me];
+function accordiH(){acPrecarica();if(ui.tv)return accordiTVH();const s=G,mine=myTurn(),me=s.cur,L=local(),b=s.pl[me];
  const view=ui.acv!=null&&ui.acv<s.n?ui.acv:(mine?me:(L.length?L[0]:me)),own=mine&&view===me,sc=acLive(s),vb=s.pl[view],voci=acVoci(s);
  if(!own){ui.acp=null;ui.acq=null;ui.actk=null}
  if(own&&s.hold.length&&(ui.acj==null||ui.acj>=s.hold.length))ui.acj=0;
@@ -64,7 +65,7 @@ function accordiH(){if(ui.tv)return accordiTVH();const s=G,mine=myTurn(),me=s.cu
  if(own)cub=acCubeMap(s,me);
  const prev=own&&ui.acp&&s.hold[ui.acj]?ui.acp:null,q=own&&!prev&&ui.acq&&cub.has(ui.acq.k)?ui.acq:null;
  const live=own&&s.took==null&&!b.offer,scelto=live&&s.slots[ui.actk]?ui.actk:null,canCard=own&&s.took!=null&&!s.hold.length&&!s.tookCard&&ACC.held(b)<4&&!b.offer;
- const board=`<div class="ac-wrap"><div class="ac-cap" style="--pc:${APC[view]}"><i></i><b>${esc(s.names[view])}</b>${seatTag(view)}<span>${pt(view)} punti</span></div>${acBoardSVG(s,view,{tgt,act:'acput',cub,prev,cubP:q&&{k:q.k,t:q.id?ACC.CARDS[q.id].k:'a'},W:420,fill:1})}</div>`;
+ const board=`<div class="ac-wrap"><div class="ac-cap" style="--pc:${APC[view]}"><i></i><b>${esc(s.names[view])}</b>${seatTag(view)}<span>${pt(view)} punti</span></div>${acBoardSVG(s,view,{tgt,act:'acput',cub,prev,cubP:q&&{k:q.k,t:q.id?ACC.CARDS[q.id].k:'a',id:q.id},W:420,fill:1})}</div>`;
  /* carte del paesaggio guardato: linguetta sul telefono, colonna accanto alla plancia sul computer */
  const myC=[...vb.hand.map((h,i)=>({id:h.id,n:h.n,v:i})),...(vb.spirit&&!vb.spirit.n?[{id:vb.spirit.id,n:0,v:'spirit'}]:[])];
  const carte=myC.map(x=>acCardH(x.id,x.n,{a:'acopen',v:view+':'+x.v,ok:own&&ACC.cubeSpots(s,me,x.id).length>0})).join('')+vb.rif.map(f=>acCardH(f.id,0,{a:'acopen',v:view+':rif:'+f.id})).join('');
@@ -78,7 +79,7 @@ function accordiH(){if(ui.tv)return accordiTVH();const s=G,mine=myTurn(),me=s.cu
  const top=`<div class="ac-top"><section class="ac-cenp" aria-label="Il centro"><h4>Il centro</h4>${acCentreH(s,live)}</section><section class="ac-dispp" aria-label="Animali"><h4>Animali<small>${canCard?'puoi prenderne uno':own&&s.tookCard?'già preso':'uno per turno'}</small></h4><div class="ac-drow">${animali()}</div></section></div>`;
  const lato=`<aside class="ac-sidec"><h4>${ttl}</h4><div class="ac-cg">${carte||none}</div>${done}${s.cfg.rif?`<h4>Rifugi</h4><div class="ac-rifrow">${rifugi()}</div>`:''}</aside>`;
  /* il vassoio segue il turno; sotto, che cosa fare e la conferma */
- const dischi=own&&s.hold.length?s.hold.map((c,j)=>`<button class="ac-tok${ui.acj===j?' on':''}" data-a="achold" data-v="${j}" data-k="${j+1}" aria-label="Disco ${ACC.CN[c]}"><svg viewBox="0 0 40 36" aria-hidden="true">${acDisc(c,20,14,15,15*AC_DS,8,1)}</svg><small>${ACC.CN[c]}</small></button>`).join(''):'';
+ const dischi=own&&s.hold.length?s.hold.map((c,j)=>`<button class="ac-tok${ui.acj===j?' on':''}" data-a="achold" data-v="${j}" data-k="${j+1}" aria-label="Disco ${ACC.CN[c]}"><svg viewBox="0 0 40 36" aria-hidden="true">${acDisc(c,20,15,19)}</svg><small>${ACC.CN[c]}</small></button>`).join(''):'';
  const vass=dischi?`<div class="ac-tray"><div class="ac-hold">${dischi}</div></div>`:`<div class="ac-tray cen">${acCentreH(s,live)}</div>`;
  let cosa='',az='';const torna=(l,k)=>`<button class="b" data-annulla data-a="acview" data-v="${k}">${l}</button>`;
  if(s.over){}else if(mine&&!own){cosa=`Guardi il paesaggio di ${esc(s.names[view])}.`;az=torna('Torna al tuo',me)}
@@ -92,7 +93,7 @@ function accordiH(){if(ui.tv)return accordiTVH();const s=G,mine=myTurn(),me=s.cu
   if(!s.hold.length||stuck)az='<button class="b play" data-a="acend">Fine turno</button>'}
  const offer=own&&b.offer?`<div class="modal"><div class="box"><h2>Il tuo Custode</h2><p>Tienine uno: il suo schema accoglie un cubetto e a fine partita vale il suo obiettivo.</p><div class="ac-row ac-offer">${b.offer.map((id,i)=>acCardH(id,0,{a:'acspirit',v:i})).join('')}</div></div></div>`:'';
  return HUD.html({titolo:GN('accordi'),cls:own&&!s.over?'mio':'',fatti:[`Lato <b>${s.side}</b> ${ACC.SIDES[s.side]}`,`Sacchetto <b>${s.bag.length}</b>`,...(s.endTrig&&!s.over?['<b class="ac-last">Ultimo giro</b>']:[]),'<button class="h2-txt" data-a="acgoal">Come si conta</button>'],
-  posti:pl+`<section class="ac-logp"><h3>Registro</h3><div class="ac-log">${acLogH(s)}</div></section>`,giocatori:pl.replace(/ id="[a-z]+\d*"/g,''),tavolo:`<div class="ac-table">${top}<div class="ac-main">${board}${lato}</div></div>`,scheda:vass,
+  posti:pl+`<section class="ac-logp"><h3>Registro</h3><div class="ac-log">${acLogH(s)}</div></section>`,giocatori:pl.replace(/ id="[a-z]+\d*"/g,''),tavolo:`<div class="ac-table cielo">${top}<div class="ac-main">${board}${lato}</div></div>`,scheda:vass,
   stato:HUD.stato(s,'',cosa),azioni:az,mano,fine:offer+acSheetH(s,me,own)+(own?acPickH(s,me):'')+(ui.acgoal?acGoalsH(s,sc[view],s.names[view],voci):'')+(s.over&&!ui.anim?acEndH(s):'')})}
 /* foglio «Come si conta»: la regola di ogni voce e i punti che vale adesso nel paesaggio guardato */
 function acGoalsH(s,d,nome,voci){const sd=s.side,T={tree:'alto 1, 2, 3: 1, 3, 7 punti'+(sd==='D'?', non sulle caselle aride':''),mount:'alto 1, 2, 3: 1, 3, 7 punti, solo se tocca un altro monte',field:`gruppo di almeno 2 campi: ${sd==='D'?6:5} punti`,house:sd==='C'?'8 punti con 4 colori diversi attorno':'5 punti con 3 colori diversi attorno',
@@ -131,10 +132,10 @@ function accordiClick(a,v){const s=G;
  if(a==='acend'){acReset();ui.acrow=null;return dispatch({t:'end'})}}
 /* i dischi volano dallo spazio del centro al vassoio (o al posto di chi li ha presi) e da lì alla casella; il cubetto dalla sua carta */
 MOSSE.accordi={segna:e=>e.t==='put'||e.t==='cube'?mS(e.p+':'+e.k):e.t==='take'?mS('sl'+e.i):null,
- vola:(e,s,pr,mia)=>{const d=c=>`<svg viewBox="0 0 40 36" width="42" height="38">${acDisc(c,20,18,16,9,8)}</svg>`,qui=mS(e.p+':'+e.k);
+ vola:(e,s,pr,mia)=>{const d=c=>`<svg viewBox="0 0 40 36" width="48" height="43">${acDisc(c,20,15,19)}</svg>`,qui=mS(e.p+':'+e.k);
  if(e.t==='take')return{da:mS('sl'+e.i)+' svg',a:mia?'.ac-tray':mAv(e.p),scale:mia?1:.6};
  if(e.t==='put')return{html:d(e.c),da:mia?'.ac-tok.on':mAv(e.p),a:qui,dopo:1};
- if(e.t==='cube'&&!e.rif)return{html:`<svg viewBox="-12 -14 24 28" width="26" height="30">${acCube(0,0,9,ACC.CARDS[e.id].k)}</svg>`,da:mia?'.ac-card.ok':mAv(e.p),a:qui};return null}};
+ if(e.t==='cube'&&!e.rif)return{html:`<img src="${acUrl('a-'+e.id)}" alt="" width="68" height="68">`,da:mia?'.ac-card.ok':mAv(e.p),a:qui};return null}};
 const ACFX={async pre(){return{}},async run(prev,ns){ui.acv=null;for(const e of ns.ev){
   if(e.t==='take'){Snd.play('deal');await W(120)}
   else if(e.t==='put'){Snd.play('ok');await W(60)}

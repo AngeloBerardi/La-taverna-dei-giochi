@@ -8,7 +8,7 @@ function catanTVstato(s){if(s.over)return'<b>'+esc(s.names[s.over.win])+'</b> vi
  if(s.phase==='gold')return'Terra d’oro: scelgono '+Object.keys(s.gold||{}).map(i=>'<b>'+esc(s.names[i])+'</b>').join(', ');
  const f=CTVP[s.phase];return'<b>'+esc(s.names[s.cur])+'</b> '+(f?f(s):'gioca')}
 function catanTVH(){const s=G,C=CATAN,url=TV.linkGioco(),cols=typeof CPC!=='undefined'?CPC:[];
- const ok=CTV.sync(s),fail=CTV.failed;
+ const fail=true;
  const dice=s.dice?`<div class="ctv-dice">${dieH(s.dice[0],{cls:'tv'})}${dieH(s.dice[1],{cls:'tv'})}<b>${s.dice[0]+s.dice[1]}</b></div>`:'<div class="ctv-dice off"></div>';
  const pls=s.names.map((n,i)=>{const lr=s.longest&&s.longest.p===i,ar=s.army&&s.army.p===i;
   return`<li class="${i===s.cur&&!s.over?'act':''}" style="--pc:${cols[i]||'#ccc'}"><i class="ctv-dot"></i><span class="ctv-n">${esc(n)}</span><b class="ctv-vp">${C.points(s,i,false)}<small>★</small></b>
@@ -23,9 +23,9 @@ function catanTVH(){const s=G,C=CATAN,url=TV.linkGioco(),cols=typeof CPC!=='unde
  const end=s.over?`<div class="ctv-end"><div class="ctv-endbox"><div class="ctv-crown">${ic('corona',72)}</div><h2>Vince ${esc(s.names[s.over.win])}!</h2><p>${esc(s.over.reason||'')}</p><ul>${s.names.map((n,i)=>`<li class="${i===s.over.win?'w':''}"><span>${esc(n)}</span><b>${s.over.scores[i]}★</b></li>`).join('')}</ul></div></div>`:'';
  const xp=(s.xt||[]).map(k=>({mar:'Marinai',cek:'Città e Difensori',mb:'Carovane e Predoni',ep:'Rotte e Corsari'})[k]).filter(Boolean);
  const sc=s.scen&&CATAN.EXTS&&CATAN.EXTS.mar&&CATAN.EXTS.mar.SC[s.scen];
- return`<div class="ctv-root ${fail?'flat':''}">
+ return`<div class="ctv-root flat">
   <header class="ctv-top"><div><div class="ctv-logo">${GN('catan')}</div><div class="ctv-sub">${esc(xp.join(' · ')||'Gioco base')}${sc?' · '+esc(sc.nome):''} · si vince a ${s.vp}★</div></div>
    <div class="ctv-st8">${catanTVstato(s)}</div>${dice}</header>
-  ${fail||!ok&&CTV.failed?`<div class="ctv-flat">${boardH(s,null)}</div>`:''}
+  <div class="ctv-flat cwrap">${boardH(s,null)}</div>
   <aside class="ctv-pl"><ul>${pls}</ul><div class="ctv-bank">${bank}</div></aside>
   <footer class="ctv-foot"><ul class="ctv-feed">${feed}</ul>${tr}</footer>${end}</div>`}

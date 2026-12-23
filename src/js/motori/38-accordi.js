@@ -172,13 +172,13 @@ const ACCE={id:'accordi',name:'Armonie',ok:n=>n>=1&&n<=4,COL,CN,NTOK,DIRS,K,QR,C
   if(a.t==='cube'){const h=a.c==='spirit'?b.spirit:b.hand[a.c|0];if(!h||(a.c==='spirit'&&h.n))return{err:'Scegli una carta'};const c=CARDS[h.id],tot=c.k==='s'?1:c.k==='w'?2:c.pts.length;
    const k=a.k,cell=b.cells[k];if(!cell)return{err:'Casella fuori plancia'};if(isSite(b,k))return{err:'Sui rifugi vanno solo gli ultimi cubetti delle carte'};
    if(c.k==='w'?cell.w:cell.a)return{err:'C’è già un cubetto'};if(!matchAt(b.cells,h.id,k))return{err:'Lo schema di '+c.nm+' non è completo qui'};
-   if(c.k==='w')cell.w=1;else cell.a=c.k;h.n++;E(s,{t:'cube',p,k,id:h.id,w:c.k==='w'});
+   if(c.k==='w'){cell.w=1;cell.wid=h.id}else{cell.a=c.k;cell.aid=h.id}h.n++;E(s,{t:'cube',p,k,id:h.id,w:c.k==='w'});
    if(h.n>=tot&&c.k!=='s'){b.hand.splice(a.c|0,1);b.done.push(h);E(s,{t:'done',p,id:h.id});L(s,nm+' completa '+c.nm)}else L(s,nm+(c.k==='w'?' accoglie un folletto: ':c.k==='s'?' risveglia il ':' porta ')+c.nm.toLowerCase());
    return ok()}
   if(a.t==='cuberif'){const h=b.hand[a.c|0];if(!h)return{err:'Scegli una carta'};const c=CARDS[h.id];if(c.k!=='a')return{err:'Solo i cubetti degli animali'};
    if(c.pts.length-h.n!==1)return{err:'Sul rifugio va solo l’ultimo cubetto di una carta'};const f=b.rifOk[a.f|0];if(!f)return{err:'Scegli un rifugio completo'};
    if(!CARDS[f.id].cols.includes(topC(c.pat[0][2])))return{err:'Il colore non è quello del rifugio'};
-   f.cubes++;h.n++;b.hand.splice(a.c|0,1);b.done.push(h);E(s,{t:'cube',p,k:f.k,id:h.id,rif:1});E(s,{t:'done',p,id:h.id});L(s,nm+' porta '+c.nm.toLowerCase()+' al rifugio e completa la carta');return ok()}
+   f.cubes++;f.aid=h.id;h.n++;b.hand.splice(a.c|0,1);b.done.push(h);E(s,{t:'cube',p,k:f.k,id:h.id,rif:1});E(s,{t:'done',p,id:h.id});L(s,nm+' porta '+c.nm.toLowerCase()+' al rifugio e completa la carta');return ok()}
   if(a.t==='swap'){if(s.n!==1)return{err:'Solo in solitario'};if(s.tookCard||s.swapped)return{err:'Non ora'};const i=a.i|0;if(!s.disp[i])return{err:'Scegli una carta'};
    s.gone.push(s.disp[i]);s.disp.splice(i,1);s.swapped=true;refillDisp(s);E(s,{t:'swap',p});L(s,nm+' scarta un animale');return ok()}
   if(a.t==='end'){if(s.took==null)return{err:'Prima prendi tre dischi dal centro'};if(b.offer)return{err:'Scegli prima il tuo Custode'};
