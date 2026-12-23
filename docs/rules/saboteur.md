@@ -1,13 +1,13 @@
 # Saboteur
 **Giocatori** 3-10 · **Durata** ~30 min · **Tipo** carte, ruoli nascosti · **Licenza/marchio**: gioco di Frederic Moyersoen (AMIGO); nome protetto, da cambiare prima di una pubblicazione pubblica. Arte originale.
-## Riferimento visivo (com'è il gioco vero, da riprodurre nello stile)
-Scritto a memoria: le foto non sono state aperte durante il lavoro. Da riscontrare su [pagina BGA](https://en.boardgamearena.com/gamepanel?game=saboteur) e [galleria BGG](https://boardgamegeek.com/boardgame/9220/saboteur/images).
-- **Tavolo:** niente plancia; la partenza a sinistra e le tre mete coperte a destra, in colonna, distanti sette carte; la galleria cresce in mezzo.
-- **Gallerie:** carte verticali piccole, roccia bruna e cunicolo chiaro color sabbia che esce al centro dei lati; i vicoli ciechi si interrompono nella roccia.
-- **Azioni:** un attrezzo per carta (piccone, lanterna, carrello), rotto su fondo rosso o intero per riparare; mappa e frana. Davanti a ognuno restano gli attrezzi rotti.
-- **Ruoli e oro:** nani cercatori e nani sabotatori, pepite da 1, 2 e 3.
-- **Da noi** (`app/15-saboteur.js`, `15a-saboteur-disegni.js`, `15b-saboteur-miniera.js`, `css/13-saboteur-la-miniera.css`): stessa disposizione e palette; roccia, travi, attrezzi, figure e dorsi sono disegnati da zero in SVG.
-
+## Riferimento visivo
+Foto del gioco vero viste il 23 dicembre 2026 con una ricerca di immagini ([pagina BGA](https://en.boardgamearena.com/gamepanel?game=saboteur), [galleria BGG](https://boardgamegeek.com/boardgame/9220/saboteur/images)).
+- **Gioco vero:** carte verticali su un tavolo scuro; gallerie color sabbia scavate in una roccia grigio-azzurra, che combaciano da bordo a bordo a partire dalla scala; tre mete coperte dal dorso bruno-rosso; nani coloriti dipinti, carte gialle con le pepite, carte scure per lanterna, piccone e carrello rotti o riparati.
+- **Da noi:** stessa disposizione e stessa logica di colori, tutto disegnato da noi in Blender (`tools/sabotatori3d/`, immagini in `assets/sabotatori/`). Ogni tessera ha due immagini, una per verso, così la luce viene sempre dallo stesso lato. Vicolo cieco = massi in mezzo; porte = colore e segno (triangolo verde, quadrato blu); cristalli viola; oro e carbone anche con la roccia di un altro colore.
+- **Nani:** uno per ruolo, riconoscibile da elmo, barba e oggetto (piccone, candelotto, corona, sacco, cristalli).
+- **Carte azione:** figura, parola e nastro colorato; rotto = croce rossa, riparato = spunta verde.
+- **Animazioni:** la luce corre dall'ingresso lungo le gallerie collegate, i massi cadono nella frana, l'attrezzo si spacca o torna intero sul posto di chi lo riceve, la pepita esce dalla meta.
+- **Schermo comune:** la miniera al centro, a sinistra carte e attrezzi rotti, a destra le pepite; i ruoli si vedono solo a fine round.
 ## Schermata
 - La miniera si vede sempre intera: `sabRiquadro` prende ingresso, mete, carte posate e imbocchi aperti (tratteggiati). Due dita, rotella o «Ingrandisci» la allargano (`SZ`), il centro è in caselle.
 - Galleria: carta → casella. Ogni casella valida mostra la tessera già nel verso che combacia; se vanno bene entrambi compare **Ruota** accanto (anche R e tasto destro). Il tocco impreciso prende la casella più vicina.
