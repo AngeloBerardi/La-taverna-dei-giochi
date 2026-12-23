@@ -160,6 +160,7 @@
  "src/js/app/22f4-catan-tavolo.js",
  "src/js/app/22f5-catan-tv.js",
  "src/js/app/22f6-coloni-duello.js",
+ "src/js/app/22f7-coloni-duello-mosse.js",
  "src/js/app/22g-fisso.js",
  "src/js/app/22ga-hud.js",
  "src/js/app/22gb-tastiera.js",

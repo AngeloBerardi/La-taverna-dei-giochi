@@ -101,7 +101,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/24-gattini.css` | 6 |  |
 | `css/24a-giro.css` | 3 |  |
 | `css/25-catan.css` | 27 |  |
-| `css/25b-coloni-duello.css` | 10 |  |
+| `css/25b-coloni-duello.css` | 28 |  |
 | `css/26-fisso.css` | 3 |  |
 | `css/27-pets.css` | 6 |  |
 | `css/28-uno.css` | 7 |  |
@@ -230,7 +230,8 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22f3-catan-cek.js` | 13 | CTK, cekE, cekKn, cekAct, cekTrack, cekDie, cKnG |
 | `js/app/22f4-catan-tavolo.js` | 26 | CTV, SEA_Y, T, TEX, mul, hex2, shade |
 | `js/app/22f5-catan-tv.js` | 4 | CTVP, catanTVstato, catanTVH |
-| `js/app/22f6-coloni-duello.js` | 25 | CDS_SHORT, cduMe, cduCost, cduStat, cduP, CDS_LAND, cduHouse |
+| `js/app/22f6-coloni-duello.js` | 28 | CDS_SHORT, DQC, DQEV, dqImg, dqDado, dqPre, dqPrecarica |
+| `js/app/22f7-coloni-duello-mosse.js` | 18 | CDMOSSE, DQGIRO, dqQ, dqReg, dqAv, dqRid, dqCopia |
 | `js/app/22g-fisso.js` | 5 | fxOn, fxLogRows, fxLogH, stripH, fxSheetH, fixH, fanRowsH |
 | `js/app/22ga-hud.js` | 5 | HUD |
 | `js/app/22gb-tastiera.js` | 8 | Tasti |
