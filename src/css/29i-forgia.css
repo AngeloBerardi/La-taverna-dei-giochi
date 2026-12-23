@@ -147,6 +147,7 @@ button.fg-cell.off{cursor:default}
 /* posti: il volto dell'eroe al posto dell'iniziale */
 .h2.g-forgia .h2-posti .h2-p .h2-av{color:transparent;text-shadow:none;border-radius:50%;border:2px solid var(--pc);background:url(/assets/forgia/volto0.webp) center/cover,#fff;box-shadow:0 2px 3px #0004}
 .h2.g-forgia .h2-p #av1{background-image:url(/assets/forgia/volto1.webp)}.h2.g-forgia .h2-p #av2{background-image:url(/assets/forgia/volto2.webp)}.h2.g-forgia .h2-p #av3{background-image:url(/assets/forgia/volto3.webp)}
+@media (max-width:639px) and (max-height:760px){.g-forgia .fg-mondo .fg-tetto{height:6px}.g-forgia .fg-mondo .fg-base{height:0}.g-forgia .fg-mondo .fg-pools{gap:3px;padding:3px 1px}}
 @media (max-width:639px) and (max-height:700px){.g-forgia .fg-mondo .fg-stks{height:66%}.g-forgia .fg-mondo .fg-isle.grande>.fg-stks{height:100%}}
 /* telefono: con le isole aperte i dadi non servono e lasciano il posto alle carte; sui telefoni girati il tabellone largo usa le linguette */
 @media (max-width:651px){.g-forgia:has([data-tab=isle]) .fg-dice{display:none}.g-forgia:has([data-tab=isle]) .fg-board{grid-template-columns:minmax(0,1fr);grid-template-areas:"bh" "ms" "owns"}.g-forgia:has([data-tab=isle]) .fg-ms{flex-direction:row}}
