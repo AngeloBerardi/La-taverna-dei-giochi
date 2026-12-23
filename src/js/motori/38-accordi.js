@@ -105,7 +105,7 @@ function scoreP(s,p){const b=s.pl[p],C=b.cells,side=s.side,d={tree:0,mount:0,fie
  /* lato B: un'isola è ogni gruppo di caselle, anche vuote, separato dagli altri dall'acqua */
  if(side==='B')d.water=5*groups(C,st=>st!=='b').length;
  else{let m=0;for(const g of groups(C,st=>st==='b'))m=Math.max(m,diam(g));d.water=river(m)}
- for(const h of b.hand.concat(b.done)){const c=CARDS[h.id];if(c.k==='a'&&h.n>0)d.anim+=c.pts[h.n-1]}
+ for(const h of b.hand.concat(b.done)){const c=CARDS[h.id];if(c.k==='a'&&h.n>0)d.anim+=c.pts[Math.min(h.n,c.pts.length)-1]} /* il min: partite salvate quando la traccia era più lunga */
  for(const k in C)if(C[k].w)d.fol+=C[k].a?5:2;
  for(const f of b.rifOk){const cols=CARDS[f.id].cols;d.rif+=3*nbs(f.k).filter(y=>C[y]&&C[y].s&&cols.includes(C[y].s[C[y].s.length-1])).length}
  if(b.spirit&&b.spirit.n)d.spi=spiritScore(s,p,b.spirit.id);

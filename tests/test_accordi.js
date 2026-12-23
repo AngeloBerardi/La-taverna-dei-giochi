@@ -72,6 +72,7 @@ assert.strictEqual(A.suns(30,'A',null),0,'sotto i 40 nessun sole');
  t.pl[0].hand=[{id:'trota',n:3}];const r=A.act(t,{t:'cuberif',c:0,f:0});assert(!r.err,r.err);assert.strictEqual(r.s.pl[0].done.length,1,'ultimo cubetto sul rifugio');
  t.pl[0].hand=[{id:'trota',n:2}];assert(A.act(t,{t:'cuberif',c:0,f:0}).err,'solo l’ultimo cubetto');
  t.pl[0].hand=[{id:'cervo',n:1}];assert(A.act(t,{t:'cuberif',c:0,f:0}).err,'colore sbagliato');}
+{const s=st('A',{});s.pl[0].done=[{id:'cervo',n:3}];assert.strictEqual(A.scoreP(s,0).anim,11,'partita salvata con la traccia vecchia più lunga');}
 console.log('casi a mano: ok');
 // --- partite ---
 const R=carica.rng(11);
