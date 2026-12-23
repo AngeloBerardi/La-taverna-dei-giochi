@@ -1371,7 +1371,7 @@ async def sc_armonie_e_cascata(b, srv):
     await viste.formato(pg, 'computer'); await ev(viste.APRI, viste.stato('accordi')); await pg.keyboard.press('2'); await pg.wait_for_timeout(80); check(await ev('ui.acj===1'), 'armonie: 2 sceglie il secondo disco')
     await ev(viste.APRI, viste.stato('valle')); e0 = await ev('G.evn'); await pg.keyboard.press('1'); await pg.wait_for_timeout(80)
     q = await ev("(()=>{const r=document.querySelector('.vboard [data-a=vspot]').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]})()"); await pg.mouse.move(*q); await pg.wait_for_timeout(100)
-    check(await ev("document.querySelectorAll('.vhov polygon').length>5&&!ui.vspot"), 'cascata: al passaggio del mouse si vede la tessera')
+    check(await ev("document.querySelectorAll('.vhov image').length>1&&!ui.vspot"), 'cascata: al passaggio del mouse si vede la tessera')
     await pg.keyboard.press('r'); await pg.wait_for_timeout(100); check(await ev('ui.vrot===5&&!ui.rules'), 'cascata: R gira la tessera e non apre le regole')
     await pg.mouse.wheel(0, -240); await pg.wait_for_timeout(60); check(await ev('VMap.s>1'), 'cascata: la rotella ingrandisce'); await ev("VMap.passo('0')")
     await pg.mouse.click(*q); await pg.wait_for_timeout(100); check(await ev(f"!!ui.vspot&&G.evn==={e0}&&!!document.querySelector('.cfb-d')"), 'cascata: anteprima coi punti previsti'); await pg.keyboard.press('Escape'); check(await ev('!ui.vspot&&ui.vtile===0'), 'cascata: Esc toglie il posto ma non la tessera')
