@@ -63,7 +63,7 @@ body:has(.h2 .reggia.cielo){background:linear-gradient(180deg,#1c0d16c0 0,#1c0d1
 /* sul telefono i posti del giro hanno già nomi e punti: la fila di riquadri sopra sarebbe un doppione (i miei punti stanno tra i fatti) */
 @media not all and (min-width:1100px) and (min-height:600px){.g-trono .h2-posti{display:none}.g-trono .gposto .tkc>span{display:none}.g-trono .gposto .tkc>i{background-position:50% 36%;background-size:148% auto}.g-trono .gposto .tkc .tn{width:max(17px,calc(var(--tw)*.46));height:max(17px,calc(var(--tw)*.46));font-size:max(11px,calc(var(--tw)*.3))}.g-trono .giro{padding:5px;gap:6px}.g-trono .giro-s{display:flex;flex-direction:column;gap:6px}.g-trono .n4 .giro-s{gap:4px}.g-trono .n4 .gposto{padding:6px 9px 3px}.g-trono .n4 .tmid{gap:6px}.g-trono .n4 .trow{--tw:min(16vw,7.4dvh)}.g-trono .n4 .trow .tkc>span{font-size:calc(var(--tw)*.182)}}
 /* schermi bassi: la statuina non ci sta, resta la carta */
-@media (max-height:720px){.thand .tkc{--tw:54px}.tmid{gap:7px}.trow{padding-top:7px}.trow .tc-pg{display:none}}
+@media (max-height:720px) and (not ((min-width:1100px) and (min-height:660px))){.thand .tkc{--tw:54px}.tmid{gap:7px}.trow{padding-top:7px}.trow .tc-pg{display:none}}
 /* telefoni bassi: i posti stanno affiancati e i mazzetti diventano tondi (più grandi quando si sceglie un bersaglio); se ancora non basta il tavolo scorre */
 @media (max-height:780px) and (not ((min-width:1100px) and (min-height:600px))){
 .g-trono .n4 .trow{padding-top:7px}.g-trono .n4 .tc-pg{display:none}
@@ -78,9 +78,11 @@ body:has(.h2 .reggia.cielo){background:linear-gradient(180deg,#1c0d16c0 0,#1c0d1
 }
 @media (orientation:landscape) and (max-height:520px){.thand{padding:9px 4px 3px}.thand .tkc,.trow{--tw:46px}.g-trono .gposto .tkc{--tw:28px}.tst{min-height:40px}}
 @media (min-width:1100px) and (min-height:600px){.g-trono .gposto{display:block;padding:8px 10px 10px;flex:1 1 0;max-width:330px}.g-trono .gposto-n{flex-direction:row;justify-content:space-between;align-items:baseline;margin-bottom:9px}.tpt{font-size:26px!important}
- .g-trono .gposto .tkc{--tw:clamp(32px,5.4vh,64px)}.g-trono .gposto .tkc>span{display:none}.g-trono .gposto .tkc>i{background-position:50% 36%;background-size:135% auto}.g-trono .giro.n4 .gposto .tkc{--tw:clamp(28px,4.4vh,58px)}.g-trono .n4 .tst{gap:4px}.tst{justify-content:center;min-height:clamp(46px,7.7vh,90px)}
- .trow{--tw:clamp(72px,11.6vh,150px);gap:10px;padding-inline:14px}.tslot.vuoto{font-size:28px}.tslot strong{font-size:19px}.tmid{gap:14px}.tmazzo .tkc{--tw:clamp(44px,6.4vh,80px)}.tdice b{font-size:19px}.tdice b u{font-size:32px}.tdice small{font-size:15px}.thand .tkc{--tw:clamp(72px,10.6vh,132px)}.g-trono .h2-az{padding:0}.g-trono .h2-az .b{padding-left:9px;padding-right:9px}.thand{gap:20px;padding:12px 6px 6px}.tleg{width:246px}}
+ .g-trono .gposto .tst{container-type:inline-size}.g-trono .gposto .tkc{--tw:min(clamp(32px,5.4vh,64px),17cqw)}.g-trono .gposto .tkc>span{display:none}.g-trono .gposto .tkc>i{background-position:50% 36%;background-size:135% auto}.g-trono .giro.n4 .gposto .tkc{--tw:min(clamp(28px,4.4vh,58px),17cqw)}.g-trono .n4 .tst{gap:4px}.tst{justify-content:center;min-height:clamp(46px,7.7vh,90px)}
+ .tmid{container-type:inline-size}.trow{--tw:min(clamp(72px,11.6vh,150px),17cqw);gap:10px;padding-inline:14px}.tslot.vuoto{font-size:28px}.tslot strong{font-size:19px}.tmid{gap:14px}.tmazzo .tkc{--tw:clamp(44px,6.4vh,80px)}.tdice b{font-size:19px}.tdice b u{font-size:32px}.tdice small{font-size:15px}.thand .tkc{--tw:clamp(72px,10.6vh,132px)}.g-trono .h2-az{padding:0}.g-trono .h2-az .b{padding-left:9px;padding-right:9px}.thand{gap:20px;padding:12px 6px 6px}.tleg{width:246px}}
 
+/* finestre strette: la legenda lascia il posto a mazzetti e fila (resta nel tasto Personaggi) */
+@media (min-width:1100px) and (max-width:1219px) and (min-height:600px){.g-trono .gtavolo .gleg{display:none}}
 /* TV (24y-tv-tavoli.js): i posti a sinistra, la sala del trono al posto del panno verde e la corte in fila sulla passatoia */
 .tvk-trono .tvk-side{grid-template-columns:clamp(230px,19vw,370px) minmax(0,1fr)}
 .tvk-trono .tvk-plan{background:linear-gradient(180deg,#1c0d1655,#1c0d1600 40%,#1c0d1640),#3a2430 url(/assets/trono/sala.webp) 50% 62%/cover}
