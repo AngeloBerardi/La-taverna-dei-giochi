@@ -100,20 +100,21 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/23-scaffale-scatole.css` | 4 |  |
 | `css/24-gattini.css` | 6 |  |
 | `css/24a-giro.css` | 3 |  |
-| `css/25-catan.css` | 22 |  |
+| `css/25-catan.css` | 27 |  |
 | `css/25b-coloni-duello.css` | 10 |  |
 | `css/26-fisso.css` | 3 |  |
 | `css/27-pets.css` | 6 |  |
 | `css/28-uno.css` | 7 |  |
-| `css/29-trono.css` | 7 |  |
+| `css/29-trono.css` | 16 |  |
 | `css/29b-spie.css` | 5 |  |
 | `css/29c-quiz.css` | 4 |  |
 | `css/29d-zucca.css` | 5 |  |
 | `css/29e-fantasma.css` | 6 |  |
 | `css/29f-regicide-legacy.css` | 13 |  |
 | `css/29g-regicide-x.css` | 18 |  |
-| `css/29h-accordi.css` | 15 |  |
-| `css/29i-forgia.css` | 16 |  |
+| `css/29h-accordi.css` | 17 |  |
+| `css/29i-forgia.css` | 20 |  |
+| `css/29z-cielo.css` | 2 |  |
 | `css/30-adatta.css` | 3 |  |
 | `css/32-perudo.css` | 7 |  |
 | `css/33-dorsi.css` | 3 |  |
@@ -144,6 +145,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/motori/07-isola.js` | 9 | ISLE, RND, clone, NAMES, POW, LO, top |
 | `js/motori/08-machiavelli.js` | 8 | MACH, RND, clone, SU, parse, isJ, base |
 | `js/vendor/09c-three.min.js` | 589 |  |
+| `js/vendor/09d-gltf.js` | 106 |  |
 | `js/motori/10-coda.js` | 1 |  |
 | `js/motori/11-the-mind.js` | 7 | MIND, RND, MAXL, REW, BLIND, cap, col |
 | `js/motori/12-harvest-valley.js` | 8 | HARV, RND, DIMS, deckList, key, newGame, cells |
@@ -235,13 +237,13 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22gd-mosse.js` | 9 | mCd, mS, isXY, MOSSE, prepara, parti |
 | `js/app/22gd2-tasti-solitari.js` | 1 | TASTI_SOLI |
 | `js/app/22ge-catan-plancia.js` | 7 | CZ, czQui, czSu, czT, cVol, cTratti, cDiff |
+| `js/app/22gg-coloni3d.js` | 43 | K3D, C3D, S, T, centro, rnd, V3 |
 | `js/app/22gf-giro.js` | 4 | GIRO |
 | `js/app/22gf-mosse-banda-mente.js` | 2 | gVolo |
 | `js/app/22h-pets.js` | 11 | PPI, PTX, PSH, pcardH, pbackH, pgetH, pUscite |
 | `js/app/22h2-pets-arte.js` | 7 | PART, K, occ, D |
 | `js/app/22i-uno.js` | 10 | UCOL, USVG, USYM, UORD, ucardH, ubackH, UVAL |
-| `js/app/22j-trono.js` | 11 | TCI, TTX, tcH, tcBack, tRischio, tMie, tLegH |
-| `js/app/22j2-trono-arte.js` | 5 | TART, K, busto, viso, bocca, D |
+| `js/app/22j-trono.js` | 13 | TCI, TTX, TPC, tcImg, tcH, tcBack, tcStatua |
 | `js/app/22k-spie.js` | 7 | SPCOL, SPT, SPSEG, SPNOME, spSeg, spK, spParola |
 | `js/app/22l-quiz.js` | 9 | QPC, QIC, qcol, qXY, qSett, qIco, qRuota |
 | `js/app/22m-zucca.js` | 9 | ZPC, zcat, multiSq, nsqZ, ZIC, zSeg, zTipo |
@@ -249,9 +251,9 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22o-rl-arte.js` | 19 | RLA, ICO, icon, iconIn, P, C, EYE |
 | `js/app/22p-regicide-legacy.js` | 23 | RLV, rlegacyH, rlPercorsoH, rlPrepH, rlEndH, rlClick, RLFX |
 | `js/app/22q-regicide-x.js` | 14 | RX, titolo, motto |
-| `js/app/22r-accordi.js` | 14 | ACOL, APC, ANEED, acMotif, acMix, acDisc, acStack |
+| `js/app/22r-accordi.js` | 13 | ACOL, APC, ANEED, acN, acImg, acDisc, acStack |
 | `js/app/22r2-accordi-vista.js` | 20 | acLive, acReset, AC_VOCI, acPatWords, acPreview, acCubeMap, acSheetH |
-| `js/app/22s-forgia.js` | 28 | FPC, FGI, fgIco, fgVal, FGA, fgArt, FGT |
+| `js/app/22s-forgia.js` | 23 | FPC, FGAS, fgImg, fgIco, fgVal, fgArt, fgEroe |
 | `js/app/23-registri-briscola-scopa-burraco.js` | 16 | ISU, IFIG, icardH, deckH, BR_POSTI, preseTxt, briscolaH |
 | `js/app/24-pwa.js` | 2 | PWA |
 | `js/app/24a-firebase.js` | 10 | FB |
@@ -275,7 +277,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/24t-copertine.js` | 44 | COP, P, FAC, svg |
 | `js/app/24u-regicide-legacy-tv.js` | 8 | RLTEX, rlTex, rlCard3, rlFace, RLC, RLTV, rlegacyTVH |
 | `js/app/24y-tv-tavoli.js` | 30 | TVT, briscolaTVH, scopaTVH, burracoTVH, machTVH, unoTVH, peruTVH |
-| `js/app/24z-accordi-tv.js` | 7 | AC3, R_, ZR, pix, cells, cellsN, SLX |
+| `js/app/24z-accordi-tv.js` | 2 | accordiTVH |
 | `js/app/25-avvio.js` | 1 |  |
 | `html/tail.html` | 1 |  |
 <!-- mappa:fine -->
