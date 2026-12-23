@@ -13,3 +13,6 @@
 ## La Forgia dei Dadi
 - Isole, tempio, facce dei dadi e miniature delle imprese: nostre, modellate e rese in Blender (`tools/forgia3d/` → `assets/forgia/`).
 - Eroi e statua di bronzo: personaggi «KayKit Adventurers» di Kay Lousberg (www.kaylousberg.com), licenza CC0 1.0, ricolorati e resi a fotogrammi.
+
+## Dietro il Trono
+- La corte (le figure sulle carte), il dorso delle carte e la sala del trono: modelli nostri, costruiti e resi in Blender (`tools/trono3d/` → `assets/trono/`).

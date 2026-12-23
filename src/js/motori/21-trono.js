@@ -2,15 +2,15 @@
    Si pescano carte una alla volta in fila (fino a 5): ogni carta dev'essere più bassa della precedente, altrimenti la fila salta.
    Si raccolgono mazzetti per personaggio (max 5 mazzetti da 5 carte); chi ha il mazzetto più grosso di un tipo ne usa il potere.
    A fine partita ogni mazzetto con almeno 2 carte vale il valore della carta.
-   Valori: Re 9, Regina 8, Giullare 6, Giudice 5 (confermati); Generale 7, Assassino 4, Profeta 3, Menestrello 2, Alchimista 1 sono una nostra assunzione (VAL).
+   Valori: da Re 9 a Generale 1 (VAL); TYPES è in ordine di valore.
    Regole non specificate e scelte nostre: la carta precedente si confronta col valore stampato; si rivela almeno una carta prima di fermarsi; si può distruggere solo dai mazzetti.
    Stato: deck, discard, row (tipi), mod (somma delle modifiche all'ultima carta), used[p] (poteri già usati nel turno), phase: turn · overflow (scegli cosa scartare) · end.
    Azioni: reveal · use{k,d?,via?} · destroy{p,type} · collect · swap{to,take} · giveup · drop{type}. */
 const THRONE=(()=>{
 let RND=Math.random;const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(RND()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const clone=s=>JSON.parse(JSON.stringify(s));
-const TYPES=['king','queen','general','jester','judge','assassin','prophet','minstrel','alchemist'];
-const VAL={king:9,queen:8,general:7,jester:6,judge:5,assassin:4,prophet:3,minstrel:2,alchemist:1};
+const TYPES=['king','queen','alchemist','minstrel','judge','assassin','jester','prophet','general'];
+const VAL={king:9,queen:8,alchemist:7,minstrel:6,judge:5,assassin:4,jester:3,prophet:2,general:1};
 const NAMES={king:'Re',queen:'Regina',general:'Generale',jester:'Giullare',judge:'Giudice',assassin:'Assassino',prophet:'Profeta',minstrel:'Menestrello',alchemist:'Alchimista',END:'Fine del regno'};
 const MANIP=['prophet','general','assassin','jester','judge'],RED={general:3,assassin:2};
 const COPIES={2:5,3:7,4:9};
@@ -29,12 +29,13 @@ const curVal=s=>s.row.length?VAL[s.row[s.row.length-1]]+s.mod:null;
 /* 'bust' se più alta della precedente, 'eq' se uguale, 'ok' altrimenti */
 function status(s){const p=prevVal(s);if(p==null||!s.row.length)return'ok';const c=curVal(s);return c>p?'bust':c===p?'eq':'ok'}
 /* quanto si può ancora abbassare l'ultima carta con i poteri disponibili */
-function maxReduce(s,p){let r=0;const free=['general','assassin','jester'].filter(k=>avail(s,p,k));free.forEach(k=>{r+=k==='jester'?1:RED[k]});
- if(avail(s,p,'judge')){const used=['general','assassin','jester'].filter(k=>largest(s,p,k)&&s.used[p][k]);if(used.length)r+=Math.max(...used.map(k=>k==='jester'?1:RED[k]))}return r}
+/* il Giudice può aggiungere il potere di un mio personaggio qualsiasi: uno già speso, uno senza maggioranza o uno appena usato */
+function maxReduce(s,p){const forza=k=>k==='jester'?1:RED[k],mani=['general','assassin','jester'];let r=0;mani.forEach(k=>{if(avail(s,p,k))r+=forza(k)});
+ if(avail(s,p,'judge'))r+=Math.max(0,...mani.filter(k=>cnt(s,p,k)).map(forza));return r}
 function score(s,p){let v=0;for(const t in s.stacks[p])if(s.stacks[p][t]>1)v+=VAL[t];return v}
 function finish(s){const sc=s.names.map((_,i)=>score(s,i)),m=Math.max(...sc),w=sc.map((v,i)=>v===m?i:-1).filter(i=>i>=0);
  s.over={win:w[0],wins:w,scores:sc,reason:'Carta Fine del regno'};s.ev.push({t:'end'});L(s,'È uscita la Fine del regno: si contano i punti')}
-function endTurn(s){const p=s.cur;for(const t of TYPES)if(largest(s,p,t))s.used[p][t]=false;s.discard.push(...s.row);s.row=[];s.mod=0;s.destroyed=false;s.hit=[];s.peek=null;s.pend=null;s.phase='turn';s.cur=(p+1)%s.n;s.ev.push({t:'turn',p:s.cur});L(s,'Tocca a '+nm(s,s.cur))}
+function endTurn(s){const p=s.cur;s.used[p]={};s.discard.push(...s.row);s.row=[];s.mod=0;s.destroyed=false;s.hit=[];s.peek=null;s.pend=null;s.phase='turn';s.cur=(p+1)%s.n;s.ev.push({t:'turn',p:s.cur});L(s,'Tocca a '+nm(s,s.cur))}
 /* mette carte (tipi) nei mazzetti di p; restituisce i gruppi che richiedono una scelta */
 function collect(s,p,cards){const st=s.stacks[p],need=[],by={};cards.forEach(t=>by[t]=(by[t]||0)+1);
  for(const t in by){let c=by[t];if(st[t]){const room=5-st[t],add=Math.min(room,c);st[t]+=add;for(let i=add;i<c;i++)s.discard.push(t);continue}
@@ -60,11 +61,11 @@ function run(s,a,p){
   if(status(s)==='bust'&&maxReduce(s,p)<curVal(s)-prevVal(s)){s.ev.push({t:'bust'});L(s,nm(s,p)+' ha pescato troppo alto: la fila salta');endTurn(s)}return}
  case'giveup':{if(!s.row.length)return fail('Non hai ancora pescato');s.ev.push({t:'bust'});L(s,nm(s,p)+' rinuncia: la fila salta');endTurn(s);return}
  case'use':{const k=a.k;if(!MANIP.includes(k))return fail('Potere sconosciuto');let eff=k,via=false;
-  if(k==='judge'){if(!avail(s,p,'judge'))return fail('Il Giudice non è disponibile');eff=a.via;if(!['prophet','general','assassin','jester'].includes(eff))return fail('Scegli quale potere ripetere');if(!largest(s,p,eff)||!s.used[p][eff])return fail('Quel potere non è già stato usato');via=true}
+  if(k==='judge'){if(!avail(s,p,'judge'))return fail('Il Giudice non è disponibile');eff=a.via;if(!['prophet','general','assassin','jester'].includes(eff))return fail('Scegli quale potere usare col Giudice');if(!cnt(s,p,eff))return fail('Non hai quel personaggio');if(avail(s,p,eff))return fail('Quel potere puoi usarlo direttamente');via=true}
   else if(!avail(s,p,k))return fail('Potere non disponibile (serve il mazzetto più grande e non averlo già usato)');
   if(eff==='prophet'){if(s.peek)return fail('Hai già guardato');const top=s.deck.length?s.deck[0]:null;if(top==null){s.deck=shuffle(s.discard);s.discard=[]}s.peek={p,card:s.deck[0]}}
   else{if(!s.row.length)return fail('Prima pesca una carta');if(eff==='jester'){if(a.d!==1&&a.d!==-1)return fail('Scegli +1 o −1');s.mod+=a.d}else s.mod-=RED[eff]}
-  if(via)s.used[p].judge=true;else s.used[p][k]=true;s.ev.push({t:'power',p,k:eff});L(s,nm(s,p)+' usa '+NAMES[k]+(via?' per ripetere '+NAMES[eff]:''));
+  if(via)s.used[p].judge=true;else s.used[p][k]=true;s.ev.push({t:'power',p,k:eff});L(s,nm(s,p)+' usa '+NAMES[k]+(via?' per il potere di '+NAMES[eff]:''));
   if(s.row.length&&eff!=='prophet')L(s,'La carta vale ora '+curVal(s));return}
  case'destroy':{if(st!=='eq')return fail('Si distrugge solo con due carte dello stesso valore');if(s.destroyed)return fail('Hai già distrutto una carta per questa pari');
   const q=+a.p,t=a.type;if(!(q>=0&&q<s.n)||!cnt(s,q,t))return fail('Bersaglio non valido');

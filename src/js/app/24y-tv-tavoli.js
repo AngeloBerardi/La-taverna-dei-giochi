@@ -482,24 +482,32 @@ function petsTVH() {
     end,
   });
 }
-/* ================= TRAME DI CORTE ================= */
+/* ================= DIETRO IL TRONO: i mazzetti a carte a sinistra e la sala del trono con la corte in fila, in piedi, ognuno col suo valore ================= */
 function thTVH() {
   const s = G,
-    o = s.over;
-  const rowH = `<div class="tvk-trow">${s.row.map(t => tcH(t)).join('') || '<span class="tvk-empty">Nessuna carta scoperta in questo turno</span>'}</div>`;
-  const center = `<div class="tvk-row">${TVT.pile(s.deck.length, 'Mazzo')}<div class="tvk-tdisc">${s.discard.length ? tcBack() : ''}<small>Scarti · ${s.discard.length}</small></div></div>${rowH}`;
+    o = s.over,
+    last = s.row.length - 1,
+    key = s.gid + ':' + s.evn,
+    arriva = ui.tk3 !== key && (s.ev || []).some(e => e.t === 'reveal');
+  ui.tk3 = key;
+  const fila = s.row.length
+    ? s.row
+        .map((t, k) => `<div class="tslot${k === last ? ' ora' : ''}">${tcH(t, { cls: k === last && arriva ? 'gira' : '' })}</div>`)
+        .join('')
+    : '<span class="tvk-empty">La sala aspetta il prossimo cortigiano</span>';
+  const center = `<div class="tvk-mz">${tcBack()}<b>${s.deck.length}</b><small>nel mazzo · ${s.discard.length} scartate</small></div><div class="tvk-trow">${fila}</div>`;
   const stacks = i =>
-    `<div class="tvk-stk">${Object.keys(s.stacks[i])
-      .map(t => `<span class="${s.stacks[i][t] > 1 ? 'ok' : ''}">${esc(THRONE.NAMES[t])} <b>×${s.stacks[i][t]}</b></span>`)
+    `<div class="tvk-stk">${tMie(s, i)
+      .map(t => tcH(t, { cls: THRONE.largest(s, i, t) ? 'forte' : TCAT[t] !== 'lim' ? 'fiacco' : '', n: THRONE.cnt(s, i, t) }))
       .join('') || '<small>nessun mazzetto</small>'}</div>`;
-  const end = o ? TVT.fine(true, 'Vince ' + TVT.nm(s, o.win) + '!', esc(o.reason || ''), s.names.map((n, i) => ({ n: esc(n), v: o.scores[i] + ' punti', w: (o.wins || [o.win]).includes(i) }))) : '';
+  const end = o ? TVT.fine(true, 'Vince ' + o.wins.map(i => TVT.nm(s, i)).join(' e ') + '!', 'È uscita la Fine del regno', s.names.map((n, i) => ({ n: esc(n), v: o.scores[i] + ' punti', w: o.wins.includes(i) }))) : '';
   return TVT.page(s, {
     sub: `Mazzo ${s.deck.length} · scarti ${s.discard.length}`,
     state: o ? 'Partita finita' : TVT.turn(s, s.cur, s.phase === 'overflow' ? 'sceglie cosa scartare' : ''),
     center,
-    cz: 1.4,
-    seat: i => ({ act: i === s.cur && !o, body: stacks(i) }),
-    right: `<div class="tv3-lt">Punti di corte</div>${TVT.rows(s.names.map((n, i) => ({ n: esc(n), v: THRONE.score(s, i), st: `<span>mazzetti <b>${Object.keys(s.stacks[i]).length}</b></span>`, c: TVT.pc(i), act: i === s.cur && !o })))}`,
+    side: true,
+    seat: i => ({ act: i === s.cur && !o, c: TPC[i % 6], body: stacks(i) }),
+    right: `<div class="tv3-lt">Punti di corte</div>${TVT.rows(s.names.map((n, i) => ({ n: esc(n), v: THRONE.score(s, i), st: `<span>mazzetti <b>${tMie(s, i).length}</b></span>`, c: TPC[i % 6], act: i === s.cur && !o })))}`,
     end,
   });
 }

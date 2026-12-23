@@ -11,6 +11,15 @@ r=T.act(s,{t:'reveal'});s=r.s;assert.equal(s.cur,1,'king su regina = salta');ass
 s=mk(3);s.cur=0;s.deck=['king','queen','jester','x'];
 for(let i=0;i<3;i++)s=T.act(s,{t:'reveal'}).s;
 s=T.act(s,{t:'collect'}).s;assert.equal(s.stacks[0].king,1);assert.equal(s.stacks[0].queen,1);assert.equal(s.stacks[0].jester,1);assert.equal(s.cur,1);
+// valori: da 9 a 1, in ordine
+assert.deepEqual(T.TYPES.map(t=>T.VAL[t]),[9,8,7,6,5,4,3,2,1]);assert.deepEqual([T.VAL.alchemist,T.VAL.minstrel,T.VAL.jester,T.VAL.prophet,T.VAL.general],[7,6,3,2,1]);
+// il giudice usa il potere di un mio personaggio anche senza maggioranza, ma non di uno che non ho né di uno già disponibile
+s=mk(3);s.cur=0;s.stacks[0]={judge:1,general:1,jester:1};s.stacks[1]={general:2};s.deck=['minstrel','alchemist','x'];
+s=T.act(s,{t:'reveal'}).s;s=T.act(s,{t:'reveal'}).s;assert.equal(s.row.length,2,'si salva col Giudice');
+assert(T.act(s,{t:'use',k:'general'}).err);assert(T.act(s,{t:'use',k:'judge',via:'assassin'}).err);assert(T.act(s,{t:'use',k:'judge',via:'jester',d:-1}).err);
+s=T.act(s,{t:'use',k:'judge',via:'general'}).s;assert.equal(T.curVal(s),4);assert(T.act(s,{t:'use',k:'judge',via:'general'}).err);
+// a fine turno tutti i poteri tornano disponibili, anche quelli di cui ho perso la maggioranza
+s=mk(3);s.cur=0;s.used[0]={general:true};s.row=['king'];s=T.act(s,{t:'collect'}).s;assert.deepEqual(s.used[0],{});
 // pari -> distruggi
 s=mk(3);s.cur=0;s.stacks[1]={prophet:3};s.deck=['queen','queen','x'];
 s=T.act(s,{t:'reveal'}).s;s=T.act(s,{t:'reveal'}).s;assert.equal(T.status(s),'eq');
