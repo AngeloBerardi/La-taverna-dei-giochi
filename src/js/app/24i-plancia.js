@@ -28,7 +28,7 @@ const Plancia={
    off=!R.on&&(()=>{try{const g=JSON.parse(ST('rg-off')||'null')?.game;return g&&g.G?g:null}catch(e){return null}})(),N=members().length,tv=R.on&&R.code||R.net==='prova',coins=FB.st==='ok'&&FB.p?FB.p.coins:null;
   const net=R.on?'<span class="hm-st on">Online</span>':R.net==='prova'?'<span class="hm-st prova">Connessione…</span>':'<button class="hm-st off" data-a="retrynet" aria-label="Offline: tocca per riprovare a collegarti">Offline · riprova</button>';
   const chi=R.on?(N>1?`<b>${N-1}</b> ${N-1===1?'persona è':'persone sono'} ${N-1===1?'seduta':'sedute'} in taverna`:'Sei solo in taverna: invita qualcuno'):R.net==='prova'?'Mi collego alla taverna…':'Giochi su questo telefono, senza stanza online';
-  const tile=(i,t,sub,a,v,dis,lato,cv)=>`<button class="hm-c hm-sg ${lato}" data-a="${a}"${v?` data-v="${v}"`:''} data-cv="${cv}"${dis?' disabled':''} aria-label="${t}: ${sub}">${ic(i,20)}<b>${t}</b></button>`;
+  const tile=(i,t,sub,a,v,dis,lato,cv,breve)=>`<button class="hm-c hm-sg ${lato}" data-a="${a}"${v?` data-v="${v}"`:''} data-cv="${cv}"${dis?' disabled':''} aria-label="${t}: ${sub}">${ic(i,20)}<b>${breve||t}</b></button>`;
   const rs=[];if(tc)rs.push(['Partite a distanza',`Tocca a te (${tc})`,'dist',1]);
   if(off){const g=GAMES.find(x=>x.id===(off.G&&off.G.g));rs.push([g?g.name:'Partita',g?'Riprendi la partita sul telefono':'Riprendi',  'resume',0])}
   const resume=rs.map(([t,sub,a,hot])=>`<button class="rw3${hot?' hot':''}" data-a="${a}"><span class="g"><b>${t}</b><small>${sub}</small></span>${ic('play',20)}</button>`).join('');
@@ -42,10 +42,10 @@ const Plancia={
   return`<div class="hm"><div class="hm-bar"><span class="av2">${esc((R.mine.name||ME.name||'?')[0]||'?')}</span><div class="hm-who"><b>${nm}</b>${coins!==null?`<small>${ic('moneta',14)} ${coins} monete</small>`:'<small>Profilo su questo telefono</small>'}</div>${net}<button class="ib" data-a="mus" aria-label="Musica">${ic('nota',22)}</button></div>
 <div class="hm-hero">${scena}<div class="hm-hi"><small>${sal},</small><h1>${nm}</h1><p>${chi}</p></div></div>
 <div class="hm-cro"><i class="hm-post" aria-hidden="true"></i>
-<button class="b play hm-go" data-a="pl" data-v="giochi" data-cv="0"><span>Gioca ora</span>${ic('play',22)}</button>
-<div class="hm-duo"><button class="hm-sg r a" data-a="newroom" data-cv="45"${R.on||R.net==='prova'?'':' disabled'}>${ic('plus',20)}<b>Crea stanza</b></button><button class="hm-sg l a" data-a="codice" data-cv="-45"${R.on||R.net==='prova'?'':' disabled'}>${ic('chiave',20)}<b>Entra con codice</b></button></div>
-<div class="hm-grid">${tile('utente','Gioca da solo','Solitari e partite con i bot','pl','solo',false,'r',90)}${tile('globo','Sfida a distanza','A turni, anche a giorni di distanza',dist&&FB.mail()?'dist':'acc','',false,'l',-90)}
-${tile('tv','Schermo comune','Il tavolo sulla TV o sul PC','tvm','',!tv,'r',135)}${tile('fuoco','Entra nella taverna',N>1?N+' persone sedute adesso':'Il locale in 3D','pl','entra',false,'l',0)}</div></div>
+<button class="b play hm-go" data-a="pl" data-v="giochi" data-cv="-135"><span>Gioca ora</span>${ic('play',22)}</button>
+<div class="hm-duo"><button class="hm-sg r a" data-a="newroom" data-cv="45" aria-label="Crea stanza"${R.on||R.net==='prova'?'':' disabled'}>${ic('plus',20)}<b>Stanza</b></button><button class="hm-sg l a" data-a="codice" data-cv="-45" aria-label="Entra con codice"${R.on||R.net==='prova'?'':' disabled'}>${ic('chiave',20)}<b>Codice</b></button></div>
+<div class="hm-grid">${tile('utente','Gioca da solo','Solitari e partite con i bot','pl','solo',false,'r',90,'Da solo')}${tile('globo','Sfida a distanza','A turni, anche a giorni di distanza',dist&&FB.mail()?'dist':'acc','',false,'l',-90,'Distanza')}
+${tile('tv','Schermo comune','Il tavolo sulla TV o sul PC','tvm','',!tv,'r',135,'Sulla TV')}${tile('fuoco','Entra nella taverna',N>1?N+' persone sedute adesso':'Il locale in 3D','pl','entra',false,'l',0,'Taverna')}</div></div>
 ${resume?`<div class="sh2">Da riprendere</div>${resume}`:''}
 </div>`},
  // Giochi: catalogo con ricerca, categorie, gioco in evidenza e scheda di dettaglio
@@ -78,7 +78,7 @@ ${tiles?`<div class="sh2">Più modi di giocare</div><div class="cfgtiles">${tile
  act(v){Plancia.chiudi();ui.err='';
   if(v==='taverna'){const era=!ui.glist&&!ui.amici&&ui.tab!=='games'&&ui.inroom;ui.glist=false;ui.solo=false;ui.tab='room';if(era)ui.inroom=false;return render()}
   if(v==='solo'){ui.solo=true;ui.glist=true;ui.tab='games';ui.cat='tutti';ui.pick=null;ui.q='';return render()}
-  if(v==='entra'){ui.inroom=true;ui.glist=false;ui.tab='room';return render()}
+  if(v==='entra'){ui.daFuori=true;ui.inroom=true;ui.glist=false;ui.tab='room';return render()}
   if(v==='giochi'){ui.glist=true;ui.tab='games';return render()}
   if(v==='amici'){ui.amici=true;return render()}
   ui.cfg=true;render()}};

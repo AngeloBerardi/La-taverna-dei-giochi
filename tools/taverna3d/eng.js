@@ -213,10 +213,12 @@ function adaptQuality(now){if(!fpsChecked)return;if(aq.p&&now-aq.p>600){aq.n=0;a
 function loop(){if(!raf&&E.on){frame.l=0;raf=requestAnimationFrame(frame)}}
 document.addEventListener('visibilitychange',function(){fpsT=0;fpsN=0;frame.p=0;if(!document.hidden)loop()});
 /* ---- chiamate dall'app a ogni render ---- */
+E.pupazzo=function(){return figure(myLook())};
 E.show=function(screen){
   E.on=true;app.style.display='';setPl();
   if(screen==='name'){if(area!=='ing'){CACHE={};setArea('ing',true)}var inv=A.inv();$('lq').textContent=inv?'Sei invitato alla stanza '+inv+'. Come ti chiami?':'Benvenuto! Come ti chiami?';$('enter').textContent=inv?'Siediti al tavolo':'Siediti'}
-  else{if(area==='ing'||!area)setArea('loc',area!=='ing');else sync()}
+  else{if(area==='ing'||!area)setArea('loc',area!=='ing');else sync();
+    if(A.daFuori()){if(area!=='loc')setArea('loc',true);if(cur&&cur.arriva)cur.arriva()}}
   loop();
 };
 /* la barra in basso dell'app (plancia) è fissa sopra la lobby: i pannelli salgono di quanto è alta */

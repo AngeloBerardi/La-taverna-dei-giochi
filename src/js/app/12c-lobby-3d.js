@@ -11,6 +11,7 @@ window.__L3D=(()=>{
   busy:()=>!!(R.on&&R.doc&&R.doc.phase==='play'),
   canResume:()=>{if(R.on)return false;try{return!!(JSON.parse(ST('rg-off')||'null')||{}).game}catch(e){return false}},
   save:()=>saveMine(),savePos:()=>savePos(),start:(id,o)=>startGame(id,null,o),
+  daFuori:()=>{const d=ui.daFuori;ui.daFuori=false;return!!d},
   act:(a,v)=>{const b=document.createElement('button');b.type='button';b.hidden=true;b.dataset.a=a;if(v!=null)b.dataset.v=v;(A.root||document.body).appendChild(b);b.click();b.remove()},
   duck:v=>{if(Snd.duck)Snd.duck(v)},audioKick:()=>{if(Snd.mus)Snd.start()},
   fallback:msg=>{state='fail';ui.lobby='iso';ST('rg-lb','iso');ui.err=msg;hide();render()}
@@ -889,6 +890,19 @@ function sceneLocanda3(){
   var hmug=mesh(new T.CylinderGeometry(.34,.3,.7,14),M.pewter,.95,3.45,1.3,false,false);hmug.visible=false;me.add(hmug);
   var hfoam=mesh(new T.CylinderGeometry(.3,.3,.12,14),std({color:0xf1e6c8}),0,.38,0,false,false);hmug.add(hfoam);
 
+  // ---- festa: lampadine sui muretti, tappeto sotto il tavolo, candele e boccali, botti
+  var bulbs=[],bulbG=new T.SphereGeometry(.17,8,6),paloG=new T.CylinderGeometry(.08,.1,1.5,8),FMs=[0xff5a5a,0xffd24a,0x5ae08a,0x5ab4ff,0xff8ad8].map(function(c){return new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(.95)})});
+  function festone(n,at){for(var i=0;i<=n;i++){var p=at(i/n),sag=Math.abs(Math.sin(i/n*PI*6))*.5,b=mesh(bulbG,FMs[i%5],p[0],p[1]-sag,p[2],false,false);g.add(b);bulbs.push(b);
+    if(i%(n/6)===0)g.add(mesh(paloG,M.dark,p[0],1.8,p[2]))}}
+  festone(48,function(u){return [-W/2+.6+u*(W-.5),2.45,D/2+.1]});festone(24,function(u){return [W/2+.1,2.45,-D/2+3+u*6]});
+  S.fx=S.fx||[];S.fx.push(function(t){for(var i=0;i<bulbs.length;i++)bulbs[i].scale.setScalar(.85+.4*Math.max(0,Math.sin(t*2.2+i*1.3)))});
+  var tappeto=mesh(new T.CircleGeometry(5.2,48),M.rug,TX,.04,TZ,false,true);tappeto.rotation.x=-PI/2;g.add(tappeto);
+  [[-6.2,D/2-1.4,.8],[-4.6,D/2-1.1,.6],[12.6,10.1,.6]].forEach(function(b){barrel(S,b[0],b[1],b[2])});
+  var cera=std({color:0xf0e6cc,roughness:.7}),fiam=new T.MeshBasicMaterial({color:new T.Color(2.6,1.7,.5)});
+  [[5.9,2.62,bz+.5],[9.4,2.62,bz+.6],[11.8,2.62,bz+.4]].forEach(function(p){g.add(mesh(new T.CylinderGeometry(.09,.11,.5,8),cera,p[0],p[1]+.25,p[2]));g.add(mesh(new T.ConeGeometry(.07,.22,6),fiam,p[0],p[1]+.63,p[2],false,false))});
+  // chi arriva dal crocevia entra dalla porta e cammina fino al centro della sala
+  S.arriva=function(){S.sit=false;S.unpop&&S.unpop();me.position.set(W/2-1.2,0,7);S.pos.set(W/2-1.2,0,7);me.rotation.y=-PI/2;S.goal=new T.Vector3(6,0,8);S.pend='floor';
+    setTimeout(function(){say(me,['Permesso!','C’è nessuno?','Che profumino…','Eccomi!'][Math.floor(Math.random()*4)],1800)},350)};
   // ---- utilità buffe
   S.parts=[];S.fly=[];S.drunk=0;S.darts=[];S.hicT=0;S.chatT=6;S.catJ=0;S.drink=0;
   function say(f,text,ms){var o=addTag(S,new T.Vector3(0,f===cat||f===hen?1.9:4.6,0),esc(text),'bub sm');o.follow=f;setTimeout(function(){o.el.remove();var k=S.tags.indexOf(o);if(k>=0)S.tags.splice(k,1)},ms||2600);return o}
@@ -1709,10 +1723,12 @@ function adaptQuality(now){if(!fpsChecked)return;if(aq.p&&now-aq.p>600){aq.n=0;a
 function loop(){if(!raf&&E.on){frame.l=0;raf=requestAnimationFrame(frame)}}
 document.addEventListener('visibilitychange',function(){fpsT=0;fpsN=0;frame.p=0;if(!document.hidden)loop()});
 /* ---- chiamate dall'app a ogni render ---- */
+E.pupazzo=function(){return figure(myLook())};
 E.show=function(screen){
   E.on=true;app.style.display='';setPl();
   if(screen==='name'){if(area!=='ing'){CACHE={};setArea('ing',true)}var inv=A.inv();$('lq').textContent=inv?'Sei invitato alla stanza '+inv+'. Come ti chiami?':'Benvenuto! Come ti chiami?';$('enter').textContent=inv?'Siediti al tavolo':'Siediti'}
-  else{if(area==='ing'||!area)setArea('loc',area!=='ing');else sync()}
+  else{if(area==='ing'||!area)setArea('loc',area!=='ing');else sync();
+    if(A.daFuori()){if(area!=='loc')setArea('loc',true);if(cur&&cur.arriva)cur.arriva()}}
   loop();
 };
 /* la barra in basso dell'app (plancia) è fissa sopra la lobby: i pannelli salgono di quanto è alta */
@@ -1730,6 +1746,8 @@ return E;
  return{
   ok:()=>state==='ready'||(state==='idle'&&!!window.THREE&&hasGL()),
   show:screen=>{if(!boot()){if(ui.lobby==='3d'){ui.lobby='iso';render()}return}wrap.style.display='';E.show(screen)},
-  hide,dbg:()=>E,pronta:()=>E?E.pronta():Promise.resolve(false),sync:()=>{if(E&&wrap&&wrap.style.display!=='none')E.sync()},
+  hide,dbg:()=>E,
+  // il pupazzo del giocatore, per la scena del crocevia (24ia): la locanda si prepara senza mostrarsi
+  pupazzo:()=>{const nuovo=state==='idle';if(!boot())return null;if(nuovo)hide();return E.pupazzo()},pronta:()=>E?E.pronta():Promise.resolve(false),sync:()=>{if(E&&wrap&&wrap.style.display!=='none')E.sync()},
  };
 })();

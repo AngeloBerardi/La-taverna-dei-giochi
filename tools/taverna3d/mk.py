@@ -22,6 +22,7 @@ window.__L3D=(()=>{
   busy:()=>!!(R.on&&R.doc&&R.doc.phase==='play'),
   canResume:()=>{if(R.on)return false;try{return!!(JSON.parse(ST('rg-off')||'null')||{}).game}catch(e){return false}},
   save:()=>saveMine(),savePos:()=>savePos(),start:(id,o)=>startGame(id,null,o),
+  daFuori:()=>{const d=ui.daFuori;ui.daFuori=false;return!!d},
   act:(a,v)=>{const b=document.createElement('button');b.type='button';b.hidden=true;b.dataset.a=a;if(v!=null)b.dataset.v=v;(A.root||document.body).appendChild(b);b.click();b.remove()},
   duck:v=>{if(Snd.duck)Snd.duck(v)},audioKick:()=>{if(Snd.mus)Snd.start()},
   fallback:msg=>{state='fail';ui.lobby='iso';ST('rg-lb','iso');ui.err=msg;hide();render()}
@@ -47,7 +48,9 @@ window.__L3D=(()=>{
  return{
   ok:()=>state==='ready'||(state==='idle'&&!!window.THREE&&hasGL()),
   show:screen=>{if(!boot()){if(ui.lobby==='3d'){ui.lobby='iso';render()}return}wrap.style.display='';E.show(screen)},
-  hide,dbg:()=>E,pronta:()=>E?E.pronta():Promise.resolve(false),sync:()=>{if(E&&wrap&&wrap.style.display!=='none')E.sync()},
+  hide,dbg:()=>E,
+  // il pupazzo del giocatore, per la scena del crocevia (24ia): la locanda si prepara senza mostrarsi
+  pupazzo:()=>{const nuovo=state==='idle';if(!boot())return null;if(nuovo)hide();return E.pupazzo()},pronta:()=>E?E.pronta():Promise.resolve(false),sync:()=>{if(E&&wrap&&wrap.style.display!=='none')E.sync()},
  };
 })();
 """
