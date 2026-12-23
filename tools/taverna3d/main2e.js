@@ -36,7 +36,7 @@ function sceneMondo(){
   var fireHit=new T.Mesh(new T.BoxGeometry(2.4,6.6,7.6),new T.MeshBasicMaterial({visible:false}));fireHit.position.set(-W/2+1.2,3.3,1.2);fireHit.userData.item='fire';S.g.add(fireHit);
   var fx=-W/2,bz=-D/2+1.7;
   // ---- bancone, spina, cibo, campanello
-  var ho=person(S,3,8.6,0,-D/2+.7,0,.55);ho.add(box(1.9,2.3,.08,std({color:0xe6dcc4,roughness:.9}),0,2.6,.97));
+  var ho=person(S,3,8.6,0,-D/2+.7,0,.55);ho.position.y=.75;updateFigure(ho,'outfit','grembiule');S.oste=ho;
   var roomSign=mesh(new T.PlaneGeometry(3.0,1.5),std({map:signTex(['STANZA',ROOM],512,256,{fs:96,f2:.8}),roughness:.7}),8,8.25,-D/2+.34,false,true);g.add(roomSign);
   S.setRoomSign=function(code){var m=roomSign.material,old=m.map;m.map=signTex(['STANZA',code],512,256,{fs:96,f2:.8});m.needsUpdate=true;if(old)old.dispose()};
   var keg=new T.Group();keg.position.set(5.0,2.62,bz);g.add(keg);
@@ -211,18 +211,18 @@ function sceneMondo(){
   // ---- avatar
   var P0=MODO==='dentro'?[6,9]:MODO==='nome'?[21,15.6]:[27,31];me=person(S,6,P0[0],0,P0[1],MODO==='nome'?PI/4:PI+.6,.55);S.me=me;S.pos=new T.Vector3(P0[0],0,P0[1]);S.goal=null;S.pend=null;S.sit=false;
   var tu=addTag(S,new T.Vector3(0,4.3,0),'Tu','');tu.follow=me;
-  var hmug=mesh(new T.CylinderGeometry(.34,.3,.7,14),M.pewter,.95,3.45,1.3,false,false);hmug.visible=false;me.add(hmug);
+  var hmug=mesh(new T.CylinderGeometry(.34,.3,.7,14),mc(0xb8793c,.7),1.42,2.85,1.3,false,false);hmug.visible=false;me.add(hmug);
   var hfoam=mesh(new T.CylinderGeometry(.3,.3,.12,14),std({color:0xf1e6c8}),0,.38,0,false,false);hmug.add(hfoam);
 
   // ---- utilità buffe
   S.parts=[];S.drunk=0;S.darts=[];S.hicT=0;S.chatT=6;S.catJ=0;S.drink=0;
   function say(f,text,ms){var o=addTag(S,new T.Vector3(0,f===cat||f===hen?1.9:4.6,0),esc(text),'bub sm');o.follow=f;setTimeout(function(){o.el.remove();var k=S.tags.indexOf(o);if(k>=0)S.tags.splice(k,1)},ms||2600);return o}
   S.dice=say;S.tu=tu;
-  function headPos(f){return new T.Vector3(f.position.x,f.position.y+5.0*f.scale.x,f.position.z)}
+  function headPos(f){return new T.Vector3(f.position.x,f.position.y+4.3*f.scale.x,f.position.z)}
   function crumbs(p,col,n){for(var i=0;i<n;i++){var m=mesh(new T.BoxGeometry(.09,.09,.09),std({color:col}),p.x,p.y,p.z,false,false);g.add(m);S.parts.push({m:m,v:new T.Vector3((Math.random()-.5)*3,2+Math.random()*2,(Math.random()-.5)*3),t:0})}}
   function fly(m,a,b,h,dur,spin,done){g.add(m);m.position.copy(a);S.fly.push({m:m,a:a.clone(),b:b.clone(),h:h,d:dur,t:0,spin:spin,done:done})}
   function pie(){var p=new T.Group();p.add(mesh(new T.CylinderGeometry(.34,.28,.14,14),std({color:0xc8964a}),0,0,0,false,false));p.add(mesh(new T.CylinderGeometry(.3,.3,.06,14),std({color:0xfff4e0}),0,.09,0,false,false));return p}
-  function splat(f){var s=mesh(new T.SphereGeometry(.5,12,8),std({color:0xfff4e0,roughness:.4}),0,5.05,.45,false,false);s.scale.set(1.1,.9,.35);f.add(s);setTimeout(function(){f.remove(s)},6000)}
+  function splat(f){var s=mesh(new T.SphereGeometry(.85,14,10),std({color:0xfff4e0,roughness:.4}),0,4.3,.95,false,false);s.scale.set(1.1,.9,.35);f.add(s);setTimeout(function(){f.remove(s)},6000)}
   function throwPie(n,back){
     if(!n||n.out)return;
     var from=back?headPos(n.f):headPos(me),to=back?headPos(me):headPos(n.f);
@@ -291,7 +291,7 @@ function sceneMondo(){
     lamps.forEach(function(l,k){var x=TX+(k-1)*S.L/3.2;l.position.x=x;l.userData.g.position.x=x;l.userData.s.position.x=x});
     for(k=S.npc.length-1;k>=0;k--){var n=S.npc[k],s=seat(n.i,S.L);
       n.s+=((n.out?0:1)-n.s)*Math.min(1,dt*5);n.lift=Math.max(0,n.lift-dt);
-      n.f.position.x+=(s.x-n.f.position.x)*a;n.f.position.z=s.z;n.f.scale.setScalar(Math.max(.01,.55*n.s));
+      n.f.position.x+=(s.x-n.f.position.x)*a;n.f.position.z=s.z;n.f.position.y=.42*n.s;n.f.scale.setScalar(Math.max(.01,.55*n.s));
       n.mug.position.set(s.x-TX,TH+.35+(n.lift>0?Math.sin(Math.min(1,n.lift)*PI)*1.2:0),(s.z-TZ)*(n.lift>0?.75:.62));n.mug.scale.setScalar(Math.max(.01,n.s));
       if(n.out&&n.s<.03){g.remove(n.f);tg.remove(n.mug);var hi=S.hit.indexOf(n.hp);if(hi>=0)S.hit.splice(hi,1);S.npc.splice(k,1)}}
     if(gbox.visible&&S.gpop<1){S.gpop=Math.min(1,S.gpop+dt*2.5);gbox.position.y=TH+.32+Math.sin(S.gpop*PI)*.8}
@@ -336,7 +336,7 @@ function sceneMondo(){
     S.drunk=Math.max(0,S.drunk-dt*.04);
     var wob=S.drunk>2.5?Math.sin(t*2.3)*.14:0;
     if(S.drunk>2.5){S.hicT-=dt;if(S.hicT<=0){S.hicT=4+Math.random()*3;say(me,'Hic!',1200)}}
-    me.position.set(S.pos.x,moving?Math.abs(Math.sin(t*12))*.09:(S.sit?.82:S.siede&&!S.goal?.62:Math.abs(Math.sin(t*2.2))*.03+Math.sin(S.salta*PI)*1.3),S.pos.z);me.rotation.z=(moving?Math.sin(t*12)*.04:0)+wob;
+    me.position.set(S.pos.x,moving?0:(S.sit?.5:S.siede&&!S.goal?.4:Math.sin(S.salta*PI)*1.3),S.pos.z);me.rotation.z=wob;if(S.saluta>0)S.saluta-=dt;anima(me,t,dt,{va:moving,siede:S.sit||(S.siede&&!S.goal),su:hmug.visible||S.regge&&S.regge(),saluta:S.saluta});anima(ho,t,dt,{});S.npc.forEach(function(n){anima(n.f,t,dt,{siede:1,su:n.lift>0})});
     // chiacchiere
     if(0){S.chatT=7+Math.random()*7;var live=S.npc.filter(function(n){return !n.out});if(live.length){var n2=live[Math.floor(Math.random()*live.length)],w=CHATTER[Math.floor(Math.random()*CHATTER.length)];say(n2.f,w,3000);chatPush(n2.name,w)}}
     if(S.hearth)S.hearth.dim=S.zoomFire?.75:1;

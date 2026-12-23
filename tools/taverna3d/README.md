@@ -12,6 +12,6 @@ Dati in più nel documento del membro: `av3` (pupazzo 3D; `av` viene derivato pe
 ## Il mondo unico (dicembre 2026)
 Home, ingresso, sala e cortile sono la stessa scena; cambia solo `MODO` (`nome`, `casa`, `dentro`, `fuori`) in `fuori.js`: telecamera, tetto e pannelli.
 - `mondo/forme.py`: forme di base; `mondo/scena.py`: modelli e lampade; `mondo/cuoci.py`: calcolo della luce con Cycles e scrittura di `assets/mondo/mondo.bin`.
-- Ogni vertice porta tre luci separate (sole, cielo, lampade): `mondo.js` le mescola secondo l'ora vera, quindi giorno, tramonto e notte escono dallo stesso file. Neve, colori delle foglie e particelle seguono il mese.
-- Prove: `localStorage['mondo-ora']='21'` (0-24) e `localStorage['mondo-stagione']='inverno|primavera|estate|autunno'`.
+- Ogni vertice porta tre luci separate (sole, cielo, lampade) e `mondo.js` le mescola. Scelta dell'utente: **sempre fine giornata**, luce calda e soffusa (niente ore, neve o feste). Palette in `LUCE.sera`; per controllare i modelli alla luce piena: `localStorage['mondo-luce']='giorno'`.
+- Personaggi (`fig.js`): testa grande, braccia e gambe con perno; `anima()` muove passo, respiro, ciglia, saluto e posa seduta. Tutte le opzioni del guardaroba passano da `FIGPART`.
 - I posti (`POSTI`) sono collegati ai pulsanti della home con `data-cv` / `data-luogo-m`.

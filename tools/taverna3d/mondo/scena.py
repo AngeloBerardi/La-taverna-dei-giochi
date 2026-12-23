@@ -45,7 +45,7 @@ def cortile():
         r = rnd.uniform(.26, .44)
         if all((x - a) ** 2 + (z - b) ** 2 > (r + c) ** 2 * .82 for a, b, c in posti): posti.append((x, z, r)); ciottolo(x, z, r)
     # erba, fiori, funghi, sassi
-    occupato = [(29.6, 7.2, 3.2), (24, -3, 4.2), (32, 11, 4.4), (28, 2.5, 3.2), (16.9, 11.8, 1.6), (6.5, 21, 3.6), (16, 25, 2.4), (12.6, 23, 1.6), (13.8, 18, 2.6), (32, 18.5, 2.2), (25.2, 19.8, 1.6), (11, 15.2, 1.6), (-3.5, 26.5, 6.2)]
+    occupato = [(29.6, 7.2, 3.2), (24, -3, 4.2), (32, 11, 4.4), (28, 2.5, 3.2), (16.9, 11.8, 1.6), (6.5, 21, 3.6), (16, 25, 2.4), (13.4, 18.6, 4.6), (32, 18.5, 2.2), (25.2, 19.8, 1.6), (11, 15.2, 1.6), (-3.5, 26.5, 6.2)]
     def libero(x, z, m=0): return dvia(x, z) > 1.35 + m and not dentro(x, z, .9 + m) and all(math.hypot(x - a, z - b) > c + m for a, b, c in occupato)
     for i in range(1500):
         x, z = rnd.uniform(-22, 42), rnd.uniform(-14, 40)
@@ -59,7 +59,7 @@ def cortile():
     def fungo(x, z, s, c=0xe03c2e):
         y = quota(x, z); giro([(.16, 0), (.11, .25), (.12, .5)], 8, x, y, z, 0xfbeed2, k=(s, s, s), liscio=True); giro([(.08, .42), (.44, .42), (.42, .56), (.28, .74), (0, .82)], 12, x, y, z, c, k=(s, s, s))
         for q in range(6): a = q * 1.05; palla(.055 * s, x + math.cos(a) * .3 * s, y + .67 * s, z + math.sin(a) * .3 * s, 0xfff7e6, 0)
-    for x, z in [(18.6, 20.4), (27.5, 12.6), (10.2, 25.6), (-9, 20), (3, 32), (26.4, 3.6), (32.5, 13.6), (1, 18), (24.6, 24)]:
+    for x, z in [(19.4, 21.6), (27.5, 12.6), (10.2, 25.6), (-9, 20), (3, 32), (26.4, 3.6), (32.5, 13.6), (1, 18), (24.6, 24)]:
         fungo(x, z, rnd.uniform(1.1, 1.8), rnd.choice([0xe03c2e, 0xf08a24, 0x9a4fd0])); fungo(x + .7, z + .35, .75); fungo(x - .45, z + .6, .6)
     for _ in range(120):
         x, z = rnd.uniform(-20, 40), rnd.uniform(-12, 38)
@@ -95,8 +95,8 @@ def cortile():
     def lampione(x, z, h=4.0):
         giro([(.34, 0), (.3, .25), (.13, .4), (.1, h)], 8, x, 0, z, SCURO); box(.9, .1, .1, x + .35, h - .1, z, SCURO, .03); asse(.03, .3, .03, x + .7, h - .28, z, FERRO)
         giro([(.05, 0), (.24, .06), (.24, .5), (.05, .72)], 6, x + .7, h - 1.05, z, 0xffd27a, cod=FUOCO, liscio=False); cono(.36, .28, x + .7, h - .5, z, FERRO, 6); lume(x + .7, h - .8, z, 26)
-    for q in pali + [(12.5, 18.6), (28.6, 14.2)]: lampione(*q)
-    COL = [0xff5a4a, 0xffd23a, 0x4fd87a, 0x4ab0ff, 0xff7ad0]
+    for q in pali + [(9.6, 16.9), (28.6, 14.2)]: lampione(*q)
+    COL = [0xffb648, 0xffc766, 0xffa83a, 0xffd07a, 0xffb648]
     def ghirlanda(a, b, n, giu=.9):
         for i in range(n + 1): t = i / n; y = a[1] + (b[1] - a[1]) * t - math.sin(t * pi) * giu; palla(.12, a[0] + (b[0] - a[0]) * t, y - .1, a[2] + (b[2] - a[2]) * t, COL[i % 5], 1, cod=LUCINA)
     for i in range(4): a, b = pali[i], pali[(i + 1) % 4]; ghirlanda((a[0], 4, a[1]), (b[0], 4, b[1]), 14)
@@ -170,6 +170,19 @@ def cortile():
         for a, b in ((.4, 0), (2.3, 1), (4.2, 2)):
             x, z = math.cos(a) * 2.9, math.sin(a) * 2.9; t = (-math.sin(a) * 1.15, math.cos(a) * 1.15); tra((x - t[0], .42, z - t[1]), (x + t[0], .42, z + t[1]), .42, LEGNO, 10)
         lume(0, 1.2, 0, 70, .4, 'f', 0)
+    codice[0] = EST
+    # ---- la tavolata all'aperto: panche, boccali, candele, una partita lasciata a meta'
+    with in_(13.4, 0, 18.6, ry=-.42):
+        for k in range(4): box(6.2, .2, .62, 0, 1.62, -.98 + k * .65, [0xa9683a, 0x9a5c32][k % 2], .05, .6)
+        for x in (-2.4, 2.4): box(.28, 1.55, 2.1, x, .78, 0, SCURO, .06, .6)
+        for z_ in (-2.2, 2.2): box(6, .2, .75, 0, .98, z_, 0x9a5c32, .06, .6); [box(.24, .95, .6, x, .46, z_, SCURO) for x in (-2.3, 2.3)]
+        for x, z_ in ((-2.5, .5), (-1.2, -.6), (1.0, .65), (2.4, -.5)):
+            giro([(.22, 0), (.25, .55), (.19, .55), (.18, .1), (0, .1)], 9, x, 1.72, z_, 0xc88a48); anello(.15, .04, x + .28, 2.0, z_, 0xc88a48, 8, 4); giro([(.2, 0), (.24, .1), (.1, .2), (0, .22)], 8, x, 2.2, z_, 0xfff2d6)
+        for x in (-1.9, .1, 1.8): cil(.17, .2, .1, x, 1.72, 0, ORO, 8); cil(.09, .08, .42, x, 1.8, 0, 0xfff2d6, 7); cono(.08, .24, x, 2.22, 0, 0xffd27a, 6, cod=FUOCO); lume(x, 2.7, 0, 9, .12, 'f', 1.5)
+        for i in range(7): asse(.42, .03, .6, -.7 + i * .24, 1.74 + i * .004, .35 + abs(i - 3) * .05, [0xfff6e2, 0xb0342c][i % 2], ry=(i - 3) * -.16)
+        box(1.0, .26, 1.0, .9, 1.85, -.45, 0x2f6fc0, .04, .5, ry=.3); box(.24, .24, .24, -.3, 1.84, -.55, 0xffffff, .05, ry=.7); box(.24, .24, .24, .05, 1.84, -.72, 0xffffff, .05, ry=.2)
+        for x in (-3.9, 3.9): giro([(.3, 0), (.12, .3), (.1, 4.2)], 8, x, 0, 0, SCURO)
+        for q in (-1, 1): ghirlanda((-3.9, 4.2, 0), (3.9, 4.2, 0), 16, .9 + q * .25)
     codice[0] = EST
     # ---- pozzo, botti, carretto, cassette
     with in_(11, 0, 15.2):
@@ -402,7 +415,7 @@ def dentro_sala():
             for q in range(r + 1): box(Wd + .5, .28, 1.9, 0, .3 + q * ch, zb, 0xb57444, .06, .5)
             for q in range(c + 1): box(.3, Hh, 1.96, -Wd / 2 + q * cw, .3 + Hh / 2, zb + .02, 0x9a5c32, .06, .6)
             box(Wd + 1, .34, 2.2, 0, .5 + Hh, zb, 0xc4854a, .1, .6); [palla(.2, s * (Wd / 2 + .35), Hh + .85, zb + .7, ORO, 1) for s in (-1, 1)]
-        M, t = rot(0, ry, 0), np.array([px, 0, pz]); q = M @ np.array([0, 7.4, 3.0]) + t; lume(*q, 26, .4, 'd', 0)
+        M, t = rot(0, ry, 0), np.array([px, 0, pz]); q = M @ np.array([0, 7.4, 3.0]) + t; lume(*q, 17, .4, 'd', 0)
     scaffale(-9.3, -D / 2 + .05, 0); scaffale(-3.4, -D / 2 + .05, 0); scaffale(X + .05, -6.0, pi / 2)
     # tappeto rotondo sotto il tavolo
     for i, (R, c) in enumerate([(5.6, 0xb0342c), (5.2, 0xf0c060), (4.9, 0x7a1f3a), (3.7, 0xf0c060), (3.45, 0xc8432f)]):
@@ -422,23 +435,7 @@ def dentro_sala():
             if faccia: palla(.34, 0, .05, .1, 0xf4c49a, 2, (1, 1.1, .2)); palla(.4, 0, -.55, .1, 0x2f6fc0, 2, (1.2, .7, .2)); [palla(.05, s * .12, .1, .18, 0x26222c, 0) for s in (-1, 1)]; [palla(.1, s * .1, -.08, .18, 0x7a4a28, 1, (1.4, .5, .4)) for s in (-1, 1)]; giro([(.34, 0), (.2, .1), (.2, .4), (0, .4)], 10, 0, .3, .1, 0x26222c, k=(1, 1, .3))
             else: palla(.3, .3, .3, .09, 0xffd84d, 1, (1, 1, .1)); lastra([(-w / 2, -h / 2), (w / 2, -h / 2), (w * .2, .1), (-.1, -.2), (-w * .3, .15)], .02, 0, 0, .12, 0x3f8a4a)
     quadro(4.0, 6.9, 1.4, 1.7, 0x9a3a4a, .06, True); quadro(-.1 + .0, 8.2, 1.5, 1.0, 0x8ac8e8, -.05, False)
-    lume(8, 5.6, B + 2.6, 60, .5, 'd', 0); lume(1.5, 5.4, 4.2, 105, .6, 'd', 0); lume(X + 2.6, 1.6, fz, 95, .5, 'd', 0); lume(-9.6, 7.5, 8.2, 26, .4, 'd', 0); lume(11, 6.5, 0, 34, .5, 'd', 0); lume(9.5, 6.5, 8, 28, .5, 'd', 0)
-
-def inverno():
-    g('inverno', INT)
-    with in_(12.6, 0, 23.0, ry=.8):
-        palla(1.0, 0, .8, 0, 0xf4f8ff, 2, (1, .9, 1), .03); palla(.72, 0, 2.1, 0, 0xf4f8ff, 2, bozzo=.03); palla(.5, 0, 3.05, 0, 0xf4f8ff, 2); cono(.09, .6, 0, 3.05, .45, 0xf08a24, 7, rx=pi / 2)
-        for s in (-1, 1): palla(.07, s * .18, 3.2, .45, 0x26222c, 1); tra((s * .6, 2.2, 0), (s * 1.5, 2.9, .2), .05, SCURO, 5)
-        for i in range(3): palla(.08, 0, 1.75 + i * .28, .7 - i * .03, 0x26222c, 1)
-        anello(.48, .14, 0, 2.66, 0, 0xd8322a, 16, 6, rx=pi / 2); box(.24, .8, .12, .3, 2.25, .55, 0xd8322a, .05); giro([(.62, 0), (.62, .06), (.4, .08), (.42, .7), (0, .7)], 14, 0, 3.4, 0, 0x26222c); giro([(.42, .1), (.43, .26)], 14, 0, 3.4, 0, 0xd8322a)
-    x, z = 13.2, 17.6                                # l'albero di Natale
-    cil(.35, .3, 1.2, x, 0, z, 0x6a4024, 8)
-    for i in range(6): r = 2.5 - i * .38; giro([(0, .4), (r, 0), (r * .5, .95), (r * .2, 1.7), (0, 1.75)], 14, x, .9 + i * 1.0, z, 0x1f7a4a, ry=i * .3, smerlo=-.13, liscio=False); [palla(.15, x + math.cos(a) * r * .9, 1.0 + i * 1.0, z + math.sin(a) * r * .9, [0xff5a4a, 0xffd23a, 0x4ab0ff, 0xff7ad0][(k + i) % 4], 1, cod=LUCINA) for k, a in enumerate(np.arange(0, 6.28, 6.28 / (10 - i)))]
-    for i in range(5): a = i * 1.2566 + pi / 2; b = a + .628; lastra([(0, 0), (math.cos(a - .628) * .25, math.sin(a - .628) * .25), (math.cos(a) * .62, math.sin(a) * .62), (math.cos(b) * .25, math.sin(b) * .25)], .16, x, 8.2, z, 0xffd84d, ry=pi / 4, cod=FUOCO)
-    for dx, dz, s, c, n in ((1.8, 1.0, .9, 0xd8322a, 0xffd84d), (2.3, -.4, .7, 0x3f86c8, 0xffffff), (.6, 2.1, .75, 0x4a9a4a, 0xd8322a), (1.6, 1.9, .5, 0xffd84d, 0xd8322a)): box(s, s * .8, s, x + dx, s * .4, z + dz, c, .05, ry=dx); asse(s * 1.03, s * .82, s * .16, x + dx, s * .41, z + dz, n, ry=dx); asse(s * .16, s * .82, s * 1.03, x + dx, s * .41, z + dz, n, ry=dx)
-    lume(x + 1.6, 2.4, z + 1.6, 22, .5, 'f', 0)
-    gruppo[0] = 'inverno'
-    for i in range(46): giro([(.09, 0), (.05, -.25), (0, -rnd.uniform(.4, .95))], 5, -14 + i * .62, H - .1, 11.95, 0xdff2ff) if rnd.random() < .0 else None
+    lume(8, 4.8, B + 2.0, 40, .4, 'd', 0); lume(1.5, 4.6, 4.2, 82, .4, 'd', 0); lume(X + 2.8, 1.5, fz, 120, .5, 'd', 0); lume(-9.6, 7.5, 8.2, 26, .4, 'd', 0); lume(11, 5.5, 0, 15, .5, 'd', 0); lume(9.5, 5.5, 8, 12, .5, 'd', 0)
 
 def tutto():
-    cortile(); taverna_fuori(); dentro_sala(); inverno()
+    cortile(); taverna_fuori(); dentro_sala()

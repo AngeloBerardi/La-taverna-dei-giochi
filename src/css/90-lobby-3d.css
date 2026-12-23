@@ -194,7 +194,7 @@ body:has(.ov.on) #zbar,#l3d body:has(.ov.on) #zpg{display:none!important}
 #l3dapp{background:var(--cielo,#0f1c3e)}
 #l3d #stage{opacity:0;transition:opacity .7s}
 #l3dapp.pronto #stage{opacity:1}
-#l3d .vig{background:radial-gradient(130% 95% at 50% 46%,transparent 62%,rgba(6,4,20,.38))}
+#l3d .vig{background:radial-gradient(130% 95% at 50% 46%,transparent 62%,rgba(20,6,10,.5))}
 #l3d .tag.luogo{display:none;padding:0;border:0;background:none;pointer-events:auto}
 #l3dapp.m-casa .tag.luogo{display:block}
 #l3dapp.m-casa .tag:not(.luogo):not(.bub){display:none}

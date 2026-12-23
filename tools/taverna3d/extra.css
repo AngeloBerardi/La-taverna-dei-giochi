@@ -23,7 +23,7 @@
 /* la home: il mondo sta dietro l'interfaccia dell'app */
 #app{background:var(--cielo,#0f1c3e)}
 #stage{opacity:0;transition:opacity .7s}#app.pronto #stage{opacity:1}
-.vig{background:radial-gradient(130% 95% at 50% 46%,transparent 62%,rgba(6,4,20,.38))}
+.vig{background:radial-gradient(130% 95% at 50% 46%,transparent 62%,rgba(20,6,10,.5))}
 .tag.luogo{display:none;padding:0;border:0;background:none;pointer-events:auto}#app.m-casa .tag.luogo{display:block}#app.m-casa .tag:not(.luogo):not(.bub){display:none}
 .tag.luogo button{position:relative;display:grid;place-items:center;width:42px;height:42px;border:2px solid #ffdc8c;border-radius:50%;background:linear-gradient(#7a4a26,#4a2914);color:#ffe9b8;box-shadow:0 4px 0 rgba(30,14,6,.7),0 6px 14px rgba(0,0,0,.35);cursor:pointer;animation:pinsu 2.8s ease-in-out infinite}
 .tag.luogo button::after{content:"";position:absolute;left:50%;bottom:-9px;width:10px;height:10px;margin-left:-5px;background:#ffdc8c;clip-path:polygon(0 0,100% 0,50% 100%)}
