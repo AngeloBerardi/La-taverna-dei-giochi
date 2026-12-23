@@ -1,4 +1,4 @@
-# Le cinque isole volanti delle imprese. Uso: isole.py CARTELLA [nome ...]
+# Le sette isole volanti delle imprese. Uso: isole.py CARTELLA [nome ...]
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(__file__))
 from base import *
@@ -8,7 +8,7 @@ def bruma():
     terra_volante('#7f9d8c', '#5f8577', '#5a5560', '#565e70', seme=11)
     # due guglie di roccia scura sul fondo
     for x, y, h, s in ((-1.9, 1.0, 2.3, .62), (-1.15, 1.35, 1.5, .5), (2.1, 1.0, 1.7, .5)):
-        anelli(mat('#5d6478', .9, grana=.25, scala=2), [(h, .12), (h * .62, .5), (h * .28, .78), (-.1, 1)], s, s, 9, int(x * 7) + 31, .2)
+        anelli(mat('#5d6478', .9, grana=.25, scala=2), [(h, .12), (h * .62, .5), (h * .28, .78), (-.1, 1)], s, s, 9, int(x * 7) + 31, .2).location = (x, y, 0)
     # il grande corno su un basamento di pietra
     for i, (w, h) in enumerate(((1.1, .2), (.8, .2))):
         cil(mat('#8d8a95', .9, grana=.2, scala=4), (.75, .75, .1 + i * .2), w / 2 + .1, h, 10, smusso=.04)
@@ -167,7 +167,64 @@ def ciclopi():
     sassi([(-.9, -1.35, .2), (1.0, -1.3, .24), (.6, -1.55, .12), (-2.45, -.95, .22)], '#8a6458')
     bandiera(-.95, -.2, 1.2, '#c23a2a')
 
-ISOLE = {'bruma': bruma, 'sole': sole_, 'giganti': giganti, 'satiri': satiri, 'ciclopi': ciclopi}
+def abisso():
+    terra_volante('#6d6a9e', '#565282', '#3c3458', '#453c68', seme=61)
+    roccia = mat('#4a4272', .9, grana=.28, scala=2)
+    # il gorgo al centro, con gli anelli di spuma
+    for k, (r, c, f) in enumerate(((1.15, '#2b6f8f', .0), (.82, '#2f93ab', .25), (.52, '#55c9d6', .7), (.24, '#c8fbff', 2.0))):
+        anelli(mat(c, .08, .1, emit=c, forza=f), [(.05 + .012 * k, 1), (.02, 1.02)], r, r * .62, 30, 5 + k, .04, punta=False, zj=0).location = (.1, .45, 0)
+    for x, y, h, sz in ((-2.3, .8, 2.1, .5), (-1.6, 1.35, 1.4, .42), (1.7, 1.25, 2.4, .55), (2.5, .45, 1.3, .4), (.3, 1.6, 1.0, .36)):
+        anelli(roccia, [(h, .06), (h * .66, .46), (h * .3, .78), (-.1, 1)], sz, sz, 8, int(x * 5) + 40, .24).location = (x, y, 0)
+    cristallo = mat('#c6a8ff', .08, .2, emit='#9a6cff', forza=1.4)
+    r = random.Random(5)
+    for x, y, h in ((-2.55, -.35, .95), (-2.25, -.55, .6), (2.3, -.5, 1.05), (2.55, -.25, .62), (1.95, -.75, .5), (-1.55, .5, .7), (1.55, .35, .55)):
+        cil(cristallo, (x, y, h / 2), .13, h, 6, r2=.015, rot=(r.uniform(-.28, .28), r.uniform(-.28, .28), 0), smusso=0)
+    # conchiglie scure, alghe e una bandiera
+    for x, y in ((-1.2, -1.15), (1.15, -1.3), (-.2, -1.45)):
+        palla(mat('#e3d6ff', .35, .2), (x, y, .07), .14, sc=(1.2, 1, .55), sub=3)
+    for i, (x, y) in enumerate(((-1.9, -.9), (1.75, -1.05), (.95, .95), (-.8, 1.05))):
+        for k in range(4):
+            a = k * 1.7 + i
+            tubo(curva((x, y, 0), (x + math.cos(a) * .1, y, .22), (x - math.cos(a) * .12, y + .05, .42), (x + math.cos(a) * .08, y, .6), 8), [.045] * 5 + [.03] * 4, mat('#3f9a8c', .6), 6)
+    bandiera(-.95, 1.05, 1.3, '#4a3fb0')
+    sassi([(-2.4, -.95, .26), (2.1, -1.05, .22), (.6, -1.65, .13), (-.7, -1.55, .18)], '#6a5f8e')
+    nebbia(-2.7, -.1, .15, .55, .2, 3); nebbia(2.65, .1, .2, .5, .18, 8)
+
+def oracolo():
+    terra_volante('#e0a246', '#c9822f', '#8c5330', '#9a6a50', seme=71)
+    marmo = mat('#f3ede0', .5, grana=.12, scala=3)
+    ombra = mat('#d8cfbd', .7, grana=.15, scala=4)
+    # il tempietto rotondo dell'oracolo
+    cx, cy = .15, 1.0
+    for i, (r, z) in enumerate(((1.2, .08), (1.02, .22))):
+        cil(ombra if i == 0 else marmo, (cx, cy, z), r, .16, 30, smusso=.03)
+    for k in range(7):
+        a = math.radians(-20 + k * 36.7)
+        x, y = cx + math.cos(a) * .82, cy + math.sin(a) * .82
+        cil(marmo, (x, y, .9), .1, 1.2, 12, smusso=.012); cil(ombra, (x, y, .34), .15, .08, 12, smusso=.01); cil(ombra, (x, y, 1.53), .15, .08, 12, smusso=.01)
+    toro(marmo, (cx, cy, 1.66), .84, .13)
+    palla(mat('#4fb7c9', .25, .35), (cx, cy, 1.66), .86, sc=(1, 1, .56), sub=4)
+    palla(mat('#e8b84a', .3, .7), (cx, cy, 2.2), .1, sub=2)
+    cil(marmo, (cx, cy - .1, .55), .2, .5, 14, smusso=.02); cil(marmo, (cx, cy - .1, .84), .34, .1, 18, smusso=.02)
+    palla(mat('#aef4ff', .05, emit='#7fe6ff', forza=2.2), (cx, cy - .1, 1.04), .17, sub=3)
+    # cipressi, anfore e foglie cadute
+    for x, y, h in ((-2.45, .35, 1.9), (-1.9, 1.05, 2.35), (2.25, .75, 2.1), (2.75, -.1, 1.35)):
+        cil(mat('#6a4a30', .9), (x, y, .16), .08, .32, 8, smusso=0)
+        anelli(mat('#3d6b3a', .85, grana=.2, scala=6), [(h, .05), (h * .72, .55), (h * .42, .92), (h * .2, .9), (.2, .35)], .34, .34, 10, int(x * 9) + 50, .12).location = (x, y, 0)
+    for x, y, sc in ((-1.6, -.75, 1.0), (-1.2, -1.05, .72), (1.8, -.85, .9)):
+        terracotta = mat('#c25b34', .7, grana=.15, scala=5)
+        palla(terracotta, (x, y, .24 * sc), .22 * sc, sc=(1, 1, 1.15), sub=3)
+        cil(terracotta, (x, y, .52 * sc), .08 * sc, .14 * sc, 10, smusso=.01); toro(mat('#2c1c18', .8), (x, y, .59 * sc), .09 * sc, .025 * sc)
+    r = random.Random(9)
+    for i in range(46):
+        x, y = r.uniform(-2.6, 2.6), r.uniform(-1.6, .3)
+        poligono(mat(('#f4b429', '#e2702a', '#c8452c')[i % 3], .8), [(0, -.09), (.05, 0), (0, .09), (-.05, 0)], .012, (x, y, .012), rot=(0, 0, r.uniform(0, 6.3)), smusso=0)
+    for x, y, s in ((-2.75, -.55, 21), (1.35, 1.6, 23)):
+        tondo(x, y, 0, 1.05, '#d9752c', '#f0a532', s)
+    bandiera(-.95, .15, 1.2, '#f0b020')
+    sassi([(2.35, -.95, .24), (-2.2, -1.05, .2), (.9, -1.55, .14)], '#b08a70')
+
+ISOLE = {'bruma': bruma, 'sole': sole_, 'giganti': giganti, 'satiri': satiri, 'ciclopi': ciclopi, 'abisso': abisso, 'oracolo': oracolo}
 W, H, SCALA, MIRA = 760, 680, 7.6, (0, 0, .1)
 
 if __name__ == '__main__':

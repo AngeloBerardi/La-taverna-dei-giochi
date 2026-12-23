@@ -1,7 +1,7 @@
-/* La Forgia dei Dadi: un cielo con il tempio della Forgia e cinque isole volanti; sotto, la plancia con tracciati, dadi aperti e imprese.
+/* La Forgia dei Dadi: come il tabellone vero, il tempio a lato e sette isole (tre sopra, tre sotto, la grande a destra); sotto, la plancia.
    Le immagini (isole, tempio, facce, miniature, eroi) sono in assets/forgia, fatte con tools/forgia3d.
-   Il tavolo misura sé stesso (contenitore fgt): largo = isole attorno alla Forgia, stretto = Forgia sopra e isole in cinque colonne,
-   stretto e basso = una cosa alla volta con le linguette. Dentro .fg-mondo tutto è in em; le scritte non scendono mai sotto 11 px. */
+   Il tavolo misura sé stesso (contenitore fgt): largo = tempio a sinistra e tabellone; stretto (telefono) = una cosa alla volta con le
+   linguette, e le isole stanno come sul tabellone (tre sopra, tre sotto, la grande in fondo con la partenza). Dentro .fg-mondo tutto è in em; le scritte non scendono mai sotto 11 px. */
 .fg-i{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.25em;object-fit:contain;flex:none}
 .fg-g{display:inline-flex;align-items:center;gap:.12em;white-space:nowrap}.fg-g b{font-weight:900}
 .h2-p .fg-i{width:16px;height:16px}
@@ -48,41 +48,77 @@
 /* a colori ciò che ci si può permettere */
 .fg-pool,.fg-feat{transition:filter .25s}.fg-pool.spento .fg-face,.fg-pool.spento .fg-cost{filter:saturate(.45) brightness(.7)}.fg-feat.spento{filter:saturate(.45) brightness(.82)}.fg-pool.empty .fg-face,.fg-feat.empty .fg-art{opacity:.25}
 .fg-pool.sel,.fg-feat.sel{outline:4px solid #ff7a1e;outline-offset:1px;filter:none;z-index:2}
-/* isole: la terra con l'eroe, il nome e le tre pile di carte appoggiate alla roccia */
-.fg-isle{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column}
-.fg-scena{position:absolute;left:0;right:0;top:0;height:84%;container-type:size;display:flex;align-items:center;justify-content:center}
-.fg-isola{position:relative;flex:none;width:min(100cqw,111.7cqh);aspect-ratio:760/680;animation:fg-galla 5s ease-in-out infinite alternate}
-.i1 .fg-isola{animation-delay:-1.3s}.i2 .fg-isola{animation-delay:-2.6s}.i3 .fg-isola{animation-delay:-3.4s}.i4 .fg-isola{animation-delay:-4.2s}
+/* isole: la terra con l'eroe; le carte sopra (luna), sotto (sole) o a fianco (la grande) */
+.fg-isole{position:relative;min-width:0;min-height:0;display:grid;gap:.4em .5em}
+.fg-isle{position:relative;container-type:size;min-width:0;min-height:0;display:flex;flex-direction:column;--isc:#6f9a8c}
+.fg-isle.su{flex-direction:column-reverse}
+.fg-isle.i1{--isc:#67a84a}.fg-isle.i2{--isc:#6c68a0}.fg-isle.i3{--isc:#e2bb6a}.fg-isle.i4{--isc:#d8993f}.fg-isle.i5{--isc:#a9704c}.fg-isle.i6{--isc:#86b852}
+.fg-scena{position:relative;flex:1;min-height:0;container-type:size;display:flex;align-items:center;justify-content:center}
+.fg-isola{position:relative;flex:none;width:min(112cqw,118cqh);aspect-ratio:760/680;animation:fg-galla 5s ease-in-out infinite alternate}
+.i1 .fg-isola{animation-delay:-1.3s}.i2 .fg-isola{animation-delay:-2.6s}.i3 .fg-isola{animation-delay:-3.4s}.i4 .fg-isola{animation-delay:-4.2s}.i5 .fg-isola{animation-delay:-.7s}.i6 .fg-isola{animation-delay:-2s}
 @keyframes fg-galla{from{transform:translateY(-3px)}to{transform:translateY(3px)}}
 .fg-terra{display:block;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 10px 8px #1d4a6a44)}
-.fg-port{position:absolute;left:36%;width:29%;bottom:41%;pointer-events:none}.fg-port i{display:block;position:relative;aspect-ratio:144/164}
-.fg-port:not(.on) i::after{content:"";position:absolute;left:14%;right:24%;bottom:0;height:20%;border:2px dashed #fffc;border-radius:50%}
+.fg-port{position:absolute;left:34%;width:32%;bottom:38%;pointer-events:none}.fg-port i{display:block;position:relative;aspect-ratio:144/164}
+.fg-port:not(.on) i::after{content:"";position:absolute;left:8%;right:8%;bottom:0;height:30%;border:3px solid #fffdf2;border-radius:50%;background:#e9dfc4cc;box-shadow:0 3px 0 #0004,inset 0 2px 3px #0004}
 .fg-port .fg-eroe{filter:drop-shadow(0 3px 2px #0006)}
-.fg-nome{position:absolute;left:50%;bottom:39.5%;translate:-50% 0;z-index:2;white-space:nowrap;font:800 max(11px,.95em)/1.25 var(--f-d);color:#3b2a14;background:#fbf0d4;border:1px solid #d9bd86;border-radius:1em;padding:0 .7em;box-shadow:0 2px 0 #0003}
-.fg-stks{position:absolute;left:0;right:0;bottom:0;height:39%;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55em;padding:0 .55em .2em}
-.fg-feat{position:relative;box-sizing:border-box;min-width:0;min-height:0;padding:0;display:flex;flex-direction:column;border:2px solid #d9a73e;border-radius:9px;background:linear-gradient(#fffaf0,#f3e3bd);color:#2b1c0e;font:inherit;cursor:pointer;--b:#dcc48c}
-.fg-feat.kr{border-color:#3f97c4}.fg-feat.kf{border-color:#9a58c8}
+.fg-nome{position:absolute;left:50%;bottom:6%;translate:-50% 0;z-index:2;white-space:nowrap;font:800 max(11px,.92em)/1.3 var(--f-d);color:#3b2a14;background:#fbf0d4;border:1px solid #d9bd86;border-radius:1em;padding:0 .6em;box-shadow:0 2px 0 #0003}
+.fg-stks{position:relative;z-index:1;flex:none;height:min(55%,108cqw);min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:.45em;padding:.1em .3em;justify-items:center}
+/* la carta, come quella vera: in cima che cosa fa, in mezzo l'illustrazione sul colore dell'isola, in fondo il costo e la gloria */
+.fg-feat{position:relative;container:fgc/inline-size;box-sizing:border-box;width:100%;max-width:8.6em;height:100%;min-width:0;min-height:0;padding:2px;display:flex;flex-direction:column;border:2px solid #cdb684;border-radius:8px;background:#fbf4e1;color:#2b1c0e;font:inherit;cursor:pointer;--b:#dcc48c}
 .fg-feat.p2{box-shadow:0 3px 0 var(--b),0 4px 0 #6d5a34}.fg-feat.p3,.fg-feat.p4{box-shadow:0 3px 0 var(--b),0 4px 0 #6d5a34,0 7px 0 var(--b),0 8px 0 #6d5a34}
-.fg-pt{position:absolute;left:-3px;top:-5px;z-index:1;display:flex;align-items:center;gap:.1em;font-size:max(13px,1.15em);line-height:1.2;font-weight:900;color:#4d2c80;background:#fffaf0;border:1px solid #d9bd86;border-radius:1em;padding:0 .35em 0 .2em}
-.fg-cs{flex:none;display:flex;align-items:center;justify-content:center;gap:.4em;font-size:max(13px,1.15em);line-height:1.2;font-weight:900;padding:1px 0;background:#e9d29c;border-radius:0 0 7px 7px}
-.fg-art{display:block;flex:1 1 0;min-height:0;min-width:0;width:100%;object-fit:contain;scale:1.12;pointer-events:none}
+.fg-ef{flex:none;display:flex;align-items:center;justify-content:center;gap:1px;min-width:0;overflow:hidden;white-space:nowrap;font:800 max(11px,.95em)/1.35 var(--f-b);border-radius:4px;background:#f6dc8e;color:#3f2506}
+.fg-ef .fg-i{width:1.15em;height:1.15em}.fg-ef b{font-weight:900;margin-right:2px}.fg-ef em{font-style:normal;margin:0 1px}.fg-ef svg{flex:none;margin-right:2px}
+.kr>.fg-ef{background:#bfe0f4;color:#123a55}
+@container fgc (max-width:68px){.fg-ef>svg{display:none}}.kf>.fg-ef{background:#dcc8f2;color:#3d1f63}
+.fg-quadro{flex:1 1 0;min-height:0;display:flex;margin:2px 0;border-radius:5px;background:radial-gradient(90% 70% at 50% 100%,#fff6,#0000),var(--isc);overflow:hidden}
+.fg-art{display:block;flex:1;min-width:0;min-height:0;width:100%;height:100%;object-fit:contain;scale:1.14;pointer-events:none}
+.fg-pie{flex:none;display:flex;align-items:center;justify-content:space-between;gap:1px;font:900 max(12px,1.05em)/1 var(--f-b)}
+.fg-cs{display:flex;gap:2px;min-width:0}
+/* i gettoni come sulla carta vera: rosso = sole, blu = luna; la gloria nella corona verde */
+.fg-tk{box-sizing:border-box;flex:none;display:flex;align-items:center;justify-content:center;min-width:1.5em;height:1.5em;border-radius:1em;font-style:normal;color:#fff;text-shadow:0 1px 1px #0009;box-shadow:inset 0 -2px 0 #0004,inset 0 1px 0 #fff6}
+.fg-tk.ks{background:#dc4a1c}.fg-tk.kl{background:#356fd0}.fg-tk.kg{padding:0 1px;background:#fbf4e1;color:#1f5a28;text-shadow:none;border:2px solid #3f8f45;box-shadow:0 0 0 1px #2c6b33}
 .fg-feat.ok{outline:3px solid #ffb02e;box-shadow:0 0 14px #ffd36b}.fg-feat.sel{outline:4px solid #ff7a1e}
-/* largo (computer): le isole attorno alla Forgia */
+.fg-isle.grande{flex-direction:row;align-items:center}
+.fg-isle.grande>.fg-scena{align-self:stretch}
+.fg-isle.grande>.fg-stks{flex:none;height:min(100%,270cqw);width:46%;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr));align-content:center;padding:.1em .2em .3em}
+/* la partenza */
+.fg-via{display:grid;grid-template-columns:1fr 1fr;gap:2px;place-self:center;box-sizing:border-box;padding:5px;border-radius:50%;background:radial-gradient(#fffdf5,#e4d8bb);border:3px solid #cbb789;box-shadow:0 5px 0 #9a8760,0 9px 10px #1d4a6a55}
+.fg-via span{display:block;position:relative;box-sizing:border-box;width:var(--posto,30px);aspect-ratio:144/164;border-radius:50%}
+.fg-via span::before{content:"";position:absolute;left:10%;right:10%;bottom:2%;height:34%;border-radius:50%;background:var(--pc);opacity:.55;box-shadow:inset 0 2px 3px #0006}
+.fg-via .fg-eroe{position:relative}
+/* largo (computer): il tempio a sinistra, come la scatola accanto al tabellone */
 @container fgt (min-width:640px){
- .fg-mondo{font-size:min(1.32cqw,2.75cqh);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr);grid-template-rows:repeat(10,minmax(0,1fr));gap:0 .8em;padding:.5em .6em .3em}
- .fg-isle.i0{grid-area:1/1/6/2}.fg-isle.i3{grid-area:6/1/11/2}.fg-isle.i1{grid-area:1/3/6/4}.fg-isle.i4{grid-area:6/3/11/4}.fg-isle.i2{grid-area:1/2/5/3}
- .fg-forge{grid-area:5/2/11/3}
+ .fg-mondo{font-size:min(1.3cqw,2.3cqh);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,4.2fr);grid-template-rows:minmax(0,1fr);gap:.6em;padding:.5em .6em}
+ .fg-forge{align-self:center;height:min(100%,56em)}
+ .fg-pools{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr))}
+ .fg-isole{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.3fr);grid-template-rows:repeat(2,minmax(0,1fr));column-gap:.3em}
+ .fg-isle.i0{grid-area:1/1}.fg-isle.i1{grid-area:1/2}.fg-isle.i2{grid-area:1/3}.fg-isle.i3{grid-area:2/1}.fg-isle.i4{grid-area:2/2}.fg-isle.i5{grid-area:2/3}.fg-isle.i6{grid-area:1/4/3/5}
+ .fg-via{position:absolute;left:23.4%;top:51%;translate:-50% -50%;z-index:3;--posto:max(22px,2.1em)}
+ .fg-isle.grande .fg-isola{width:min(138cqw,118cqh)}
 }
-/* stretto (telefono): Forgia sopra, isole in cinque colonne */
+@container fgt (min-width:640px) and (max-width:940px){.fg-nome{white-space:normal;width:max-content;max-width:9em;line-height:1.15;text-align:center;border-radius:8px;bottom:2%}}
+/* stretto (telefono): una cosa alla volta, le isole disposte come sul tabellone */
 @container fgt (max-width:639px){
- .fg-mondo{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:minmax(0,36fr) minmax(0,64fr);gap:2px 3px;padding:2px 3px}
- .fg-forge{grid-column:1/-1}.fg-tetto{height:14px;margin:0;overflow:hidden}.fg-frontone{height:100%;object-fit:cover;object-position:50% 100%}.fg-fuoco{display:none}
- .fg-tempio{margin:0 1%;padding:0 3%}.fg-tempio::before,.fg-tempio::after{width:3%}.fg-base{height:5px}
- .fg-pools{gap:3px;padding:2px 1px}.fg-cost{top:-1px;left:0;translate:none;padding:0 4px 0 2px}.fg-pool .fg-face{--s:min(94cqw,88cqh);translate:-50% -46%}.fg-stock{bottom:1px}.fg-stock i{width:5px;height:5px}
- .fg-scena{position:relative;height:auto;flex:1;min-height:0;margin:0 -7px;align-items:flex-end}.fg-isola{width:min(100cqw,142cqh)}.fg-port{left:21%;width:60%;bottom:36%}
- .fg-nome{position:relative;left:auto;bottom:auto;translate:none;align-self:center;margin:-12px 0 2px;font:800 11px/1.25 var(--f-b);letter-spacing:-.01em;padding:0 5px}.fg-nome span{display:none}
- .fg-stks{position:relative;flex:none;min-height:0;height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,44px);gap:4px;padding:2px 2px 5px}
- .fg-feat{flex-direction:row}.fg-pt{left:-3px;top:-5px;font-size:12px;padding:0 3px 0 1px}.fg-art{height:100%;width:0;scale:1.25}.fg-cs{flex-direction:column;gap:1px;font-size:12px;padding:0 2px;border-radius:0 7px 7px 0}
+ .fg-mondo{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:44px minmax(0,1fr);gap:2px 3px;padding:0 3px 3px}
+ .fg-tabs{display:grid;grid-template-columns:1fr 1fr;margin:0 -3px}
+ .fg-mondo[data-tab=forge] .fg-isole,.fg-mondo[data-tab=isle] .fg-forge{display:none}
+ .fg-forge{height:min(100%,330px);align-self:center}.fg-tetto{height:clamp(30px,6vh,52px);margin:0;overflow:hidden}.fg-frontone{height:100%;object-fit:cover;object-position:50% 100%}.fg-fuoco{display:none}
+ .fg-tempio{margin:0 1%;padding:0 3%}.fg-tempio::before,.fg-tempio::after{width:3%}.fg-base{height:14px}
+ .fg-pools{gap:4px;padding:5px 1px}.fg-cost{top:1px}
+ .fg-isole{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr) minmax(0,1fr) minmax(0,.72fr);gap:3px}
+ .fg-stks{gap:3px;padding:0;height:58%}.fg-scena{margin:0 -4px}.fg-nome{bottom:0;font:800 11px/1.25 var(--f-b);padding:0 5px}.fg-nome span{display:none}
+ .fg-feat{border-width:1px;padding:1px;border-radius:6px}.fg-feat.p3,.fg-feat.p4{box-shadow:0 2px 0 var(--b),0 3px 0 #6d5a34}.fg-ef,.fg-pie{font-size:11px}.fg-cs{gap:1px}.fg-tk{min-width:1.35em;height:1.45em}
+ .fg-isle.i6{grid-column:2/-1;grid-row:3}.fg-isle.grande>.fg-stks{width:66%;height:100%;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+ .fg-via{grid-column:1;grid-row:3;--posto:27px}
+}
+.fg-tab b{display:inline-block;min-width:20px;font:900 13px/20px var(--f-b);color:#fff;background:#d8761c;border-radius:10px}
+/* TV stretta: nessuno può toccare le linguette, quindi tempio sopra e tabellone largo sotto, tutto in vista */
+@container fgt (max-width:639px){
+ html[data-tv] .fg-mondo.fg-mondo{grid-template-rows:minmax(0,.62fr) minmax(0,1fr);gap:4px;padding:4px}
+ html[data-tv] .fg-tabs{display:none}html[data-tv] .fg-mondo.fg-mondo .fg-forge{display:flex;height:100%}html[data-tv] .fg-tetto,html[data-tv] .fg-base{display:none}
+ html[data-tv] .fg-mondo.fg-mondo .fg-isole{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.3fr);grid-template-rows:repeat(2,minmax(0,1fr))}
+ html[data-tv] .fg-isle.i6{grid-area:1/4/3/5}html[data-tv] .fg-isle.grande>.fg-stks{width:46%;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr))}
+ html[data-tv] .fg-owns.vuote{display:none}html[data-tv] .fg-via{grid-area:auto;position:absolute;left:23.4%;top:51%;translate:-50% -50%;z-index:3;--posto:22px}
 }
 @media (hover:hover) and (pointer:fine){.fg-pool:hover,.fg-feat:hover,.fg-own:hover,.fg-cell.tgt:hover .fg-face{filter:brightness(1.12) drop-shadow(0 0 6px #fff6c0)}}
 /* ---- plancia ---- */
@@ -91,11 +127,14 @@
 .fg-bh{grid-area:bh;display:flex;align-items:center;gap:4px 12px;min-height:24px;font:600 13px var(--f-b)}.fg-bh>b{font:900 16px var(--f-d);color:#3b2a14}
 .fg-got{display:inline-flex;align-items:center;gap:6px;color:#7a5f38}.fg-got .fg-g{font-size:14px;color:#3b2a14}.fg-zero{opacity:.8}
 .fg-casa{margin:-6px 0 -6px auto;min-height:44px;padding:0 6px;border:0;background:none;color:#9a4f10;font:700 13px var(--f-b);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.fg-volto{display:none;width:34px;height:34px;flex:none;border-radius:50%;background:#fff center/cover;border:3px solid var(--pc);box-shadow:0 2px 3px #0005}
 .fg-ms{grid-area:ms;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
 .fg-m{display:flex;align-items:center;gap:3px;font-size:15px;line-height:1.35}.fg-m b{font-weight:900}.fg-m small{font-size:11px;color:#8a7048}.fg-trk{display:none}
 .fg-dice{grid-area:dice;display:flex;gap:8px}
 .fg-die{display:grid;grid-template-columns:repeat(3,var(--cella));grid-auto-rows:var(--cella);gap:2px}
-.fg-cell{display:block;padding:0;border:0;background:none;border-radius:18%;color:inherit;font:inherit;min-width:0}.fg-cell .fg-face{width:var(--cella);height:var(--cella);filter:drop-shadow(0 2px 2px #0005)}
+.fg-cell{position:relative;display:block;box-sizing:border-box;padding:4px;border:1px solid #c3b695;border-radius:22%;background:linear-gradient(150deg,#fffdf6,#e6dcc2);box-shadow:0 3px 0 #a3946f,0 4px 4px #0004;color:inherit;font:inherit;min-width:0}
+.fg-cell::before{content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;background:radial-gradient(circle,#b6a983 58%,#0000 62%) 50% 0/7px 7px no-repeat,radial-gradient(circle,#b6a983 58%,#0000 62%) 50% 100%/7px 7px no-repeat,radial-gradient(circle,#b6a983 58%,#0000 62%) 0 50%/7px 7px no-repeat,radial-gradient(circle,#b6a983 58%,#0000 62%) 100% 50%/7px 7px no-repeat}
+.fg-cell .fg-face{width:calc(var(--cella) - 10px);height:calc(var(--cella) - 10px);box-shadow:0 0 0 2px #cfc3a3}
 button.fg-cell.off{cursor:default}
 .fg-cell.rolled .fg-face{box-shadow:0 0 0 3px #ff9d2e,0 0 12px #ffb84a}
 .fg-cell.nuova .fg-face{box-shadow:0 0 0 3px #2faa62,0 0 14px #6fe39a;animation:fg-nuova .6s cubic-bezier(.2,1.6,.4,1) 1}@keyframes fg-nuova{from{transform:scale(2.1) rotate(-12deg)}to{transform:none}}
@@ -108,11 +147,11 @@ button.fg-cell.off{cursor:default}
 /* posti: il volto dell'eroe al posto dell'iniziale */
 .h2.g-forgia .h2-posti .h2-p .h2-av{color:transparent;text-shadow:none;border-radius:50%;border:2px solid var(--pc);background:url(/assets/forgia/volto0.webp) center/cover,#fff;box-shadow:0 2px 3px #0004}
 .h2.g-forgia .h2-p #av1{background-image:url(/assets/forgia/volto1.webp)}.h2.g-forgia .h2-p #av2{background-image:url(/assets/forgia/volto2.webp)}.h2.g-forgia .h2-p #av3{background-image:url(/assets/forgia/volto3.webp)}
-/* schermi bassi (telefono piccolo, o girato): una cosa alla volta. Con le isole aperte i dadi non servono e lasciano il posto alle carte */
-@media (max-width:819px) and (max-height:800px),(orientation:landscape) and (max-height:520px){
- .fg-mondo{grid-template-rows:44px minmax(0,1fr)}.fg-tetto{height:6px}.fg-base{height:0}.fg-tabs{display:grid;grid-template-columns:1fr 1fr;grid-column:1/-1;margin:-2px -3px 0}
- .fg-mondo[data-tab=forge] .fg-isle,.fg-mondo[data-tab=isle] .fg-forge{display:none}
- .g-forgia:has([data-tab=isle]) .fg-dice{display:none}.g-forgia:has([data-tab=isle]) .fg-board{grid-template-columns:minmax(0,1fr);grid-template-areas:"bh" "ms" "owns"}.g-forgia:has([data-tab=isle]) .fg-ms{flex-direction:row}
+@media (max-width:639px) and (max-height:700px){.g-forgia .fg-mondo .fg-stks{height:66%}.g-forgia .fg-mondo .fg-isle.grande>.fg-stks{height:100%}}
+/* telefono: con le isole aperte i dadi non servono e lasciano il posto alle carte; sui telefoni girati il tabellone largo usa le linguette */
+@media (max-width:651px){.g-forgia:has([data-tab=isle]) .fg-dice{display:none}.g-forgia:has([data-tab=isle]) .fg-board{grid-template-columns:minmax(0,1fr);grid-template-areas:"bh" "ms" "owns"}.g-forgia:has([data-tab=isle]) .fg-ms{flex-direction:row}}
+@media (orientation:landscape) and (max-height:520px){
+ .fg-mondo{grid-template-columns:minmax(0,1fr);grid-template-rows:44px minmax(0,1fr)}.fg-tabs{display:grid;grid-template-columns:1fr 1fr}.fg-mondo[data-tab=forge] .fg-isole,.fg-mondo[data-tab=isle] .fg-forge{display:none}.fg-pools{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}.fg-tetto,.fg-base{height:0;overflow:hidden}
 }
 /* ---- comandi ---- */
 .g-forgia .cfb-t{align-items:center;text-align:center}.fg-pr{display:inline-flex;align-items:center;gap:5px;font-size:15px}.h2.g-forgia .cfb .cfb-t .fg-no{color:#b3351c}
@@ -130,8 +169,8 @@ button.fg-cell.off{cursor:default}
  .fg-board{--cella:clamp(44px,6.1vh,66px);grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"bh bh bh" "ms dice owns";gap:6px 26px;align-items:center;padding:6px 16px 10px;border:3px solid #d9bd86;border-left:9px solid var(--pc);border-radius:14px}
  .fg-bh{font-size:15px}.fg-bh>b{font-size:20px}.fg-got .fg-g{font-size:17px}
  .fg-ms{gap:8px}.fg-m{font-size:19px;gap:6px}.fg-m b{min-width:1.3em}.fg-m small{display:none}
- .fg-trk{display:flex;gap:2px}.fg-trk i{box-sizing:border-box;width:13px;height:16px;border:1px solid #c9ad75;border-radius:3px;background:#efdcae}.fg-trk i:nth-child(3n){margin-right:3px}
- .fg-m.ko .fg-trk i.on{background:#e3a822}.fg-m.ks .fg-trk i.on{background:#e8602c}.fg-m.kl .fg-trk i.on{background:#3f86da}.fg-m.kg b{font-size:24px;color:#6d3fae}
+ .fg-volto{display:block}.fg-trk{display:flex;gap:2px;padding:2px;border-radius:5px;background:#e3d3a6}.fg-trk i{box-sizing:border-box;width:13px;height:16px;border-radius:3px;background:#332a22;box-shadow:inset 0 2px 3px #000a}.fg-trk i:nth-child(3n){margin-right:3px}.fg-trk i:last-child{margin-right:0}
+ .fg-m .fg-trk i.on{box-shadow:inset 0 3px 0 #fff6,inset 0 -3px 0 #0004}.fg-m.ko .fg-trk i.on{background:#f0b323}.fg-m.ks .fg-trk i.on{background:#ec5a26}.fg-m.kl .fg-trk i.on{background:#4a86e0}.fg-m.kg b{font-size:24px;color:#6d3fae}
  .fg-dice{gap:22px}.fg-die{grid-template-columns:repeat(4,var(--cella));grid-template-rows:repeat(3,var(--cella))}
  .fg-cell.c0{grid-area:2/1}.fg-cell.c1{grid-area:2/2}.fg-cell.c2{grid-area:2/3}.fg-cell.c3{grid-area:2/4}.fg-cell.c4{grid-area:1/2}.fg-cell.c5{grid-area:3/2}
  .fg-owns,.fg-owns.vuote{display:flex;flex-wrap:wrap;align-content:center;max-height:156px;overflow:auto}

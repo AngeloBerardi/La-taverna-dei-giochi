@@ -1,5 +1,5 @@
 /* ================= LA FORGIA DEI DADI =================
-   HUD comune (HUD.html, 22ga-hud.js). Tavolo: in cielo, la Forgia (tempio con 10 nicchie) e le cinque isole volanti con le pile di carte impresa;
+   HUD comune (HUD.html, 22ga-hud.js). Tavolo: in cielo, come il tabellone vero, il tempio con 10 nicchie a lato e sette isole volanti con le carte impresa e la pedana di partenza;
    gli eroi stanno sulle isole e si animano (fermo, salto, esultanza, colpo). Sotto, la plancia del giocatore con i tracciati, i due dadi aperti e
    le imprese compiute. Volti dei dadi, isole, tempio, miniature ed eroi sono immagini nostre fatte in Blender (tools/forgia3d, assets/forgia).
    Sulle carte solo miniatura, costo e gloria: il testo è nel riquadro dei comandi quando si tocca (e nella lente comune).
@@ -8,7 +8,7 @@
    Stato: ui.fgv (plancia guardata), fgp (tempio), fgt (faccia da sostituire), fgf (carta), fgo (impresa posseduta), fgx (chiede conferma per passare). */
 const FPC=['#e0573f','#4a90d9','#e5b53a','#9d6be0'];
 /* le immagini della Forgia */
-const FGAS='/assets/forgia/',FGIS=['bruma','sole','giganti','satiri','ciclopi'];
+const FGAS='/assets/forgia/',FGIS=['bruma','satiri','abisso','sole','oracolo','ciclopi','giganti'];
 const fgImg=(f,cls,x='')=>`<img class="${cls}" src="${FGAS}${f}.webp" alt="" draggable="false" ${x}>`;
 const fgIco=k=>fgImg('i_'+k,'fg-i k'+k);
 const fgVal=(k,n)=>`<span class="fg-g">${fgIco(k)}<b>${n}</b></span>`;
@@ -31,15 +31,24 @@ const fgTot=(s,i)=>s.over?s.over.scores[i]:FORG.score(s,i).tot-s.pl[i].g+fgRis(s
 function fgPoolH(s,pl,i,st){const ok=st.own&&!FORG.canBuy(s,i),col=st.own?ok:pl.n>0&&st.r.o>=pl.c,n0=s.n===2?2:4;
  return`<button class="fg-pool ${ok?'ok':'off'} ${col?'':'spento'} ${ui.fgp===i?'sel':''} ${pl.n<=0?'empty':''}" data-a="fgpool" data-v="${i}" ${ok&&ui.fgp==null&&ui.fgf==null&&i<10?`data-k="${(i+1)%10}"`:''} aria-label="${esc(FORG.faceTxt(pl.f))} · costa ${pl.c} oro · ${pl.n?'ne restano '+pl.n:'finita'}">
  <span class="fg-cost">${fgVal('o',pl.c)}</span>${fgFace(pl.f)}<span class="fg-stock" aria-hidden="true">${Array.from({length:n0},(_,k)=>`<i class="${k<pl.n?'on':''}"></i>`).join('')}</span></button>`}
+/* la fascia in cima alla carta dice che cosa fa, come le icone del gioco vero: oro = subito, blu = rinforzo, viola = fine partita */
+function fgEffetto(f){const e=f.e,v=g=>FORG.RES.filter(k=>g&&g[k]).map(k=>`${g[k]}${fgIco(k)}`).join('');
+ if(f.k==='f')return`<b>+${e.n}</b> a ${e.per==='forge'?'faccia':'carta'}`;
+ if(f.k==='r')return`${ic('scambio',12)}${e.pay?v(e.pay)+'<em>→</em>':'+'}${v(e.gain)}`;
+ return v(e.gain)?'+'+v(e.gain):'gloria'}
 function fgFeatH(s,sk,i,st){const f=FORG.FE[sk.id],libero=!st.own||s.acts<s.max,paga=sk.left>0&&FORG.canPay(st.r,{s:f.c.s,l:f.c.l}),ok=st.own&&libero&&paga;
- return`<button class="fg-feat k${f.k} p${Math.min(4,sk.left)} ${ok?'ok':'off'} ${libero&&paga?'':'spento'} ${ui.fgf===i?'sel':''} ${sk.left<=0?'empty':''}" data-a="fgfeat" data-v="${i}" aria-label="${esc(f.nm)} · costa ${esc(FORG.costTxt(f.c))} · vale ${f.pt} punti · ${esc(FORG.featTxt(f))} · ${sk.left?'ne restano '+sk.left:'pila finita'}">
- <span class="fg-pt">${fgIco('g')}<b>${f.pt}</b></span>${fgArt(sk.id)}<span class="fg-cs">${fgCosto(f.c)}</span></button>`}
+ return`<button class="fg-feat k${f.k} p${Math.min(4,sk.left)} ${ok?'ok':'off'} ${libero&&paga?'':'spento'} ${ui.fgf===i?'sel':''} ${sk.left<=0?'empty':''}" data-a="fgfeat" data-v="${i}" data-lente aria-label="${esc(f.nm)} · costa ${esc(FORG.costTxt(f.c))} · vale ${f.pt} punti · ${esc(FORG.featTxt(f))} · ne restano ${sk.left}"><span class="fg-ef" aria-hidden="true">${fgEffetto(f)}</span><span class="fg-quadro">${fgArt(sk.id)}</span><span class="fg-pie"><span class="fg-cs">${['s','l'].filter(k=>f.c[k]).map(k=>`<i class="fg-tk k${k}">${f.c[k]}</i>`).join('')}</span><span class="fg-tk kg">${f.pt}</span></span></button>`}
+/* isole 0-2 in alto (si paga con la luna: carte sopra), 3-5 in basso (sole: carte sotto), 6 la grande a destra (luna e sole) */
 function fgIsleH(s,ii,st){const occ=s.pl.findIndex(r=>r.isle===ii);
- return`<div class="fg-isle i${ii}"><div class="fg-scena"><div class="fg-isola">${fgImg('isola_'+FGIS[ii],'fg-terra')}<div class="fg-port ${occ>=0?'on':''}" data-m="ap${ii}" aria-label="${esc(FORG.ISLES[ii])}: ${occ>=0?'c’è l’eroe di '+esc(s.names[occ]):'approdo libero'}"><i>${occ>=0?fgEroe(occ):''}</i></div></div></div>
- <small class="fg-nome">${esc(FORG.ISLES[ii]).replace(/ (.*)/,'<span> $1</span>')}</small><div class="fg-stks">${s.stk.map((sk,i)=>FORG.FE[sk.id].i===ii?fgFeatH(s,sk,i,st):'').join('')}</div></div>`}
-function fgTableH(s,st){const tab=ui.fgtab==='isle'?'isle':'forge',tb=(k,l)=>`<button class="fg-tab ${tab===k?'on':''}" data-a="fgtab" data-v="${k}">${l}</button>`;
- return`<div class="fg-table cielo"><div class="fg-mondo" data-tab="${tab}">${fgImg('nuvola1','fg-nube n1')}${fgImg('nuvola2','fg-nube n2')}${fgImg('nuvola1','fg-nube n3')}<div class="fg-tabs">${tb('forge','La Forgia')}${tb('isle','Le Isole')}</div>
- <section class="fg-forge" aria-label="La Forgia"><div class="fg-tetto">${fgImg('frontone','fg-frontone')}<i class="fg-fuoco sx"></i><i class="fg-fuoco dx"></i></div><div class="fg-tempio"><div class="fg-pools">${s.pool.map((pl,i)=>fgPoolH(s,pl,i,st)).join('')}</div></div>${fgImg('basamento','fg-base')}</section>${FORG.ISLES.map((_,ii)=>fgIsleH(s,ii,st)).join('')}</div></div>`}
+ return`<div class="fg-isle i${ii} ${ii<3?'su':ii<6?'giu':'grande'}"><div class="fg-scena"><div class="fg-isola">${fgImg('isola_'+FGIS[ii],'fg-terra')}<div class="fg-port ${occ>=0?'on':''}" data-m="ap${ii}" aria-label="${esc(FORG.ISLES[ii])}: ${occ>=0?'c’è l’eroe di '+esc(s.names[occ]):'approdo libero'}"><i>${occ>=0?fgEroe(occ):''}</i></div>
+ <small class="fg-nome">${esc(FORG.ISLES[ii]).replace(/ (.*)/,'<span> $1</span>')}</small></div></div><div class="fg-stks">${s.stk.map((sk,i)=>FORG.FE[sk.id].i===ii?fgFeatH(s,sk,i,st):'').join('')}</div></div>`}
+/* la partenza: la pedana chiara con un posto per giocatore, dove sta chi non è ancora su un'isola */
+const fgViaH=s=>`<div class="fg-via" data-m="casa" aria-label="Partenza">${s.pl.map((r,p)=>`<span data-p="${p}" style="--pc:${FPC[p]}" aria-label="${esc(s.names[p])}${r.isle<0?' è alla partenza':''}">${r.isle<0?fgEroe(p):''}</span>`).join('')}</div>`;
+function fgTableH(s,st){const nf=st.own?s.pool.filter((_,i)=>!FORG.canBuy(s,i)).length:0,ni=st.own?s.stk.filter((_,i)=>!FORG.canFeat(s,i)&&s.acts<s.max).length:0,
+  tab=ui.fgtab||(!nf&&ni?'isle':'forge'),tb=(k,l,n)=>`<button class="fg-tab ${tab===k?'on':''}" data-a="fgtab" data-v="${k}">${l}${n?` <b>${n}</b>`:''}</button>`;
+ return`<div class="fg-table cielo"><div class="fg-mondo" data-tab="${tab}">${fgImg('nuvola1','fg-nube n1')}${fgImg('nuvola2','fg-nube n2')}${fgImg('nuvola1','fg-nube n3')}<div class="fg-tabs">${tb('forge','La Forgia',nf)}${tb('isle','Le Isole',ni)}</div>
+ <section class="fg-forge" aria-label="La Forgia"><div class="fg-tetto">${fgImg('frontone','fg-frontone')}<i class="fg-fuoco sx"></i><i class="fg-fuoco dx"></i></div><div class="fg-tempio"><div class="fg-pools">${s.pool.map((pl,i)=>fgPoolH(s,pl,i,st)).join('')}</div></div>${fgImg('basamento','fg-base')}</section>
+ <section class="fg-isole" aria-label="Le Isole">${[0,1,2,3,4,5,6].map(i=>fgIsleH(s,i,st)).join('')}${fgViaH(s)}</section></div></div>`}
 /* ---- plancia: tracciati, due dadi aperti, imprese compiute ---- */
 function fgDieH(s,r,d,view,st){const rec=fgMasc(s,view)?[]:((s.last||[])[view]||[]),hit=i=>rec.some(x=>x.d[d]===i&&x.f[d]===r.dice[d][i]),tgt=st.own&&ui.fgp!=null&&!FORG.canBuy(s,ui.fgp)&&view===s.cur;
  const cell=i=>{const sel=ui.fgt&&ui.fgt.d===d&&ui.fgt.f===i,nuova=(s.ev||[]).some(e=>e.t==='forge'&&e.p===view&&e.d===d&&e.f===i),c=`fg-cell c${i} ${hit(i)?'rolled':''} ${nuova?'nuova':''} ${sel?'sel':''}`,
@@ -55,7 +64,7 @@ function fgBoardH(s,view,st,casa){const r=s.pl[view],v=fgRis(s,view),got=fgLastG
  const meter=k=>{const m=FORG.CAP[k];return`<span class="fg-m k${k}" aria-label="${FORG.RN[k]} ${v[k]}${m?' su '+m:''}">${fgIco(k)}<b>${v[k]}</b>${m?`<small>/${m}</small><span class="fg-trk" aria-hidden="true">${Array.from({length:m},(_,i)=>`<i class="${i<v[k]?'on':''}"></i>`).join('')}</span>`:''}</span>`};
  const own=mie.map(x=>{const f=FORG.FE[x.id],ok=st.own&&view===s.cur&&f.k==='r'&&!fgRinNo(s,x);
   return`<button class="fg-own k${f.k} ${ok?'ok':'off'} ${ui.fgo===x.id?'sel':''}" data-a="fgown" data-v="${x.id}" data-lente aria-label="${esc(f.nm)} · ${f.pt} punti · ${esc(FORG.featTxt(f))}">${fgArt(x.id)}${x.n>1?`<b>×${x.n}</b>`:''}</button>`}).join('');
- return`<div class="fg-board" data-p="${view}" style="--pc:${FPC[view]}"><div class="fg-bh"><b>${view===casa&&local().length===1?'I tuoi dadi':'Dadi di '+esc(s.names[view])}</b><span class="fg-got">${fgMasc(s,view)?'':`Ultimo tiro ${fgGuad(got)}`}</span>${view!==casa?`<button class="fg-casa" data-a="fgview" data-v="${casa}">Torna ai tuoi</button>`:''}</div>
+ return`<div class="fg-board" data-p="${view}" style="--pc:${FPC[view]}"><div class="fg-bh"><i class="fg-volto" style="background-image:url(${FGAS}volto${view}.webp)" aria-hidden="true"></i><b>${view===casa&&local().length===1?'I tuoi dadi':'Dadi di '+esc(s.names[view])}</b><span class="fg-got">${fgMasc(s,view)?'':`Ultimo tiro ${fgGuad(got)}`}</span>${view!==casa?`<button class="fg-casa" data-a="fgview" data-v="${casa}">Torna ai tuoi</button>`:''}</div>
  <div class="fg-ms">${['o','s','l','g'].map(meter).join('')}</div><div class="fg-dice">${fgDieH(s,r,0,view,st)}${fgDieH(s,r,1,view,st)}</div>
  <div class="fg-owns${mie.length?'':' vuote'}">${own||'<small>Nessuna impresa ancora.</small>'}</div></div>`}
 /* ---- stato e comandi: a riposo che cosa si può fare; con una scelta aperta, che cosa fa e il pulsante per farla ---- */
@@ -87,7 +96,7 @@ const fgLascia=()=>{ui.fgp=null;ui.fgt=null;ui.fgf=null;ui.fgo=null;ui.fgx=false
 /* la mia plancia: quella di chi è di turno se gioca su questo schermo, altrimenti la prima delle mie (sulla TV, quella di turno) */
 const fgCasa=s=>{const L=local();return isMine(s.cur)||!L.length?s.cur:L[0]};
 function forgiaH(){fgPrecarica();const s=G,mine=myTurn(),casa=fgCasa(s);
- const key=s.gid+':'+s.rd+':'+s.cur;if(ui.fgk!==key){ui.fgk=key;fgLascia();ui.fgv=null}
+ const key=s.gid+':'+s.rd+':'+s.cur;if(ui.fgk!==key){ui.fgk=key;fgLascia();ui.fgv=null;ui.fgtab=null}
  const view=ui.fgv!=null&&ui.fgv<s.n?ui.fgv:casa,own=mine&&view===s.cur,visti={};let k=0;
  const st={mine,own,r:fgRis(s,casa),tasti:()=>++k};
  /* tasti 1–9, 0 sulle facce del dado: le facce uguali dello stesso dado contano una volta sola */
@@ -157,7 +166,7 @@ function fgVolaRis(got,p,da){if(!da||!da.getBoundingClientRect().width)return;co
   return m&&Promise.all(Array.from({length:Math.min(4,got[k])},(_,i)=>volaPezzi({html:`<span class="fg-vr">${fgIco(k)}</span>`,da},m,{dur:520+i*70+j*50,scale:.7,arco:30+i*8})))}))}
 /* il primo tiro della partita non arriva come mossa: lo mostra la vista, una volta, dopo il cartello d'inizio */
 function fgPrimo(s){if(s.evn||ui.fgini===s.gid||!s.ev||!s.ev.length)return;ui.fgini=s.gid;setTimeout(()=>{if(G&&G.gid===s.gid&&!G.evn&&ui.screen==='game'&&!ui.anim)fgTiro(G,G.ev.filter(e=>e.t==='roll'))},1500*SP)}
-const FGFX={async pre(prev,ns){const f=ns.ev.find(e=>e.t==='feat'),chi=new Set(ns.ev.filter(e=>e.t==='roll').map(e=>e.p));
+const FGFX={async pre(prev,ns){const f=ns.ev.find(e=>e.t==='feat');if(f)ui.fgtab='isle';else if(ns.ev.some(e=>e.t==='forge'))ui.fgtab='forge';const chi=new Set(ns.ev.filter(e=>e.t==='roll').map(e=>e.p));
   ui.fgmos=chi.size?{evn:ns.evn,p:ns.pl.map((_,i)=>chi.has(i)&&!(f&&f.p===i)?{o:prev.pl[i].o,s:prev.pl[i].s,l:prev.pl[i].l,g:prev.pl[i].g}:null)}:null;
   return{isola:f?prev.pl[f.p].isle:-1}},
  async run(prev,ns,own,cx){const tiri=ns.ev.filter(e=>e.t==='roll'),svela=()=>{if(ui.fgmos){ui.fgmos=null;render()}};
@@ -165,8 +174,9 @@ const FGFX={async pre(prev,ns){const f=ns.ev.find(e=>e.t==='feat'),chi=new Set(n
   if(e.t==='forge'){Snd.play('forgia');await W(120);fgScintille(document.querySelector(`#app .fg-board[data-p="${e.p}"] .fg-cell.nuova`));await W(320)}
   else if(e.t==='feat'){const F=FORG.FE[e.id],i=ns.stk.findIndex(x=>x.id===e.id),porto=`#app [data-m="ap${e.isle}"] i`,qui=()=>document.querySelector(porto+' .fg-eroe');Snd.play('build');
    if(qui())qui().classList.add('arriva-dopo');
-   if(e.oust!=null)volaPezzi({html:`<span class="fg-ve colpito">${fgEroe(e.oust)}</span>`,da:porto},'#av'+e.oust,{dur:900,scale:.4,arco:90});
-   await Promise.all([volaPezzi({html:`<span class="fg-ve">${fgEroe(e.p)}</span>`,da:cx.isola>=0?`#app [data-m="ap${cx.isola}"] i`:'#av'+e.p},porto,{dur:620,arco:70}),
+   const casa=p=>`#app [data-m="casa"] [data-p="${p}"]`,torna=e.oust!=null?document.querySelector(casa(e.oust)+' .fg-eroe'):null;
+   if(torna){torna.classList.add('arriva-dopo');volaPezzi({html:`<span class="fg-ve colpito">${fgEroe(e.oust)}</span>`,da:porto},casa(e.oust),{dur:900,arco:90}).then(()=>torna.classList.remove('arriva-dopo'))}
+   await Promise.all([volaPezzi({html:`<span class="fg-ve">${fgEroe(e.p)}</span>`,da:cx.isola>=0?`#app [data-m="ap${cx.isola}"] i`:casa(e.p)},porto,{dur:620,arco:70}),
     F.k==='i'?fgVolaRis(F.e.gain,e.p,document.querySelector(`#app .fg-feat[data-v="${i}"]`)):0,W(640)]);
    if(qui()){qui().classList.remove('arriva-dopo');qui().classList.add('arriva');await W(1100)}
    banner(F.nm,ns.names[e.p]+' compie l’impresa')}
