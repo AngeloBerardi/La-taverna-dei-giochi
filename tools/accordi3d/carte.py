@@ -143,20 +143,22 @@ def scena_casa(nome, info, cartella):
         if monti > 1: posa(lambda: T.monte(monti - 1), (1.55, 2.3, 0), 1.0, 1.0)
     if alberi:
         posa(lambda: T.albero(alberi), (1.3, .95, 0), .95 if alberi > 2 else 1.05)
-        if need.count(need[0]) > 1 or sum(n.endswith('v') for n in need) > 1 or not monti: posa(lambda: T.albero(max(1, alberi - 1)), (-1.45, 1.75, 0), .9, 2.0)
+        if need.count(need[0]) > 1 or sum(n.endswith('v') for n in need) > 1 or not monti: posa(lambda: T.albero(alberi if sum(len(n) == alberi and n.endswith('v') for n in need) > 1 else max(1, alberi - 1)), (-1.45, 1.75, 0), .9, 2.0)
     if case:
         posa(lambda: T.casa('r' if nome in ('gatto', 'rondine') else 'm' if alberi else 'g'), (-1.15 if not monti else 1.25, 1.2 if not monti else 1.0, 0), 1.0, -.15)
+        if need.count('H') > 1: posa(lambda: T.casa('g'), (1.3, 1.45, 0), .85, .2)
     if campi:
         spighe(1.25 if not alberi else -.2, 1.0 if not case else 1.5, .85, 3)
         spighe(-1.55, .5, .45, 5, 50)
     acq_davanti = acqua and su == 'b' or nome in ('martin', 'lontra', 'castoro', 'gabbiano')
+    su_sasso = nome in ('gabbiano', 'salamandra')
     if acqua:
         if acq_davanti: stagno(0, -.15, 1.65, .85); canne(-1.35, .55, 2); canne(1.5, .35, 4)
         else: stagno(-1.0 if not monti else .9, .65, .95, .55); canne(-1.65 if not monti else 1.55, .85, 6)
     prato_fitto(sum(map(ord, nome)) + 1, 80, evita=((0, -.15, 1.7),) if acq_davanti else ((0, -.2, .55),))
     # il posto dell'abitante
     nel_bosco = nome in ('gufo', 'picchio', 'scoiattolo', 'allocco', 'ghiro', 'upupa', 'martin')
-    nella_roccia = nome in ('aquila', 'camoscio', 'stambecco', 'falco', 'marmotta', 'orso', 'quarzo', 'lichene')
+    nella_roccia = bool(monti) and nome in ('aquila', 'camoscio', 'stambecco', 'marmotta', 'orso', 'quarzo', 'lichene')
     if nel_bosco and nome != 'upupa':
         x0 = -1.3 if nome != 'picchio' else -.9
         cil(mat('#8b5a33', .95, grana=.28, scala=9), (x0 - .08, -.08, .29), .2, .6, 14, r2=.17, smusso=.03)
@@ -167,9 +169,9 @@ def scena_casa(nome, info, cartella):
             T.roccia(x, yy, -.02, r_, h, 31 + i, ('#8d96a4', '#737d8c', '#a9b0b8')[i])
         z = .5
     if acq_davanti and nome not in ('airone', 'fenicottero', 'gru', 'cicogna', 'trota', 'martin'):
-        cil(mat('#3f9a44' if nome in ('rana', 'ninfea') else '#8b6a44', .7, grana=.15, scala=5), (0, -.25, .045), .68 if nome != 'lontra' else .75, .07, 32, smusso=.025, sc=(1, .72, 1)) if nome not in ('ninfea', 'gabbiano', 'tartaruga') else None
-        if nome == 'gabbiano': T.roccia(0, -.2, -.02, .55, .3, 41)
-        z = {'gabbiano': .27, 'ninfea': 0, 'tartaruga': -.04}.get(nome, .08)
+        cil(mat('#3f9a44' if nome in ('rana', 'ninfea') else '#8b6a44', .7, grana=.15, scala=5), (0, -.25, .045), .68 if nome != 'lontra' else .75, .07, 32, smusso=.025, sc=(1, .72, 1)) if nome not in ('ninfea', 'gabbiano', 'salamandra', 'tartaruga') else None
+        if su_sasso: T.roccia(0, -.2, -.02, .55, .3 if nome == 'gabbiano' else .24, 41)
+        z = {'gabbiano': .27, 'salamandra': .22, 'ninfea': 0, 'tartaruga': -.04}.get(nome, .08)
     k = {'ape': 1.15, 'farfalla': 1.1, 'cervovolante': 1.2, 'rana': 1.35, 'salamandra': 1.15, 'tritone': 1.15, 'tartaruga': 1.2, 'trota': 1.25, 'orso': 1.02, 'cervo': .92,
          'capriolo': 1.0, 'airone': .95, 'fenicottero': .95, 'gru': .95, 'cicogna': .95, 'aquila': .95, 'rondine': 1.0, 'riccio': 1.3, 'pipistrello': 1.0}.get(nome, 1.12)
     if nome in A.FOLLETTI: k = 1.3 if nome != 'ninfea' else 1.25

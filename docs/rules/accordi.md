@@ -1,5 +1,5 @@
 # Armonie
-**Giocatori** 1-4 · **Durata** ~30-45 min · **Tipo** tavolo, pile di dischi e schemi · **Licenza/marchio**: meccaniche ispirate a un gioco di Johan Benvenuto (Libellud, 2024) e alle sue due espansioni (2025-2026). Nomi, animali, schemi, punteggi delle carte, Custodi, Rifugi, Folletti e grafica sono nostri; i titoli originali non si usano.
+**Giocatori** 1-4 · **Durata** ~30-45 min · **Tipo** tavolo, pile di dischi e schemi · **Licenza/marchio**: meccaniche ispirate a un gioco di Johan Benvenuto (Libellud, 2024) e alle sue due espansioni (2025-2026). Le 32 carte animale del gioco base hanno gli stessi schemi e punteggi di quelle vere (sono meccaniche); nomi, disegni, testi, le carte di Battito, i Custodi, i Rifugi e i Folletti sono nostri; i titoli originali non si usano.
 
 ## Preparazione
 120 dischi nel sacchetto: 23 roccia (grigi), 23 acqua (blu), 21 tronco (marroni), 19 chioma (verdi), 19 campo (gialli), 15 tetto (rossi).
@@ -54,11 +54,11 @@ Preparazioni proposte (come quelle consigliate dall'espansione): Rifugi + lato A
 - I Rifugi non sono fiume, monte né campo; per case e altri Rifugi conta il loro disco in cima. Ospitano solo cubetti animali.
 - Su una casella con un cubetto (animale o folletto) non si impila.
 
-## Equilibrio dei valori (dicembre 2026)
-Misura: massimo della traccia ÷ cubetti ÷ costo in dischi (ogni disco pesa quanto è raro nel sacchetto). La media è ~1,6; nove carte stavano fuori fascia (Falco, Airone, Stambecco, Aquila troppo generose; Picchio, Cinghiale, Farfalla, Riccio, Pipistrello troppo avare) e sono state portate dentro 1,4–1,85. `tests/test_accordi_equilibrio.js` blocca ogni nuova carta base fuori fascia. Gli schemi (habitat) non sono stati cambiati.
+## Carte animale (dicembre 2026)
+Le 32 carte base ripetono schema e traccia dei punti delle carte vere; dove l'animale è lo stesso (lupo, orso, riccio, scoiattolo, rana, lontra, pipistrello, ape, fenicottero, martin pescatore, cinghiale, lepre) ha la sua, le altre sono andate all'abitante più vicino per ambiente. Controllo: tre trascrizioni pubbliche indipendenti delle carte coincidono su tutti gli schemi e su 31 punteggi su 32 (la carta data al tasso: 6 e 12 in due su tre, 5 e 12 nella terza; teniamo 6 e 12). La vecchia «fascia di equilibrio» nostra non c'è più: decidono le carte vere. Le illustrazioni leggono lo schema dal motore, quindi si rifanno con `tools/accordi3d/carte.py` quando una carta cambia. Le 10 carte di Battito restano nostre.
 
-## Test del motore (3)
-`tests/test_accordi.js`: impilamento, 12 orientamenti degli schemi, punteggi su casi a mano per i lati A-D, Rifugi, Folletti, Custodi; 120 dischi conservati; partite in tutte le preparazioni da 1 a 4; errori; bot goloso batte il casuale.
+## Test del motore
+`tests/test_accordi_carte.js`: le 32 carte (schemi tutti diversi, tracce, colori del cubetto). `tests/test_accordi.js`: impilamento, 12 orientamenti degli schemi, punteggi su casi a mano per i lati A-D, Rifugi, Folletti, Custodi; 120 dischi conservati; partite in tutte le preparazioni da 1 a 4; errori; bot goloso batte il casuale.
 
 ## Fonti
 Regolamenti ufficiali del gioco base e delle due espansioni, sul sito dell'editore (www.libellud.com), solo per le meccaniche. L'elenco esatto dei Rifugi originali non è nel testo: i nostri 10 sono inventati sullo stesso principio.

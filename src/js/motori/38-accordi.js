@@ -1,5 +1,5 @@
 /* ARMONIE (1-4) – paesaggi a pile di dischi e animali che li abitano.
-   Meccaniche ispirate a un gioco commerciale del 2024 e alle sue due espansioni; nomi, animali, schemi, punteggi e testi sono nostri.
+   Meccaniche ispirate a un gioco commerciale del 2024 e alle sue due espansioni; nomi, grafica e testi sono nostri.
    Dischi: b acqua, g roccia, m tronco, v chioma, y campo, r tetto. Una casella tiene una pila (stringa dal basso all'alto, es. 'mmv').
    Coordinate assiali 'q,r' (esagoni a punta in su). Moduli (opzione x): Custodi, Battito (animali a tre paesaggi), Fortissimo
    (Rifugi, Folletti, lati C e D della plancia). */
@@ -20,18 +20,19 @@ const SIDES={A:'Fiume',B:'Isole',C:'Cratere',D:'Terre aride'};
 /* ---------- carte: schema = celle [dq,dr,bisogno], la prima è dove va il cubetto ----------
    bisogni: b acqua, y campo, g/gg/ggg monte alto 1-3, v/mv/mmv albero alto 1-3, H casa (tetto su un disco) */
 const P=s=>s.split(';').map(x=>{const[n,q,r]=x.split(/[@,]/);return[+(q||0),+(r||0),n]});
+/* Schemi e punteggi: gli stessi delle 32 carte del gioco di riferimento (l'animale uguale ha la sua carta); nomi e disegni nostri */
 const A_BASE=[
- ['lontra','Lontra','b;b@1,0;v@0,1',[3,7,12,18]],['airone','Airone','b;y@1,0',[2,5,8,12,16]],['rana','Rana','b;v@1,0',[2,5,8,12,17]],
- ['martin','Martin pescatore','mv;b@1,0;b@-1,0',[5,11,18]],['castoro','Castoro','b;mv@1,0;mv@-1,0',[6,13,21]],['trota','Trota','b;b@1,0;g@-1,0',[3,7,12,18]],
- ['fenicottero','Fenicottero','b;b@1,0;y@0,1',[4,9,15]],['cervo','Cervo','mmv;y@1,0',[5,11,18]],['capriolo','Capriolo','y;mv@1,0',[3,7,12,18]],
- ['lepre','Lepre','y;y@1,0;v@1,-1',[3,7,12,18]],['volpe','Volpe','H;y@1,0',[4,9,15]],['riccio','Riccio','v;v@1,0;y@0,1',[4,9,15]],
- ['tasso','Tasso','mv;g@1,0',[4,9,15]],['cinghiale','Cinghiale','mmv;mmv@1,0',[9,19]],['scoiattolo','Scoiattolo','mmv;v@1,0',[5,11,18]],
- ['picchio','Picchio','mmv;mv@1,0;v@-1,0',[8,17,27]],['gufo','Gufo','mmv;H@1,0',[6,13,21]],['lupo','Lupo','mmv;gg@1,0',[7,15,24]],
- ['orso','Orso','ggg;mmv@1,0',[9,19]],['camoscio','Camoscio','gg;gg@1,0',[4,9,15]],['stambecco','Stambecco','ggg;g@1,0',[5,11,17]],
- ['aquila','Aquila','ggg;gg@1,0;g@-1,0',[9,17]],['marmotta','Marmotta','g;y@1,0',[2,5,9,14]],['falco','Falco','gg;b@1,0',[3,7,12,17]],
- ['rondine','Rondine','H;H@1,0',[5,11,18]],['pipistrello','Pipistrello','H;mmv@1,0',[7,15]],['gatto','Gatto selvatico','H;v@1,0',[3,7,12,18]],
- ['cicogna','Cicogna','H;b@1,0',[4,9,15]],['ape','Ape','y;y@1,0;y@0,1',[3,7,12,18]],['farfalla','Farfalla','y;v@1,0;v@-1,0',[4,9,15]],
- ['salamandra','Salamandra','g;b@1,0;b@0,1',[3,7,12,18]],['gabbiano','Gabbiano','b;H@1,0',[4,9,15]]];
+ ['lontra','Lontra','b;v@1,0;v@2,0',[5,10,16]],['airone','Airone','b;H@1,0',[2,4,8,13]],['rana','Rana','b;v@1,0',[2,4,6,10,15]],
+ ['martin','Martin pescatore','mmv;b@1,0;b@-1,1',[5,11,18]],['castoro','Castoro','b;b@1,0;mmv@2,0',[4,9,15]],['trota','Trota','b;ggg@1,0',[3,6,10,16]],
+ ['fenicottero','Fenicottero','b;y@-1,1;y@0,1',[4,10,16]],['cervo','Cervo','y;mv@1,0;mv@2,0',[5,11]],['capriolo','Capriolo','y;y@1,0;gg@2,0',[5,12]],
+ ['lepre','Lepre','v;v@1,0;H@2,0',[5,10,17]],['volpe','Volpe','y;mv@1,0;mv@-1,1',[5,10,17]],['riccio','Riccio','H;mv@-1,1;mv@0,1',[5,12]],
+ ['tasso','Tasso','y;b@1,0;b@0,1;b@-1,1',[6,12]],['cinghiale','Cinghiale','mv;H@1,0',[4,8,13]],['scoiattolo','Scoiattolo','H;mmv@1,0',[4,9,15]],
+ ['picchio','Picchio','mv;b@-1,1;b@0,1',[4,9,14]],['gufo','Gufo','mv;v@1,0',[3,6,10,15]],['lupo','Lupo','mmv;y@-1,1;y@0,1',[4,10,16]],
+ ['orso','Orso','v;gg@-1,1;gg@0,1',[5,11]],['camoscio','Camoscio','g;g@1,0;y@2,0',[4,9,16]],['stambecco','Stambecco','gg;b@-1,1;b@0,1',[5,11]],
+ ['aquila','Aquila','ggg;y@1,0',[5,11]],['marmotta','Marmotta','g;y@1,0',[2,5,9,14]],['falco','Falco','H;y@1,0;y@2,0',[5,10,16]],
+ ['rondine','Rondine','H;b@1,0;b@-1,1',[5,10,17]],['pipistrello','Pipistrello','g;mmv@1,0',[3,6,10,15]],['gatto','Gatto selvatico','H;y@1,0;y@-1,1',[5,10,17]],
+ ['cicogna','Cicogna','y;H@1,0;H@-1,1',[4,9]],['ape','Ape','mv;y@1,0;y@0,1;y@-1,1',[8,18]],['farfalla','Farfalla','y;v@1,0',[2,5,8,12,17]],
+ ['salamandra','Salamandra','b;g@-1,1;g@0,1',[4,10,16]],['gabbiano','Gabbiano','g;b@1,0;b@-1,1',[4,10,16]]];
 const A_TRE=[ /* Battito: tre paesaggi diversi, schemi asimmetrici (il verso conta) */
  ['lince','Lince','mmv;gg@1,0;y@0,1',[8,17,27]],['tritone','Tritone','b;v@1,0;g@0,1',[6,13,21]],['upupa','Upupa','y;H@1,0;mv@1,-1',[7,15,24]],
  ['cervovolante','Cervo volante','mv;y@1,0;b@-1,0',[5,11,18]],['gru','Gru','b;y@1,0;H@1,-1',[6,13,21]],['allocco','Allocco','mmv;H@1,0;b@0,1',[9,19]],
