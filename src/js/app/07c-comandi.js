@@ -27,7 +27,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  case'chatd':ui.cd=!ui.cd;ui.unread=0;render();{const lg=$('#chatlog');if(lg)lg.scrollTop=lg.scrollHeight}return;
  case'chatemo':ui.cm=v;await chatSend();return;
  case'pl':return Plancia.act(v);
- case'codice':Plancia.act('amici');setTimeout(()=>{const e=$('#plc');if(e)e.focus()},60);return;
+ case'codice':if(R.net==='prova'){say('Mi collego alla taverna…');await R.hub}Plancia.act('amici');setTimeout(()=>{const e=$('#plc');if(e)e.focus()},60);return;
  case'tab':ui.tab=v;ui.err='';render();scrollTo(0,0);return;
  case'avedit':ui.avk=v||null;return render();
  case'avset':case'avrand':{const k=ui.avk;if(k==null)return;const S=lobbySeats(),i=Math.max(0,S.findIndex(x=>x.dev===ME.dev&&x.k===k)),cur=avOf({dev:ME.dev,k},i);let nv;
@@ -36,7 +36,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  case'tvcat':{ui.cat=v;render();const t=document.querySelector('.gl-tabs .on');if(t&&t.scrollIntoView)t.scrollIntoView({block:'nearest',inline:'center'});return}
  case'tvpick':ui.pick=v;return render();
  case'pickx':ui.pick=null;return render();
- case'newroom':if(!R.on)return;try{const c=await createRoom();await joinRoom(c);setRoomUrl(c);say('Stanza privata '+c+': condividi il codice')}catch(x){ui.err=netErr(x);render()}return;
+ case'newroom':if(R.net==='prova'){say('Mi collego alla taverna…');await R.hub}if(!R.on)return;try{const c=await createRoom();await joinRoom(c);setRoomUrl(c);say('Stanza privata '+c+': condividi il codice')}catch(x){ui.err=netErr(x);render()}return;
  case'copy':{const url=location.origin+location.pathname+(isGen()?'':(R.mode==='fs'?'?dist=':'?room=')+R.code),txt=isGen()?'Vieni a giocare alla Taverna dei Giochi!':'Siediti al mio tavolo alla Taverna dei Giochi! Codice stanza: '+R.code;if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'La Taverna dei Giochi',text:txt,url});return}catch(x){if(x&&x.name==='AbortError')return}}try{await navigator.clipboard.writeText(txt+' '+url);say('Invito copiato: incollalo ai tuoi amici')}catch(x){say('Codice: '+R.code)}return}
  case'resume':try{const o=JSON.parse(ST('rg-off'));R.offSeats=o.game.seats;ui.screen='game';G=null;fxDone=null;pushState(o.game.G,false)}catch(x){}return;
  case'rematch':return rematch();
@@ -51,7 +51,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  case'shop':case'shopx':case'shopbuy':case'shopuse':return Shop.act(a,v);
  case'acc':case'top':case'accx':case'topk':case'acclink':case'accin':case'accgoogle':case'accreset':case'accout':return Acc.act(a,v);
  case'oste':case'ostex':case'osteq':case'osteok':return Oste.act(a,v);
- case'tvfull':case'tvm':case'tvmx':case'tvcopy':case'tvcast':case'tvcastx':case'tvshare':return TV.act(a);
+ case'tvm':if(R.net==='prova'){say('Mi collego alla taverna…');await R.hub}return TV.act(a);
+  case'tvfull':case'tvmx':case'tvcopy':case'tvcast':case'tvcastx':case'tvshare':return TV.act(a);
  case'dist':case'distx':case'distnew':case'distjoin':case'distgo':case'distdel':case'distcopy':case'distexit':case'distnot':return Dist.act(a,v);
  case'fxsheet':ui.sheet=(!v||ui.sheet===v)?null:v;return render();
  case'mus':Snd.setMus(!Snd.mus);return render();case'sfx':Snd.setSfx(!Snd.sfx);return render();

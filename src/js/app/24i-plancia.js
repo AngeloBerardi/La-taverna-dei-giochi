@@ -25,7 +25,7 @@ const Plancia={
  // Taverna: lobby personale. Da qui si sceglie se giocare da soli, sfidare un'amica a turni, usare lo schermo comune o entrare nella taverna (3D)
  // Taverna: lobby personale. In alto chi sei (monete, rete, musica), poi la scena del crocevia (3D con Crocevia, 24ia; altrimenti disegnata) e il palo con le insegne: «Gioca ora», la stanza e i modi di giocare
  homeH(){const nm=esc(R.mine.name||ME.name||'viaggiatore'),h=new Date().getHours(),sal=h<6?'Buonanotte':h<13?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera',dist=Dist.ok&&Dist.ok(),tc=dist?Dist.tocca():0,
-   off=!R.on&&(()=>{try{const g=JSON.parse(ST('rg-off')||'null')?.game;return g&&g.G?g:null}catch(e){return null}})(),N=members().length,tv=R.on&&R.code,coins=FB.st==='ok'&&FB.p?FB.p.coins:null;
+   off=!R.on&&(()=>{try{const g=JSON.parse(ST('rg-off')||'null')?.game;return g&&g.G?g:null}catch(e){return null}})(),N=members().length,tv=R.on&&R.code||R.net==='prova',coins=FB.st==='ok'&&FB.p?FB.p.coins:null;
   const net=R.on?'<span class="hm-st on">Online</span>':R.net==='prova'?'<span class="hm-st prova">Connessione…</span>':'<button class="hm-st off" data-a="retrynet" aria-label="Offline: tocca per riprovare a collegarti">Offline · riprova</button>';
   const chi=R.on?(N>1?`<b>${N-1}</b> ${N-1===1?'persona è':'persone sono'} ${N-1===1?'seduta':'sedute'} in taverna`:'Sei solo in taverna: invita qualcuno'):R.net==='prova'?'Mi collego alla taverna…':'Giochi su questo telefono, senza stanza online';
   const tile=(i,t,sub,a,v,dis,lato,cv)=>`<button class="hm-c hm-sg ${lato}" data-a="${a}"${v?` data-v="${v}"`:''} data-cv="${cv}"${dis?' disabled':''} aria-label="${t}: ${sub}">${ic(i,20)}<b>${t}</b></button>`;
@@ -43,7 +43,7 @@ const Plancia={
 <div class="hm-hero">${scena}<div class="hm-hi"><small>${sal},</small><h1>${nm}</h1><p>${chi}</p></div></div>
 <div class="hm-cro"><i class="hm-post" aria-hidden="true"></i>
 <button class="b play hm-go" data-a="pl" data-v="giochi" data-cv="0"><span>Gioca ora</span>${ic('play',22)}</button>
-<div class="hm-duo"><button class="hm-sg r a" data-a="newroom" data-cv="45"${R.on?'':' disabled'}>${ic('plus',20)}<b>Crea stanza</b></button><button class="hm-sg l a" data-a="codice" data-cv="-45"${R.on?'':' disabled'}>${ic('chiave',20)}<b>Entra con codice</b></button></div>
+<div class="hm-duo"><button class="hm-sg r a" data-a="newroom" data-cv="45"${R.on||R.net==='prova'?'':' disabled'}>${ic('plus',20)}<b>Crea stanza</b></button><button class="hm-sg l a" data-a="codice" data-cv="-45"${R.on||R.net==='prova'?'':' disabled'}>${ic('chiave',20)}<b>Entra con codice</b></button></div>
 <div class="hm-grid">${tile('utente','Gioca da solo','Solitari e partite con i bot','pl','solo',false,'r',90)}${tile('globo','Sfida a distanza','A turni, anche a giorni di distanza',dist&&FB.mail()?'dist':'acc','',false,'l',-90)}
 ${tile('tv','Schermo comune','Il tavolo sulla TV o sul PC','tvm','',!tv,'r',135)}${tile('fuoco','Entra nella taverna',N>1?N+' persone sedute adesso':'Il locale in 3D','pl','entra',false,'l',0)}</div></div>
 ${resume?`<div class="sh2">Da riprendere</div>${resume}`:''}
