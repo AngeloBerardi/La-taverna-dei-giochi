@@ -1,0 +1,18 @@
+/* TAVOLI ALL'APERTO: chi ha un tavolo di cielo o di mare (classe .cielo: l'isola 3D dei Coloni, la Forgia) veste di conseguenza tutta la pagina:
+   sfondo chiaro, posti e comandi a pergamena, nomi su nastro del colore del giocatore. (.cielo due volte: stessa forza delle regole del gioco.) */
+body:has(.h2 .cielo){background:linear-gradient(180deg,#6fb8d6,#3f87b8 60%,#2f6b9c) fixed}
+body:has(.h2 .cielo)::before,body:has(.h2 .cielo)::after{display:none}
+.h2:has(.cielo.cielo) :is(.h2-p,.h2-st,.cxb,.cbanca,.fx-side,.ctile){background:#fbf0d4;color:#3b2a14;border-color:#d9bd86;text-shadow:none;box-shadow:0 2px 0 #00000030}
+.h2:has(.cielo.cielo) :is(.h2-p,.h2-st,.cxb,.cbanca,.fx-side,.ctile) :is(b,small,span,em,u,h3,h4,h2,i,li,p){color:#3b2a14;text-shadow:none}
+.h2:has(.cielo.cielo) :is(.h2-p,.h2-st,.cbanca,.fx-side){border-radius:12px}
+.h2:has(.cielo.cielo) .h2-posti{background:none;border-color:transparent;gap:3px}
+.h2:has(.cielo.cielo) .fx-side :is(.fx-log,.fx-log div){color:#5a4426;border-color:#3b2a1418}
+.h2:has(.cielo.cielo) .h2-p{border-left:7px solid var(--pc)}
+.h2:has(.cielo.cielo) .h2-p.act{background:#fff8e2;outline:3px solid var(--pc);outline-offset:-1px}
+.h2:has(.cielo.cielo) .h2-p .h2-n>b{background:var(--pc);color:#fff;text-shadow:0 1px 1px #0008;padding:0 10px 1px;border-radius:3px 10px 10px 3px;justify-self:start;align-self:start}
+.h2:has(.cielo.cielo) .h2-pt{color:#3b2a14;text-shadow:none}
+.h2:has(.cielo.cielo) .cfb-t{box-sizing:border-box;width:100%;background:#fbf0d4;color:#3b2a14;border-radius:12px;padding:5px 10px;box-shadow:0 2px 0 #00000030}
+.h2:has(.cielo.cielo) .h2-fatti,.h2:has(.cielo.cielo) .h2-fatti *,.h2:has(.cielo.cielo) .h2-top .logo{color:#fff;text-shadow:0 1px 3px #0009}
+.h2:has(.cielo.cielo) .h2-tab,.h2:has(.cielo.cielo) .h2-tab button{background:#fbf0d4;color:#3b2a14;text-shadow:none}
+.h2:has(.cielo.cielo) .h2-tab{border-radius:12px 12px 0 0;overflow:hidden}
+.h2:has(.cielo.cielo) .h2-top .ib{color:#fff}

@@ -16,24 +16,25 @@ const START=[['o1','o1','o1','o1','o1','s1'],['o1','o1','o1','o1','l1','g2']];  
 const DADI=['Dado chiaro','Dado scuro'];
 /* i 10 templi della Forgia: [prezzo in oro, faccia] */
 const POOLS=[[2,'o3'],[2,'l1'],[3,'s1'],[3,'o1g2'],[4,'o2l1'],[5,'s1l1'],[6,'s2'],[6,'l2'],[8,'g4'],[12,'x3']];
-const ISLES=['Scogliera della Bruma','Lido del Sole','Altopiano dei Giganti','Bosco dei Satiri','Grotta dei Ciclopi'];
+/* come nel tabellone vero: 0-2 in alto (si pagano soprattutto a luna), 3-5 in basso (a sole), due carte ciascuna; 6 la grande, a luna e sole (tre) */
+const ISLES=['Scogliera della Bruma','Bosco dei Satiri','Scogli dell’Abisso','Lido del Sole','Fonti dell’Oracolo','Grotta dei Ciclopi','Altopiano dei Giganti'];
 /* ---------- carte impresa: i isola, c costo {s,l}, pt gloria stampata, k tipo (i subito, r rinforzo, f finale), e effetto ---------- */
 const FEATS=[
  {id:'corno',nm:'Corno di Bruma',i:0,c:{l:1},pt:2,k:'i',e:{gain:{o:3}}},
  {id:'sirena',nm:'Canto della Sirena',i:0,c:{l:2},pt:5,k:'r',e:{gain:{o:2}}},
- {id:'abisso',nm:'Occhio dell’Abisso',i:0,c:{l:5},pt:15,k:'i',e:{gain:{o:4}}},
- {id:'conchiglia',nm:'Conchiglia Rossa',i:1,c:{s:1},pt:2,k:'r',e:{gain:{o:2}}},
- {id:'fiamma',nm:'Fiamma del Faro',i:1,c:{s:2},pt:4,k:'r',e:{gain:{g:1}}},
- {id:'raggi',nm:'Corona di Raggi',i:1,c:{s:4},pt:12,k:'i',e:{gain:{o:3,l:1}}},
- {id:'gigante',nm:'Gigante Dormiente',i:2,c:{s:1,l:1},pt:6,k:'i',e:{gain:{o:4}}},
- {id:'colosso',nm:'Colosso di Bronzo',i:2,c:{s:2,l:2},pt:13,k:'i',e:{gain:{o:2}}},
- {id:'serpente',nm:'Serpente a Nove Teste',i:2,c:{s:3,l:3},pt:26,k:'i',e:{gain:{}}},
- {id:'banco',nm:'Banco del Satiro',i:3,c:{l:2},pt:4,k:'r',e:{pay:{o:2},gain:{s:1}}},
- {id:'oracolo',nm:'Oracolo delle Fonti',i:3,c:{s:2},pt:4,k:'r',e:{pay:{o:2},gain:{l:1}}},
- {id:'festa',nm:'Festa del Raccolto',i:3,c:{s:1,l:2},pt:8,k:'r',e:{pay:{o:3},gain:{g:3}}},
- {id:'maglio',nm:'Il Maglio',i:4,c:{s:3},pt:4,k:'f',e:{per:'forge',n:1}},
- {id:'incudine',nm:'Incudine dei Ciclopi',i:4,c:{l:3},pt:4,k:'f',e:{per:'cards',n:2}},
- {id:'forziere',nm:'Forziere dei Ciclopi',i:4,c:{s:2,l:1},pt:8,k:'r',e:{pay:{s:1},gain:{o:5}}}];
+ {id:'abisso',nm:'Occhio dell’Abisso',i:2,c:{l:5},pt:15,k:'i',e:{gain:{o:4}}},
+ {id:'conchiglia',nm:'Conchiglia Rossa',i:3,c:{s:1},pt:2,k:'r',e:{gain:{o:2}}},
+ {id:'fiamma',nm:'Fiamma del Faro',i:3,c:{s:2},pt:4,k:'r',e:{gain:{g:1}}},
+ {id:'raggi',nm:'Corona di Raggi',i:4,c:{s:4},pt:12,k:'i',e:{gain:{o:3,l:1}}},
+ {id:'gigante',nm:'Gigante Dormiente',i:6,c:{s:1,l:1},pt:6,k:'i',e:{gain:{o:4}}},
+ {id:'colosso',nm:'Colosso di Bronzo',i:6,c:{s:2,l:2},pt:13,k:'i',e:{gain:{o:2}}},
+ {id:'serpente',nm:'Serpente a Nove Teste',i:6,c:{s:3,l:3},pt:26,k:'i',e:{gain:{}}},
+ {id:'banco',nm:'Banco del Satiro',i:1,c:{l:2},pt:4,k:'r',e:{pay:{o:2},gain:{s:1}}},
+ {id:'oracolo',nm:'Oracolo delle Fonti',i:4,c:{s:2},pt:4,k:'r',e:{pay:{o:2},gain:{l:1}}},
+ {id:'festa',nm:'Festa del Raccolto',i:1,c:{s:1,l:2},pt:8,k:'r',e:{pay:{o:3},gain:{g:3}}},
+ {id:'maglio',nm:'Il Maglio',i:5,c:{s:3},pt:4,k:'f',e:{per:'forge',n:1}},
+ {id:'incudine',nm:'Incudine dei Ciclopi',i:2,c:{l:3},pt:4,k:'f',e:{per:'cards',n:2}},
+ {id:'forziere',nm:'Forziere dei Ciclopi',i:5,c:{s:2,l:1},pt:8,k:'r',e:{pay:{s:1},gain:{o:5}}}];
 const FE={};FEATS.forEach(f=>{FE[f.id]=f});
 /* ---------- testi ---------- */
 const gainTxt=g=>{const a=RES.filter(k=>g&&g[k]).map(k=>'+'+g[k]+' '+RN[k]);return a.length?a.join(', '):'niente'};

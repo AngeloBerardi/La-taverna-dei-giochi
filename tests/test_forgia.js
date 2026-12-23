@@ -115,7 +115,7 @@ function controlla(s,n){let facce=s.pool.reduce((a,x)=>a+x.n,0),comprate=0;
   assert(r.o>=0&&r.o<=12&&r.s>=0&&r.s<=6&&r.l>=0&&r.l<=6&&r.g>=0,'risorse nei limiti')});
  assert.strictEqual(facce+comprate,FACCE0(n),'facce dei templi + forgiate = scorte iniziali');
  const carte=s.stk.reduce((a,x)=>a+x.left,0)+s.hands.reduce((a,h)=>a+h.length,0);assert.strictEqual(carte,15*n,'carte impresa conservate');
- s.stk.forEach(x=>assert(x.left>=0));s.pl.forEach(r=>assert(r.isle>=-1&&r.isle<5));
+ s.stk.forEach(x=>assert(x.left>=0));s.pl.forEach(r=>assert(r.isle>=-1&&r.isle<7));
  const isole=s.pl.map(r=>r.isle).filter(i=>i>=0);assert.strictEqual(new Set(isole).size,isole.length,'un solo eroe per approdo')}
 function partita(n,chi){F.setRnd(R);let s=nuova(n),k=0;controlla(s,n);
  while(!s.over&&k++<200){s=s.cur===chi?smart(s):casuale(s,R);controlla(s,n)}
