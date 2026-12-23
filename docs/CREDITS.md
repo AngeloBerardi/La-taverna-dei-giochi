@@ -2,3 +2,7 @@
 
 - **Copertine dei giochi** (elenco «Giochi»): emblemi di [Game-icons.net](https://game-icons.net) (Lorc, Delapouite e altri autori), licenza [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Sono stati ritagliati, colorati e inseriti in un medaglione (`src/js/app/24t-copertine.js`). Provengono dal pacchetto npm `@iconify-json/game-icons`.
 - Tutto il resto della grafica è originale del progetto.
+
+## Isola 3D dei Coloni
+- Modelli «KayKit Medieval Hexagon Pack» e «KayKit Adventurers» di Kay Lousberg (www.kaylousberg.com), licenza CC0 1.0: `assets/coloni3d/`, impacchettati da `tools/coloni3d/impacchetta.py`.
+- `GLTFLoader` e `SkeletonUtils` di three.js r128 (MIT): `src/js/vendor/09d-gltf.js`.

@@ -2,7 +2,7 @@
    con cache lunga e caricati solo quando servono. scripts/build.js riempie la mappa nome -> url. */
 const VENDOR=(()=>{
  const MAP=/*VENDOR*/{};
- const PRONTO={three:()=>!!window.THREE,lobby3d:()=>!!window.__L3D};
+ const PRONTO={three:()=>!!window.THREE,gltf:()=>!!(window.THREE&&THREE.GLTFLoader&&THREE.SkeletonUtils),lobby3d:()=>!!window.__L3D};
  const dentro={};
  // La sonda crea un contesto vero: va fatta una volta sola e chiusa subito. Ripetuta a ogni ridisegno accumula contesti e il telefono,
  // superato il suo limite, toglie il più vecchio: dopo un po' era quello della scena in uso.

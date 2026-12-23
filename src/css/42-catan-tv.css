@@ -35,3 +35,4 @@ html[data-tv] #app:has(.ctv-root){position:relative;z-index:5}
 .ctv-endbox ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.8vh;font-size:3vh}.ctv-endbox li{display:flex;justify-content:space-between;padding:.6vh 1.4vw;background:rgba(255,255,255,.05)}.ctv-endbox li.w{background:rgba(240,193,102,.25);font-weight:800}
 .ctv-flat{position:absolute;left:1vw;right:calc(var(--ctvr) + 2vw);top:12vh;bottom:18vh;display:grid;place-items:center}.ctv-flat .cboard{width:100%;height:100%}
 .pd.tv{--s:7.5vh}
+.ctv-flat.cwrap{display:flex;pointer-events:none}
