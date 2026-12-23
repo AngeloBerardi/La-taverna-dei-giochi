@@ -10,39 +10,97 @@
 .cubo{--s:72px;position:fixed;z-index:79;width:0;height:0;perspective:700px}.cubo .cu{position:absolute;left:calc(var(--s)/-2);top:calc(var(--s)/-2);width:var(--s);height:var(--s);transform-style:preserve-3d;filter:none}
 .cubo .cu>i{position:absolute;inset:0;backface-visibility:hidden}.cubo .pd{--s:72px;border-radius:10px;box-shadow:none}
 .cubo .l1{transform:translateZ(35px)}.cubo .l2{transform:rotateY(90deg) translateZ(35px)}.cubo .l3{transform:rotateX(90deg) translateZ(35px)}.cubo .l4{transform:rotateX(-90deg) translateZ(35px)}.cubo .l5{transform:rotateY(-90deg) translateZ(35px)}.cubo .l6{transform:rotateY(180deg) translateZ(35px)}
-/* il tavolo: bicchieri attorno, dichiarazione al centro */
-.h2-tav>.pdtav{display:block;padding:0;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#7c2f2a,#571c1c 62%,#3a1114)}
-.pseat{position:absolute;left:var(--a);top:var(--b);transform:translate(-50%,-50%);width:88px;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;color:#f3e3cf}
-.pseat .pnome{max-width:100%;font:800 12px/1.1 var(--f-b);overflow-wrap:anywhere}.pseat.act .pnome{color:#ffd36b}.pseat.out{opacity:.45}
-.pseat em{font:700 12px/1.2 var(--f-b);color:#e6cfae;padding:1px 5px;border-radius:5px}.pseat em.ora{background:#ffe27a;color:#2a1d03}.pseat em.giu,.pverdict.giu{background:#8a2a20;color:#fff}.pseat em.su,.pverdict.su{background:#2f6b3a;color:#fff}
-.pbm{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.pbm .pd{--s:16px;border-width:1px;box-shadow:none}
-.pcop{position:relative;display:block;width:46px}.pcup{display:block;width:100%;height:auto;transform-origin:50% 90%}.pseat.act .pcup{filter:drop-shadow(0 0 6px #ffd36b)}
-.pcop b{position:absolute;left:50%;top:34%;transform:translateX(-50%);font:900 18px/1 var(--f-d);font-variant-numeric:lining-nums;color:#fff3d6;text-shadow:0 1px 2px #000,0 0 3px #000}
-.pscop{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:3px 0}.pscop .pd{--s:23px;border-width:1px}
-.pcentro{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 196px);display:flex;flex-direction:column;align-items:center;gap:8px}
-.ptable{width:100%;min-height:104px;padding:12px 8px;border-radius:14px;background:#2a130dcc;border:2px solid #d9a441;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;color:#fff}
-.pbid{display:flex;align-items:center;justify-content:center;gap:8px;font:900 38px/1 var(--f-d);font-variant-numeric:lining-nums;border-radius:8px;padding:2px 6px;white-space:nowrap}.ptable .pd.lg{--s:50px}
-.pby{color:#e9d9b8;font:600 14px/1.25 var(--f-b);overflow-wrap:anywhere}
-.pstoria{display:flex;flex-direction:column;align-items:center;gap:3px;color:#ecd8b6;font:800 14px/1.1 var(--f-b)}.pstoria>span{display:flex;align-items:center;gap:6px}.pstoria small{font:600 12px/1 var(--f-b);color:#d8bd96}.pstoria>span:nth-last-child(3){opacity:.75}
-.pconta{display:flex;align-items:center;justify-content:center;gap:10px}.pconta>span:not(.pd){display:flex;flex-direction:column;align-items:center}.pconta b{display:block;font:900 38px/1 var(--f-d);font-variant-numeric:lining-nums}.pconta span:first-child b{color:#ffd36b}.pconta small{font:700 11px/1.2 var(--f-b);color:#e6cfae}.pconta .pd.lg{--s:36px}
-.pverdict{font:800 14px/1.25 var(--f-b);padding:5px 8px;border-radius:8px;overflow-wrap:anywhere}
-.pdtav.conta :is(.pverdict,.pseat em){visibility:hidden}
-.pdtav.sv.n5 .pd,.pdtav.sv.n6 .pd{--s:22px}.pdtav.sv.n5 .ptable .pd,.pdtav.sv.n6 .ptable .pd{--s:36px}
-/* comandi */
-.pbidbox{display:flex;flex-direction:column;gap:4px;align-items:center}.pstep{display:flex;align-items:center;gap:12px}.g-perudo .pstep .b{min-width:56px;min-height:44px;padding:0;font-size:24px}
-.pqn{font:900 38px/1 var(--f-d);font-variant-numeric:lining-nums;min-width:60px;text-align:center;color:#fff}
-.pfaces{display:flex;gap:5px;justify-content:center}.pfb{display:grid;place-items:center;width:54px;height:50px;border:3px solid transparent;border-radius:12px;background:#0004;cursor:pointer}.pfb.sel{border-color:#f2c230;background:#f2c23033}.pfb[disabled]{opacity:.3;cursor:not-allowed}.pfb .pd{--s:34px}
-.pno{color:#ffb3a8}.g-perudo .h2-az .b{padding-left:10px;padding-right:10px;letter-spacing:.02em}.g-perudo .h2-az .b.pdud:not([disabled]){background-color:#8a2a20;color:#fff}.g-perudo .h2-az{flex-wrap:nowrap}.h2-az .b .pd{--s:26px;animation:none}
-.g-perudo .pmine{display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 0 8px}.g-perudo .pmine .hlabel{margin:0;font-size:12px}.pdice{display:flex;gap:8px;justify-content:center;align-items:center}.pdice .pd{--s:44px}
-@media (max-height:700px) and (max-width:819px){.pcop{width:36px}.pdice .pd{--s:36px}.pfb{height:44px}}
+/* ---- pezzi in Blender (tools/dudo3d): dadi e bicchieri dei sei giocatori, un foglio per colore ---- */
+.pdk{display:inline-block;padding:0;border:0;border-radius:0;background:none 0 0/600% 400% no-repeat;background-position:calc(var(--c,0)*20%) calc(var(--r,0)*33.3333%);box-shadow:none;filter:drop-shadow(0 calc(var(--s)*.05) calc(var(--s)*.05) #0007)}
+.pcup{display:block;width:var(--cw,64px);aspect-ratio:220/284;background:none 0 0/500% 200% no-repeat;transform-origin:50% 90%}
+.pdk.k0{background-image:url(/assets/dudo/dadi0.webp)}.pdk.k1{background-image:url(/assets/dudo/dadi1.webp)}.pdk.k2{background-image:url(/assets/dudo/dadi2.webp)}.pdk.k3{background-image:url(/assets/dudo/dadi3.webp)}.pdk.k4{background-image:url(/assets/dudo/dadi4.webp)}.pdk.k5{background-image:url(/assets/dudo/dadi5.webp)}
+.pcup.k0{background-image:url(/assets/dudo/bic0.webp)}.pcup.k1{background-image:url(/assets/dudo/bic1.webp)}.pcup.k2{background-image:url(/assets/dudo/bic2.webp)}.pcup.k3{background-image:url(/assets/dudo/bic3.webp)}.pcup.k4{background-image:url(/assets/dudo/bic4.webp)}.pcup.k5{background-image:url(/assets/dudo/bic5.webp)}
+:is(.pseat,.pmine,.pbidbox,.tvk-perudo li).k0{--fa:url(/assets/dudo/fascia0.webp);--pc:#c2202b}:is(.pseat,.pmine,.pbidbox,.tvk-perudo li).k1{--fa:url(/assets/dudo/fascia1.webp);--pc:#1c5fc9}:is(.pseat,.pmine,.pbidbox,.tvk-perudo li).k2{--fa:url(/assets/dudo/fascia2.webp);--pc:#bd7d00}
+:is(.pseat,.pmine,.pbidbox,.tvk-perudo li).k3{--fa:url(/assets/dudo/fascia3.webp);--pc:#1f8a45}:is(.pseat,.pmine,.pbidbox,.tvk-perudo li).k4{--fa:url(/assets/dudo/fascia4.webp);--pc:#6a35a8}:is(.pseat,.pmine,.pbidbox,.tvk-perudo li).k5{--fa:url(/assets/dudo/fascia5.webp);--pc:#d95a08}
+.pdk.dim{opacity:1;filter:brightness(.62) saturate(.45)}.pdk.hit{box-shadow:none;filter:drop-shadow(0 0 2px #fffbe0) drop-shadow(0 0 5px #ffd21f) brightness(1.06)}
+.conta .pdk.dim{filter:drop-shadow(0 2px 2px #0007)}.conta.scoperti .pdk.dim{filter:brightness(.8) drop-shadow(0 2px 2px #0007)}
+/* ---- il tavolo: telo andino sulle assi, bicchieri attorno, dichiarazione al centro ---- */
+body:has(.h2.g-perudo .cielo){background:linear-gradient(180deg,#140a04b0,#140a0440 22%,#140a0460),#3b2413 url(/assets/dudo/assi.webp) 50% 50%/cover fixed}
+.pdtav{--cw:66px;--dw:27px;--tm:25px;position:relative;display:block;padding:0;overflow:hidden;background:#6b4022 url(/assets/dudo/tavolo-tel.webp) 50% 50%/100% 100%}
+.h2-tav>.pdtav{display:block;padding:0;overflow:hidden;border-color:#5b3a1e}
+.pseat{position:absolute;left:var(--a);top:var(--b);transform:translate(-50%,var(--nb));width:96px;display:flex;flex-direction:column;align-items:center;text-align:center;color:#3b2a14}
+.pspot{position:relative;display:block;min-width:var(--cw);margin-top:calc(var(--cw)*-.3)}.pspot>.pcup{position:relative;margin:auto}
+.pspot::before{content:"";position:absolute;left:50%;bottom:3%;width:calc(var(--cw)*.95);height:calc(var(--cw)*.32);translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,#000a,#0006 55%,#0000)}
+.pseat.act .pspot::before{background:radial-gradient(closest-side,#0009 52%,#ffe169 60%,#ffc21f99 78%,#ffc21f00);width:calc(var(--cw)*1.36);height:calc(var(--cw)*.6);bottom:-6%;animation:pturno 1.5s ease-in-out infinite}
+@keyframes pturno{50%{opacity:.55;transform:scale(.94)}}
+.ptonfo{position:absolute;left:0;right:0;bottom:-4%;height:42%;border-radius:50%;border:3px solid #fff3cfcc;box-shadow:0 0 8px #fff3cf99;pointer-events:none}
+.pnum{position:absolute;left:50%;top:32%;transform:translate(-50%,0);min-width:22px;padding:0 5px;border-radius:12px;background:#fff6df;color:#2a1a0a;border:2px solid var(--pc);font:900 15px/19px var(--f-b);font-variant-numeric:lining-nums;box-shadow:0 1px 3px #0008}
+/* il mio bicchiere, quando si gioca, è quello grande coi miei dadi sotto il tavolo */
+.pseat.io{display:none}.pdtav:has(.io):is(.n2,.n4,.n6) .pcentro{top:63%}.pdtav:has(.io):is(.n3,.n5) .pcentro{top:58%}
+/* la targa: nome e fascia intrecciata del proprio bicchiere */
+.ptarga{position:relative;max-width:100%;box-sizing:border-box;padding:9px 8px 2px;border-radius:6px;background:var(--fa) 50% 0/auto 9px repeat-x,#fff6df;border:2px solid var(--pc);box-shadow:0 2px 4px #0007}
+.pseat .pnome{display:block;font:800 12.5px/1.12 var(--f-b);overflow-wrap:anywhere;color:#2a1a0a}.pseat.act .ptarga{box-shadow:0 0 0 2px #ffd84a,0 2px 6px #0009}
+.pseat em{margin-top:2px;font:800 13px/1.25 var(--f-b);font-style:normal;color:#3b2a14;padding:0 6px;border-radius:9px;background:#fff6dfe8;box-shadow:0 1px 2px #0006}.pseat em.ora{background:#ffe27a}.pseat em.giu,.pverdict.giu{background:#a02318;color:#fff}.pseat em.su,.pverdict.su{background:#22723a;color:#fff}
+.pseat.out{opacity:1}.pseat.out :is(.pcup,.ptarga){filter:grayscale(.65) brightness(.85)}
+.pbm{display:inline-flex;align-items:center;gap:2px;white-space:nowrap;font-variant-numeric:lining-nums}.pbm .pd{--s:21px}
+/* rivelazione: i dadi restano dov'era il bicchiere, che ricompare solo durante la conta */
+.sv .pseat:not(.out):not(.via) .pspot>.pcup{display:none}.sv .pspot{margin-top:0;min-height:calc(var(--dw)*1.9)}.sv .pspot::before{display:none}.sv.conta .pseat:not(.out) .pspot>.pcup{display:block;position:absolute;left:50%;bottom:-4%;margin-left:calc(var(--cw)/-2);z-index:1}
+.pscop{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;width:calc(var(--dw)*3);min-height:calc(var(--dw)*1.9)}.pscop .pd{--s:var(--dw)}
+.pseat.via .pscop{display:none}.pseat.out .pspot,.pseat.via .pspot{margin-top:calc(var(--cw)*-.3)}.pdtav:is(.conta,.coda) .pseat.via .pscop{display:flex}.pdtav:is(.conta,.coda) .pseat.via .pspot{margin-top:0}.pdtav.coda .pseat.via .pspot>.pcup{display:none}
+.pdtav:not(.conta) .pdk.perso{background-image:none!important;box-shadow:inset 0 0 0 2px #0000;filter:none;opacity:1;position:relative}.pdtav:not(.conta) .pdk.perso::after{content:"";position:absolute;inset:14%;border-radius:22%;border:2px dashed #3b2a14aa;background:#fff6df80}
+.pcentro{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 192px);display:flex;flex-direction:column;align-items:center;gap:4px;z-index:2}
+.n2 .pcentro{width:calc(100% - 60px)}
+.ptable{width:100%;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;color:#2a1a0a}
+.pbid{display:flex;align-items:center;justify-content:center;gap:2px;font:900 56px/1 var(--f-d);font-variant-numeric:lining-nums;white-space:nowrap;color:#2a1a0a;text-shadow:0 0 6px #fff6df,0 0 3px #fff6df,0 2px 0 #fff6df}.pbid.ultima{outline:0;box-shadow:none}.pbid .px{font-size:.55em}.pbid .pd.lg{--s:68px}
+.pby{color:#3b2a14;font:700 14px/1.2 var(--f-b);overflow-wrap:anywhere;padding:1px 9px;border-radius:10px;background:#fff6dfd8}.pby.apre{font-size:17px;padding:10px 14px;border:2px solid #d9a94a}
+.ptally{display:flex;flex-wrap:wrap;justify-content:center;width:min(100%,calc(var(--col)*var(--tm)))}.ptally>*{flex:none;width:calc(100%/var(--col) - .02px)!important}.ptally .pd{--s:100%;height:auto;aspect-ratio:1;filter:drop-shadow(0 1px 1px #0008)}.pvuoto{aspect-ratio:1;box-sizing:border-box;scale:.72;border-radius:24%;border:2px dashed #7a5a30;background:#fff6df99}
+.ptally .extra{filter:drop-shadow(0 0 3px #ffcf2e) drop-shadow(0 0 2px #fff)}
+/* le dichiarazioni di prima restano sotto la targa di chi le ha fatte; in due o tre c'è posto anche per la fila */
+.pdtav:is(.n4,.n5,.n6) .pstoria{display:none}
+.pstoria{display:flex;flex-direction:column;align-items:center;gap:2px;color:#4a3418;font:800 13px/1 var(--f-b)}.pstoria>span{display:flex;align-items:center;gap:5px;padding:0 8px;border-radius:10px;background:#fff6dfc0}.pstoria small{font:700 11.5px/1 var(--f-b)}
+.ppal{margin-top:2px;padding:2px 9px;border-radius:9px;background:#6a1f5a;color:#fff;font:800 12.5px/1.25 var(--f-b)}
+.pconta{display:flex;align-items:flex-end;justify-content:center;gap:16px;padding:4px 12px 5px;border-radius:14px;background:#fff6df;border:2px solid #d9a94a;box-shadow:0 2px 6px #0006}.pconta>span{display:flex;flex-direction:column;align-items:center}.pconta b{display:flex;align-items:center;font:900 40px/1 var(--f-d);font-variant-numeric:lining-nums}.pconta #pcount{color:#a02318;transition:color .2s}.pconta u{text-decoration:none;font-size:.55em}.pconta small{font:700 12px/1.1 var(--f-b);color:#6a5030}.ptable.reveal .pd.lg{--s:44px}
+.raggiunta .pconta{box-shadow:0 0 0 3px #ffcf2e,0 0 18px #ffcf2e}.raggiunta #pcount,.pdtav:not(.conta) #pcount.ok{color:#22723a}
+/* i posti ancora da riempire, e niente anticipazioni dal registro finché si conta */
+.ptally .vuota{background-image:none!important;filter:none;position:relative}.ptally .vuota::after{content:"";position:absolute;inset:14%;box-sizing:border-box;border-radius:24%;border:2px dashed #7a5a30;background:#fff6df99}.ptally .vuota.extra{visibility:hidden}
+.g-perudo:has(.conta) .fx-log>:first-child,.tvk-perudo:has(.conta) .tv3-feed li.new{visibility:hidden}
+.pdtav.n2:not(.sv) .pseat em{display:none}
+.pverdict{font:800 14.5px/1.2 var(--f-b);padding:5px 10px;border-radius:10px;overflow-wrap:anywhere;box-shadow:0 2px 5px #0007}
+.pdtav.conta :is(.pverdict,.pseat em){visibility:hidden}.pdtav:is(.conta,.coda) .pd.nuovo{visibility:hidden}
+.pgrido{position:absolute;left:50%;top:50%;z-index:5;transform:translate(-50%,-50%);padding:.12em .5em .18em;border-radius:.28em;background:var(--pc);color:#fff6df;border:.07em solid #fff6df;font:900 clamp(46px,9vmin,120px)/1 var(--f-t,var(--f-d));box-shadow:0 8px 26px #000a;text-shadow:0 .05em 0 #0007;white-space:nowrap;pointer-events:none}
+.pvolo{pointer-events:none;filter:drop-shadow(0 0 6px #ffd21f)!important}
+/* ---- comandi: quantità e valore coi propri dadi, sotto ogni valore il minimo ammesso ---- */
+.pbidbox{display:flex;flex-direction:column;gap:3px;align-items:center;padding:4px 6px 5px;border-radius:12px;background:#fbf0d4;border:2px solid #d9bd86}.pstep{display:flex;align-items:center;gap:14px}.g-perudo .pstep .b{min-width:72px;min-height:44px;padding:0;font-size:26px}
+.pqn{display:flex;align-items:center;justify-content:center;min-width:120px;color:#2a1a0a;font:900 38px/1 var(--f-d);font-variant-numeric:lining-nums}.pqn u{text-decoration:none;font-size:.6em;margin:0 1px 0 4px}.pqn .pd{--s:46px}
+.pfaces{display:grid;grid-template-columns:repeat(6,minmax(0,58px));gap:4px;justify-content:center;width:100%}.pfb{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:58px;padding:0 0 2px;border:3px solid transparent;border-radius:11px;background:#ecdcb4;cursor:pointer;color:#3b2a14}.pfb.sel{border-color:#c26a00;background:#ffe9a6;box-shadow:0 0 8px #ffbf2e}.pfb[disabled]{opacity:.35;cursor:not-allowed}.pfb .pd{--s:39px}.pfb small{font:800 12px/1 var(--f-b);font-variant-numeric:lining-nums}
+.h2.g-perudo .h2-st .pno{color:#a02318}.g-perudo .h2-az .b{padding-left:10px;padding-right:10px;letter-spacing:.02em}.g-perudo .h2-az .b.pdud:not([disabled]){background-color:#a02318;color:#fff}.g-perudo .h2-az{flex-wrap:nowrap}.h2-az .b .pdk{--s:32px;margin:-6px 0;animation:none}
+/* la mia mano: il bicchiere sollevato e i dadi sotto; un tocco li copre */
+.pmine{display:flex;align-items:center;justify-content:center;gap:0;min-height:80px;padding:2px 6px 6px;--cw:72px;background:linear-gradient(#0000,#0000),var(--fa,none) 50% 100%/auto 10px repeat-x}
+
+.h2.g-perudo .h2-mano{position:relative;z-index:3;overflow:visible}
+.pcoppa{position:relative;flex:none;min-width:60px;padding:0;border:0;background:none;cursor:pointer;margin:-14px -6px 6px 0}.pcoppa .ptonfo{bottom:0;height:34%}.pcoppa .pcup{filter:drop-shadow(0 3px 3px #0008)}
+.pdice{display:flex;justify-content:center;align-items:center}.pdice .pd{--s:min(58px,14.6vw)}.psbircia{color:#fff3da;font:700 15px/1.25 var(--f-b);text-shadow:0 1px 3px #000;padding-left:12px}
+/* posti in alto: il bicchiere al posto dell'iniziale */
+.h2.g-perudo .h2-p .h2-av{width:24px;height:31px;border:0;color:transparent!important;text-shadow:none;background:url(/assets/dudo/bic0.webp) 0 0/500% 200% no-repeat}.h2.g-perudo .h2-p.out .h2-av{background-position:100% 100%}
+.h2.g-perudo #av1{background-image:url(/assets/dudo/bic1.webp)}.h2.g-perudo #av2{background-image:url(/assets/dudo/bic2.webp)}.h2.g-perudo #av3{background-image:url(/assets/dudo/bic3.webp)}.h2.g-perudo #av4{background-image:url(/assets/dudo/bic4.webp)}.h2.g-perudo #av5{background-image:url(/assets/dudo/bic5.webp)}.h2.g-perudo .h2-av>*{display:none}
+@media (max-width:1099px){.h2.g-perudo .h2-p .h2-n>b{padding:0 7px 1px 5px;font-size:12px}.h2.g-perudo .h2-posti.q4 .h2-p{padding-left:4px;padding-right:4px}.g-perudo .h2-nar{display:none}.g-perudo .h2-st{min-height:46px}}
+/* vittoria: il bicchiere di chi ha vinto */
+.pfine .crown{display:flex;flex-direction:column;align-items:center;--cw:110px}.pfine .crown svg{color:#f0c166}.pfine .scores>div{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:baseline;text-align:left}
+.pfine .crown .pcup{margin-top:-34px;animation:pfesta 1.1s ease-in-out infinite}@keyframes pfesta{50%{transform:translateY(-10px) rotate(-5deg)}}
+@media (max-width:1099px){.pdtav{container:pdt/size}.pdtav>*{--cw:clamp(50px,20.5cqh,84px)}.pdtav:is(.n5,.n6)>*{--cw:clamp(46px,18cqh,70px)}:is(.n5,.n6) .pseat .pnome{font-size:11.5px}.pdtav.n6:has(.io) .pcentro{top:59%}.g-perudo:has(.sv) .h2-az{min-height:56px}
+ .pdtav.sv>*{--cw:76px;--dw:clamp(26px,7.4cqh,36px);--tm:clamp(22px,7.4cqh,38px)}.sv .pseat{width:114px}.sv .pcentro{width:calc(100% - 24px)!important;gap:8px}.sv .ptable{gap:9px}.sv .pconta{gap:26px;padding:6px 20px}.sv .pconta b{font-size:46px}.sv .ptable.reveal .pd.lg{--s:54px}.sv .pby{font-size:16px}.sv .pverdict{font-size:16px}}
+@media (max-height:700px) and (max-width:819px){.pdtav{--cw:50px}.pbid{font-size:42px}.pbid .pd.lg{--s:52px}.pdice .pd{--s:46px}.pmine{--cw:56px;min-height:60px}.pfb{min-height:50px}.pfb .pd{--s:32px}.pstoria{display:none}}
 @media (min-width:1100px) and (min-height:600px){
- .h2-tav>.pdtav{border-radius:46px!important}
- .pseat{left:var(--x);top:var(--y);width:clamp(170px,22vw,290px);gap:3px}.pseat .pnome{font-size:17px}.pseat em{font-size:16px;padding:2px 8px}.pbm .pd{--s:22px}
- .pcop{width:clamp(62px,10vh,120px)}.pcop b{font-size:clamp(24px,3.6vh,40px)}.pscop{flex-wrap:nowrap;gap:9px;padding:6px 0}.pdtav.sv .pscop .pd{--s:clamp(34px,5vh,56px)!important;border-width:2px}
- .pcentro{width:clamp(270px,27vw,480px);gap:10px}.ptable{min-height:0;padding:16px;gap:8px}.pbid{font-size:clamp(46px,8vh,84px);gap:14px}.ptable .pd.lg{--s:clamp(56px,9vh,96px)}.pby{font-size:17px}
- .pstoria{flex-direction:row;gap:14px;font-size:16px}.pstoria>span{flex-direction:column;gap:3px}.pstoria small{font-size:13px}
- .pdtav.sv .pcentro{width:clamp(270px,23.5vw,440px)}
- .pconta{gap:22px}.pconta b{font-size:clamp(48px,8vh,84px)}.pconta small{font-size:14px}.pdtav.sv .ptable .pd.lg{--s:56px}.pverdict{font-size:17px}
- .pbidbox{gap:8px;padding:4px 0}.pfaces{gap:6px}.pfb{width:56px;height:56px}.pfb .pd{--s:38px}.pqn{font-size:46px;min-width:76px}
- .g-perudo .pmine{flex-direction:row;justify-content:center;gap:18px;padding:4px 0}.g-perudo .pmine .hlabel{font-size:16px}.pdice .pd{--s:clamp(50px,8vh,84px)}
+ .pdtav{--cw:clamp(100px,16.4vh,195px);--dw:clamp(46px,7.6vh,86px);--tm:clamp(34px,5.4vh,62px);background-image:url(/assets/dudo/tavolo-pc.webp);background-size:cover}.pdtav.n5,.pdtav.n6{--cw:clamp(92px,14.4vh,170px)}
+ .pseat{left:var(--x);top:var(--y);transform:translate(-50%,var(--ny));width:clamp(150px,16vw,260px);scale:var(--pr);gap:0}.pseat .pnome{font-size:clamp(16px,2.1vh,23px)}.ptarga{padding:14px 14px 3px;background-size:auto 13px,auto;border-width:3px}.pseat em{font-size:clamp(16px,2.1vh,22px);margin-top:4px;padding:1px 10px}.pbm .pd{--s:clamp(28px,3.8vh,40px)}
+ .pnum{font-size:clamp(20px,3vh,32px);line-height:1.25;min-width:1.5em;border-radius:1em;border-width:3px}
+ .pseat:not(.lato) .pscop{width:calc(var(--dw)*5);min-height:var(--dw)}.sv .pseat:not(.lato) .pspot{min-height:var(--dw)}.sv .pseat:not(.lato){width:calc(var(--dw)*5.2)}
+ .pcentro{width:clamp(280px,29vw,560px)!important;gap:8px}.ptable{gap:6px}.pbid{font-size:clamp(74px,13vh,150px)}.pbid .pd.lg{--s:clamp(92px,16vh,180px)}.pby{font-size:clamp(17px,2.3vh,25px);padding:2px 14px}.pby.apre{font-size:clamp(20px,3vh,32px)}
+ .pstoria{flex-direction:row;gap:10px;font-size:clamp(16px,2.2vh,22px)}.pstoria>span{padding:0 10px;border-radius:16px}.pstoria small{font-size:clamp(13px,1.7vh,18px)}
+ .pconta{gap:28px;padding:6px 26px 8px}.pconta b{font-size:clamp(50px,8.4vh,96px)}.pconta small{font-size:clamp(14px,1.8vh,20px)}.ptable.reveal .pd.lg{--s:clamp(58px,9.4vh,104px)}.pverdict{font-size:clamp(17px,2.4vh,26px);padding:7px 18px}.sv .ptable{gap:10px}.ppal{font-size:16px}
+ .sv.n5 .ptally,.sv.n6 .ptally,.sv.n4 .ptally{--tm:clamp(32px,5.2vh,58px)}
+ .pbidbox{gap:6px;padding:8px}.g-perudo .pstep .b{min-width:80px}.pqn{font-size:46px;min-width:140px}.pqn .pd{--s:58px}.pfaces{gap:6px}.pfb .pd{--s:44px}.pfb small{font-size:14px}.pfb{min-height:68px}
+ .pmine{--cw:clamp(100px,15vh,160px);min-height:clamp(92px,13.4vh,150px);padding:0 0 14px;background-size:auto,auto 14px}.pcoppa{margin:-26px 10px 0 0}.pdice .pd{--s:clamp(78px,11.6vh,132px)}.psbircia{font-size:19px}
+ .h2.g-perudo .h2-posti .h2-p{min-height:46px;padding-top:4px;padding-bottom:4px}.h2.g-perudo .h2-posti .h2-p .h2-av{width:36px;height:46px;margin:-6px 0}.h2.g-perudo .h2-posti.due .h2-av{width:28px;height:36px}
 }
+@media (min-width:1100px) and (min-height:600px) and (max-height:820px){.g-perudo .h2-nar{display:none}.g-perudo .h2-st{min-height:56px}}
+/* telefoni bassi: il telo è una striscia, restano bicchieri, nomi e dichiarazione */
+@media (max-width:1099px) and (max-height:700px){.h2.g-perudo .h2-cosa{display:none}.h2.g-perudo .h2-st{min-height:30px;padding:1px 14px}.g-perudo .h2-az{min-height:48px}.h2.g-perudo .h2-p .h2-n>b{font-size:11px;padding:0 4px 1px 3px}.g-perudo .pbidbox{padding:2px 6px 3px}}
+@container pdt (max-height:235px){.pdtav:not(.sv)>*{--cw:44px}.pdtav:not(.sv) :is(.ptally,.pseat em,.pstoria,.ppal){display:none}.pdtav:not(.sv) .ptarga{padding:5px 5px 0;background-size:auto 5px,auto}.pdtav:not(.sv) .pbid{font-size:36px}.pdtav:not(.sv) .pbid .pd.lg{--s:44px}.pdtav:not(.sv) .pseat .pnome{font-size:11.5px}.pdtav:not(.sv) .pnum{font-size:13px;line-height:15px;min-width:17px}.pdtav:is(.n2,.n4,.n6):not(.sv) .pcentro{top:auto;bottom:4%;transform:translate(-50%,0)}}
+@container pdt (max-height:145px){.pdtav:not(.sv) .ptarga{min-width:40px;height:5px;padding:4px 0 0}.pdtav:not(.sv) .pnome{display:none}.pdtav:not(.sv) .pby .pnome{display:inline}}
+@container pdt (max-height:390px){.pdtav.sv>*{--dw:25px;--tm:21px;--cw:54px}.sv .pby{font-size:14px}.sv .ptable{gap:4px}.sv .pconta{padding:2px 16px}.sv .pconta b{font-size:32px}.sv .ptable.reveal .pd.lg{--s:38px}.sv .pverdict{font-size:14px;padding:3px 10px}.sv .ptarga{padding:6px 6px 0;background-size:auto 6px,auto}}

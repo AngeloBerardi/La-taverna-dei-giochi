@@ -45,7 +45,7 @@ const MOSSE={
  trono:{segna:e=>e.t==='reveal'?'.trow .tslot.ora .tkc':e.t==='collect'||e.t==='swap'?mS('gp'+e.p):e.t==='destroy'?mS('gp'+e.q):null,
   vola:e=>e.t==='reveal'&&e.c!=='END'?{html:tcBack(),da:'.tmazzo .tkc',a:'.trow .tslot.ora',scale:1.1,dopo:1}:e.t==='collect'?{da:'.trow .tkc',a:mS('gp'+e.p),scale:.5,sp:6}:e.t==='swap'?{da:'.trow .tkc',a:mS('gp'+e.q),scale:.5}
    :e.t==='destroy'?{html:tcH(e.c),da:mS('gp'+e.q),a:'.tmazzo',scale:.6,fade:true}:null},
- perudo:{segna:e=>e.t==='bid'?'.ptable .pbid':null,vola:e=>e.t==='bid'?{html:dieH(e.f,{cls:'md'}),da:mAv(e.p),a:'.ptable .pbid',scale:1.2}:null},
+ perudo:{segna:e=>e.t==='bid'?'.ptable .pbid':null},
  spie:{segna:e=>e.t==='reveal'?mS('w'+e.i):null},
  fantasma:{segna:e=>e.t==='det'?mS('d'+e.p):e.t==='ghost'?'.ftr i:last-of-type':null,vola:(e,s,pr)=>e.t==='det'?{da:mS('d'+e.p),a:mS('n'+e.to),arco:20,nascondi:mS('d'+e.p)}:null},
  forgia:{segna:(e,s)=>e.t==='forge'?`[data-a="fgpool"][data-v="${e.pool}"]`:e.t==='feat'?`[data-a="fgfeat"][data-v="${s.stk.findIndex(x=>x.id===e.id)}"]`:null,
