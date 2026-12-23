@@ -95,4 +95,4 @@ function boardH(s,tg,o){o=o||{};tg=cTgN(tg);const tre=typeof C3D!=='undefined'&&
   let sg;if(k==='v')sg=`<circle class="cts" cx="${x}" cy="${y}" r="10"/>`;else{const[p,q]=[C.E[id].a,C.E[id].b].map(cV),m=.26;sg=`<line class="cts" x1="${p[0]+(q[0]-p[0])*m}" y1="${p[1]+(q[1]-p[1])*m}" x2="${q[0]-(q[0]-p[0])*m}" y2="${q[1]-(q[1]-p[1])*m}"/>`}
   g+=`<g class="${cls}" ${a}><circle class="ctz" cx="${x}" cy="${y}" r="20"/>${sg}<g class="cgh">${pz}</g></g>`});
  const tipi=[...new Set(s.hexes.map(x=>x.fog?'fog':x.t))].filter(t=>CTA[t]),b=o.vista?o.vista(box):box;
- return`<svg class="cboard${tre?' tre':''}${o.mini?' mini':''}${lay?' mare':''}" viewBox="${b.map(x=>x.toFixed(1)).join(' ')}" data-box="${box.map(x=>x.toFixed(1)).join(' ')}" role="group" aria-label="Plancia">${cDefs(tipi)}<g class="c3m">${g}</g></svg>`}
+ return`<svg class="cboard${tre?' tre cielo':''}${o.mini?' mini':''}${lay?' mare':''}" viewBox="${b.map(x=>x.toFixed(1)).join(' ')}" data-box="${box.map(x=>x.toFixed(1)).join(' ')}" role="group" aria-label="Plancia">${cDefs(tipi)}<g class="c3m">${g}</g></svg>`}

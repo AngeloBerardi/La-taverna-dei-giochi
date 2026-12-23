@@ -134,30 +134,16 @@
 .cboard.tre .ctok circle:first-child{filter:drop-shadow(0 2px 1px #0007)}
 .cboard.tre .ctok{transform-box:fill-box;transform-origin:50% 100%;transform:translateY(-11px) scale(.7)}.cboard.tre .ctok circle:first-child{fill:#fffaf0;stroke:#d8c39a;stroke-width:1.8}.cboard.tre .ctok text{fill:#2c2418}.cboard.tre .ctok text.red{fill:#c22a1e}.cboard.tre .ctok .pp{fill:#8a7a5c}.cboard.tre .ctok .pp.red{fill:#c22a1e}
 .cboard.tre .cport>:not(line){transform-box:fill-box}.cboard.tre .cport>circle{r:12.5px;fill:#fffaf0;filter:drop-shadow(0 1.5px 0 #0004)}.cboard.tre .cport text{fill:#2c2418;stroke:none}
-/* con l'isola 3D il tavolo diventa chiaro: mare tutto intorno, pergamena per giocatori e comandi */
-body:has(.g-catan .cboard.tre){background:linear-gradient(180deg,#6fb8d6,#3f87b8 60%,#2f6b9c) fixed}
-body:has(.g-catan .cboard.tre)::before,body:has(.g-catan .cboard.tre)::after{display:none}
 .g-catan:has(.cboard.tre) .cwrap{border-color:#f6e6c2!important;border-radius:14px}
-.g-catan:has(.cboard.tre) :is(.h2-p,.h2-st,.cxb,.cbanca,.fx-side,.ctile){background:#fbf0d4;color:#3b2a14;border-color:#d9bd86;text-shadow:none;box-shadow:0 2px 0 #00000030}
-.g-catan:has(.cboard.tre) :is(.h2-p,.h2-st,.cxb,.cbanca,.fx-side,.ctile) :is(b,small,span,em,u,h3,h4,h2,i,li,p){color:#3b2a14;text-shadow:none}
-.g-catan:has(.cboard.tre) :is(.h2-p,.h2-st,.cbanca,.fx-side){border-radius:12px}
-.g-catan:has(.cboard.tre) .h2-p{border-left:7px solid var(--pc)}
-.g-catan:has(.cboard.tre) .h2-p.act{background:#fff8e2;outline:3px solid var(--pc);outline-offset:-1px}
-.g-catan:has(.cboard.tre) .h2-p .h2-n>b{background:var(--pc);color:#fff;text-shadow:0 1px 1px #0008;padding:0 10px 1px;border-radius:3px 10px 10px 3px;justify-self:start;align-self:start}
-.g-catan:has(.cboard.tre) .h2-pt{color:#3b2a14;text-shadow:none}
 .g-catan .h2-av.cvolto{color:transparent!important;text-shadow:none!important;background-size:cover!important;border-radius:50%!important;border:3px solid var(--pc);box-shadow:0 2px 4px #0005}
 .g-catan:has(.cboard.tre) .h2-posti .h2-av.cvolto{width:48px;height:48px}
 .g-catan:has(.cboard.tre) .cst>i{background:#fffaf0;border:1px solid #d9bd86;border-radius:4px 4px 8px 8px;padding:0 4px}
-.g-catan:has(.cboard.tre) .h2-fatti,.g-catan:has(.cboard.tre) .h2-fatti *,.g-catan:has(.cboard.tre) .h2-top .logo{color:#fff;text-shadow:0 1px 3px #0009}
 .cavv{position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:none;animation:cavv 3.2s both}
 .cavv-c{width:min(340px,86vw);background:#fbf0d4;color:#3b2a14;border:3px solid #d9bd86;border-radius:18px;padding:18px 20px 16px;text-align:center;box-shadow:0 14px 40px #0007}
 .cavv img{width:104px;height:104px;border-radius:50%;border:4px solid var(--pc);margin-top:-62px;box-shadow:0 4px 8px #0005}
 .cavv h3{margin:8px -30px 10px;padding:6px 8px;background:var(--pc);color:#fff;font:800 24px var(--f-d);text-shadow:0 1px 2px #0008;clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
 .cavv p{margin:0;font:600 15px/1.35 var(--f-b)}
 @keyframes cavv{0%{opacity:0;transform:scale(.8)}9%{opacity:1;transform:scale(1.04)}14%{transform:scale(1)}88%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
-.g-catan:has(.cboard.tre) .h2-tab,.g-catan:has(.cboard.tre) .h2-tab button{background:#fbf0d4;color:#3b2a14;text-shadow:none}
-.g-catan:has(.cboard.tre) .h2-tab{border-radius:12px 12px 0 0;overflow:hidden}
-.g-catan:has(.cboard.tre) .h2-top .ib{color:#fff}
 @media (max-width:1099px),(max-height:599px){
  .g-catan:has(.cboard.tre) .h2-posti .h2-av.cvolto{width:36px;height:36px;border-width:2px}
  .g-catan:has(.cboard.tre) .h2-posti:is(.q2,.q3) .h2-av.cvolto{width:30px;height:30px}
