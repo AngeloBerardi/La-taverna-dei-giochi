@@ -14,7 +14,7 @@ Meccaniche del gioco di carte omonimo; nomi, grafica e testi sono nostri. Motore
 - Primo giocatore a caso; "Rinuncia" fa saltare la fila di propria scelta; il Profeta si può usare anche a fila vuota.
 
 ## Riferimento visivo
-Scritto a memoria: durante il lavoro (dicembre 2026) la rete non dava accesso a foto del gioco vero, quindi mancano i link. Da confrontare con foto prima di altri ritocchi.
+Fonti (dicembre 2026, link alle pagine, nessuna immagine copiata): la scheda dell'editore <https://aresgames.eu/games/card-games/behind-the-throne> (82 carte: nove personaggi in nove copie e la carta di fine) e la recensione <https://gamingtrend.com/feature/reviews/to-court-danger-behind-the-throne-review> (corte disegnata in caricatura, ogni carta mostra il proprio potere).
 - **Tavolo**: una fila di carte scoperte al centro, i mazzetti per personaggio davanti a ciascuno, mazzo a lato.
-- **Carte**: ritratto del personaggio, valore nell'angolo, nome in una fascia; un colore per personaggio.
-- **Stile**: corte medievale, qui come miniature su pergamena: nove mezzibusti nostri in `22j2-trono-arte.js`, distinguibili dalla sagoma.
+- **Carte**: ritratto del personaggio con l'oggetto del suo potere, valore nell'angolo, nome in una fascia, un colore per personaggio.
+- **Stile**: corte da fiaba con figure caricate e riconoscibili dalla sagoma. Qui sono nostri pupazzi modellati e resi in Blender (`tools/trono3d/corte.py` → `assets/trono/`): ritratti per le carte, figure in piedi per la fila e le comparsate, il dorso col trono e la spia, la sala del trono come sfondo.

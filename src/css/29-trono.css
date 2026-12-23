@@ -1,30 +1,100 @@
-/* DIETRO IL TRONO: pergamena, valore grande nell'angolo, ritratto a miniatura e fascia col nome. Tutto si misura su --tw, la larghezza della carta */
-.tkc{--tc:#555;--tl:#ddd;--tw:64px;width:var(--tw);height:calc(var(--tw)*1.42);border-radius:calc(var(--tw)*.1);border:calc(var(--tw)*.035) solid #f4e8cc;background:linear-gradient(180deg,var(--tl),#f4e8cc);color:#24150e;display:flex;flex-direction:column;position:relative;box-shadow:0 0 0 1px #0008,0 3px 7px #0007;user-select:none;-webkit-touch-callout:none;flex:none}
-.tkc .tn{position:absolute;z-index:2;left:0;top:0;min-width:calc(var(--tw)*.34);padding:calc(var(--tw)*.03) 0;border-radius:calc(var(--tw)*.06) 0 calc(var(--tw)*.14) 0;background:var(--tc);color:#fff;font:900 calc(var(--tw)*.34)/1 var(--f-d);font-variant-numeric:lining-nums;text-align:center}
-.tkc>i{flex:1;min-height:0;display:grid;align-items:end;justify-items:center;overflow:hidden}.tkc>i svg{width:96%;height:calc(var(--tw)*1.02)}
-.tkc>span{flex:none;display:grid;place-items:center;height:calc(var(--tw)*.24);border-radius:0 0 calc(var(--tw)*.06) calc(var(--tw)*.06);background:var(--tc);color:#fff;font:800 calc(var(--tw)*.168)/1 var(--f-b);letter-spacing:-.015em;white-space:nowrap}
-.tkc>em{position:absolute;z-index:3;right:-5px;top:-6px;min-width:26px;padding:2px 5px;border-radius:9px;background:#4a4038;color:#e8dcc8;border:1px solid #fff5;font:900 14px/1.1 var(--f-b);font-style:normal;text-align:center}.tkc>em.ok{background:#17110a;color:#ffe27a;border-color:#ffe27a}
-.tkc.back{background:repeating-linear-gradient(45deg,#5a1f2a 0 6px,#702635 6px 12px)}.tkc.back>i{align-items:center;color:#f2c230}.tkc.back>i svg{width:58%;height:auto}
-.tkc.forte{box-shadow:0 0 0 3px #f0c166,0 3px 7px #0007}.tkc.usato{filter:grayscale(.7)}.tkc.no{opacity:.45}.tkc.tgt{cursor:pointer;box-shadow:0 0 0 3px #6fe39a,0 0 12px #6fe39a}.tkc.sel{transform:translateY(-6px);box-shadow:0 0 0 4px #ffe27a,0 8px 12px #0008}
-/* tavolo */
-.tpan{--pan:radial-gradient(ellipse at 50% 45%,#6a2434,#33101c 80%)}
-.g-trono .gposto .tkc{--tw:min(10.6vw,5.4dvh)}.g-trono .n4 .gposto .tkc{--tw:min(9vw,4.3dvh)}.gposto .tkc>em{min-width:22px;padding:1px 3px;font-size:12px}.g-trono .gposto{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;gap:8px;padding:8px 9px 4px}.g-trono .gposto-n{flex-direction:column;gap:2px}.g-trono .gposto-n small{display:flex;align-items:baseline;gap:4px}.tpt{font:900 22px/1 var(--f-d)!important;color:#ffe27a!important;font-variant-numeric:lining-nums}
-.tst{display:flex;gap:7px;min-height:calc(min(9vw,4.3dvh)*1.42);align-items:center}.tnes{font:600 12.5px var(--f-b);color:#dcc0c0}
-.tmid{display:flex;flex-direction:column;gap:12px;align-items:center;width:100%}
-.trow{--tw:min(17vw,7.8dvh);display:flex;justify-content:center;gap:5px}.trow .tkc{--tw:inherit}
-.tslot{position:relative;width:var(--tw);height:calc(var(--tw)*1.42)}.tslot.vuoto{display:grid;place-items:center;border:2px dashed #ffffff3d;border-radius:8px;font:900 19px var(--f-d);font-variant-numeric:lining-nums;color:#ffe9c4}
-.tslot.ora .tkc{box-shadow:0 0 0 3px #fff3c4,0 4px 9px #0008}.trow.bust .ora .tkc{box-shadow:0 0 0 4px #ff6a57}.trow.pari .ora .tkc{box-shadow:0 0 0 4px #6fe39a}
-.tslot strong{position:absolute;z-index:3;left:50%;bottom:calc(var(--tw)*.26);transform:translateX(-50%);padding:1px 7px;background:#17110a;color:#8fe6b0;font:900 15px/1.3 var(--f-b);white-space:nowrap}
-.tpes{display:flex;align-items:center;gap:16px;justify-content:center}.tmazzo{display:flex;align-items:center;gap:9px;font:900 19px var(--f-d);color:#f6ead0}.tmazzo .tkc{--tw:min(10vw,4.7dvh);box-shadow:0 0 0 1px #0008,3px 3px 0 #f4e8cc,3px 3px 0 1px #0008}
-.tmazzo .tkc>span{display:none}.tdice{display:flex;flex-direction:column;gap:3px;color:#fbe9d0}.tdice b{font:800 16px/1.2 var(--f-b)}.tdice b u{text-decoration:none;font:900 26px/1 var(--f-d);color:#ffe27a;font-variant-numeric:lining-nums}.tdice small{font:700 13px/1.25 var(--f-b);color:#ecd0c0}.tdice .ko{color:#ff9a86}.tris{color:#8fe6b0}.tris.alto{color:#ff9a86}.tdice .tfin{color:#ffd08a}
-.thand{display:flex;justify-content:center;gap:9px;padding:12px 4px 6px}.thand .tkc{--tw:min(76px,17vw)}
-/* poteri e mazzetti da scartare: una riga sola, nome sopra ed effetto sotto */
+/* DIETRO IL TRONO: la sala del trono (assets/trono), pergamene al posto del panno, carte dorate col ritratto e il personaggio che vive sulla fila.
+   Tutto si misura su --tw, la larghezza della carta */
+.tkc{--tc:#555;--tl:#ddd;--tw:64px;width:var(--tw);height:calc(var(--tw)*1.42);padding:calc(var(--tw)*.055);border-radius:calc(var(--tw)*.11);background:linear-gradient(135deg,#fff3c2,#e6ac3e 28%,#8a5a18 52%,#f6d06a 76%,#9a6a22);color:#24150e;position:relative;box-shadow:0 0 0 1px #2a1606,0 3px 7px #0008;user-select:none;-webkit-touch-callout:none;flex:none}
+.tkc>i{display:block;width:100%;height:100%;border-radius:calc(var(--tw)*.065);background:var(--tc) 50% 40%/cover no-repeat;box-shadow:0 0 0 1px #0009}
+.tkc .tn{position:absolute;z-index:2;left:calc(var(--tw)*-.05);top:calc(var(--tw)*-.05);width:max(16px,calc(var(--tw)*.38));height:max(16px,calc(var(--tw)*.38));display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff8 0,#fff0 46%) var(--tc);border:calc(var(--tw)*.03) solid #f6d878;color:#fff;font:900 max(11px,calc(var(--tw)*.25))/1 var(--f-d);font-variant-numeric:lining-nums;text-shadow:0 1px 2px #000a;box-shadow:0 1px 3px #000a}
+.tkc>span{position:absolute;z-index:2;left:calc(var(--tw)*-.015);right:calc(var(--tw)*-.015);bottom:calc(var(--tw)*.08);display:grid;place-items:center;height:calc(var(--tw)*.24);background:var(--tc);border-block:1.5px solid #f6d878;color:#fff;font:800 calc(var(--tw)*.168)/1 var(--f-b);letter-spacing:-.015em;white-space:nowrap;text-shadow:0 1px 2px #0009}
+.tkc>em{position:absolute;z-index:3;right:-6px;bottom:-6px;min-width:25px;padding:2px 5px;border-radius:9px;background:#4a4038;color:#f3e8d2;border:1.5px solid #f6e8c0;font:900 13px/1.1 var(--f-b);font-style:normal;text-align:center}.tkc>em.ok{background:#8a1f2a;color:#ffe27a;border-color:#ffd86a}
+.tkc.pila{box-shadow:0 0 0 1px #2a1606,4px -3px 0 0 #c8943a,4px -3px 0 1px #2a1606,0 4px 8px #0008}
+.tkc.back>i{background-image:url(/assets/trono/dorso.webp);background-position:center}
+.tkc .tcor{position:absolute;z-index:3;right:-5px;top:-9px;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#ffd86a;color:#5a3406;border:1.5px solid #fff3c4;text-decoration:none;box-shadow:0 1px 3px #000a}
+.tkc.forte{box-shadow:0 0 0 2px #ffd86a,0 0 12px #ffc93c,0 3px 7px #0007}.tkc.usato{filter:grayscale(.7)}.tkc.no{opacity:.45}.tkc.tgt{cursor:pointer;box-shadow:0 0 0 3px #4fd684,0 0 14px #4fd684}.tkc.sel{transform:translateY(-6px);box-shadow:0 0 0 4px #ffe27a,0 8px 12px #0008}
+
+/* la sala: sfondo di tutta la pagina; il tavolo non ha panno suo */
+body:has(.h2 .reggia.cielo){background:linear-gradient(180deg,#1c0d16c0 0,#1c0d1630 24%,#1c0d1600 60%,#1c0d1666),#3a2430 url(/assets/trono/sala.webp) 50% 55%/cover fixed}
+.tpan.reggia{--pan:transparent}
+.reggia .gposto{background:#fbf0d4;color:#3b2a14;border:2px solid #d9a94a;box-shadow:0 2px 0 #00000040,inset 0 0 0 1px #fff8}
+.reggia .gposto.act{background:#fff8e2;border-color:#a3222e;box-shadow:0 0 0 2px #a3222e,0 2px 0 2px #00000040}.reggia .gposto.tgt{background:#e6ffe9;border-color:#2f9e5a}
+.reggia .gposto :is(.gposto-n b,.gposto-n small,.tnes){color:#3b2a14}.reggia .gposto.act .gposto-n b{color:#8a1f2a}.reggia .tpt{color:#8a1f2a!important}
+.reggia .gleg{background:#fbf0d4;color:#3b2a14;border:2px solid #d9a94a;border-radius:12px}.reggia .gleg small,.reggia+* .gleg small{color:#6a5030}.reggia .gleg .tlr>b{color:#8a1f2a}
+
+.tpc0{--pc:#a3222e}.tpc1{--pc:#2f5fa8}.tpc2{--pc:#2f8a4c}.tpc3{--pc:#7a3fa0}.tpc4{--pc:#b8641f}.tpc5{--pc:#17706e}
+.reggia .gposto{border-left:7px solid var(--pc)}
+.g-trono .h2-av{width:0;font-size:0;border:0;background:none}
+
+/* posti degli altri */
+.g-trono .gposto .tkc{--tw:min(10.6vw,5.4dvh)}.g-trono .n4 .gposto .tkc{--tw:min(9vw,4.3dvh)}.gposto .tkc>em{min-width:22px;padding:1px 3px;font-size:11.5px}.gposto .tkc .tcor{width:16px;height:16px;top:-7px;right:-4px}.gposto .tkc .tcor svg{width:11px;height:11px}
+.g-trono .gposto{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;gap:8px;padding:8px 9px 6px}.g-trono .gposto-n{flex-direction:column;gap:2px}.g-trono .gposto-n small{display:flex;align-items:baseline;gap:4px}.tpt{font:900 22px/1 var(--f-d)!important;font-variant-numeric:lining-nums}
+.tst{display:flex;gap:8px;min-height:calc(min(9vw,4.3dvh)*1.42);align-items:center}.tnes{font:600 12.5px var(--f-b)}
+
+/* la fila, sulla passatoia */
+.tmid{display:flex;flex-direction:column;gap:10px;align-items:center;width:100%}
+.trow{--tw:min(17vw,7.8dvh);display:flex;justify-content:center;gap:5px;padding:calc(var(--tw)*.76) 7px 7px;border-radius:14px;background:linear-gradient(180deg,#0000 calc(100% - var(--tw)*1.42 - 14px),#8a1f2ae0 0,#6a1420e8);box-shadow:none}.trow .tkc{--tw:inherit}
+.tslot{position:relative;width:var(--tw);height:calc(var(--tw)*1.42)}.tslot.vuoto{display:grid;place-items:center;border:2px dashed #ffd86a99;border-radius:8px;font:900 19px var(--f-d);font-variant-numeric:lining-nums;color:#ffe9c4;background:#0000002e}
+.tslot.ora .tkc{box-shadow:0 0 0 3px #fff3c4,0 4px 9px #0008}.trow.bust .ora .tkc{box-shadow:0 0 0 4px #ff5a47,0 0 16px #ff5a47;animation:tc-trema .5s ease 2}.trow.pari .ora .tkc{box-shadow:0 0 0 4px #5fe394,0 0 14px #5fe394}
+.tslot .tkc.gira{animation:tc-gira .42s cubic-bezier(.3,1.3,.5,1) .36s both}
+.tc-pg{position:absolute;z-index:4;left:50%;bottom:calc(100% - var(--tw)*.36);width:calc(var(--tw)*1.08);margin-left:calc(var(--tw)*-.54);pointer-events:none;transform-origin:50% 96%;filter:drop-shadow(0 3px 3px #0007);animation:tc-respira 2.6s ease-in-out infinite}
+.tc-pg.nuovo{animation:tc-salta .55s cubic-bezier(.3,1.5,.5,1) .46s both,tc-respira 2.6s ease-in-out 1.05s infinite}
+.tslot strong{position:absolute;z-index:3;left:50%;bottom:calc(var(--tw)*.4);transform:translateX(-50%);padding:1px 8px;border-radius:9px;background:#17110a;border:1.5px solid #8fe6b0;color:#8fe6b0;font:900 15px/1.3 var(--f-b);white-space:nowrap}
+.tpes{display:flex;align-items:center;gap:12px;justify-content:center}.tmazzo{display:flex;align-items:center;gap:8px;font:900 19px var(--f-d);color:#fff;text-shadow:0 1px 3px #000}.tmazzo .tkc{--tw:min(10vw,4.7dvh);box-shadow:0 0 0 1px #2a1606,3px 3px 0 #c8943a,3px 3px 0 1px #2a1606,0 5px 8px #0007}
+.tmazzo .tkc>span,.tmazzo .tkc>.tn{display:none}.tdice{display:flex;flex-direction:column;gap:3px;padding:7px 12px;border-radius:12px;background:#fbf0d4;color:#3b2a14;border:2px solid #d9a94a;box-shadow:0 2px 0 #0004}.tdice b{font:800 15px/1.2 var(--f-b)}.tdice b u{text-decoration:none;font:900 25px/1 var(--f-d);color:#8a1f2a;font-variant-numeric:lining-nums}.tdice small{font:700 12.5px/1.25 var(--f-b);color:#6a5030}.tdice .ko{color:#b3261e}.tris{color:#1d7a44}.tris.alto{color:#b3261e}.tdice .tfin{color:#9a5a00}
+.thand{display:flex;justify-content:center;gap:10px;padding:12px 4px 7px}.thand .tkc{--tw:min(76px,17vw)}.thand .kfuori{padding:6px 12px;border-radius:10px;background:#fbf0d4;color:#3b2a14}
+
+/* comparsate dei personaggi (22j-trono.js) */
+.tc-cameo{position:fixed;z-index:79;translate:-50% -100%;pointer-events:none;animation:tc-entra var(--dur,1.2s) cubic-bezier(.3,1.35,.5,1) both}
+.tc-cameo img{display:block;width:100%;transform-origin:50% 96%;filter:drop-shadow(0 8px 10px #000a)}
+.tc-cameo b{position:absolute;left:50%;bottom:-6px;translate:-50% 0;padding:2px 12px;border-radius:12px;background:#fbf0d4;color:#8a1f2a;border:2px solid #d9a94a;box-shadow:0 3px 8px #0007;font:900 17px/1.3 var(--f-b);white-space:nowrap}
+.tc-cameo.cade{animation-name:tc-resta}.tc-cameo.cade img{animation:tc-cade var(--dur,1.2s) ease-in both}
+@keyframes tc-gira{0%{transform:perspective(600px) rotateY(90deg) scale(1.14)}100%{transform:none}}
+@keyframes tc-salta{0%{transform:translateY(-34px) scale(.5);opacity:0}45%{transform:translateY(-8px) scale(1.08,.94);opacity:1}72%{transform:translateY(0) scale(1.1,.9)}100%{transform:none}}
+@keyframes tc-respira{50%{transform:scale(1.015,1.035) rotate(1.2deg)}}
+@keyframes tc-trema{25%{transform:translateX(-4px) rotate(-3deg)}75%{transform:translateX(4px) rotate(3deg)}}
+@keyframes tc-entra{0%{transform:translateY(70px) scale(.3);opacity:0}22%{transform:translateY(-16px) scale(1.1);opacity:1}34%{transform:scale(1.05,.94)}44%{transform:none}84%{transform:none;opacity:1}100%{transform:translateY(-30px);opacity:0}}
+@keyframes tc-resta{0%{opacity:0}12%{opacity:1}86%{opacity:1}100%{opacity:0}}
+@keyframes tc-cade{0%,30%{transform:none}42%{transform:rotate(-9deg)}100%{transform:rotate(96deg) translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.tc-pg,.tc-pg.nuovo,.tslot .tkc.gira,.trow.bust .ora .tkc{animation:none}}
+
+/* fine partita: il re al posto della coroncina */
+.h2.g-trono~.modal .endbox .crown{width:116px;height:145px;margin-inline:auto;background:url(/assets/trono/p-king.webp) center/contain no-repeat;animation:tc-respira 2.6s ease-in-out infinite}.h2.g-trono~.modal .endbox .crown svg{display:none}
+
 .tpw{display:flex;gap:5px;justify-content:center}.h2 .tpw .b{flex:0 1 104px;min-width:0;min-height:48px;padding:3px 4px;flex-direction:column;gap:1px;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;letter-spacing:0;line-height:1.1}.tpw .b b{font-size:16px;color:#ffe27a}
-.tlr{display:flex;align-items:center;gap:7px;min-height:0}.tlr>i{flex:none;width:34px;height:34px;border-radius:5px;background:var(--tl);border:2px solid var(--tc);overflow:hidden}.tlr>i svg{display:block;width:100%;height:100%}.tlr>b{flex:none;width:17px;text-align:center;font:900 20px/1 var(--f-d);font-variant-numeric:lining-nums;color:#ffe27a}.tlr>span{min-width:0;display:flex;flex-direction:column}.tlr em{font:800 13.5px/1.1 var(--f-b);font-style:normal}.tlr small{font:600 11.5px/1.12 var(--f-b);color:#ecd0c0}
-.h2-fc .tlr{padding:5px 0;border-bottom:1px solid rgba(245,205,150,.12)}.h2-fc .tlr>i{width:44px;height:44px}.h2-fc .tlr em{font-size:16px}.h2-fc .tlr small{font-size:13.5px}
-@media not all and (min-width:1100px) and (min-height:600px){.g-trono .gposto .tkc>span{display:none}.g-trono .gposto .tkc>i svg{height:calc(var(--tw)*1.24)}.g-trono .giro{padding:7px;gap:7px}.g-trono .giro-s{display:flex;flex-direction:column;gap:6px}.g-trono .n4 .giro-s{gap:4px}.g-trono .n4 .gposto{padding:6px 9px 3px}.g-trono .n4 .tmid{gap:6px}.g-trono .n4 .trow{--tw:min(16vw,7.4dvh)}.g-trono .n4 .trow .tkc>span{font-size:calc(var(--tw)*.182)}}
-@media (max-height:700px){.thand .tkc{--tw:54px}.tmid{gap:7px}}
+.tlr{display:flex;align-items:center;gap:7px;min-height:0}.tlr>i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--tc) 50% 36%/150% auto no-repeat;border:2px solid var(--tc);box-shadow:0 0 0 1px #d9a94a}.tlr>b{flex:none;width:17px;text-align:center;font:900 20px/1 var(--f-d);font-variant-numeric:lining-nums;color:#ffe27a}.tlr>span{min-width:0;display:flex;flex-direction:column}.tlr em{font:800 13.5px/1.1 var(--f-b);font-style:normal}.tlr small{font:600 11.5px/1.12 var(--f-b);color:#ecd0c0}
+.h2-fc .tlr{padding:5px 0;border-bottom:1px solid rgba(245,205,150,.12)}.h2-fc .tlr>i{width:46px;height:46px}.h2-fc .tlr em{font-size:16px}.h2-fc .tlr small{font-size:13.5px}
+/* sul telefono i posti del giro hanno già nomi e punti: la fila di riquadri sopra sarebbe un doppione (i miei punti stanno tra i fatti) */
+@media not all and (min-width:1100px) and (min-height:600px){.g-trono .h2-posti{display:none}.g-trono .gposto .tkc>span{display:none}.g-trono .gposto .tkc>i{background-position:50% 36%;background-size:148% auto}.g-trono .gposto .tkc .tn{width:max(17px,calc(var(--tw)*.46));height:max(17px,calc(var(--tw)*.46));font-size:max(11px,calc(var(--tw)*.3))}.g-trono .giro{padding:5px;gap:6px}.g-trono .giro-s{display:flex;flex-direction:column;gap:6px}.g-trono .n4 .giro-s{gap:4px}.g-trono .n4 .gposto{padding:6px 9px 3px}.g-trono .n4 .tmid{gap:6px}.g-trono .n4 .trow{--tw:min(16vw,7.4dvh)}.g-trono .n4 .trow .tkc>span{font-size:calc(var(--tw)*.182)}}
+/* schermi bassi: la statuina non ci sta, resta la carta */
+@media (max-height:720px){.thand .tkc{--tw:54px}.tmid{gap:7px}.trow{padding-top:7px}.trow .tc-pg{display:none}}
+/* telefoni bassi: i posti stanno affiancati e i mazzetti diventano tondi (più grandi quando si sceglie un bersaglio); se ancora non basta il tavolo scorre */
+@media (max-height:780px) and (not ((min-width:1100px) and (min-height:600px))){
+.g-trono .n4 .trow{padding-top:7px}.g-trono .n4 .tc-pg{display:none}
+.g-trono .giro{overflow-y:auto}.g-trono .giro-c{min-height:min-content}
+.g-trono .giro-s{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:stretch;gap:5px}
+.g-trono .gposto{display:block;padding:4px 4px 6px}.g-trono .gposto-n{flex-direction:row;flex-wrap:wrap;justify-content:space-between;gap:0 4px;margin-bottom:5px}.g-trono .tpt{font-size:17px!important}
+.g-trono .gposto .tst{flex-wrap:wrap;justify-content:center;gap:5px 6px;min-height:0}
+.g-trono .gposto .tkc,.g-trono .n4 .gposto .tkc{--tw:24px;height:24px;padding:1.5px;border-radius:50%}.g-trono .gposto .tkc>i{border-radius:50%;background-position:50% 34%;background-size:165% auto}
+.g-trono .gposto .tkc :is(.tn,.tcor,span),.g-trono .gposto .tkc:not(.pila)>em{display:none}.g-trono .gposto .tkc>em{right:-6px;bottom:-4px;min-width:0;padding:0 3px;font-size:10px}
+.g-trono .gposto .tkc.pila{box-shadow:0 0 0 1px #2a1606}.g-trono .gposto .tkc.forte{box-shadow:0 0 0 2px #ffd86a,0 0 8px #ffc93c}
+.g-trono .gposto .tkc.tgt,.g-trono .n4 .gposto .tkc.tgt{--tw:36px;height:36px;box-shadow:0 0 0 3px #4fd684,0 0 10px #4fd684}
+}
 @media (orientation:landscape) and (max-height:520px){.thand{padding:9px 4px 3px}.thand .tkc,.trow{--tw:46px}.g-trono .gposto .tkc{--tw:28px}.tst{min-height:40px}}
 @media (min-width:1100px) and (min-height:600px){.g-trono .gposto{display:block;padding:8px 10px 10px;flex:1 1 0;max-width:330px}.g-trono .gposto-n{flex-direction:row;justify-content:space-between;align-items:baseline;margin-bottom:9px}.tpt{font-size:26px!important}
- .g-trono .gposto .tkc{--tw:clamp(32px,5.4vh,64px)}.g-trono .gposto .tkc>span{display:none}.g-trono .gposto .tkc>i svg{height:calc(var(--tw)*1.2)}.g-trono .giro.n4 .gposto .tkc{--tw:clamp(28px,4.4vh,58px)}.g-trono .n4 .tst{gap:4px}.tst{justify-content:center;min-height:clamp(46px,7.7vh,90px)}
- .trow{--tw:clamp(80px,14vh,170px);gap:10px}.tslot.vuoto{font-size:28px}.tslot strong{font-size:19px}.tmid{gap:16px}.tmazzo .tkc{--tw:clamp(46px,7vh,84px)}.tdice b{font-size:20px}.tdice b u{font-size:34px}.tdice small{font-size:15px}.thand .tkc{--tw:clamp(74px,11.6vh,140px)}.g-trono .h2-az{padding:0}.g-trono .h2-az .b{padding-left:9px;padding-right:9px}.thand{gap:20px;padding:12px 6px 4px}.tleg{width:246px}}
+ .g-trono .gposto .tkc{--tw:clamp(32px,5.4vh,64px)}.g-trono .gposto .tkc>span{display:none}.g-trono .gposto .tkc>i{background-position:50% 36%;background-size:135% auto}.g-trono .giro.n4 .gposto .tkc{--tw:clamp(28px,4.4vh,58px)}.g-trono .n4 .tst{gap:4px}.tst{justify-content:center;min-height:clamp(46px,7.7vh,90px)}
+ .trow{--tw:clamp(72px,11.6vh,150px);gap:10px;padding-inline:14px}.tslot.vuoto{font-size:28px}.tslot strong{font-size:19px}.tmid{gap:14px}.tmazzo .tkc{--tw:clamp(44px,6.4vh,80px)}.tdice b{font-size:19px}.tdice b u{font-size:32px}.tdice small{font-size:15px}.thand .tkc{--tw:clamp(72px,10.6vh,132px)}.g-trono .h2-az{padding:0}.g-trono .h2-az .b{padding-left:9px;padding-right:9px}.thand{gap:20px;padding:12px 6px 6px}.tleg{width:246px}}
+
+/* TV (24y-tv-tavoli.js): i posti a sinistra, la sala del trono al posto del panno verde e la corte in fila sulla passatoia */
+.tvk-trono .tvk-side{grid-template-columns:clamp(230px,19vw,370px) minmax(0,1fr)}
+.tvk-trono .tvk-plan{background:linear-gradient(180deg,#1c0d1655,#1c0d1600 40%,#1c0d1640),#3a2430 url(/assets/trono/sala.webp) 50% 62%/cover}
+.tvk-trono .tvk-plan .tvk-c{justify-content:flex-end;gap:2vh;padding:0}
+.tvk-trono .tvk-trow{--tw:min(13vh,7.8vw);gap:.6vw;flex-wrap:nowrap;align-items:flex-end;padding:1vh 1.4vw 1.6vh;border-radius:2vh;background:linear-gradient(180deg,#0000 calc(100% - 11vh),#8a1f2ae8 0,#6a1420f0)}
+.tvk-trono .tvk-trow .tslot{width:calc(var(--tw)*1.2);height:auto;display:flex;flex-direction:column;align-items:center}
+.tvk-trono .tvk-trow .tc-pg{position:static;width:calc(var(--tw)*1.5);margin:0 0 -1.6vh}.tvk-trono .tvk-trow .ora .tc-pg{width:calc(var(--tw)*1.85)}
+.tvk-base{display:flex;flex-direction:column;align-items:center;gap:.3vh;min-width:100%;position:relative;z-index:5}
+.tvk-base b{display:grid;place-items:center;width:6vh;height:6vh;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff8 0,#fff0 46%) var(--tc);border:.45vh solid #f6d878;color:#fff;font:900 3.6vh/1 var(--f-d);font-variant-numeric:lining-nums;text-shadow:0 1px 2px #000a;box-shadow:0 2px 5px #000a}
+.tvk-base span{padding:.2vh .8vw;border-radius:.8vh;background:var(--tc);border:.2vh solid #f6d878;color:#fff;font:800 1.9vh/1.3 var(--f-b);white-space:nowrap}
+.tslot.ora .tvk-base b{box-shadow:0 0 0 .5vh #fff3c4,0 0 2.4vh #ffd86a}
+.tvk-trono .tvk-trow .tvk-empty{padding:1vh 2vw;margin-bottom:2vh;border-radius:1.5vh;background:#fbf0d4;color:#3b2a14;font:700 2.4vh var(--f-b)}
+.tvk-mz{align-self:center;margin:1.6vh auto auto;display:flex;align-items:center;gap:1vw;padding:.8vh 1.2vw;border-radius:1.6vh;background:#fbf0d4;color:#3b2a14;border:.3vh solid #d9a94a}.tvk-mz .tkc{--tw:5.4vh}.tvk-mz .tkc>span,.tvk-mz .tkc>.tn{display:none}.tvk-mz b{font:900 4.4vh/1 var(--f-d);color:#8a1f2a;font-variant-numeric:lining-nums}.tvk-mz small{font:700 1.8vh var(--f-b)}
+.tvk-trono .tvk-side .tvk-seat{background:#fbf0d4;color:#3b2a14;border-color:#d9a94a;border-left-color:var(--pc);justify-content:flex-start}
+.tvk-trono .tvk-side .tvk-seat.act{background:#fff8e2;border-color:#a3222e;border-left-color:var(--pc);box-shadow:0 0 0 .4vh #a3222e,0 0 3vh #f0c166}.tvk-trono .tvk-seat :is(.tvk-nm b,small){color:#3b2a14}
+.tvk-trono .tvk-stk{flex-basis:100%;justify-content:flex-start;gap:1.1vh .7vw;padding:.4vh 0 .8vh}.tvk-trono .tvk-stk .tkc{--tw:5.4vh}.tvk-trono .tvk-stk .tkc>span{display:none}.tvk-trono .tvk-stk .tkc>i{background-position:50% 36%;background-size:140% auto}.tvk-trono .tvk-stk .tkc>em{font-size:1.5vh;min-width:3vh;padding:.1vh .4vh}.tvk-trono .tvk-stk .tcor{width:2.2vh;height:2.2vh;top:-1.1vh}.tvk-trono .tvk-stk small{font-size:1.8vh}
+.tvk-trono .tv3-crown{width:16vh;height:20vh;margin:0 auto;background:url(/assets/trono/p-king.webp) center/contain no-repeat;animation:tc-respira 2.6s ease-in-out infinite}.tvk-trono .tv3-crown svg{display:none}
