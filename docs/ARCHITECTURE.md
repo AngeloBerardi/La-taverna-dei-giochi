@@ -85,7 +85,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/11-tabelle-punti.css` | 1 |  |
 | `css/12-the-gang.css` | 10 |  |
 | `css/13-saboteur-la-miniera.css` | 9 |  |
-| `css/14-azul.css` | 12 |  |
+| `css/14-azul.css` | 18 |  |
 | `css/15-piacentine.css` | 1 |  |
 | `css/16-isola.css` | 6 |  |
 | `css/17-machiavelli.css` | 3 |  |
@@ -93,9 +93,9 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/19-lobby-iso.css` | 1 |  |
 | `css/20-lobby-campeggio-e-sala.css` | 9 |  |
 | `css/20a-mente.css` | 10 |  |
-| `css/20b-raccolto.css` | 5 |  |
+| `css/20b-raccolto.css` | 16 |  |
 | `css/20c-furfante.css` | 6 |  |
-| `css/21-valle-selvaggia.css` | 13 |  |
+| `css/21-valle-selvaggia.css` | 14 |  |
 | `css/22-discesa-tascabile.css` | 7 |  |
 | `css/23-scaffale-scatole.css` | 4 |  |
 | `css/24-gattini.css` | 6 |  |
@@ -116,7 +116,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/29i-forgia.css` | 26 |  |
 | `css/29z-cielo.css` | 2 |  |
 | `css/30-adatta.css` | 3 |  |
-| `css/32-perudo.css` | 7 |  |
+| `css/32-perudo.css` | 19 |  |
 | `css/33-dorsi.css` | 3 |  |
 | `css/34-account.css` | 2 |  |
 | `css/35-locandiere.css` | 1 |  |
@@ -127,7 +127,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/42-catan-tv.css` | 5 |  |
 | `css/43-tv-lowpoly.css` | 11 |  |
 | `css/44-voto.css` | 2 |  |
-| `css/46-tv-tavoli.css` | 11 |  |
+| `css/46-tv-tavoli.css` | 13 |  |
 | `css/47-hud.css` | 13 |  |
 | `css/48-computer.css` | 3 |  |
 | `css/49-regicide.css` | 7 |  |
@@ -188,7 +188,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/07-nucleo.js` | 15 | G, ui, ME, R, ENG, isRG, COPIMG |
 | `js/app/07a-rete-stanza.js` | 7 | netInit, netInit0, retryNet, unsubAll, enterHub, enterHub0, netErr |
 | `js/app/07b-partita.js` | 5 | defOpts, startGame, rematch, toLobby, Q, pushState, risincronizza |
-| `js/app/07c-comandi.js` | 7 |  |
+| `js/app/07c-comandi.js` | 8 |  |
 | `js/app/07d-regole.js` | 47 | RULES |
 | `js/app/07d-viste-comuni.js` | 5 | lob3, seen, hudH, rulesH, cfgH, pausaH, storyH |
 | `js/app/07e-lobby-falo.js` | 26 | TVC, TVG, tvInfo, TVB, TVPX, tvExt, AVC |
@@ -205,7 +205,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/15-saboteur.js` | 14 | SBDIR, sabImbocchi, sabRiquadro, sabTargets, sabFermo, sabCaselle, sabGiocabile |
 | `js/app/15a-saboteur-disegni.js` | 16 | SEP, sabTratto, SAB_STRATI, sabScavo, sabSeg, sabSasso, sabFrana |
 | `js/app/15b-saboteur-miniera.js` | 6 | SZ, szQui, szSu, szT, sabRuota, sabDove |
-| `js/app/16-azul.js` | 15 | AZC, azT, azFirst, azBoard, azSegno, azSel, azProva |
+| `js/app/16-azul.js` | 25 | AZC, azImg, azT, azUno, azPrecarica, azTrac, azBoard |
 | `js/app/17-isola-arte.js` | 10 | ISD, OLN, SH, EL, PA, LN, EY |
 | `js/app/17a-isola-scene.js` | 8 | IP, IL, ISCENA, isleArt, ISOLA_D, isleSfondo, isleNuota |
 | `js/app/17b-isola-scene2.js` | 16 | IC, IOM |
@@ -214,15 +214,16 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/19-machiavelli.js` | 9 | mWork, mOrig, mPasso, mTogli, mSposta, mCardH, mOrdina |
 | `js/app/19a-burraco.js` | 11 | bcardH, burPunti, burOrdina, burMete, burTipo, burMeldH, burFasciaH |
 | `js/app/20-the-mind.js` | 10 | MCOL, mcardH, mStella, MBruc, mPila, mPosti, mindH |
-| `js/app/21-harvest-valley.js` | 7 | HPC, hcardH, harvSrc, harvMossa, hvDelta, harvAiuto, harvH |
-| `js/app/21a-raccolto-arte.js` | 8 | HVP, hvAt, HVPIANTA, hvErba, HVART, hvSvg, hvIco |
+| `js/app/21-harvest-valley.js` | 12 | HPC, HDICE, hvNome, hvLett, hcardH, hvCarta, harvSrc |
+| `js/app/21a-raccolto-arte.js` | 3 | hvUrl, hvVar, hvFig, hvStadi, hvImg, hvTess, hvIco |
+| `js/app/21b-raccolto-mosse.js` | 16 | HVMO, HVMOSSE, hvCresce, hvCartello, hvPunti, hvMercato, hvVola |
 | `js/app/22-scoundrel.js` | 6 | SSY, scardH, scSottoH, scoundH, scPrendi, sclClick, SCFXX |
 | `js/app/22a-mostri-arte.js` | 17 | DINK, dLin, DARMA, DCAPO, dUmano, BST, DUM |
 | `js/app/22b-valle-selvaggia.js` | 17 | VHC, VPC, VGOAL, vPix, vEdgeTri, vHexPts, vBoardH |
 | `js/app/22b2-valle-disegni.js` | 12 | vUrl, VDC, vPronte, vPrecarica, vImg, vTerra, vDisco |
 | `js/app/22b3-valle-mosse.js` | 12 | VA, vCen, vRett, vNodo, vVolo, vNascondi, VMO |
 | `js/app/22c-discesa-tascabile.js` | 23 | DSN, DSV, dIc, DPIP, ddieH, dMonFig, dSt |
-| `js/app/22d-perudo.js` | 12 | PDP, dieH, tastiDi, tkH, CUBO, tiraDado, camminaPedina |
+| `js/app/22d-perudo.js` | 27 | PDP, dieH, tastiDi, tkH, CUBO, tiraDado, camminaPedina |
 | `js/app/22e-gattini.js` | 14 | KST, KTX, kTx, KORD, kcardH, kbackH, kSort |
 | `js/app/22e2-gattini-arte.js` | 7 | KART, K, OCCHI, BOCCA, gatto, zampa, stella |
 | `js/app/22f-catan.js` | 15 | CPC, CKC, CRN, CRG, resI, CDV, CS |
@@ -236,7 +237,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22ga-hud.js` | 5 | HUD |
 | `js/app/22gb-tastiera.js` | 8 | Tasti |
 | `js/app/22gc-lente.js` | 3 | Lente |
-| `js/app/22gd-mosse.js` | 9 | mCd, mS, isXY, MOSSE, prepara, parti |
+| `js/app/22gd-mosse.js` | 8 | mCd, mS, isXY, MOSSE, prepara, parti |
 | `js/app/22gd2-tasti-solitari.js` | 1 | TASTI_SOLI |
 | `js/app/22ge-catan-plancia.js` | 7 | CZ, czQui, czSu, czT, cVol, cTratti, cDiff |
 | `js/app/22gg-coloni3d.js` | 43 | K3D, C3D, S, T, centro, rnd, V3 |
@@ -257,7 +258,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22r2-accordi-vista.js` | 20 | acLive, acReset, AC_VOCI, acPatWords, acPreview, acCubeMap, acSheetH |
 | `js/app/22s-forgia.js` | 25 | FPC, FGAS, fgImg, fgIco, fgVal, fgArt, fgEroe |
 | `js/app/23-registri-briscola-scopa-burraco.js` | 16 | ISU, IFIG, icardH, deckH, BR_POSTI, preseTxt, briscolaH |
-| `js/app/24-pwa.js` | 2 | PWA |
+| `js/app/24-pwa.js` | 3 | PWA |
 | `js/app/24a-firebase.js` | 10 | FB |
 | `js/app/24b-bottega.js` | 2 | Shop |
 | `js/app/24c-account.js` | 6 | Acc |
@@ -271,14 +272,14 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/24l-regicide-attori.js` | 30 | RACT, T, SUC, lin, sat, mulb, hsh |
 | `js/app/24m-rete-rtdb.js` | 14 | RT |
 | `js/app/24n-tv-lowpoly.js` | 14 | LP, T, TOP, cir, GLY, AIDX, gsvg |
-| `js/app/24o-azul-tv.js` | 9 | AZ3, R_, P, boardPos, lineAt, facPos, sq |
+| `js/app/24o-azul-tv.js` | 2 | azulTVH |
 | `js/app/24p-valle-tv.js` | 3 | valleTVH |
 | `js/app/24q-voto.js` | 4 | Voto, seen, devs, nomi, attiva, ans, resto |
 | `js/app/24r-squadre.js` | 5 | Prep, TN, rnd, open, mescola, fixSpies, valid |
 | `js/app/24s-tv-giochi.js` | 16 | TVM, dkc, bmesh, pawn, SPTV, spieTVH, QZTV |
 | `js/app/24t-copertine.js` | 44 | COP, P, FAC, svg |
 | `js/app/24u-regicide-legacy-tv.js` | 8 | RLTEX, rlTex, rlCard3, rlFace, RLC, RLTV, rlegacyTVH |
-| `js/app/24y-tv-tavoli.js` | 31 | TVT, briscolaTVH, scopaTVH, burracoTVH, machTVH, unoTVH, peruTVH |
+| `js/app/24y-tv-tavoli.js` | 30 | TVT, briscolaTVH, scopaTVH, burracoTVH, machTVH, unoTVH, peruTVH |
 | `js/app/24z-accordi-tv.js` | 2 | accordiTVH |
 | `js/app/25-avvio.js` | 1 |  |
 | `html/tail.html` | 1 |  |
