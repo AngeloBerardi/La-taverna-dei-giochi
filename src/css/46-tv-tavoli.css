@@ -77,8 +77,8 @@
 .tvk-hgrid{gap:.4vh}.tvk-hgrid .hcell{width:var(--cs);height:var(--cs)}
 .tvk-hmk{display:flex;align-items:center;gap:2.6vw;flex-wrap:wrap;justify-content:center;zoom:1.5}
 .tvk-farm{display:grid;grid-template-columns:auto auto auto auto;align-items:baseline;gap:.2vh .5vw;color:#f6ead0}.tvk-farm b{font:800 3vh var(--f-d,Georgia,serif);color:#ffd98a}.tvk-farm small{font-size:1.6vh;color:#d8c49a}
-.tvk-mine{background:none;padding:0}.tvk-mine .cell{width:var(--tw);height:calc(var(--tw)*1.4)}
-.tvk-tools{display:flex;flex-wrap:wrap;gap:.3vw;justify-content:center}.tvk-brk{font-size:1.5vh;padding:.1vh .4vw;border-radius:.5vh;background:#8a2a24;color:#fff}
+.tvk-mine{background:none;padding:0}.tvk-saboteur .tvk-plan{background:radial-gradient(ellipse at 12% 50%,rgba(255,190,96,.3),transparent 46%),radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(0,0,0,.5)),url(/assets/sabotatori/terra.webp) 50%/cover #1b1a1e}.tvk-saboteur .tvk-brk .sat{width:5.4vh;height:5.4vh}.tvk-saboteur .grid{gap:.3vh}.tvk-mine .cell{width:var(--tw);height:calc(var(--tw)*1.4)}
+.tvk-tools{display:flex;flex-wrap:wrap;gap:.3vw;justify-content:center}.tvk-brk{font-size:1.5vh;padding:.1vh .4vw;border-radius:.5vh;background:#8a2a24;color:#fff}.tvk-brk:has(.sat){padding:0;background:none}.tvk-brk .sat{width:3.6vh;height:3.6vh}.tvk-tag .sat{display:inline-block;vertical-align:middle;width:4.4vh;height:4.4vh;margin:-1.4vh .3vw -1.2vh -.3vw}
 /* micio bomba, bestiole, trame */
 .tvk-kdisc .kc{zoom:1.5}
 .tvk-bomb{font:700 3vh var(--f-d,Georgia,serif);color:#f6ead0}.tvk-bomb b{font-size:6vh;color:#e0453a;margin-right:.4vw}

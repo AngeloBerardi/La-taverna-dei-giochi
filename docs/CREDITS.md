@@ -16,3 +16,6 @@
 
 ## Dietro il Trono
 - La corte (le figure sulle carte), il dorso delle carte e la sala del trono: modelli nostri, costruiti e resi in Blender (`tools/trono3d/` → `assets/trono/`).
+
+## Il Ricercato di Londra
+- La città, le pedine, i mezzi e le figure dei biglietti: modelli nostri, costruiti e resi in Blender (`tools/londra3d/` → `assets/londra/`).

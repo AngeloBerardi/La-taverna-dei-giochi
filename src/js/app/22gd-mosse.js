@@ -42,7 +42,7 @@ const MOSSE={
    :e.t==='destroy'?{html:tcH(e.c),da:mS('gp'+e.q),a:'.tmazzo',scale:.6,fade:true}:null},
  perudo:{segna:e=>e.t==='bid'?'.ptable .pbid':null},
  spie:{segna:e=>e.t==='reveal'?mS('w'+e.i):null},
- fantasma:{segna:e=>e.t==='det'?mS('d'+e.p):e.t==='ghost'?'.ftr i:last-of-type':null,vola:(e,s,pr)=>e.t==='det'?{da:mS('d'+e.p),a:mS('n'+e.to),arco:20,nascondi:mS('d'+e.p)}:null},
+ fantasma:{segna:e=>e.t==='det'?mS('d'+e.p):e.t==='ghost'?'.ftr i:last-of-type':null}, /* corse e biglietti: 22n2-fantasma-vista.js */
  forgia:{segna:(e,s)=>e.t==='forge'?`[data-a="fgpool"][data-v="${e.pool}"]`:e.t==='feat'?`[data-a="fgfeat"][data-v="${s.stk.findIndex(x=>x.id===e.id)}"]`:null,
   vola:(e,s,pr,mia)=>e.t==='forge'?{da:`[data-a="fgpool"][data-v="${e.pool}"] .fg-face`,a:mia?`[data-a="fgslot"][data-v="${e.d}:${e.f}"]`:mAv(e.p),scale:.8}:e.t==='feat'?{da:`[data-a="fgfeat"][data-v="${s.stk.findIndex(x=>x.id===e.id)}"]`,a:mAv(e.p),scale:.25,fade:true}:null}
 };
