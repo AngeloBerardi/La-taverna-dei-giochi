@@ -1,0 +1,1 @@
+Diorami resi con tools/duello3d a partire dai modelli di Kay Lousberg (www.kaylousberg.com), KayKit Medieval Hexagon Pack e Adventurers Character Pack, licenza CC0 1.0; navi, merci, attrezzi, dadi e segni sono nostri.

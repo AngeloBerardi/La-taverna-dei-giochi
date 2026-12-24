@@ -19,9 +19,12 @@ const PWA={ev:null,
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA.ev=e;if(ui.cfg)render()});
 window.addEventListener('appinstalled',()=>{PWA.ev=null;if(ui.cfg)render()});
 if(PWA.sw){
- let ricarica=false;const aveva=!!navigator.serviceWorker.controller;
- // nuova versione attiva: ricarica solo se non c'è una partita in corso
- navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!aveva||ricarica)return;if(ui.screen==='game'&&G)return;ricarica=true;location.reload()});
+ let nuova=false,ricarica=false;const aveva=!!navigator.serviceWorker.controller;
+ // nuova versione attiva: la pagina non si ricarica mai sotto gli occhi (era il «doppio caricamento»: la pagina arriva già dalla rete).
+ // Si ricarica quando l'app passa in secondo piano (o subito sullo schermo comune, che resta sempre acceso), mai in partita o con una finestra aperta.
+ const aggiorna=()=>{if(!nuova||ricarica||!(document.hidden||ui.tv)||ui.screen==='game'&&G||ui.cfg||ui.acc||ui.shop||ui.oste||ui.dist||ui.tvm||ui.amici)return;ricarica=true;location.reload()};
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!aveva)return;nuova=true;aggiorna()});
+ document.addEventListener('visibilitychange',aggiorna);
  window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').then(r=>{PWA.reg=r;
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&r)r.update().catch(()=>{})})}).catch(()=>{}));
 }
