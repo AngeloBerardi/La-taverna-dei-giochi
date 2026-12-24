@@ -96,7 +96,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/20b-raccolto.css` | 16 |  |
 | `css/20c-furfante.css` | 6 |  |
 | `css/21-valle-selvaggia.css` | 14 |  |
-| `css/22-discesa-tascabile.css` | 7 |  |
+| `css/22-discesa-tascabile.css` | 27 |  |
 | `css/23-scaffale-scatole.css` | 4 |  |
 | `css/24-gattini.css` | 6 |  |
 | `css/24a-giro.css` | 3 |  |
@@ -218,11 +218,12 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/21a-raccolto-arte.js` | 3 | hvUrl, hvVar, hvFig, hvStadi, hvImg, hvTess, hvIco |
 | `js/app/21b-raccolto-mosse.js` | 16 | HVMO, HVMOSSE, hvCresce, hvCartello, hvPunti, hvMercato, hvVola |
 | `js/app/22-scoundrel.js` | 6 | SSY, scardH, scSottoH, scoundH, scPrendi, sclClick, SCFXX |
-| `js/app/22a-mostri-arte.js` | 17 | DINK, dLin, DARMA, DCAPO, dUmano, BST, DUM |
+| `js/app/22a-mostri-arte.js` | 10 | DINK, dLin, DARMA, DCAPO, dUmano, BST, DUM |
 | `js/app/22b-valle-selvaggia.js` | 17 | VHC, VPC, VGOAL, vPix, vEdgeTri, vHexPts, vBoardH |
 | `js/app/22b2-valle-disegni.js` | 12 | vUrl, VDC, vPronte, vPrecarica, vImg, vTerra, vDisco |
 | `js/app/22b3-valle-mosse.js` | 12 | VA, vCen, vRett, vNodo, vVolo, vNascondi, VMO |
-| `js/app/22c-discesa-tascabile.js` | 23 | DSN, DSV, dIc, DPIP, ddieH, dMonFig, dSt |
+| `js/app/22c-discesa-tascabile.js` | 25 | DSN, DPC, DAS, ddieH, DNF, dNome, dFg |
+| `js/app/22c2-discesa-mosse.js` | 15 | DMV, dAn, dQ, dMostra, dDici, dPosa, dVia |
 | `js/app/22d-perudo.js` | 27 | PDP, dieH, tastiDi, tkH, CUBO, tiraDado, camminaPedina |
 | `js/app/22e-gattini.js` | 14 | KST, KTX, kTx, KORD, kcardH, kbackH, kSort |
 | `js/app/22e2-gattini-arte.js` | 7 | KART, K, OCCHI, BOCCA, gatto, zampa, stella |
