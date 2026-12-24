@@ -1,13 +1,11 @@
 /* ---- MACHIAVELLI ---- */
-/* combinazioni sulla TV (app/24y-tv-tavoli.js) */
-.mm{display:flex;align-items:center;gap:6px;background:#0005;border:2px solid #ffffff22;border-radius:10px;padding:4px 6px}.mm.ok{border-color:#6fe39a99}
-.mmh{display:flex}.mmh .card{--cw:36px;cursor:pointer}.mmh .card+.card{margin-left:-14px}
-.card.nw{box-shadow:0 0 0 2px #6fe39a}.mvola .card{--cw:52px}
+.mm{display:flex;align-items:center}.mmh{display:flex}.mmh .card{cursor:pointer}
+.mmh .card.nw{box-shadow:0 0 0 2px #6fe39a,0 3px 7px #0009}
 /* tavolo: combinazioni affiancate, la carta è la più grande con cui ci stanno tutte (cartaMax); sotto la misura minima scorre il panno */
-.h2 .mach{flex:1;min-height:0;container-type:size;overflow:hidden auto;scrollbar-width:thin;border:5px solid #5a3a1c;border-radius:10px;background:radial-gradient(ellipse at 50% 30%,#1f6a43,#0f3a26 80%);box-shadow:inset 0 0 0 2px #2a1a0c}
-.h2 .mtab{display:flex;flex-wrap:wrap;gap:8px calc(var(--cw)*.1);align-content:safe center;justify-content:center;min-height:100%;padding:5px 2px}
-.h2 .mm{--c0:var(--cw);position:relative;padding:4px calc(var(--cw)*.07);gap:0;border:2px solid transparent;border-radius:7px;background:#0004}.h2 .mmh .card{--cw:var(--c0)}.h2 .mmh .card+.card{margin-left:calc(var(--c0)*-.54)}
-.h2 .mm.bad{border:2px solid #ff5a4a;background:#5a120c99}.h2 .mm.can{border-color:#6fe39a;background:#1f8a4c88}
+:is(.h2,.tvk) .mach{flex:1;min-height:0;container-type:size;overflow:hidden auto;scrollbar-width:thin}
+:is(.h2,.tvk) .mtab{display:flex;flex-wrap:wrap;gap:8px calc(var(--cw)*.1);align-content:safe center;justify-content:center;min-height:100%;padding:5px 2px}
+:is(.h2,.tvk) .mm{--c0:var(--cw);position:relative;padding:4px calc(var(--cw)*.07);gap:0;border:2px solid transparent;border-radius:7px;background:#0004}:is(.h2,.tvk) .mmh .card{--cw:var(--c0)}:is(.h2,.tvk) .mmh .card+.card{margin-left:calc(var(--c0)*-.54)}
+.h2 .mm.bad{border:2px solid #ff5a4a;background:#1b0608e0}.h2 .mm.can{border-color:#6fe39a;background:#1f8a4c88}
 .h2 .mm.bad{min-width:66px;justify-content:center}
 .mmx{position:absolute;left:50%;top:-9px;transform:translateX(-50%);z-index:4;display:inline-flex;align-items:center;gap:2px;padding:0 6px;border-radius:3px;background:#c42a1c;color:#fff;font:800 11px/16px var(--f-b);white-space:nowrap}
 .mpiu{position:absolute;right:0;bottom:0;z-index:4;width:max(44px,calc(var(--c0)*.95));height:max(38px,calc(var(--c0)*.66));display:grid;place-items:center;border:2px solid #1d1208;border-radius:7px;background:#e9d7a8;color:#2a1d03;font:900 26px/1 var(--f-b);cursor:pointer;opacity:.93}.mm.can .mpiu{background:#6fe39a}
@@ -15,5 +13,15 @@
 .h2 .card.msel{transform:translateY(-6px);box-shadow:0 0 0 3px #ffd34d,0 6px 12px #0009;z-index:3}.hand .card.msel{transform:none}
 .mtab [data-a=mc]{touch-action:pan-y}
 @media (max-width:819px){.g-machiavelli .h2-tav{padding:5px 6px 2px}.g-machiavelli .h2-az .b{padding:8px 10px;font-size:14px}.g-machiavelli .h2-az .b.play{font-size:16px}}
-@media (min-width:1100px) and (min-height:600px){.h2 .mach{border-width:10px}.h2 .mtab{gap:12px calc(var(--cw)*.14);padding:12px 6px}.h2 .mm.bad{min-width:66px;justify-content:center}
+@media (min-width:1100px) and (min-height:600px){:is(.h2,.tvk) .mach{border-width:10px}:is(.h2,.tvk) .mtab{gap:12px calc(var(--cw)*.14);padding:12px 6px}.h2 .mm.bad{min-width:66px;justify-content:center}
 .mmx{font-size:13px;line-height:18px}.mnuova small{font-size:14px}}
+/* il tavolo (49d): in alto mazzo e carte degli altri, sotto le combinazioni. Con molte combinazioni sul telefono la striscia lascia tutto il posto alle carte */
+.mtavolo{flex:1;min-height:0;display:flex;flex-direction:column}.msu{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:6px 10px 0;position:relative}.msu .mz3{--mzw:27px;font-size:0;gap:0}.msu .mz3-n{min-width:21px;height:21px;font-size:12px;right:-12px}
+.maltri{display:flex;justify-content:space-evenly;gap:4px;margin-top:-6px;min-width:0}.maltri .dor3{--dw:26px;height:24px;align-items:flex-end}.maltri .targa3{padding:2px 8px;font-size:12px}
+@media (max-width:1099px){.mtavolo.fitto .msu{display:none}}
+@media (min-width:1100px) and (min-height:600px){.mtavolo{padding:0 clamp(26px,4.4vh,46px) clamp(14px,3vh,30px)}.msu{padding:clamp(18px,3vh,32px) 4px 4px;grid-template-columns:auto minmax(0,1fr) 90px}.msu .mz3{--mzw:calc(48px*var(--k,1));font-size:13px;gap:2px}.msu .mz3-n{min-width:27px;height:27px;font-size:15px}
+ .maltri{margin-top:calc(clamp(18px,3vh,32px)*-1)}.maltri .dor3{--dw:calc(48px*var(--k,1));height:calc(50px*var(--k,1))}.maltri .targa3{font-size:14px;padding:3px 12px}.msu .ogg{display:block;right:0;top:clamp(20px,3vh,34px);width:calc(76px*var(--k,1));height:calc(104px*var(--k,1))}}
+.g-machiavelli .h2-az{min-height:58px}
+/* TV */
+.tvk .mtavolo{padding:0 4vh 3vh}.tvk .msu{padding:3.4vh 0 1vh;grid-template-columns:auto 1fr 16vh}.tvk .msu .mz3{--mzw:8vh;font-size:2vh;gap:.4vh}.tvk .msu .mz3-n{min-width:4vh;height:4vh;font-size:2.4vh}.tvk .maltri{margin-top:-3.4vh;gap:1vw}.tvk .maltri .dor3{--dw:7vh;height:7.6vh}.tvk .msu .ogg{display:block;right:0;top:3vh;width:13vh;height:18vh}
+.tvk .maltri .targa3.tvk-seat{max-width:18vw}

@@ -1,31 +1,39 @@
-/* ---- Briscola: ognuno gioca davanti al proprio posto, attorno al centro. --bc = larghezza della carta giocata, misurata sul panno ---- */
-.h2 .felt.brisc{container-type:size;padding:8px}
-.br-t{--bc:min(31cqw,calc((50cqh - 32px)/1.4),190px);width:100%;height:100%;display:grid;gap:8px;place-items:center;min-height:0}
-.n2 .br-t{grid-template:"m su" 1fr "m giu" 1fr/minmax(0,.85fr) minmax(0,2fr)}
-.n3 .br-t{grid-template:"sx dx" 1fr "m giu" 1fr/1fr 1fr}
-.n4 .br-t{--bc:min(25cqw,calc((50cqh - 32px)/1.4),190px);position:relative;grid-template:"su" 1fr "giu" 1fr/1fr}
-.br-m{grid-area:m;position:relative;display:flex;align-items:center;justify-content:center;z-index:1}.br-p{position:relative;display:grid;grid-template:"c m" auto "n m" 24px/auto auto;column-gap:6px;align-items:center;justify-items:center}
-.p-su{grid-area:su}.p-giu{grid-area:giu}.p-dx{grid-area:dx}.p-sx{grid-area:sx}
-.br-c{grid-area:c;width:var(--bc);height:calc(var(--bc)*1.4)}.br-c .card{--cw:var(--bc)}
-.br-v{display:grid;place-items:center;width:100%;height:100%;border:2px dashed rgba(243,233,207,.28);border-radius:calc(var(--bc)*.09);color:#ffe27a;font-style:normal}.br-p.act .br-v{border:2px solid #f0c166;background:rgba(240,193,102,.12)}
-.br-n{grid-area:n;display:flex;align-items:center;gap:6px;max-width:calc(var(--bc) + 34px);font:800 14px/1.1 var(--f-b);color:#f3e9cf;white-space:nowrap}.br-n b{overflow:hidden;text-overflow:ellipsis}.br-n em{font:800 12px/1 var(--f-b);padding:3px 6px;border-radius:4px;background:#f0c166;color:#2a1d03}
-.brisc .mzp{grid-area:m;flex-direction:column;gap:3px;align-items:center;text-align:center;padding:4px 2px}.brisc .mzn>b{display:none}
-.br-p.act .br-n b{color:#ffd98a}.br-p.t0 .br-c{box-shadow:0 0 0 3px #b9781f;border-radius:calc(var(--bc)*.09)}.br-p.t1 .br-c{box-shadow:0 0 0 3px #3f74b5;border-radius:calc(var(--bc)*.09)}
-.br-p.win .card{box-shadow:0 0 0 4px #ffd34d,0 0 22px #ffd34d}.br-p.t0 .br-n b{color:#f3bd63}.br-p.t1 .br-n b{color:#a8ccf7}
-/* in quattro: compagni in alto e in basso, avversari ai lati; il mazzetto sta sotto alla carta ai lati, di fianco in alto e in basso */
-.n4 .p-sx,.n4 .p-dx{position:absolute;left:1cqw;top:24cqh;grid-template:"c" auto "n" 22px "m" auto/auto;row-gap:1px}.n4 .p-dx{left:auto;right:1cqw}
-.n4 .p-su,.n4 .p-giu{grid-template:"c" auto "n" 22px/auto}.n4 .p-su{align-self:start}.n4 .p-giu{align-self:end}.n4 .p-su .mzp,.n4 .p-giu .mzp{position:absolute;left:calc(100% + 12px);width:62px}.n4 .p-su .mzp{top:0}.n4 .p-giu .mzp{bottom:-4px}
-.n4 .br-m{position:absolute;left:1cqw;top:2px}
+/* ---- Briscola: ognuno gioca davanti al proprio posto. --bc = larghezza della carta giocata, misurata sul panno; ogni pezzo sta a un punto del tavolo (--x, --y in centesimi) ---- */
+.h2 .felt.brisc,.tvk .felt.brisc{container-type:size;padding:0;display:block}
+.br-t{--bc:min(31cqw,29cqh);position:absolute!important;inset:0;overflow:hidden}
+.br-p{display:contents}.br-t>.ogg,.br-m,.br-c,.br-n,.br-p>.dor3,.brisc .mzp{position:absolute;left:calc(var(--x)*1cqw);top:calc(var(--y)*1cqh);transform:translate(-50%,-50%)}
+.br-c{width:var(--bc);height:calc(var(--bc)*1.4);z-index:2;transform:translate(-50%,-50%) rotate(var(--rz,0deg))}.br-c .card{--cw:var(--bc)}.br-p.act .br-c{z-index:1}
+.br-v{display:block;width:100%;height:100%;border:2px dashed #ffe27acc;border-radius:calc(var(--bc)*.09);background:#ffe27a14;animation:br-inv 1.6s ease-in-out infinite alternate}@keyframes br-inv{to{background:#ffe27a30}}
+.br-c>em{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%) rotate(calc(var(--rz)*-1));z-index:4;padding:3px 10px 4px;border-radius:4px;font:800 13px/1 var(--f-b);white-space:nowrap;color:#2a1d03;background:linear-gradient(180deg,#ffe39a,#e0a742);border:1px solid #5a3710;box-shadow:0 2px 4px #0009}
+.br-p.t0 .br-c .card{box-shadow:0 0 0 3px #e09a35,0 4px 8px #000a}.br-p.t1 .br-c .card{box-shadow:0 0 0 3px #4f8fdc,0 4px 8px #000a}.br-p.win .br-c .card{box-shadow:0 0 0 4px #ffd34d,0 0 24px 4px #ffd34d;animation:br-win .5s}@keyframes br-win{40%{transform:scale(1.09)}}
+.targa3.br-n{max-width:30cqw;z-index:3}.br-p.t0 .targa3{border-color:#e09a35}.br-p.t1 .targa3{border-color:#4f8fdc}
+.brisc .mzp{--mz:min(9.6cqw,10cqh);flex-direction:column;gap:2px;align-items:center;text-align:center;padding:3px 5px}.brisc .mzn>b{display:none}.brisc .mzn>small{font-weight:800;color:#f6ead0}
+.brisc:has(.win) .br-c .ultima{outline:0}
 /* mazzo sopra la briscola scoperta, messa di traverso come sul tavolo vero */
-.h2 .felt.brisc .pile{position:relative;font-size:12px}.h2 .felt.brisc .pile .stk{width:calc(var(--bc)*.56);height:calc(var(--bc)*.8)}.h2 .felt.brisc .pile .stk .card{--cw:calc(var(--bc)*.56)}
-.h2 .brisc .trumpc{position:absolute;margin:0;left:50%;top:calc(var(--bc)*.4);transform:translate(-50%,-50%) rotate(90deg) translateY(calc(var(--bc)*-.36))}.h2 .brisc .trumpc .card{--cw:calc(var(--bc)*.56)}.br-m{transform:translateX(calc(var(--bc)*-.16))}
-.n4 .br-m{transform:none}
-@media (max-width:1099px),(max-height:599px){.h2 .n4.brisc .pile .stk,.h2 .n4.brisc .pile .stk .card,.h2 .n4.brisc .trumpc .card{--cw:46px}.h2 .n4.brisc .pile .stk{width:46px;height:62px}}
-@media (min-width:1100px) and (min-height:600px){
- .h2 .felt.brisc{padding:16px}.br-t{--bc:min(17cqw,calc((50cqh - 36px)/1.4),240px);justify-content:center;column-gap:4cqw}
- .n2 .br-t{grid-template-columns:24cqw 36cqw}.n3 .br-t{grid-template:"m sx dx" 1fr "m giu giu" 1fr/24cqw 26cqw 26cqw}.n4 .br-t{--bc:min(15cqw,calc((50cqh - 36px)/1.4),240px);grid-template:"m sx su dx" 1fr "m sx giu dx" 1fr/15cqw 20cqw 20cqw 20cqw}
- .n4 .p-sx,.n4 .p-dx,.n4 .br-m{position:relative;inset:auto}.n4 .p-su,.n4 .p-giu{align-self:center}
- .br-n{font-size:16px}.n4 .p-su .mzp,.n4 .p-giu .mzp{width:72px;left:calc(100% + 4px)}
+.br-m .mz3{--mzw:calc(var(--bc)*.52)}.brisc .trumpc{position:absolute;margin:0;left:50%;top:50%;z-index:0;transform:translate(-50%,-50%) translateX(calc(var(--cw)*.62)) rotate(90deg)}.br-p>.dor3{--dw:calc(var(--bc)*.42)}
+/* in due */
+.n2 .br-m{--x:14;--y:33}.n2 .p-su .br-c{--x:67;--y:41}.n2 .p-giu .br-c{--x:43;--y:66}.n2 .p-su .dor3{--x:50;--y:3}.n2 .p-su .br-n{--x:50;--y:14}.brisc.n2 .p-su .mzp{--x:89;--y:12}.brisc.n2 .p-giu .mzp{--x:88;--y:87}
+/* in tre */
+.n3 .br-t{--bc:min(27cqw,27cqh)}.n3 .br-m{--x:15;--y:69}.n3 .p-dx .br-c{--x:68;--y:39}.n3 .p-sx .br-c{--x:32;--y:36}.n3 .p-giu .br-c{--x:51;--y:73}.n3 .p-sx .dor3{--x:28;--y:2}.n3 .p-dx .dor3{--x:72;--y:2}.n3 .p-sx .br-n{--x:28;--y:12.5}.n3 .p-dx .br-n{--x:72;--y:12.5}.brisc.n3 .p-sx .mzp{--x:9;--y:34}.brisc.n3 .p-dx .mzp{--x:92;--y:38}.brisc.n3 .p-giu .mzp{--x:87;--y:86}
+/* in quattro: compagni di fronte, avversari ai lati */
+.n4 .br-t{--bc:min(24cqw,25cqh)}.n4 .br-m{--x:13;--y:13}.n4 .br-m .mz3{--mzw:calc(var(--bc)*.44)}.n4 .p-su .br-c{--x:50;--y:36}.n4 .p-giu .br-c{--x:50;--y:76}.n4 .p-sx .br-c{--x:25;--y:55}.n4 .p-dx .br-c{--x:75;--y:57}
+.n4 .p-su .dor3{--x:50;--y:1}.n4 .p-su .br-n{--x:50;--y:11.5}.n4 .p-sx>.dor3{--x:1;--y:55;transform:translate(-50%,-50%) rotate(-90deg)}.n4 .p-dx>.dor3{--x:99;--y:57;transform:translate(-50%,-50%) rotate(90deg)}.n4 .p-sx .br-n{--x:17;--y:33}.n4 .p-dx .br-n{--x:83;--y:33}
+.brisc.n4 .p-su .mzp{--x:82;--y:12}.brisc.n4 .p-giu .mzp{--x:74;--y:88}.brisc.n4 .p-sx .mzp{--x:10;--y:86}.brisc.n4 .p-dx .mzp{--x:91;--y:86}
+@media (max-width:1099px){.n2 .br-t>.monete{display:block;--x:14;--y:86;width:17cqw;height:11cqh}}
+/* il tavolo largo: computer e TV */
+@container (min-aspect-ratio:3/2){
+ .br-t{--bc:min(19cqw,34cqh)}.brisc .mzp{--mz:min(7cqw,12.5cqh)}.br-m .mz3{--mzw:calc(var(--bc)*.6)}.br-p>.dor3{--dw:calc(var(--bc)*.46)}
+ .n2 .br-m{--x:17;--y:47}.n2 .p-su .br-c{--x:59;--y:46}.n2 .p-giu .br-c{--x:41.5;--y:60}.brisc.n2 .p-su .mzp{--x:82;--y:24}.brisc.n2 .p-giu .mzp{--x:78;--y:75}.n2 .p-su .br-n{--x:50;--y:15}
+ .n3 .br-t{--bc:min(17cqw,31cqh)}.n3 .br-m{--x:15;--y:67}.n3 .p-sx .br-c{--x:38;--y:41}.n3 .p-dx .br-c{--x:62;--y:41}.n3 .p-giu .br-c{--x:50;--y:70}.n3 .p-sx .dor3,.n3 .p-sx .br-n{--x:30}.n3 .p-dx .dor3,.n3 .p-dx .br-n{--x:70}.brisc.n3 .p-sx .mzp{--x:17;--y:25}.brisc.n3 .p-dx .mzp{--x:83;--y:25}.brisc.n3 .p-giu .mzp{--x:72;--y:76}
+ .n4 .br-t{--bc:min(15cqw,28cqh)}.n4 .br-m{--x:13;--y:21}.n4 .br-m .mz3{--mzw:calc(var(--bc)*.52)}.n4 .p-su .br-c{--x:50;--y:35}.n4 .p-giu .br-c{--x:50;--y:74}.n4 .p-sx .br-c{--x:34;--y:55}.n4 .p-dx .br-c{--x:66;--y:55}.n4 .p-sx .br-n{--x:15;--y:55}.n4 .p-dx .br-n{--x:85;--y:55}
+ .brisc.n4 .p-su .mzp{--x:68;--y:19}.brisc.n4 .p-giu .mzp{--x:63;--y:85}.brisc.n4 .p-sx .mzp{--x:15;--y:82}.brisc.n4 .p-dx .mzp{--x:85;--y:82}
+ .br-n.targa3{font-size:max(15px,2.8cqh)}.br-c>em{font-size:max(14px,2.8cqh)}.brisc .mzn>small{font-size:max(13px,2.7cqh)}
+ .br-t>.ogg{display:block}.br-t>.candela{--x:9.5;--y:78;width:15cqw;height:32cqh}.br-t>.monete{--x:91;--y:50;width:9cqw;height:15cqh}.n3 .br-t>.monete,.n4 .br-t>.ogg{display:none}
 }
-/* la presa sulla TV (app/24y-tv-tavoli.js): senza il riquadro delle carte del Trono, che usa la stessa classe */
+/* la presa sulla TV dei giochi che usano ancora la fila (.trick .tc è anche una classe del Trono) */
 .trick .tc{width:auto;height:auto;border:0;background:none;box-shadow:none;padding:0;color:#f3e9cf}.trick .tc::before{display:none}
+/* fasce ad altezza fissa: scegliere una carta o aspettare non cambia la misura del tavolo */
+.g-briscola .h2-az{min-height:78px}@media (min-width:1100px) and (min-height:600px){.g-briscola .h2-az{min-height:84px}.g-briscola .h2-st{min-height:86px}}
+@media (min-width:1100px) and (min-height:600px){.g-briscola .h2-mano{position:relative!important}.g-briscola .h2-mano::before,.g-briscola .h2-mano::after{content:"";position:absolute;bottom:8%;width:19%;height:84%;background:url(/assets/tavolo/boccale.webp) center/contain no-repeat;left:3%}.g-briscola .h2-mano::after{left:auto;right:4%;height:62%;bottom:16%;background-image:url(/assets/tavolo/ciotola.webp)}}
+/* sulla TV anche chi siede in basso ha carte coperte e targa */
+.tvk .p-giu .dor3{--x:50;--y:98;transform:translate(-50%,-50%) rotate(180deg)}.tvk .p-giu .br-n{--x:50;--y:90}.tvk .n2 .br-t{--bc:min(18cqw,31cqh)}.tvk .n2 .p-giu .br-c{--y:57}.tvk .n4 .br-t{--bc:min(15cqw,25cqh)}.tvk .n4 .p-su .br-c{--y:34}.tvk .n4 .p-giu .br-c{--y:67}.tvk .n3 .p-giu .br-c{--y:66}
