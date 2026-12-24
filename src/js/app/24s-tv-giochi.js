@@ -56,27 +56,17 @@ function quizTVH(){const s=G,ok=QZTV.sync(s),o=s.over,q=s.q,nm=i=>esc(s.names[i]
  const card=q&&s.phase==='ask'?`<div class="qztv-q" style="--qc:${qcol(q.cat)}"><small>${DOMANDE.CATS[q.cat].n}${q.final?' · FINALE':''}</small><b>${esc(q.t)}</b><ol>${q.o.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div>`:'';
  const end=o?LP.endH(true,'Vince '+nm(o.win)+'!','Sei spicchi e la domanda finale',`<ul>${s.names.map((n,i)=>`<li class="${o.winners.includes(i)?'w':''}"><span>${esc(n)}</span><b>${o.scores[i]}/6</b></li>`).join('')}</ul>`):'';
  return LP.shell({cls:'qztv n'+s.n,logo:GN('quiz'),sub:'Giro '+(s.pos[s.cur]+1)+' / '+QUIZ.SQ,state,mid:ok?'':'<p class="tv3-fb">Grafica 3D non disponibile su questo schermo.</p>',right:`${card}<ul class="tv3-pl">${pls}</ul>${LP.feedH(s)}`,foot:'',end})}
-/* ================= ZUCCA MATTA ================= */
-const ZUTV=TVM('zutv3d','zucca',{fw:14.4,fd:9.6,cx:-.4},(R_,s)=>{LP.table(R_,{w:13.8,d:9,felt:'#3a2410',frame:'#5a3b20'});
- const T=LP.T,b=LP.builder(),cols=8,sp=1.62,x0=-(cols-1)*sp/2,z0=-(Math.ceil(ZUCCA.PATH/cols)-1)*sp/2;
- for(let p=0;p<ZUCCA.PATH;p++){const r=Math.floor(p/cols),c=r%2?cols-1-p%cols:p%cols,k=ZUCCA.sq(p),col=k>=0?zcat(k).c:k===-1?'#8a5a1d':'#2a2a30',x=x0+c*sp,z=z0+r*sp;
-  b.prism(LP.cutRect(x,z,sp-.14,sp-.14,.22),LP.TOP,LP.TOP+(k<0?.16:.09),col,{side:dkc(col,.4)});
-  if(k===-1)b.cone(x,z,.4,.5,6,LP.TOP+.16,'#f2c14e',{r2:.12});
-  if(k===-2){b.prism(LP.ngon(x,z,.06,6),LP.TOP+.16,LP.TOP+1.0,'#d8d0c0');b.tri([x,LP.TOP+1.0,z],[x+.5,LP.TOP+.82,z],[x,LP.TOP+.64,z],'#d8342c',[0,0,1])}}
- R_.stat.add(bmesh(T,b))},(R_,s,anim)=>{
- const T=LP.T,b=LP.builder(),cols=8,sp=1.62,x0=-(cols-1)*sp/2,z0=-(Math.ceil(ZUCCA.PATH/cols)-1)*sp/2,sqs=[...new Set(s.sq)];
- const cell=p=>{const r=Math.floor(p/cols),c=r%2?cols-1-p%cols:p%cols;return[x0+c*sp,z0+r*sp]},at={};
- sqs.forEach(q=>{const i=s.sq.indexOf(q);(at[s.pos[i]]=at[s.pos[i]]||[]).push(q)});
- for(const p in at){const l=at[p],[x,z]=cell(+p);l.forEach((q,j)=>{const a=j/l.length*Math.PI*2,ox=l.length>1?Math.cos(a)*.34:0,oz=l.length>1?Math.sin(a)*.34:0;pawn(b,x+ox,z+oz,LP.TOP+.1,ZPC[q%6],q===s.sq[s.cur]&&!s.over?1.5:1.25)})}
- R_.dyn.add(bmesh(T,b));const[cx,cz]=cell(s.pos[s.cur]),gl=LP.glow(LP.cutRect(cx,cz,sp,sp,.24),'#ffd36b',.55);gl.position.y=LP.TOP+.012;R_.dyn.add(gl);R_.pulses.push(gl);
- const k=ZUCCA.sq(s.pos[s.cur]),pl=LP.plate(s.over?'Fine':s.phase==='pick'?'Prova finale: la sceglie chi è dopo':s.final?'Prova finale':s.phase==='choose'?'Jolly: scegli la prova':zcat(s.cat).n,4.2,.62,{bg:s.over?'#3b2616':dkc(s.phase==='choose'?'#8a5a1d':zcat(s.cat).c,.15)});pl.position.set(0,LP.TOP+.2,0);R_.dyn.add(pl)});
-LP.reg.zucca=ZUTV;
-function zuccaTVH(){const s=G,ok=ZUTV.sync(s),o=s.over,tn=i=>esc(ZUCCA.tn(s,i)),c=s.card,cat=zcat(s.cat);document.documentElement.dataset.tv3='1';
- const state=o?`<b>${tn(o.win)}</b> vince la partita`:s.phase==='pick'?`<b>${tn(s.who)}</b> è al traguardo: <b>${tn(s.cur)}</b> sceglie la prova finale`:s.phase==='choose'?`<b>${tn(s.cur)}</b> è su un Jolly: sceglie la prova`:s.phase==='draw'?`Squadra <b>${tn(s.cur)}</b>: <b>${esc(s.names[s.cur])}</b> prende il telefono · prova di <b style="color:${cat.c}">${cat.n}</b>`:`Squadra <b>${tn(s.cur)}</b> · <b style="color:${cat.c}">${cat.n}</b> ${s.final?'(finale)':''}`;
- const q=c&&c.o?`<div class="qztv-q" style="--qc:${cat.c}"><small>${cat.n}</small><b>${esc(c.t)}</b><ol>${c.o.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div>`:'';
- const sqs=[...new Set(s.sq)],pls=sqs.map(q=>{const i=s.sq.indexOf(q);return`<li class="${q===s.sq[s.cur]&&!o?'act':''}" style="--pc:${ZPC[q%6]}"><i class="tv3-dot"></i><span class="tv3-n">${esc(ZUCCA.tn(s,i))}</span><b class="tv3-vp">${s.pos[i]+1}<small>/${ZUCCA.PATH}</small></b></li>`}).join('');
- const end=o?LP.endH(true,'Vince '+tn(o.win)+'!','Prova finale superata',''):'';
- return LP.shell({cls:'zutv n'+s.n,logo:GN('zucca'),sub:'Casella '+(s.pos[s.cur]+1)+' di '+ZUCCA.PATH,state,mid:ok?'':'<p class="tv3-fb">Grafica 3D non disponibile su questo schermo.</p>',right:`${q}<ul class="tv3-pl">${pls}</ul>${LP.feedH(s)}`,foot:'',end})}
+/* ================= ZUCCA MATTA: lo stesso tabellone del telefono (22m-zucca.js) nella forma sdraiata; a destra la prova con la clessidra.
+   Il testo della carta non compare mai: solo la domanda di Cultura, che è per tutti ================= */
+LP.reg.zucca={hide(){}};
+function zuccaTVH(){const s=G,o=s.over,tn=i=>esc(ZUCCA.tn(s,i)),c=s.card,cat=zcat(s.cat),ph=s.phase,corre=ui.anim&&ui.zmos;document.documentElement.dataset.tv3='1';
+ const state=o?`<b>${tn(o.win)}</b> ${ui.anim?'supera la prova finale!':'vince la partita'}`:corre?`<b>${zCorsa(s)}</b>`:ui.anim&&ui.zult?`<b>${tn(s.sq.indexOf(ui.zult.q))}</b> resta dov’è`:ph==='pick'?`<b>${tn(s.who)}</b> è al traguardo: <b>${tn(s.cur)}</b> sceglie la prova finale`:ph==='choose'?`<b>${tn(s.cur)}</b> è su un Jolly: sceglie la prova`:ph==='draw'?`Tocca a <b>${esc(s.names[s.cur])}</b>: prende il telefono e pesca`:c&&c.o?`<b>${tn(s.cur)}</b> risponde`:`<b>${esc(s.names[s.cur])}</b> fa la prova: <b>indovinate!</b>`;
+ const q=c&&c.o?`<div class="qztv-q" style="--qc:${zcat(4).c}"><small>${zcat(4).n}${s.final?' · prova finale':''}</small><b>${esc(c.t)}</b><ol>${c.o.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div>`:'';
+ const seg=(col,i,t,d)=>`<div class="ztvp" style="--zc:${col}"><i class="zsg">${zSeg(i,48)}</i><b>${t}</b><span>${d}</span></div>`,chi=multiSq(s)?`${esc(s.names[s.cur])} per ${tn(s.cur)}`:esc(s.names[s.cur]);
+ const zu=ui.anim&&ui.zult,di=zu?zu.q:s.sq[s.cur],prova=zu?`<div class="ztvp" style="--zc:${ZPC[zu.q%6]}">${zPedH(zu.q,zu.ok?1:2)}<b>${zu.ok?'Indovinato!':'Non riuscita'}</b><span>${tn(s.sq.indexOf(zu.q))}</span></div>`:o?'':ph==='choose'?seg('#7a2fa0',ZJOL,'Jolly',`${tn(s.cur)} sceglie la prova`):ph==='pick'?seg('#26202c',ZTRG,'Traguardo',`${tn(s.cur)} sceglie per ${tn(s.who)}`):`<div class="ztvp" style="--zc:${cat.c}"><img src="${zIm('luogo'+s.cat)}" alt=""><b>${cat.n}</b><span>${s.final?'Prova finale · ':''}${chi}</span>${ph==='play'&&!c.o?ZV.html(s):''}</div>`;
+ const sqs=[...new Set(s.sq)],pls=sqs.map(q=>{const i=s.sq.indexOf(q);return`<li class="${q===di&&!o?'act':''}" style="--pc:${ZPC[q%6]}">${zPedH(q,o&&s.sq[o.win]===q?1:0)}<span class="tv3-n">${esc(ZUCCA.tn(s,i))}</span><b class="tv3-vp">${zCas(s,i)}<small>/${ZUCCA.PATH}</small></b></li>`}).join('');
+ const end=o&&!ui.anim?LP.endH(true,'Vince '+tn(o.win)+'!','Prova finale superata',''):'';
+ return LP.shell({cls:'zutv n'+sqs.length,logo:GN('zucca'),sub:'Chi arriva al castello affronta la prova finale',state,mid:zuccaBoardH(s)+q,right:`${prova}<ul class="tv3-pl">${pls}</ul>${LP.feedH(s)}`,foot:'',end})}
 /* ================= CACCIA AL FANTASMA ================= */
 const FATV=TVM('fatv3d','fantasma',{fw:11.4,fd:9.8,cx:0},(R_,s)=>{LP.table(R_,{w:10.6,d:9.2,felt:'#1c1a26',frame:'#4a2f18'});
  const T=LP.T,b=LP.builder(),P=i=>{const q=FANTASMA.pos(i);return[(q.x-(FANTASMA.W-1)/2)*1.2,(q.y-(FANTASMA.H-1)/2)*1.0]};
