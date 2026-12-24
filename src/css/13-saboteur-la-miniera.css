@@ -1,13 +1,14 @@
 /* ---- Sabotatori: la miniera ---- */
 /* .mine, .grid, .cell e .tile servono anche allo schermo comune (24y-tv-tavoli.js, 46-tv-tavoli.css) */
-.mine{background-color:#1c130d;background-image:radial-gradient(ellipse at 12% 50%,rgba(255,196,100,.2),transparent 42%),radial-gradient(ellipse at 70% 20%,rgba(120,90,62,.16),transparent 38%),radial-gradient(ellipse at 45% 88%,rgba(120,90,62,.14),transparent 34%),radial-gradient(ellipse at 90% 75%,rgba(0,0,0,.4),transparent 40%)}
+.mine{background:radial-gradient(ellipse at 18% 50%,rgba(255,190,96,.26),transparent 48%),radial-gradient(ellipse at 88% 50%,rgba(255,210,110,.12),transparent 30%),radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(0,0,0,.55)),url(/assets/sabotatori/terra.webp) 50%/cover #1b1a1e}
+.sfx-pezzo{position:fixed;z-index:60;aspect-ratio:1;pointer-events:none;filter:drop-shadow(0 6px 7px rgba(0,0,0,.55))}
 .grid{display:grid;gap:2px;width:max-content;margin:0 auto}
-.cell{width:var(--cel,34px);aspect-ratio:5/7;border-radius:4px;position:relative}.cell.full{filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+.cell{width:var(--cel,34px);aspect-ratio:5/7;border-radius:4px;position:relative}.cell.full{filter:drop-shadow(0 2px 2px rgba(0,0,0,.75))}.cell.meta{animation:sab-meta 3.4s ease-in-out infinite}@keyframes sab-meta{50%{filter:drop-shadow(0 0 7px rgba(255,205,90,.75))}}
 .tile{width:100%;height:100%;display:block}
 .g-saboteur .mine{flex:1;min-height:0;display:grid;place-content:center;padding:4px;border:3px solid #5b3a1e;border-radius:10px;overflow:hidden;touch-action:none}
 .g-saboteur .grid{transform-origin:50% 50%}
 /* imbocco aperto: qui la galleria può andare avanti */
-.g-saboteur .cell.imb::before{content:"";position:absolute;inset:8%;border:1.5px dashed rgba(240,217,174,.34);border-radius:4px}
+.g-saboteur .cell.imb::before{content:"";position:absolute;inset:8%;border-radius:5px;background:radial-gradient(ellipse,rgba(255,196,104,.26),rgba(255,196,104,.05) 72%);box-shadow:inset 0 0 0 1.5px rgba(255,214,150,.3)}
 .g-saboteur .cell.hot{cursor:pointer;z-index:2;box-shadow:0 0 0 2.5px #6fe39a,0 0 12px rgba(111,227,154,.75);background:rgba(111,227,154,.16)}.g-saboteur .cell.hot::before{display:none}
 .g-saboteur .ghost{display:block;height:100%;opacity:.68;animation:sab-invito 1.5s ease-in-out infinite}@keyframes sab-invito{50%{opacity:.95}}
 .g-saboteur .cell.crolla{box-shadow:0 0 0 2.5px #ff8a5c,0 0 10px rgba(255,120,70,.6)}
@@ -23,7 +24,7 @@
 .card.scard{padding:0;overflow:hidden;background:#22160e;border:0;border-radius:calc(var(--cw)*.08)}.card.scard::before,.card.scard::after{display:none}
 .tile text{font:800 10px var(--f-b);fill:#fff}
 .g-saboteur .hand .card.nog .tile{filter:brightness(.5) saturate(.5)}.g-saboteur .slot.sel .card.nog .tile{filter:brightness(.8) saturate(.7)}
-.g-saboteur .hand .card.scard{--cw:clamp(56px,16.4vw,68px);box-shadow:0 3px 8px #000a}.g-saboteur .slot.sel .card.scard{box-shadow:0 0 0 3px #f0c166,0 0 18px #f0c166}
+.g-saboteur .hand .card.scard{--cw:clamp(56px,18.6vw,82px);box-shadow:0 3px 8px #000a}.g-saboteur .slot.sel .card.scard{box-shadow:0 0 0 3px #f0c166,0 0 18px #f0c166}
 .g-saboteur .h2-mano .hand{padding:22px 4px 12px}
 /* stato e comandi tengono il posto anche quando sono vuoti: la miniera non cambia misura tra una mossa e l'altra */
 .g-saboteur .h2-az:empty{min-height:56px}.g-saboteur .h2-st{min-height:64px}
@@ -33,12 +34,12 @@
 .h2-posti.tanti .h2-n .sat{width:15px;height:15px}.h2-posti.tanti .h2-n .sat.rotto{width:18px;height:18px}.g-saboteur .h2-posti.tanti .h2-n>small{gap:1px 3px}.h2-posti.tanti .spep{width:11px;height:11px;margin-left:1px}
 .sripara .sat{width:26px;height:26px}
 /* ruolo segreto */
-.srole{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:4px 12px;border-left:5px solid #f0c166;background:#2a2014;color:#f3e2bf}
-.srole .sat{width:30px;height:30px}.srole span{font:600 13px var(--f-b)}.srole b{margin-left:5px;font:800 17px var(--f-b);color:#f0c166}.srole small{flex:1;min-width:0;font:600 12px/1.2 var(--f-b);text-align:right;color:#d9c8ad}.srole em{flex-basis:100%;font:700 12px/1.3 var(--f-b);color:#ffd34d}
-.srole.sab{border-color:#e0523f;background:#3a1210}.srole.sab b{color:#ff9d8a}.srole.blue{border-color:#5aa6f0;background:#13263c}.srole.blue b{color:#9ccbff}.srole.green{border-color:#4cc07a;background:#12301e}.srole.green b{color:#93e6b3}
+.srole{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:4px 12px;border-left:5px solid #f0c166;background:linear-gradient(90deg,#5b3a14,#2a2014 62%);color:#f3e2bf}
+.srole .sat{width:48px;height:48px;margin:-9px 0 -4px -4px;filter:drop-shadow(0 2px 3px #000a)}.srole span{font:600 13px var(--f-b)}.srole b{margin-left:5px;font:800 17px var(--f-b);color:#f0c166}.srole small{flex:1;min-width:0;font:600 12px/1.2 var(--f-b);text-align:right;color:#d9c8ad}.srole em{flex-basis:100%;font:700 12px/1.3 var(--f-b);color:#ffd34d}
+.srole.sab{border-color:#e0523f;background:linear-gradient(90deg,#7a1c18,#3a1210 62%)}.srole.sab b{color:#ff9d8a}.srole.blue{border-color:#5aa6f0;background:#13263c}.srole.blue b{color:#9ccbff}.srole.green{border-color:#4cc07a;background:#12301e}.srole.green b{color:#93e6b3}
 /* fine del round */
-.ssum{text-align:center}.sfig{width:64px;height:90px;margin:0 auto 6px}.sfig.oro{filter:drop-shadow(0 0 14px #ffc93c)}
-.rtag{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;font:800 12px var(--f-b);background:#6b5a3a;color:#fff}.rtag .sat{width:18px;height:18px}.rtag.sab{background:#a02a2a}.rtag.blue{background:#2467ad}.rtag.green{background:#237a44}.rtag.boss{background:#8a5a00}.rtag.prof{background:#7a3c9a}.rtag.geo{background:#2f6875}
+.ssum{text-align:center}.sfig{display:flex;align-items:flex-end;justify-content:center;gap:8px;height:112px;margin:0 auto 8px}.sfig .tile{width:71px;height:100px;flex:none}.sfig .snano{width:112px;height:112px}.sfig .smucchio{width:74px;height:74px;margin-left:-26px}.sfig.oro{filter:drop-shadow(0 0 14px #ffc93c)}
+.rtag{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;font:800 12px var(--f-b);background:#6b5a3a;color:#fff}.rtag .sat{width:28px;height:28px;margin:-6px 0 -4px -4px}.rtag.sab{background:#a02a2a}.rtag.blue{background:#2467ad}.rtag.green{background:#237a44}.rtag.boss{background:#8a5a00}.rtag.prof{background:#7a3c9a}.rtag.geo{background:#2f6875}
 .sumt tr.w td{color:var(--good)}.nuggets{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
 .nug{min-width:64px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 10px;border:2px solid #d8a93c;border-radius:10px;background:#3a2814;color:#ffe9bd;cursor:pointer}.nug span{display:flex}.nug .sat{width:26px;height:26px}.nug span .sat+.sat{margin-left:-7px}.nug b{font:900 20px var(--f-d)}.nug[disabled]{cursor:default;filter:saturate(.6)}
 button.chip{cursor:pointer}
@@ -55,5 +56,5 @@ button.chip{cursor:pointer}
  .h2.g-saboteur{grid-template-columns:minmax(0,1fr) var(--col)}.h2.g-saboteur .hand .card.scard{--cw:clamp(78px,12vh,150px)}.g-saboteur .h2-mano .hand{padding:20px 4px clamp(10px,1.7vh,24px)}
  .h2-n i:has(.sat.sano){display:inline-flex}.h2-n .sat.sano{width:22px;height:22px;opacity:.85}.h2-n .sat.rotto{width:28px;height:28px}
  .h2-posti.due .h2-n .sat{width:18px;height:18px}.h2-posti.due .h2-n .sat.rotto{width:21px;height:21px}.g-saboteur .h2-posti.due .h2-n>small{gap:2px 4px}.g-saboteur .h2-posti.tanti .h2-n>small{gap:1px 2px}.g-saboteur .h2-posti.tanti .h2-p{padding:2px 6px;column-gap:6px}.h2-pt .spep{width:18px;height:18px}.h2-posti.tanti .spep{width:14px;height:14px}
- .srole{padding:8px 14px}.srole .sat{width:38px;height:38px}.srole b{font-size:20px}.srole small,.srole em{font-size:14px}}
-@media (prefers-reduced-motion:reduce){.g-saboteur .ghost{animation:none;opacity:.85}}
+ .srole{padding:8px 14px}.srole .sat{width:64px;height:64px;margin:-12px 0 -8px -6px}.srole b{font-size:20px}.srole small,.srole em{font-size:14px}}
+@media (prefers-reduced-motion:reduce){.g-saboteur .ghost{animation:none;opacity:.85}.cell.meta{animation:none}}
