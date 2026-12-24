@@ -12,10 +12,8 @@ const isXY=a=>'#ic'+(Array.isArray(a)?a.join('_'):String(a).replace(',','_'));
 const MOSSE={
  briscola:{segna:e=>e.t==='play'?e.c.map(c=>`#trick [data-v="${c}"]`):e.t==='trick'?'#pr'+e.w:null},
  scopa:{segna:(e,s)=>e.t==='play'?(e.take.length?'#pr'+e.p%s.teams:e.c.map(c=>`#table [data-v="${c}"]`)):null},
- burraco:{segna:e=>e.t==='meld'||e.t==='add'?e.cards.map(c=>`.bml [data-v="${c}"]`):e.t==='discard'?`#bdisc [data-v="${e.c}"]`:e.t==='drawdisc'?mAv(e.p):e.t==='drawdeck'?'#deck .stk':null,
-  vola:(e,s,pr,mia)=>e.t==='drawdeck'?{da:'#deck .card:last-child',a:mia?'#hand':mAv(e.p),scale:.8}:null},
- machiavelli:{segna:e=>e.t==='play'?e.cards.map(c=>`#mtab [data-v="${c}"]`):null,
-  vola:(e,s,pr,mia)=>e.t==='play'&&!mia?e.cards.slice(0,8).map(c=>({html:`<div class="mvola">${mCardH(c)}</div>`,da:mAv(e.p),a:`#mtab [data-v="${c}"]`,dopo:1})):e.t==='draw'?{html:cardH('',{back:1,cls:'sm'}),da:'.h2-fatti',a:mia?'#hand':mAv(e.p),scale:.8}:null},
+ burraco:{segna:e=>e.t==='meld'||e.t==='add'?e.cards.map(c=>`.bml [data-v="${c}"]`):e.t==='discard'?`#bdisc [data-v="${e.c}"]`:e.t==='drawdisc'?mAv(e.p):e.t==='drawdeck'?'#deck .stk':null},
+ machiavelli:{segna:e=>e.t==='play'?e.cards.map(c=>`#mtab [data-v="${c}"]`):null},
  saboteur:{segna:e=>e.t==='path'||e.t==='rock'?`#cell${e.x}_${e.y}`:e.t==='act'?mAv(e.to):e.t==='map'?`#cell8_${e.y}`:null,
   vola:(e,s,pr,mia)=>{const b=s.board[e.x+','+e.y];return e.t==='path'&&!mia&&b?{html:`<div class="card scard" style="--cw:44px">${tileSVG(b.id,b.r)}</div>`,da:mAv(e.p),a:`#cell${e.x}_${e.y}`,dopo:1}:null}},
  azul:AZMOSSE,
@@ -32,9 +30,7 @@ const MOSSE={
  pets:{segna:e=>e.t==='play'?mS('gp'+e.p)+' .pc:last-child':e.t==='forced'||e.t==='out'?mS('gp'+e.p):null,
   vola:(e,s,pr,mia)=>e.t==='play'?{da:mia?'.phand .pc.sel':null,html:mia?null:pcardH(e.c),p:e.p,a:mS('gp'+e.p),scale:.7}:e.t==='draw'?{html:pbackH(),da:'.pmazzo .pc',a:GIRO.sel(e.p),scale:.8}
    :e.t==='swap'&&e.q!=null?[{html:pbackH(),da:GIRO.sel(e.p),a:GIRO.sel(e.q)},{html:pbackH(),da:GIRO.sel(e.q),a:GIRO.sel(e.p)}]:null},
- uno:{segna:e=>e.t==='play'?'.uturn .uc.big':e.t==='draw'?'.upile .uc':null,
-  vola:(e,s,pr,mia)=>e.t==='play'?Array.from({length:Math.min(4,e.n||1)},(_,i)=>({html:ucardH(e.c),da:mia?`.uhand [data-v="${e.c}"]`:GIRO.sel(e.p),a:'.uturn .uc.big',scale:1.3,attesa:i*90}))
-   :e.t==='draw'?Array.from({length:Math.min(6,e.n)},(_,i)=>({html:ubackH(),da:'.upile .uc',a:GIRO.sel(e.p),scale:.7,attesa:i*90})):e.t==='swap'?[{html:ubackH(),da:GIRO.sel(e.p),a:GIRO.sel(e.q)},{html:ubackH(),da:GIRO.sel(e.q),a:GIRO.sel(e.p)}]:null},
+ uno:{segna:e=>e.t==='play'?'.uturn .uc.big':e.t==='draw'?'.upile .uc':null},
  kittens:{segna:e=>e.t==='play'||e.t==='nope'?'.kpile.sc .kc':null,
   vola:(e,s,pr,mia)=>{const mz=o=>({html:kbackH(),scale:.7,...o});return e.t==='play'?[...e.cards.map(c=>({html:kcardH(c),da:mia?`.khand [data-v="${c}"]`:GIRO.sel(e.p),a:'.kpile.sc .kc,.kgc'})),...(s.pend&&s.pend.eff&&s.pend.eff.to!=null?[{html:kcardH(e.cards[0]),da:GIRO.sel(e.p),a:GIRO.sel(s.pend.eff.to),attesa:420,scale:.6,fade:true}]:[])]
    :e.t==='nope'?{html:kcardH('nope'),da:GIRO.sel(e.p),a:'.kgc,.kpile.sc .kc',scale:1.2}:e.t==='draw'?mz({da:'.kpile.mz .kc',a:GIRO.sel(e.p)}):e.t==='give'?mz({da:GIRO.sel(e.p),a:GIRO.sel(e.to)}):e.t==='steal'?mz({da:GIRO.sel(e.from),a:GIRO.sel(e.p)}):null}},
