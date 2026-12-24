@@ -1552,7 +1552,7 @@ async def sc_tavoli_di_festa(b, srv):
     check(await pg.evaluate('ui.pw==null&&ui.pt==null&&ui.pn==null'), 'bestie: Esc torna indietro di un passo alla volta')
     r = await pg.evaluate("[...document.querySelectorAll('.pleg .plr')].reduce((t,e)=>t+e.querySelectorAll('u i:not(.on)').length,0)===[...G.played.flat(),...G.out.filter(c=>c!=null),...G.aside.up].length"); check(r, 'bestie: il promemoria segna le copie uscite')
     # trono: fin dove si può pescare, conferma dello scambio con i punti, spazio pesca
-    await apri('trono', "s=>{s.row=['king','jester'];s.stacks=[{},{},{}];s.stacks[(s.cur+1)%3]={queen:2,minstrel:1}}", 'computer'); check(await pg.evaluate("document.querySelector('.tdice u').textContent==='6'&&/rischio \\d+%/.test(document.querySelector('.tdice').textContent)"), 'trono: «fino a 6» e il rischio')
+    await apri('trono', "s=>{s.row=['king','minstrel'];s.stacks=[{},{},{}];s.stacks[(s.cur+1)%3]={queen:2,minstrel:1}}", 'computer'); check(await pg.evaluate("document.querySelector('.tdice u').textContent==='6'&&/rischio \\d+%/.test(document.querySelector('.tdice').textContent)"), 'trono: «fino a 6» e il rischio')
     await tocca('[data-v=swap]'); await tocca('[data-a=ttg]'); n = await pg.evaluate("[document.querySelector('.cfb').textContent,G.evn]"); await pg.keyboard.press('Escape'); await pg.keyboard.press('Escape'); check(await pg.evaluate('!ui.tm&&!ui.tj') and 'Menestrello' in n[0], f'trono: scambio in anteprima e annullato {n}')
     await pg.keyboard.press(' '); await fatto(f"G.evn>{n[1]}", 'trono: la barra spaziatrice pesca')
     check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
