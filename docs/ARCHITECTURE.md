@@ -108,7 +108,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/29-trono.css` | 18 |  |
 | `css/29b-spie.css` | 5 |  |
 | `css/29c-quiz.css` | 4 |  |
-| `css/29d-zucca.css` | 5 |  |
+| `css/29d-zucca.css` | 14 |  |
 | `css/29e-fantasma.css` | 16 |  |
 | `css/29f-regicide-legacy.css` | 13 |  |
 | `css/29g-regicide-x.css` | 18 |  |
@@ -250,7 +250,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22j-trono.js` | 13 | TCI, TCAT, TTAG, TGRP, TTX, TPC, tcImg |
 | `js/app/22k-spie.js` | 7 | SPCOL, SPT, SPSEG, SPNOME, spSeg, spK, spParola |
 | `js/app/22l-quiz.js` | 9 | QPC, QIC, qcol, qXY, qSett, qIco, qRuota |
-| `js/app/22m-zucca.js` | 9 | ZPC, zcat, multiSq, nsqZ, ZIC, zSeg, zTipo |
+| `js/app/22m-zucca.js` | 24 | ZPC, zcat, nsqZ, ZIC, zSeg, zNome, ZINC |
 | `js/app/22n-fantasma.js` | 15 | FAC, FTK, FTV, FMC, FTI, fIc, fBig |
 | `js/app/22n2-fantasma-vista.js` | 20 | LDN, fTik, fantasmaMapH, fantasmaFumettoH, fantasmaBinarioH, fleg, fManif |
 | `js/app/22o-rl-arte.js` | 19 | RLA, ICO, icon, iconIn, P, C, EYE |

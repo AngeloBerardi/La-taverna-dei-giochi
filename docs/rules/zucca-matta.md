@@ -16,7 +16,12 @@ Carte non ripetute finché ne restano; Jolly: scelta della prova; chi è bloccat
 Contenuti originali (i titoli dei brani sono fatti pubblici).
 
 ## Riferimento visivo
-Scritto a memoria: la rete dell'ambiente di lavoro non permetteva di aprire foto; da confrontare con immagini del gioco vero alla prima occasione.
-- **Componenti**: percorso di caselle colorate per tipo di prova, carte prova, clessidra da un minuto, un dado, una pedina per squadra.
-- **Qui**: 40 caselle a serpente (5 per riga sul telefono, 8 sul computer) con numero, icona e nome della prova e una freccia verso la prossima; carta chiara con cronometro ad anello al posto della clessidra.
-- **Codice**: `src/js/app/22m-zucca.js`, `src/css/29d-zucca.css`.
+Foto viste il 23 dicembre 2026 con la ricerca immagini, solo osservate: nessuna copia nel repo; i collegamenti delle singole foto non sono stati annotati.
+- **Componenti osservati**: tabellone quadrato con un percorso colorato ad anello, quadranti rosso, blu, giallo e verde (uno per tipo di prova), caselle speciali viola, centro tondo; scatole di carte nei quattro colori; pedine tonde e panciute; vasetto di pasta da modellare viola; clessidra, dado a colori, matite e blocco.
+- **Qui, il tabellone**: un'isola di giocattoli lucidi resa in 3D, con un sentiero che serpeggia dalla porta del via al castello del traguardo. Nelle piazze fra le anse c'è un luogo per prova, nel suo colore: teatro del mimo (rosso), studio del pittore (blu), banco delle parole (verde), palco del canto (viola), biblioteca (giallo). Ogni casella ha colore, segno in rilievo e numero; i Jolly sono dischi più grandi con la stella e il bordo a spicchi; il traguardo è a scacchi.
+- **Due forme**: in piedi per il telefono, sdraiata per computer e TV. I posti delle caselle escono da `zVia(forma)` in `22m-zucca.js`: la usano sia la vista sia lo script che rende l'immagine, quindi non possono andare fuori registro. Se si cambia `ZFORME` si rifà il tabellone.
+- **Pedine**: sei omini tondi che si riconoscono anche senza colore (giullare, berretto a elica, cuoco, vichingo, mago, pentola in testa), in tre pose: fermo, salta felice, deluso.
+- **Gli altri pezzi**: cinque mazzi col dorso della prova, dado che rotola davvero sulla faccia uscita, clessidra che si svuota in quattordici passi, blocco da disegno con matite per la prova di Disegno.
+- **Animazioni**: la carta esce dal mazzo, vola e si gira (per chi non fa la prova resta coperta); la clessidra si capovolge e negli ultimi dieci secondi trema e diventa rossa; esito con salto o testa bassa; il dado attraversa il tabellone; la pedina salta casella per casella schiacciandosi; stelle sul Jolly; ballo e fuochi al castello. Un tocco sul tabellone fa correre dado e pedina; con «riduci movimento» si salta tutto.
+- **Chi vede che cosa**: la carta la vede solo chi fa la prova; la domanda di Cultura è per tutti; TV e altri telefoni mostrano prova, squadra e secondi rimasti. La clessidra degli altri arriva dal documento del giocatore nella stanza (`zt`: solo tempo e stato), non dallo stato della partita.
+- **Codice**: `src/js/app/22m-zucca.js`, `src/css/29d-zucca.css`, TV `zuccaTVH` in `src/js/app/24s-tv-giochi.js`; immagini `assets/zucca/`, script `tools/zucca3d/`.
