@@ -1,4 +1,4 @@
-/* ---- Schermo comune (?tv=CODICE) low-poly per Parole in Codice, Quiz, Teste Matte e Il Ricercato di Londra ----
+/* ---- Schermo comune (?tv=CODICE) low-poly per Parole in Codice, Quiz e Teste Matte; in fondo Il Ricercato di Londra, sulla sua mappa ----
    Stesso schema di Valle/Azul: una scena three.js (LP) che legge solo lo stato `G`, più il guscio HUD 2D (LP.shell).
    Sulla TV NON compare mai un'informazione nascosta: niente chiave delle spie, niente posizione del Fantasma (solo le apparizioni),
    niente soluzione delle prove di Teste Matte. Senza WebGL resta l'HUD con elenco giocatori e cronaca. */
@@ -67,29 +67,13 @@ function zuccaTVH(){const s=G,o=s.over,tn=i=>esc(ZUCCA.tn(s,i)),c=s.card,cat=zca
  const sqs=[...new Set(s.sq)],pls=sqs.map(q=>{const i=s.sq.indexOf(q);return`<li class="${q===di&&!o?'act':''}" style="--pc:${ZPC[q%6]}">${zPedH(q,o&&s.sq[o.win]===q?1:0)}<span class="tv3-n">${esc(ZUCCA.tn(s,i))}</span><b class="tv3-vp">${zCas(s,i)}<small>/${ZUCCA.PATH}</small></b></li>`}).join('');
  const end=o&&!ui.anim?LP.endH(true,'Vince '+tn(o.win)+'!','Prova finale superata',''):'';
  return LP.shell({cls:'zutv n'+sqs.length,logo:GN('zucca'),sub:'Chi arriva al castello affronta la prova finale',state,mid:zuccaBoardH(s)+q,right:`${prova}<ul class="tv3-pl">${pls}</ul>${LP.feedH(s)}`,foot:'',end})}
-/* ================= CACCIA AL FANTASMA ================= */
-const FATV=TVM('fatv3d','fantasma',{fw:11.4,fd:9.8,cx:0},(R_,s)=>{LP.table(R_,{w:10.6,d:9.2,felt:'#1c1a26',frame:'#4a2f18'});
- const T=LP.T,b=LP.builder(),P=i=>{const q=FANTASMA.pos(i);return[(q.x-(FANTASMA.W-1)/2)*1.2,(q.y-(FANTASMA.H-1)/2)*1.0]};
- const line=(i,j,w,h,col)=>{const[a,c]=P(i),[d,e]=P(j),l=Math.hypot(d-a,e-c)||1,nx=-(e-c)/l*w/2,nz=(d-a)/l*w/2;b.prism([[a+nx,c+nz],[d+nx,e+nz],[d-nx,e-nz],[a-nx,c-nz]],LP.TOP,LP.TOP+h,col,{side:col})};
- /* fiume: striscia blu che segue FANTASMA.river */
- for(let k=0;k<24;k++){const y0=-.6+k*(FANTASMA.H+.2)/24,y1=-.6+(k+1)*(FANTASMA.H+.2)/24,x0=FANTASMA.river(y0)+.5,x1=FANTASMA.river(y1)+.5,X=v=>(v-(FANTASMA.W-1)/2)*1.2,Z=v=>(v-(FANTASMA.H-1)/2)*1.0,w=.5;
-  b.prism([[X(x0)-w,Z(y0)],[X(x0)+w,Z(y0)],[X(x1)+w,Z(y1)],[X(x1)-w,Z(y1)]],LP.TOP,LP.TOP+.012,'#2b6cb0',{side:'#2b6cb0'})}
- FANTASMA.FERRY.forEach(f=>{const i=f[1]*FANTASMA.W+f[0],j=f[3]*FANTASMA.W+f[2],[a,c]=P(i),[d,e]=P(j);for(let k=0;k<7;k++){const t0=k/7+.03,t1=k/7+.09,x0=a+(d-a)*t0,z0=c+(e-c)*t0,x1=a+(d-a)*t1,z1=c+(e-c)*t1,l=Math.hypot(x1-x0,z1-z0)||1,nx=-(z1-z0)/l*.08,nz=(x1-x0)/l*.08;b.prism([[x0+nx,z0+nz],[x1+nx,z1+nz],[x1-nx,z1-nz],[x0-nx,z0-nz]],LP.TOP,LP.TOP+.06,'#0b0b10',{side:'#0b0b10'})}
-  const mx=(a+d)/2,mz=(c+e)/2;b.prism(LP.ngon(mx,mz,.2,6),LP.TOP,LP.TOP+.1,'#0b0b10',{side:'#0b0b10'});b.cone(mx,mz,.12,.3,3,LP.TOP+.1,'#ffffff')});
- for(const t of['taxi','bus','metro']){const w={metro:.16,bus:.1,taxi:.06}[t],h={metro:.05,bus:.035,taxi:.02}[t];for(let i=0;i<FANTASMA.N;i++)for(const j of FANTASMA.adj[t][i])if(j>i)line(i,j,w,h,FTC[t])}
- for(let i=0;i<FANTASMA.N;i++){const[x,z]=P(i),col=FANTASMA.isMetro(i)?'#8a2a24':FANTASMA.isBus(i)?'#2a6a3a':'#4a4438',h=FANTASMA.isMetro(i)||FANTASMA.isBus(i)?.2:.12;b.prism(LP.ngon(x,z,.3,10),LP.TOP,LP.TOP+h,col,{side:dkc(col,.4)});b.prism(LP.ngon(x,z,.2,10),LP.TOP+h,LP.TOP+h+.02,'#f2ead0')}
- R_.stat.add(bmesh(T,b));
- for(let i=0;i<FANTASMA.N;i++){const[x,z]=P(i),h=FANTASMA.isMetro(i)||FANTASMA.isBus(i)?.2:.12,pl=LP.plate(String(i+1),.3,.2,{bg:'#f2ead0',fg:'#241c12',edge:'#f2ead0'});pl.position.set(x,LP.TOP+h+.03,z+.01);R_.stat.add(pl)}},(R_,s,anim)=>{
- const T=LP.T,b=LP.builder(),P=i=>{const q=FANTASMA.pos(i);return[(q.x-(FANTASMA.W-1)/2)*1.2,(q.y-(FANTASMA.H-1)/2)*1.0]},end=!!s.over;
- for(let i=1;i<s.n;i++){const[x,z]=P(s.pos[i]);pawn(b,x+(i%2?.1:-.1),z-.05,LP.TOP+.2,FAC[(i-1)%5],i===s.cur&&!end?1.7:1.4)}
- if(end){const[x,z]=P(s.pos[0]);pawn(b,x,z,LP.TOP+.2,'#8a6fd0',1.7)}
- R_.dyn.add(bmesh(T,b));
- if(s.last&&!end){const[x,z]=P(s.last.pos),gl=LP.glow(LP.ngon(x,z,.5,16),'#b79cff',.6);gl.position.y=LP.TOP+.02;R_.dyn.add(gl);R_.pulses.push(gl);const pl=LP.plate('visto al round '+s.last.round,2.2,.34,{bg:'#3a2a62',edge:'#b79cff'});pl.position.set(x,LP.TOP+.3,z-.7);R_.dyn.add(pl)}
- if(s.phase==='det'&&!end){const[x,z]=P(s.pos[s.cur]),gl=LP.glow(LP.ngon(x,z,.55,16),'#ffd36b',.6);gl.position.y=LP.TOP+.02;R_.dyn.add(gl);R_.pulses.push(gl)}});
-LP.reg.fantasma=FATV;
-function fantasmaTVH(){const s=G,ok=FATV.sync(s),o=s.over,nm=i=>esc(s.names[i]);document.documentElement.dataset.tv3='1';
- const state=o?(o.winners.includes(0)?'Il Fantasma sfugge alla caccia!':'I detective hanno preso il Fantasma!'):s.phase==='ghost'?'Il Fantasma si muove nell’ombra…':`Detective <b>${nm(s.cur)}</b> si muove`;
- const trail=`<div class="ftr">${s.trail.map((t,i)=>`<i class="${FANTASMA.REVEAL.includes(i+1)?'rv':''}" style="background:${FTC[t]}">${i+1}</i>`).join('')||'<small>Il Fantasma non si è ancora mosso.</small>'}</div>`;
- const pls=s.names.map((n,i)=>`<li class="${i===s.cur&&!o?'act':''}" style="--pc:${i?FAC[(i-1)%5]:'#8a6fd0'}"><i class="tv3-dot"></i><span class="tv3-n">${esc(n)}${i?'':' · Fantasma'}</span><span class="tv3-st">${i?`<span>taxi <b>${s.tk[i].taxi}</b></span><span>bus <b>${s.tk[i].bus}</b></span><span>metro <b>${s.tk[i].metro}</b></span>`:`<span>doppie <b>${s.tk[0].dbl}</b></span><span>neri <b>${s.tk[0].black}</b></span>`}</span></li>`).join('');
- const end=o?LP.endH(o.winners.includes(0),o.winners.includes(0)?'Il Fantasma vince!':'Vincono i detective!','Il Fantasma era in '+(s.pos[0]+1),''):'';
- return LP.shell({cls:'fatv n'+s.n,logo:GN('fantasma'),sub:'Round '+s.round+' / '+FANTASMA.ROUNDS+' · prossima apparizione al round '+(FANTASMA.REVEAL.find(r=>r>s.round)||'—'),state,mid:ok?'':'<p class="tv3-fb">Grafica 3D non disponibile su questo schermo.</p>',right:`<div class="tv3-lt">Biglietti del Fantasma</div>${trail}<ul class="tv3-pl">${pls}</ul>${LP.feedH(s)}`,foot:'',end})}
+/* ================= IL RICERCATO DI LONDRA =================
+   La stessa città del telefono, tutta intera (fantasmaMapH, senza mai la posizione del ricercato prima della fine), il registro di viaggio, chi è di turno
+   e l'ultimo avvistamento. Corse, biglietti e faro sono quelli di 22n2-fantasma-vista.js. */
+LP.reg.fantasma={hide(){}};
+function fantasmaTVH(){const s=fStato(),F=FANTASMA,o=s.over,nm=i=>esc(s.names[i]),pross=F.REVEAL.find(r=>r>s.round);document.documentElement.dataset.tv3='1';if(ui.fforma!=='o')ui.fforma='o';if(ui.fvg!==s.gid){ui.fvg=s.gid;FMAP.ora=null}
+ const scappa=o&&o.winners.includes(0),state=o?(scappa?'Il Fantasma sfugge alla caccia!':'I detective hanno preso il Fantasma!'):s.phase==='ghost'||ui.anim&&(s.ev||[]).some(e=>e.t==='ghost')?'Il Fantasma si muove nell’ombra…':`Detective <b>${nm(s.cur)}</b> si muove`;
+ const pls=s.names.map((n,i)=>`<li class="${i===s.cur&&!o?'act':''} fav${i}" style="--pc:${i?FAC[(i-1)%5]:'#7a4fd0'}"><img src="${fImg(i)}" alt=""><span class="tv3-n">${esc(n)}</span><span class="tv3-st">${['taxi','bus','metro',...(i?[]:['black'])].map(k=>`<span>${fBig(k,20)}<b>${s.tk[i][k]}</b></span>`).join('')}${i?'':`<span><i class="fdp">2×</i><b>${s.tk[0].dbl}</b></span>`}</span></li>`).join('');
+ const visto=`<div class="ftvv"><img src="${fImg(0)}" alt=""><span>${s.last?`Visto alla <b>${s.last.pos+1}</b><small>round ${s.last.round}, poi ${s.trail.slice(s.last.round).map(k=>fBig(k,20)).join('')||'nessuna mossa'}</small>`:'Mai visto<small>nessuna traccia finora</small>'}</span></div>`;
+ const end=o&&!ui.anim?`<div class="tv3-end"><div class="tv3-endbox">${fManif(!scappa,'era alla '+(s.pos[0]+1))}<h2>${scappa?'Il Fantasma vince!':'Vincono i detective!'}</h2><p>Round ${s.round} di ${F.ROUNDS}</p></div></div>`:'';FMAP.dopo();
+ return LP.shell({cls:'fatv n'+s.n,logo:GN('fantasma'),sub:'Round '+s.round+' / '+F.ROUNDS+(pross?' · si mostra al round '+pross:''),state,mid:`<div class="fmw" data-f="o">${fantasmaMapH(s,{vede:!!o&&!ui.anim})}</div>`,right:`${fantasmaBinarioH(s)}${visto}<ul class="tv3-pl">${pls}</ul>${LP.feedH(s)}`,foot:'',end})}

@@ -1,43 +1,99 @@
-/* CACCIA AL FANTASMA: mappa della città su carta, fumetto dei mezzi, binario dei 24 round. Biglietti: t-taxi, t-bus, t-metro, t-black */
-.g-fantasma .t-taxi{background:#f4c21f;color:#231a05}.g-fantasma .t-bus{background:#1f8f4e;color:#fff}.g-fantasma .t-metro{background:#d8342c;color:#fff}.g-fantasma .t-black{background:#17141f;color:#fff}
-.g-fantasma .h2-tav{gap:4px;padding:6px 6px 2px}.g-fantasma .h2-st{min-height:66px}
-.fic{display:block}.ftk{display:inline-grid;place-items:center;padding:1px 2px;border-radius:2px;box-shadow:0 0 0 1px #fff5}.fdp{font:800 11px/1 var(--f-b);color:#f0c166}
-.fmw{position:relative;flex:1 1 0;min-height:0;overflow:hidden;border:3px solid #5a3b20;border-radius:6px;background:#f0e6cb;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}.fmw:active{cursor:grabbing}
-.fm{position:absolute;inset:0;width:100%;height:100%;display:block}
-/* linee: bordo scuro sotto, colore sopra */
-.fe path{fill:none;stroke-linecap:round;stroke:#3a2d18}.fe path:first-child{opacity:.75}
-.e-taxi path{stroke-width:4.6}.e-taxi path+path{stroke:#f4c21f;stroke-width:2.8}
-.e-bus path{stroke-width:6}.e-bus path+path{stroke:#1f8f4e;stroke-width:4.2}
-.e-metro path{stroke-width:7.6}.e-metro path+path{stroke:#d8342c;stroke-width:5.6}
-.e-ferry path{stroke:#fff6dc;stroke-width:6}.e-ferry path+path{stroke:#17141f;stroke-width:4;stroke-dasharray:1 8}
-.fm.ev .fe:not(.on),.fm.lu .fe:not(.luc):not(.on){opacity:.28}.fe.on path+path,.fe.luc path+path{stroke-width:7}.fe.on path,.fe.luc path{stroke-width:10}.e-ferry.on path+path,.e-ferry.luc path+path{stroke-width:6}
-/* caselle e pedine */
-.fs{cursor:pointer}.fc{fill:#fffaf0}.fn{font:800 20.5px var(--f-b);font-variant-numeric:lining-nums;fill:#1d160a;text-anchor:middle;pointer-events:none}.fn.w{fill:#fff;font-size:20px;paint-order:stroke;stroke:#0009;stroke-width:3px}
-.fd .fc{fill:#fff2a8}.fp{fill:#fff;stroke:#1d160a;stroke-width:1.5;animation:fpul 1.2s ease-in-out infinite alternate}@keyframes fpul{from{fill:#fff}to{fill:#ffd83d}}
+/* IL RICERCATO DI LONDRA: la città disegnata, linee e fermate, pedine, corse, faro, registro di viaggio. Biglietti: t-taxi, t-bus, t-metro, t-black.
+   --k = pixel per unità di mappa (FMAP.muovi): pedine e mezzi crescono con la mappa */
+.g-fantasma,.fatv,.fvolo,.fdoppia{--tx:#f4c21f;--bs:#1f8f4e;--mt:#d8342c;--bk:#17141f}
+.t-taxi{--tc:#f4c21f;--ti:#231a05}.t-bus{--tc:#1f8f4e;--ti:#fff}.t-metro{--tc:#d8342c;--ti:#fff}.t-black{--tc:#24202f;--ti:#fff}.t-dbl{--tc:#7a4fd0;--ti:#fff}
+.g-fantasma .h2-tav{gap:0;padding:5px 5px 2px}.g-fantasma .h2-st{min-height:58px}
+.fic{display:block}.ftk{display:inline-grid;place-items:center;padding:1px 2px;border-radius:2px;background:var(--tc);color:var(--ti);box-shadow:0 0 0 1px #fff5}.fdp{font:800 11px/1 var(--f-b);font-style:normal;color:#f0c166}
+/* biglietto: cartoncino forato ai lati, riga stampata, mezzo disegnato */
+.ftik{--w:100%;position:relative;display:grid;grid-template-rows:1fr auto;justify-items:center;width:var(--w);aspect-ratio:1.36;padding:4% 9% 5%;border-radius:5px;color:var(--ti);background:radial-gradient(90% 70% at 50% 35%,#fff7,#fff0 70%),linear-gradient(#fff3,#0002),var(--tc);
+ -webkit-mask:radial-gradient(circle at 0 50%,#0000 9%,#000 9.6%) 0 0/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 9%,#000 9.6%) 100% 0/51% 100% no-repeat;mask:radial-gradient(circle at 0 50%,#0000 9%,#000 9.6%) 0 0/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 9%,#000 9.6%) 100% 0/51% 100% no-repeat}
+.ftik::after{content:"";position:absolute;inset:4%;border:1.5px dashed var(--ti);opacity:.4;border-radius:3px;pointer-events:none}
+.ftik img{min-height:0;height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #0006)}.ftik b{font:800 13px/1.15 var(--f-b);letter-spacing:.02em}
+.ftik u{position:absolute;right:9%;top:7%;min-width:22px;padding:1px 4px;border-radius:9px;background:#1d1510;color:#fff;font:800 12px/1.3 var(--f-b);text-decoration:none;text-align:center}
+.t-dbl b:first-child{font:900 34px/1 var(--f-d);align-self:center}
+/* mappa */
+.fmw{position:relative;flex:1 1 0;min-height:0;overflow:hidden;border:3px solid #5a3b20;border-radius:6px;background:#a98f70;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}.fmw:active{cursor:grabbing}
+.fmw::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 14px #1d1204a0}
+.fcit{position:absolute;left:0;top:0;transform-origin:0 0;isolation:isolate}.fcit.vivo{will-change:transform}
+.fimg,.fluci,.fsera,.fnotte,.fm{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}.fm{pointer-events:auto;overflow:visible}
+.fsera{background:#ffb27a;mix-blend-mode:multiply}.fnotte{background:#44508f;mix-blend-mode:multiply}.fluci{mix-blend-mode:screen}
+/* linee: filo scuro sotto, colore sopra; la metro ha una riga chiara in mezzo */
+.fe path{fill:none;stroke-linecap:round;stroke:#2a1f12}.fe path:first-child{opacity:.8}
+.e-taxi path{stroke-width:4.4}.e-taxi path+path{stroke:#ffd02e;stroke-width:2.8}
+.e-bus path{stroke-width:5.6}.e-bus path+path{stroke:#1fa055;stroke-width:4}
+.e-metro path{stroke-width:7.2}.e-metro path+path{stroke:#e03a30;stroke-width:5.6}.e-metro path+path+path{stroke:#fff3e4;stroke-width:1.3;stroke-dasharray:5 6}
+.e-ferry path{stroke:#fff6dc;stroke-width:5.6}.e-ferry path+path{stroke:#17141f;stroke-width:4;stroke-dasharray:.1 7.4}
+.fm.ev .fe:not(.on),.fm.lu .fe:not(.luc):not(.on){opacity:.3}.fe.on path+path,.fe.luc path+path{stroke-width:7}.fe.on path,.fe.luc path{stroke-width:10}.fe.on path+path+path,.fe.luc path+path+path{stroke-width:1.8}.e-ferry.on path+path,.e-ferry.luc path+path{stroke-width:6}
+/* fermate */
+.fs{cursor:pointer}.fc{fill:#fffaf0;stroke:#2a1f12;stroke-width:1.5}.fme{fill:none;stroke-width:3.8}.fn{font:800 19.5px var(--f-b);font-variant-numeric:lining-nums;fill:#1d160a;text-anchor:middle;pointer-events:none}.fmw[data-f=o] .fn,.fatv .fn{font-size:18px}
+.fd .fc{fill:#fff0a0}.fp{opacity:.5;animation:fpul 1s ease-in-out infinite alternate}@keyframes fpul{from{opacity:.28}to{opacity:.8}}
 .fs.sel .fc,.fs.nod .fc{fill:#1d160a}.fs.sel .fn,.fs.nod .fn{fill:#fff}.fs.luc:not(.nod):not(.sel) .fc{fill:#ffe27a}
-#app svg .fd:focus-visible .fp{fill:#1d160a;stroke:#ffe83d;stroke-width:4;animation:none}
-.ft,.fvis{pointer-events:none}.ft path{stroke:#fff;stroke-width:2.2;stroke-linejoin:round}.ft.act path{stroke:#1d160a}.fa{fill:none;stroke:#1d160a;stroke-width:3;stroke-dasharray:5 4}
-.fvis circle{fill:none;stroke:#6b3fc0;stroke-width:4;stroke-dasharray:7 4}.fvis rect{fill:#6b3fc0}.fvis text{font:800 17px var(--f-b);fill:#fff;text-anchor:middle}
-.ffi{font:800 14px var(--f-d);fill:#2f6580;letter-spacing:.24em;text-anchor:middle}
-/* fumetto: --x è la casella, il riquadro non esce dai bordi */
-.ffum{--w:calc(var(--n,3)*64px + 20px);position:absolute;z-index:3;left:clamp(4px,calc(var(--x) - var(--w)/2),calc(100% - var(--w) - 4px));width:var(--w);padding:6px 8px 8px;background:#1d1510;border:2px solid #cf8f2c;border-radius:8px;color:#f3e3cf;box-shadow:0 6px 18px #000a;font:600 13px/1.3 var(--f-b);cursor:default}
-.ffum:has(.fbt:nth-child(1)){--n:1.9}.ffum:has(.fbt:nth-child(2)){--n:2}.ffum:has(.fbt:nth-child(3)){--n:3}.ffum:has(.fbt:nth-child(4)){--n:4}.ffum>b{display:block;margin-bottom:4px;text-align:center;font-weight:800;color:#f0c166}
-.ffb{display:flex;gap:4px;justify-content:center}.fbt{flex:1;max-width:96px;min-width:0;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px;border:2px solid #fff8;border-radius:6px;font:800 13px/1.1 var(--f-b);cursor:pointer}.fbt u{text-decoration:none}
-.ffum.fvie{--n:2.7}.ffum.fvie div{display:flex;gap:7px;align-items:center;padding:2px 0}
-.fleg{flex:none;display:flex;gap:4px;align-items:center}.fll{flex:1;display:flex;flex-wrap:wrap;gap:3px 10px;font:600 12px/1.2 var(--f-b);color:#d9c8ad}.fll span{display:inline-flex;align-items:center;gap:4px}.fleg .b{min-width:44px;min-height:44px;padding:0 8px;font-size:14px}
-/* binario */
-.fbh{display:flex;justify-content:space-between;gap:8px;font:600 12px/1.2 var(--f-b);color:#b8a68d;padding-bottom:3px}.fbh b{font-weight:800;color:#e6d3b4}.fbh span{display:inline-flex;align-items:center;gap:4px;color:#f0c166}
-.ftr.bin{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px}.ftr.bin>*{display:flex;flex-direction:column;align-items:center;justify-content:center;height:34px;min-width:0;padding:0;border-radius:3px;outline-offset:-2px}
-.ftr.bin>span{background:#2b2018;color:#a8967c}.ftr.bin small{font:800 11px/1.1 var(--f-b);font-variant-numeric:lining-nums;opacity:1}.ftr.bin>.rv{box-shadow:inset 0 0 0 2px #f0c166}.ftr.bin>span.rv{color:#f0c166}.ftr.bin>.ora{background:#5a4630;color:#fff}
-.ftr.bin>i.ultima{outline:3px solid #fff}
-/* lo stesso percorso sullo schermo comune (24s-tv-giochi.js) */
-.ftr:not(.bin){display:flex;flex-wrap:wrap;gap:3px;justify-content:center;min-height:20px}.ftr:not(.bin) i{font:900 9px var(--f-d);font-style:normal;color:#161616;border-radius:5px;padding:2px 5px;min-width:18px;text-align:center}.ftr:not(.bin) i.rv{outline:2px solid #fff}
-@media (min-width:1100px) and (min-height:600px){.g-fantasma .h2-tav{padding:0;gap:6px}.fll{font-size:14px;gap:4px 18px}.fmw{border-width:6px}.ftr.bin>*{height:40px}.fbh{font-size:14px}.g-fantasma .h2-st{min-height:92px}}
-@media (max-height:700px){.ftr.bin>*{height:28px}.ftr.bin .fic{width:13px;height:13px}.ftr.bin small{line-height:1}.g-fantasma .h2-st{min-height:60px}}
-@media (max-height:700px) and (max-width:819px){.fbh,.fll{display:none}.fleg .b{flex:1}}
-@media (prefers-reduced-motion:reduce){.fp{animation:none}}
-.fbh u{width:12px;height:12px;border-radius:2px;box-shadow:inset 0 0 0 2px #f0c166}
-.fma{display:block;color:#f3e3cf}
-/* telefono: al posto del quadratino una fascia del colore della pedina, così nomi e biglietti hanno tutta la larghezza */
-@media (max-width:819px){.g-fantasma .h2-dx>.h2-posti .h2-p{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nome pt" "sub sub";align-content:start;padding:6px 4px 4px;border-top:4px solid var(--pc)}.g-fantasma .h2-dx>.h2-posti .h2-av{display:none}
- .g-fantasma .h2-dx .h2-n>small{gap:3px 4px;letter-spacing:-.2px}.g-fantasma .h2-dx .h2-n>small>i{gap:2px}.g-fantasma .h2-dx .h2-p .ftk{padding:1px}.g-fantasma .h2-dx .h2-p .ftk svg{width:10px;height:12px}.g-fantasma .h2-dx .fma svg{width:17px;height:17px}}
+#app svg .fd:focus-visible .fp{opacity:1;fill:#1d160a;animation:none}
+/* pedine: i piedi sul bordo alto della fermata, il numero resta scoperto */
+.fpd,.fvis{position:absolute;width:0;height:0;pointer-events:none}.fpd{width:calc(var(--k)*31px);height:calc(var(--k)*44.5px);transform:translate(-50%,-94%);transform-origin:50% 94%}
+.fmw[data-f=o] .fpd{width:calc(var(--k)*35px);height:calc(var(--k)*50px)}
+.fpd img{position:relative;width:100%;height:100%;display:block;filter:drop-shadow(0 0 .8px #fff) drop-shadow(0 0 .8px #fff) drop-shadow(0 calc(var(--k)*1.5px) calc(var(--k)*1.5px) #0008)}
+.fpd>b{position:absolute;left:62%;bottom:16%;min-width:max(14px,calc(var(--k)*13px));height:max(14px,calc(var(--k)*13px));display:grid;place-items:center;border-radius:50%;background:var(--pc);border:max(1px,calc(var(--k)*1.2px)) solid #fff;color:#fff;font:800 max(11px,calc(var(--k)*9.5px))/1 var(--f-b);text-shadow:0 1px 1px #000a}
+.fpd>i{position:absolute;left:50%;bottom:0;width:112%;height:30%;transform:translate(-50%,34%);border-radius:50%;background:radial-gradient(#0007,#0000 68%)}
+.fpd.act>i{height:34%;width:140%;transform:translate(-50%,24%);background:radial-gradient(#fff 22%,var(--pc) 46%,#0000 70%);animation:fpul .8s ease-in-out infinite alternate}
+.fpd.ultima{outline:0}.fpd.ultima img{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px #ffe27a)}
+/* ultimo avvistamento: un'ombra che sfuma, col cartellino del round */
+.fvis>i{position:absolute;width:calc(var(--k)*52px);height:calc(var(--k)*52px);transform:translate(-50%,-50%);border-radius:50%;border:calc(var(--k)*3.4px) dashed #7a4fd0;box-shadow:0 0 0 calc(var(--k)*1.4px) #fffc,inset 0 0 0 calc(var(--k)*1.2px) #fffc}
+.fvis img{position:absolute;max-width:none;width:calc(var(--k)*30px);transform:translate(-128%,-88%);opacity:.72}
+.fvis span{position:absolute;transform:translate(-50%,calc(var(--k)*21px));padding:0 calc(var(--k)*5px);border-radius:calc(var(--k)*3px);background:#6b3fc0;color:#fff;font:800 max(11px,calc(var(--k)*12px))/1.35 var(--f-b);white-space:nowrap}
+.fvis.su span{transform:translate(-50%,calc(var(--k)*-21px - 135%))}
+/* vita: fumo e barche (--t = da quanto gira la scena, per non ripartire a ogni ridisegno) */
+.ffu{position:absolute;width:calc(var(--k)*15px);height:calc(var(--k)*15px);margin:calc(var(--k)*-8px);border-radius:50%;background:radial-gradient(#fff 10%,#e9e4dc99 45%,#fff0 70%);opacity:0;animation:ffu 5.2s linear infinite;animation-delay:calc(var(--t,0s) - var(--d))}
+@keyframes ffu{0%{transform:scale(.25);opacity:0}15%{opacity:.85}100%{transform:translate(calc(var(--k)*24px),calc(var(--k)*-34px)) scale(1.9);opacity:0}}
+.fba{position:absolute;width:calc(var(--k)*24px);height:calc(var(--k)*24px);margin:calc(var(--k)*-12px);animation:fba var(--dur) linear infinite;animation-delay:calc(var(--t,0s) + var(--d))}
+@keyframes fba{0%,3%{transform:none}48%,53%{transform:translate(calc(var(--k)*var(--dx)*1px),calc(var(--k)*var(--dy)*1px))}98%,100%{transform:none}}
+.fba u{display:block;width:100%;height:100%;background:url(assets/londra/mezzi.webp) 80% 100%/1600% 400%;animation:fbg var(--dur) step-end infinite;animation-delay:inherit}@keyframes fbg{0%{background-position-x:80%}50%{background-position-x:26.67%}100%{background-position-x:80%}}
+/* corsa: mezzo, pedina a bordo, luce della metro sottoterra */
+.fcorsa{position:absolute;inset:0;pointer-events:none}.fmz{position:absolute;width:calc(var(--k)*46px);height:calc(var(--k)*46px);background:url(assets/londra/mezzi.webp) 0 0/1600% 400%;filter:drop-shadow(0 calc(var(--k)*2px) calc(var(--k)*1.5px) #0009)}
+.fcorsa>u{position:absolute;width:calc(var(--k)*22px);height:calc(var(--k)*22px);margin:calc(var(--k)*-11px);border-radius:50%;background:radial-gradient(#fffbe0 18%,#ffcf5a 34%,#d8342c88 55%,#0000 72%)}
+/* faro */
+.fbuio{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(circle at var(--fx,50%) var(--fy,50%),#fff3c433 0,#fff3c41a calc(var(--fr,80px)*.8),#070a22e0 calc(var(--fr,80px)*1.06),#070a22ee 100%)}
+.fappare{position:absolute;z-index:2;pointer-events:none}.fappare img{position:absolute;max-width:none;width:calc(var(--r)*1.15);transform-origin:50% 92%;transform:translate(-50%,-92%) scale(0);filter:drop-shadow(0 4px 8px #000a)}
+.fappare span{position:absolute;top:calc(var(--r)*.3);transform:translateX(-50%);padding:2px 12px;border-radius:4px;background:#6b3fc0;color:#fff;font:800 20px/1.3 var(--f-b);white-space:nowrap}
+.fappare b,.fman>b{position:absolute;padding:.05em .3em;border:.12em solid #c4271c;border-radius:.16em;background:#fff6e4e8;color:#c4271c;font:900 34px/1.1 var(--f-d);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}.fappare b.via,.fman>b.via{color:#5b34a8;border-color:#5b34a8}
+.fappare b{top:calc(var(--r)*.45)}
+.fvolo,.fdoppia{position:fixed;left:0;top:0;z-index:79;perspective:500px;pointer-events:none;filter:drop-shadow(0 6px 8px #0009)}.fvolo>div{position:relative;transform-style:preserve-3d}.fvolo .ftik{backface-visibility:hidden}.fvolo .retro{--tc:#3d3560;--ti:#d9c8ff;position:absolute;inset:0;place-items:center;grid-template-rows:1fr;transform:rotateY(180deg)}
+.fdoppia{width:170px}
+.fbuio::after{content:"Tocca per accelerare";position:absolute;left:0;right:0;bottom:8px;text-align:center;font:600 13px/1.2 var(--f-b);color:#cfd6f2}.fatv .fbuio::after{content:none}html[data-tv3="1"] .fvolo .ftik b{font-size:22px}
+/* fumetto */
+.ffum{position:absolute;z-index:3;max-width:calc(100% - 8px);padding:6px 8px 8px;background:#1d1510;border:2px solid #cf8f2c;border-radius:8px;color:#f3e3cf;box-shadow:0 6px 18px #000a;font:600 13px/1.3 var(--f-b);cursor:default}
+.ffum>b{display:block;margin-bottom:4px;text-align:center;font-weight:800;color:#f0c166}
+.ffb{display:flex;gap:6px;justify-content:center}.fbt{width:82px;min-height:60px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 2px 3px #000a)}
+.ffum.fvie{width:max-content;max-width:190px}.ffum.fvie div{display:flex;gap:7px;align-items:center;padding:2px 0}
+.fleg{display:none;gap:4px;align-items:center;padding-top:6px}.fll{flex:1;display:grid;grid-template-columns:auto auto;gap:3px 10px;font:600 12px/1.2 var(--f-b);color:#d9c8ad}.fll span{display:inline-flex;align-items:center;gap:4px}.fleg .b{min-width:44px;min-height:44px;padding:0 8px;font-size:14px}
+.g-fantasma .h2-az{flex-wrap:nowrap}.h2-az .b.fzt:not(.play){flex:none;min-width:58px;min-height:46px;padding:8px 6px}
+/* registro di viaggio: tavoletta blu smaltata, finestrelle incassate */
+.g-fantasma .h2-sch{padding:3px 6px 0}.fbin{padding:4px 6px 6px;border-radius:7px;background:linear-gradient(#fff2,#0000 12%,#0003),#23508a;border:1px solid #0d2646;box-shadow:inset 0 0 0 1.5px #6f9fd4,0 2px 5px #0008}
+.fbh{display:flex;justify-content:space-between;gap:8px;font:600 12px/1.2 var(--f-b);color:#cfe1f7;padding-bottom:3px}.fbh b{font:800 13px/1.2 var(--f-d);letter-spacing:.03em;color:#fff}.fbh span{display:inline-flex;align-items:center;gap:4px;color:#ffd98a}.fbh u{width:12px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 2px #f0c166}
+.ftr.bin{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}.ftr.bin>*{display:flex;flex-direction:column;align-items:center;justify-content:center;height:32px;min-width:0;padding:0;border-radius:4px;outline-offset:-2px;font-style:normal}
+.ftr.bin>span{background:#122f55;color:#a9c6e8;box-shadow:inset 0 2px 3px #0009,0 1px 0 #fff3}.ftr.bin small{font:800 11px/1.05 var(--f-b);font-variant-numeric:lining-nums;opacity:1}
+.ftr.bin>i{color:var(--ti);background:linear-gradient(#fff4,#fff0 40%,#0002),var(--tc);box-shadow:0 1px 2px #0009,inset 0 0 0 1px #fff4}
+.ftr.bin>.rv{box-shadow:inset 0 0 0 2px #f0c166,0 0 0 1px #0d2646}.ftr.bin>span.rv{color:#ffd98a}.ftr.bin>span.ora{background:#f3ead2;color:#122f55}.ftr.bin>i.ultima{outline:2px solid #fff}
+/* manifesto di fine partita */
+.fman{position:relative;width:min(210px,54vw);margin:0 auto 8px;padding:10px 12px;background:radial-gradient(#f3e4c0,#dcc391);color:#3a2713;box-shadow:0 4px 12px #000a,inset 0 0 24px #7a55204d;transform:rotate(-1.5deg);text-align:center}
+.fman small{display:block;font:900 25px/1 var(--f-d);letter-spacing:.09em;text-transform:uppercase;color:#3a2713}.fman>div{margin:7px 0 4px;background:radial-gradient(#d8c398,#a98c5c);border:2px solid #5a3f20}.fman img{display:block;height:150px;margin:0 auto}.fman p{margin:0;font:700 14px/1.2 var(--f-b);color:#3a2713}
+.fman>b{left:50%;top:56%;transform:translate(-50%,-50%) rotate(-11deg);background:#fff6e4d0;font-size:30px}
+.fvo{display:block;width:33px;height:48px;max-width:none;margin:-6px 0;filter:drop-shadow(0 1px 2px #000a)}
+@media (min-width:820px){.fleg{display:flex}.fzt{display:none!important}.g-fantasma .h2-sch{padding:0}}
+@media (min-width:1100px) and (min-height:600px){.g-fantasma .h2-tav{padding:0}.fmw{border-width:6px}.ftr.bin>*{height:44px}.ftr.bin .fic{width:21px;height:21px}.fbh b{font-size:16px}.g-fantasma .h2-st{min-height:84px}.g-fantasma .h2-posti .h2-av{border-radius:50%}}
+@media (min-width:1500px) and (min-height:900px){.ftr.bin>*{height:52px}.ftr.bin small{font-size:14px}.ftr.bin .fic{width:25px;height:25px}.fbin{padding:8px 10px 10px}.fvo{width:43px;height:62px;margin:-4px 0}.fll{font-size:14px}}
+@media (min-width:820px) and (max-height:860px){.g-fantasma .fx-side{display:none}.g-fantasma .h2-st{flex:1 1 auto}}
+@media (max-height:700px){.ftr.bin>*{height:27px}.ftr.bin .fic{width:13px;height:13px}.ftr.bin small{line-height:1}.g-fantasma .h2-st{min-height:50px}}
+@media (max-height:700px) and (max-width:819px){.fbh{display:none}}
+@media (prefers-reduced-motion:reduce){.fp,.ffu,.fba,.fba u,.fpd.act>i{animation:none}}
+/* schermo comune */
+.fatv .tv3-mid{display:flex}.fatv .fmw{border:.7vh solid #5a3b20;border-radius:1vh;box-shadow:0 0 0 .25vh #c9973b;cursor:default}.fatv .fs{cursor:default}
+.tv3.fatv{grid-template-columns:minmax(0,1fr) clamp(300px,25vw,520px)}.fatv .tv3-right{gap:1vh}.fatv .fbin{padding:.8vh .6vw 1vh}.fatv .fbh{font-size:1.7vh}.fatv .fbh b{font-size:2.3vh}.fatv .fbh u{width:1.6vh;height:1.6vh}
+.fatv .ftr.bin{grid-template-columns:repeat(8,minmax(0,1fr));gap:.5vh}.fatv .ftr.bin>*{height:6vh;padding:0;font-size:inherit}.fatv .ftr.bin small{font-size:1.9vh;opacity:1}.fatv .ftr.bin .fic{width:3.1vh;height:3.1vh}
+.fatv .tv3-pl{gap:.7vh}.fatv .tv3-pl li{grid-template-columns:auto 1fr;grid-template-areas:"d n" "d s";padding:.5vh .6vw;column-gap:.8vw}.fatv .tv3-pl img{grid-area:d;height:7vh;margin:-.6vh 0}.fatv .tv3-st{gap:.8vw;align-items:center}.fatv .tv3-st span{display:inline-flex;align-items:center;gap:.35vw}.fatv .tv3-st b{font-size:2.3vh}.fatv .fdp{font-size:2vh}
+.fatv.n5 .tv3-pl li,.fatv.n6 .tv3-pl li{padding:.1vh .6vw}.fatv.n5 .tv3-pl img,.fatv.n6 .tv3-pl img{height:5.4vh}.fatv.n5 .tv3-feed li:nth-child(n+3),.fatv.n6 .tv3-feed li:nth-child(n+2){display:none}.fatv .tv3-feed li:nth-child(n+4),.fatv.n4 .tv3-feed li:nth-child(n+2){display:none}
+.ftvv{display:flex;align-items:center;gap:.8vw;padding:.4vh .8vw;border-radius:.8vh;background:#3a2a62;border:.2vh solid #7a4fd0}.ftvv img{height:7.4vh;margin:-.4vh 0}.ftvv span{font:700 2.8vh/1.15 var(--f-b);color:#fff}.ftvv b{color:#ffd98a;font-size:3.6vh}.ftvv small{display:flex;align-items:center;gap:.3vw;font:600 1.9vh/1.3 var(--f-b);color:#d9c8ff}.ftvv small .ftk{display:inline-grid}
+.fatv .fappare span{font-size:4vh}.fatv .fappare b{font-size:7vh}.fatv .fman{width:30vh}.fatv .fman img{height:22vh}.fatv .fman small{font-size:3.6vh}.fatv .fman p{font-size:2.2vh}.fatv .fman>b{font-size:4.6vh}
+/* telefono: al posto del quadratino la pedina e una fascia del suo colore, così nomi e biglietti hanno tutta la larghezza */
+@media (max-width:819px){.g-fantasma .h2-dx>.h2-posti .h2-p{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nome nome" "sub pt";align-content:start;padding:5px 3px 3px 5px;border-top:4px solid var(--pc)}.g-fantasma .h2-dx>.h2-posti .h2-av{display:none}
+ .g-fantasma .h2-dx .h2-n>small{gap:3px 4px;letter-spacing:-.2px}.g-fantasma .h2-dx .h2-n>small>i{gap:2px}.g-fantasma .h2-dx .h2-p .ftk{padding:1px}.g-fantasma .h2-dx .h2-p .ftk svg{width:10px;height:12px}.fvo{width:22px;height:32px;margin:-7px 0 0 -8px}}
