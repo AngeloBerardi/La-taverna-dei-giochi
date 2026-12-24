@@ -280,78 +280,58 @@ function mindTVH() {
   });
 }
 /* ================= VALLE DEL RACCOLTO ================= */
+/* la stessa valle del telefono, grande, tra il mercato (a sinistra) e i posti; voli, bestie e conteggio finale sono in 21b-raccolto-mosse.js */
 function harvTVH() {
-  const s = G,
-    o = s.over;
-  const occ = Object.keys(s.grid).map(k => k.split(',').map(Number));
-  if (!occ.length) occ.push([0, 0]);
-  const xs = occ.map(c => c[0]),
-    ys = occ.map(c => c[1]),
-    x0 = Math.min(...xs),
-    x1 = Math.max(...xs),
-    y0 = Math.min(...ys),
-    y1 = Math.max(...ys);
-  let gr = '';
-  for (let y = y0; y <= y1; y++)
-    for (let x = x0; x <= x1; x++) {
-      const c = s.grid[x + ',' + y];
-      gr += c ? `<div class="hcell">${hcardH(c)}</div>` : '<div class="hcell void"></div>';
-    }
-  const cols = x1 - x0 + 1,
-    rws = y1 - y0 + 1,
-    cs = `min(${(46 / Math.max(rws, 3)).toFixed(1)}vh,${(40 / Math.max(cols, 3)).toFixed(1)}vw)`;
-  const grid = `<div class="hgrid tvk-hgrid" style="grid-template-columns:repeat(${cols},var(--cs));--cs:${cs}">${gr}</div>`;
-  const mk = `<div class="hmarket tvk-hmk">${s.market.map(c => hcardH(c, { cls: 'mk' })).join('') || '<span class="tvk-empty">Mercato vuoto</span>'}<small>Mercato · mazzo ${s.deck.length}</small></div>`;
-  const live = (() => {
-    try {
-      return HARV.score(JSON.parse(JSON.stringify(s))).det.map(d => d.tot);
-    } catch (e) {
-      return s.names.map(() => 0);
-    }
-  })();
-  const sc = i => (o ? o.scores[i] : live[i]);
-  const end = o
-    ? TVT.fine(o.win != null, o.win != null ? 'Vince ' + TVT.nm(s, o.win) + '!' : 'Pareggio!', 'La valle è piena', s.names.map((n, i) => ({ n: esc(n), v: o.scores[i] + ' punti', w: (o.tie || []).includes(i) })))
+  document.documentElement.dataset.tv3 = '1';
+  const s = G, o = s.over, fin = ui.hfin, nm = i => esc(s.names[i]);
+  const det = o && o.det ? o.det : HARV.score(JSON.parse(JSON.stringify(s))).det;
+  const par = fin ? fin.par : o ? o.scores : det.map(d => d.tot);
+  const state = fin ? 'Si contano i punti' : o ? (o.win == null ? 'Pareggio in testa' : `<b>${nm(o.win)}</b> vince la partita`) : `<b>${nm(s.cur)}</b> sceglie una carta o una fattoria`;
+  const pls = s.names.map((n, i) => `<li class="tvk-seat ${i === s.cur && !o ? 'act' : ''}" style="--pc:${HPC[i]}"><span class="hvav" data-av="${i}">${esc(n[0] || '')}</span><span class="tv3-n">${esc(n)}</span><b class="tv3-vp" data-vn="${i}">${par[i]}</b>`
+    + `<span class="tv3-st">${fin ? '' : ['veg', 'fruit', 'wheat'].map(k => `<span>${hvIco(k)}<b>${det[i][k]}</b></span>`).join('')}<span>${hvIco('farm')}<b>${s.farms[i]}</b> da costruire</span></span></li>`).join('');
+  const mk = fin ? hvFinH(s, fin) : `<b class="hvtt">Mercato</b><div class="hmarket">${s.market.map(c => hvCarta(c)).join('') || '<span class="tvk-empty">Mercato vuoto</span>'}</div><small class="hvtd">Mazzo <b>${s.deck.length}</b></small>`;
+  const end = o && !fin && !ui.anim
+    ? LP.endH(o.win != null, o.win == null ? 'Pareggio!' : 'Vince ' + nm(o.win) + '!', 'La valle è piena', `<ul>${s.names.map((n, i) => `<li class="${(o.tie || []).includes(i) ? 'w' : ''}"><span>${esc(n)}</span><b>${o.scores[i]}</b></li>`).join('')}</ul>`)
     : '';
-  return TVT.page(s, {
-    sub: `Valle ${s.dims[0]}×${s.dims[1]} · ${Object.keys(s.grid).length} carte giocate`,
-    state: o ? 'Partita finita' : TVT.turn(s, s.cur),
-    center: grid + mk,
-    side: true,
-    seat: i => ({ act: i === s.cur && !o, c: HPC[i], body: `<div class="tvk-farm"><b>${s.farms[i]}</b><small>fattorie</small><b>${sc(i)}</b><small>punti</small></div>` }),
-    right: `<div class="tv3-lt">Punti (in corso)</div>${TVT.rows(s.names.map((n, i) => ({ n: esc(n), v: sc(i), st: `<span>fattorie da posare <b>${s.farms[i]}</b></span>`, c: HPC[i], act: i === s.cur && !o })))}`,
-    end,
+  return LP.shell({
+    cls: 'tvk-pg hvtv n' + s.n, logo: GN('harvest'), sub: `Valle ${Object.keys(s.grid).length}/${s.cap} · mazzo ${s.deck.length}`, state,
+    mid: `<div class="hvtm"><div class="hvts${fin ? ' conta' : ''}">${mk}</div>${hvValleH(s, { largo: true })}</div>`,
+    right: `<ul class="tv3-pl">${pls}</ul>${LP.feedH(s)}`, foot: '', end,
   });
 }
 /* ================= MINIERA DEI NANI ================= */
 function sabotTVH() {
+  sabCarica();
   const s = G,
     o = s.over,
     sum = s.phase === 'summary' && s.res;
   const ks = Object.keys(s.board).map(k => k.split(',').map(Number)),
     xs = ks.map(k => k[0]),
     ys = ks.map(k => k[1]);
-  const x0 = Math.min(0, ...xs) - 1,
-    x1 = Math.max(8, ...xs) + 1,
-    y0 = Math.min(-2, ...ys) - 1,
-    y1 = Math.max(2, ...ys) + 1,
+  const x0 = Math.min(0, ...xs),
+    x1 = Math.max(8, ...xs),
+    y0 = Math.min(-2, ...ys),
+    y1 = Math.max(2, ...ys),
     cols = x1 - x0 + 1,
     rws = y1 - y0 + 1;
   let cells = '';
   for (let y = y0; y <= y1; y++)
     for (let x = x0; x <= x1; x++) {
       const b = s.board[x + ',' + y];
-      cells += `<div class="cell ${b ? 'full' : ''}" id="cell${x}_${y}">${b ? tileSVG(b.id, b.r, { hidden: b.hidden }) : ''}</div>`;
+      cells += `<div class="cell ${b ? 'full' : ''}${b && b.hidden ? ' meta' : ''}" id="cell${x}_${y}">${b ? tileSVG(b.id, b.r, { hidden: b.hidden }) : ''}</div>`;
     }
-  const tw = `min(${(60 / rws).toFixed(2)}vh,${(52 / cols).toFixed(2)}vw)`;
+  const tw = `min(${(51 / rws).toFixed(2)}vh,${(54 / cols).toFixed(2)}vw)`;
   const board = `<div class="mine tvk-mine" style="--tw:${tw}"><div class="grid" style="grid-template-columns:repeat(${cols},var(--tw))">${cells}</div></div>`;
   const TN = { pick: 'piccone', lamp: 'lanterna', cart: 'carrello' };
   const tools = i =>
     SAB.TOOLS.filter(t => s.broken[i][t])
-      .map(t => `<span class="tvk-brk">${TN[t]} rotto</span>`)
-      .join('') + (s.trap[i] ? '<span class="tvk-brk">in trappola</span>' : '');
+      .map(t => `<span class="tvk-brk" title="${TN[t]}">${sabAttr(t, true)}</span>`)
+      .join('') + (s.trap[i] ? `<span class="tvk-brk">${sabIco('gabbia')}</span>` : '');
   const center = sum ? `<div class="tvk-sum"><h3>Fine del round ${s.round}</h3><p>${esc(s.res.txt || '')}</p></div>${board}` : board;
-  const role = i => (sum || o ? SAB.RN[(sum ? s.res.roles : s.roles)[i]] : '');
+  const role = i => {
+    const r = sum || o ? (sum ? s.res.roles : s.roles)[i] : '';
+    return r && sabIco(r) + SAB.RN[r];
+  };
   const end = o
     ? TVT.fine(true, o.win != null ? 'Vince ' + TVT.nm(s, o.win) + '!' : 'Vincono in ' + o.winners.length, 'Pepite d’oro dopo tre round',
         s.names.map((n, i) => ({ n: esc(n), v: o.scores[i] + ' pepite', w: o.winners.includes(i) })))
@@ -362,8 +342,8 @@ function sabotTVH() {
     center,
     side: true,
     seat: i => ({ act: i === s.cur && !o && !sum, body: TVT.backs(s.hands[i].length) + `<div class="tvk-tools">${tools(i)}</div>`, tag: role(i) }),
-    right: `<div class="tv3-lt">Nani</div>${TVT.rows(
-      s.names.map((n, i) => ({ n: esc(n), v: s.hands[i].length, st: tools(i) || '<span>attrezzi in ordine</span>', c: TVT.pc(i), act: i === s.cur && !o && !sum }))
+    right: `<div class="tv3-lt">Pepite d’oro</div>${TVT.rows(
+      s.names.map((n, i) => ({ n: esc(n), v: s.score[i], st: tools(i) ? '<span>non può scavare</span>' : '<span>attrezzi in ordine</span>', c: TVT.pc(i), act: i === s.cur && !o && !sum }))
     )}`,
     end,
   });

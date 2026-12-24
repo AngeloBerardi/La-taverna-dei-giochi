@@ -33,7 +33,7 @@
 /* centro */
 .tvk-row{display:flex;align-items:center;justify-content:center;gap:3vw;flex-wrap:wrap}
 .tvk-pile,.tvk-trump,.tvk-kdisc,.tvk-tdisc,.tvk-aside{display:flex;flex-direction:column;align-items:center;gap:.6vh}
-.tvk-pile small,.tvk-trump small,.tvk-kdisc small,.tvk-tdisc small,.tvk-aside small,.tvk-hmk small{font:700 1.8vh var(--f-d,Georgia,serif);color:#f0d9ae;letter-spacing:.06em;text-transform:uppercase}
+.tvk-pile small,.tvk-trump small,.tvk-kdisc small,.tvk-tdisc small,.tvk-aside small{font:700 1.8vh var(--f-d,Georgia,serif);color:#f0d9ae;letter-spacing:.06em;text-transform:uppercase}
 .tvk-empty{font:600 2.4vh var(--f-d,Georgia,serif);color:rgba(246,234,208,.7)}
 .tvk-trick,.tvk-table{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:1.4vw;min-height:12vh;background:none}
 .tvk-trick .tc{display:flex;flex-direction:column;align-items:center;gap:.5vh}.tvk-trick .tc span{font:700 1.9vh var(--f-d,Georgia,serif);color:#f6ead0}
@@ -61,12 +61,16 @@
 .tvk-lv{font:700 3vh var(--f-d,Georgia,serif);color:#f6ead0}.tvk-lv b{font-size:6vh;color:#ffd98a;margin:0 .4vw}.tvk-lv small{font-size:2.2vh;color:#d8c49a}
 .tvk-burn{display:flex;align-items:center;gap:.4vw;flex-wrap:wrap;justify-content:center}.tvk-burn small{font-size:1.8vh;color:#d8c49a;margin-right:.6vw}
 .tvk-ls{display:flex;justify-content:space-between;gap:1vw;padding:.8vh .6vw;background:rgba(18,12,7,.7)}.tvk-life{color:#e0453a;display:flex;gap:.2vw}.tvk-star{color:#f0c166;display:flex;gap:.2vw}.tvk-ls small{color:#d8c49a;font-size:1.8vh}
-/* valle del raccolto e miniera */
-.tvk-hgrid{gap:.4vh}.tvk-hgrid .hcell{width:var(--cs);height:var(--cs)}
-.tvk-hmk{display:flex;align-items:center;gap:2.6vw;flex-wrap:wrap;justify-content:center;zoom:1.5}
-.tvk-farm{display:grid;grid-template-columns:auto auto auto auto;align-items:baseline;gap:.2vh .5vw;color:#f6ead0}.tvk-farm b{font:800 3vh var(--f-d,Georgia,serif);color:#ffd98a}.tvk-farm small{font-size:1.6vh;color:#d8c49a}
-.tvk-mine{background:none;padding:0}.tvk-mine .cell{width:var(--tw);height:calc(var(--tw)*1.4)}
-.tvk-tools{display:flex;flex-wrap:wrap;gap:.3vw;justify-content:center}.tvk-brk{font-size:1.5vh;padding:.1vh .4vw;border-radius:.5vh;background:#8a2a24;color:#fff}
+/* valle del raccolto: mercato a sinistra, valle al centro fino ai bordi */
+.tv3.hvtv:has(.tv3-mid){background:linear-gradient(180deg,#3a2a1a,#1a110a)}.hvtm{display:grid;grid-template-columns:25vh minmax(0,1fr);gap:1vw;height:100%;min-height:0}.hvtm .hwrap{height:100%;padding:7vh 6vh 4.5vh;border:1vh solid #5b3a1e;border-radius:1.6vh;box-shadow:inset 0 0 0 .3vh #c9a24a,0 0 0 .2vh #1d1208}.hvtm .hfia{display:block}
+.hvts{display:flex;flex-direction:column;min-height:0;gap:1vh}.hvtt{font:800 2.8vh var(--f-d,Georgia,serif);color:#f0c166;text-align:center}.hvtd{font:700 2vh var(--f-b);color:#d8c49a;text-align:center}.hvtd b{color:#ffd98a;font-size:2.6vh}
+.hvts .hmarket{flex:1;min-height:0;grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr));gap:1.8vh;padding:.8vh .6vh}.hvts .hc2.mk{--cs:13vh;flex-direction:column;align-items:stretch;gap:0;padding:.7vh;min-height:0}.hvts .hcf{flex:1;width:auto;height:auto;min-height:0}.hvts .hcf .hvt{top:-13%;height:124%}.hvts .hct{flex:none;text-align:center;padding:.6vh 0 .2vh}.hvts .hct small{font-size:2.5vh}.hvts .hct q{display:block;margin-top:.3vh;font:600 1.65vh/1.15 var(--f-b);color:#5a4632}
+.hvtm:has(.conta){grid-template-columns:34vh minmax(0,1fr)}.hvts .hvfin{margin:auto 0;flex-direction:column;text-align:center;padding:3vh 1.4vh 2.4vh;min-height:52vh}.hvts .hvfa{width:26vh;height:27vh}.hvts .hvfa>img:not(.hvt){width:20vh;height:20vh}.hvts .hvft>b{font-size:3.4vh}.hvts .hvft p{justify-content:center;margin-top:1.4vh;gap:.8vh 1.6vh;font-size:2.6vh}.hvts .hvft p .hvi{width:4.4vh;height:4.4vh}.hvts .hvft strong{font-size:5vh;width:100%}
+.hvtv .tv3-pl .tvk-seat{position:static;transform:none;width:auto;display:grid;padding:.9vh .8vw;gap:.3vh .6vw;border-radius:0;border:1px solid rgba(240,193,102,.18);border-left:.7vh solid var(--pc);background:rgba(18,12,7,.7);box-shadow:none;text-align:left}.hvtv .tv3-pl .tvk-seat.act{background:rgba(90,58,16,.9);border-color:#f0c166;border-left-color:var(--pc);box-shadow:0 0 2vh rgba(240,193,102,.35)}.hvtv.n5 .tv3-pl{gap:.6vh}.hvtv.n5 .tv3-pl .tvk-seat{padding:.5vh .8vw}
+.hvtv .hvav{grid-area:d;width:4vh;height:4vh;display:grid;place-items:center;background:var(--pc);color:#fff;font:800 2.5vh var(--f-d);text-shadow:0 1px 2px #000a}.hvtv .hvi{width:2.9vh;height:2.9vh;vertical-align:-.7vh;margin-right:.3vh}.hvtv .tv3-st{flex-wrap:wrap;gap:.3vh 1vw}.hvtv:is(.n4,.n5) .tv3-feed li:nth-child(n+3){display:none}
+/* miniera */
+.tvk-mine{background:none;padding:0}.tvk-saboteur .tvk-plan{background:radial-gradient(ellipse at 12% 50%,rgba(255,190,96,.3),transparent 46%),radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(0,0,0,.5)),url(/assets/sabotatori/terra.webp) 50%/cover #1b1a1e}.tvk-saboteur .tvk-brk .sat{width:5.4vh;height:5.4vh}.tvk-saboteur .grid{gap:.3vh}.tvk-mine .cell{width:var(--tw);height:calc(var(--tw)*1.4)}
+.tvk-tools{display:flex;flex-wrap:wrap;gap:.3vw;justify-content:center}.tvk-brk{font-size:1.5vh;padding:.1vh .4vw;border-radius:.5vh;background:#8a2a24;color:#fff}.tvk-brk:has(.sat){padding:0;background:none}.tvk-brk .sat{width:3.6vh;height:3.6vh}.tvk-tag .sat{display:inline-block;vertical-align:middle;width:4.4vh;height:4.4vh;margin:-1.4vh .3vw -1.2vh -.3vw}
 /* micio bomba, bestiole, trame */
 .tvk-kdisc .kc{zoom:1.5}
 .tvk-bomb{font:700 3vh var(--f-d,Georgia,serif);color:#f6ead0}.tvk-bomb b{font-size:6vh;color:#e0453a;margin-right:.4vw}

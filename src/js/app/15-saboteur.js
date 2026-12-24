@@ -37,11 +37,11 @@ const SAB_META={'-2':'in alto','0':'al centro','2':'in basso'};
 function sabPosti(s,T){return HUD.posti({names:s.names,cur:s.phase==='summary'?-1:s.cur,over:s.over,log:s.log},i=>({punti:`${s.score[i]}${sabIco('pepita','spep')}`,tgt:T.has(i),tocco:T.has(i)?['target',i]:null,
   ris:[[sabIco('carte'),s.hands[i].length,'carte in mano'],...SAB.TOOLS.map(t=>[sabAttr(t,s.broken[i][t]),'',SAB.TN[t]+(s.broken[i][t]?' rotto: non può scavare':' in ordine')]),
    ...(s.trap[i]?[[sabIco('gabbia','rotto'),'','in prigione: non può scavare']]:[]),...(s.theft[i]?[[sabIco('furto','rotto'),s.theft[i],'furto preparato']]:[])]}))}
-const sabTipo=r=>r==='sab'?'sab':'dig';
+const sabTipo=r=>r; /* ogni ruolo ha il suo nano: n-dig, n-sab, n-blue… */
 function sabRuolo(s,v){if(v<0||s.phase==='summary')return'';const r=s.roles[v],fini={dig:'Porta la galleria all’oro',sab:'Impedisci di trovare l’oro',blue:'Oro, senza porte verdi in mezzo',green:'Oro, senza porte blu in mezzo',boss:'Vinci con chi trova l’oro, una pepita in meno',prof:'Vinci sempre, due pepite in meno',geo:'Conta i cristalli scavati'};
  const note=(s.priv[v]||[]).filter(t=>!(t.startsWith('Mappa:')&&s.visto));
  return`<div class="srole ${r}">${sabIco(sabTipo(r))}<span>Sei<b>${SAB.RN[r]}</b></span><small>${fini[r]||''}</small>${note.map(t=>`<em>${esc(t)}</em>`).join('')}</div>`}
-function sabotH(){const s=G,v=viewer(),cover=needCover(),mine=myTurn()&&!cover&&s.phase==='play',h=s.hands[s.cur]||[],c=mine&&h.includes(ui.sel[0])?ui.sel[0]:null,K=c&&SAB.C[c],caselle=sabCaselle(s,c),T=mine?sabTargets(s,c):new Set();
+function sabotH(){sabCarica();const s=G,v=viewer(),cover=needCover(),mine=myTurn()&&!cover&&s.phase==='play',h=s.hands[s.cur]||[],c=mine&&h.includes(ui.sel[0])?ui.sel[0]:null,K=c&&SAB.C[c],caselle=sabCaselle(s,c),T=mine?sabTargets(s,c):new Set();
  const M=sabMiniera(s,c,caselle,v>=0&&!cover&&s.visto&&s.visto[v]||{}),gioca=c&&(caselle.size||T.size),scelta=c&&ui.sfix&&K.a==='fix'?ui.sfix:null,fermo=mine&&sabFermo(s,s.cur);
  const fatti=[`Round <b>${s.round}/3</b>`,`Mazzo <b>${s.deck.length}</b>`,...(s.exp?['Espansione']:[]),`<button class="h2-txt" data-a="szoom">${SZ.on(s)?'Vista intera':'Ingrandisci'}</button>`];
  let cosa='',az='';
@@ -61,7 +61,7 @@ function sabotH(){const s=G,v=viewer(),cover=needCover(),mine=myTurn()&&!cover&&
  return HUD.html({titolo:GN('saboteur'),fatti,posti:sabPosti(s,T),tavolo:M.h,scheda:cover?'':sabRuolo(s,v),stato:HUD.stato(s,'A ogni turno giochi una carta o la scarti, poi peschi. Le carte più scure adesso non si possono giocare, solo scartare.',cosa),azioni:az,mano:hand,fine:chiuso&&!vedi&&!ui.anim?sabSummary(s):''})}
 function sabSummary(s){const E=s.res;if(!E)return'';const oro=s.phase==='gold';
  const righe=s.names.map((n,i)=>`<tr class="${E.win.includes(i)?'w':''}"><td>${esc(n)}</td><td><span class="rtag ${E.roles[i]}">${sabIco(sabTipo(E.roles[i]))}${SAB.RN[E.roles[i]]}</span></td><td>+${E.gold[i]}</td><td><b>${s.score[i]}</b></td></tr>`).join('');
- const tab=`<table class="sumt"><tr><th>Giocatore</th><th>Ruolo</th><th>Round</th><th>Totale</th></tr>${righe}</table>${(E.steal||[]).map(([t,v])=>`<p class="muted">${esc(s.names[t])} ruba una pepita a ${esc(s.names[v])}</p>`).join('')}`;let b=`${oro&&s.n>5?'':`<div class="sfig ${E.finder!=null?'oro':'buio'}">${tileSVG(E.finder!=null?'GOLD':'COAL1',0)}</div>`}<h2>${esc(E.txt)}</h2>${oro?'':tab}`;
+ const tab=`<table class="sumt"><tr><th>Giocatore</th><th>Ruolo</th><th>Round</th><th>Totale</th></tr>${righe}</table>${(E.steal||[]).map(([t,v])=>`<p class="muted">${esc(s.names[t])} ruba una pepita a ${esc(s.names[v])}</p>`).join('')}`;let b=`${oro&&s.n>5?'':`<div class="sfig ${E.finder!=null?'oro':'buio'}">${sabIco(E.finder!=null?'dig':'sab','snano')}${tileSVG(E.finder!=null?'GOLD':'COAL1',0)}${E.finder!=null?sabIco('pepita','smucchio'):''}</div>`}<h2>${esc(E.txt)}</h2>${oro?'':tab}`;
  if(oro){const me=myTurn()&&!needCover();b+=`<h3>Spartizione dell’oro</h3><p class="muted">${me?(multiLocal()?esc(s.names[s.cur])+', scegli':'Scegli')+' la tua pepita: le altre passano al prossimo cercatore.':esc(s.names[s.cur])+' sta scegliendo una pepita…'}</p><div class="nuggets">${s.gp.cards.map((v,i)=>`<button class="nug" data-a="sgold" data-v="${i}" aria-label="${v} ${v>1?'pepite':'pepita'}" ${me?'':'disabled'}><span>${sabIco('pepita').repeat(v)}</span><b>${v}</b></button>`).join('')}</div>${tab}`}
  else if(s.over){const w=s.over.winners||[];b+=`<h3>Fine della partita</h3><p>${w.map(i=>esc(s.names[i])).join(' e ')} ${w.length>1?'vincono':'vince'} con ${s.over.scores[w[0]]} pepite!</p><div class="col"><button class="b play" data-a="rematch">Rivincita</button><button class="b disc" data-a="tolobby">Torna alla stanza</button></div>`}
  else b+=myTurn()?'<button class="b play" data-a="next">Prossimo round</button>':`<p class="muted">${esc(s.names[s.cur])} avvia il prossimo round…</p>`;
@@ -78,6 +78,24 @@ function sabClick(a,v){const s=G;if(a==='szoom')return SZ.vai(!SZ.on(s));if(a===
  if(a==='sfixt'&&ui.sfix)return manda({t:'act',c,to:ui.sfix.to,tool:v});
  if(a==='spass')return manda({t:'pass',c})}
 /* la carta giocata vola: la galleria nella sua casella, le azioni (ingrandite a metà strada, così tutti vedono quale) sul bersaglio */
+/* un'immagine resa che compare sopra la pagina per un'animazione e poi si toglie */
+function sabPezzo(n,x,y,w){const e=document.createElement('img');e.src=sabUrl(n);e.className='sfx-pezzo';e.style.cssText=`left:${x-w/2}px;top:${y-w/2}px;width:${w}px`;document.body.appendChild(e);return e}
+const sabMs=k=>Math.max(60,k*Math.min(1.4,SP||1));
+async function sabMuovi(e,passi,ms,facile='ease-out'){try{await e.animate(passi,{duration:sabMs(ms),easing:facile,fill:'forwards'}).finished}catch(_){}}
+/* l'attrezzo arriva grande sul posto del giocatore: si spacca o torna intero */
+async function sabAttrezzo(dove,t,rompe){const c=ctr(dove);if(RM||!c.r)return;const w=innerWidth>1099||ui.tv?120:84,x=Math.max(w/2+4,Math.min(innerWidth-w/2-4,c.x)),y=c.y+(ui.tv?0:w*.3);
+ const a=sabPezzo('t-'+t+(rompe?'':'-r'),x,y,w);await sabMuovi(a,[{transform:'scale(.4)',opacity:0},{transform:'scale(1.12)',opacity:1},{transform:'none',opacity:1}],300);
+ if(rompe){Snd.play('impact');await sabMuovi(a,[0,-9,8,-7,5,0].map(d=>({transform:`translateX(${d}px)`})),190)}else Snd.play('heal');
+ a.src=sabUrl('t-'+t+(rompe?'-r':''));burst(x,y,rompe?['#ffd9a0','#d3200f','#8d98a3']:['#c9ffd2','#6fe39a','#fff'],22,{v:4});
+ await sabMuovi(a,[{transform:'scale(1.18)'},{transform:'none'}],220);await W(260);await sabMuovi(a,[{opacity:1},{opacity:0,transform:rompe?'translateY(26px) rotate(12deg)':'translateY(-22px) scale(.7)'}],240);a.remove()}
+/* frana: i massi cadono uno dopo l'altro sulla galleria */
+async function sabCrollo(q){const c=ctr(q);if(RM||!c.r)return;const w=c.r.width;const M=[[-.3,-.35],[.32,-.1],[-.12,.2],[.25,.45],[-.3,.5],[.02,0]];
+ await Promise.all(M.map(async([dx,dy],i)=>{await W(i*70);const e=sabPezzo('a-rock',c.x+dx*w,c.y+dy*w*1.4,w*(.75+(i%3)*.15));await sabMuovi(e,[{transform:`translateY(${-w*4-60}px) rotate(${i*70}deg)`,opacity:.9},{transform:`rotate(${i*25}deg)`,opacity:1}],300,'cubic-bezier(.5,0,1,.7)');
+  burst(c.x+dx*w,c.y+dy*w*1.4,['#a8957d','#756658','#d9cdb8'],9,{v:3,sq:true});await W(200);await sabMuovi(e,[{opacity:1},{opacity:0,transform:`translateY(${w*.4}px) rotate(${i*25}deg) scale(.7)`}],260);e.remove()}))}
+/* la luce delle lanterne corre dall'ingresso lungo le gallerie collegate, fino all'ultima scavata */
+function sabLuce(ns,k){if(RM)return;const R=SAB.reach(ns);if(!R[k])return;const vai={'0,0':0},f=['0,0'];while(f.length){const q=f.shift(),[x,y]=q.split(',').map(Number);for(const[,dx,dy]of SBDIR){const n=(x+dx)+','+(y+dy);if(R[n]&&!(n in vai)){vai[n]=vai[q]+1;f.push(n)}}}
+ for(const q in vai){const e=document.getElementById('cell'+q.replace(',','_'));if(e)e.animate([{filter:'brightness(1)'},{filter:'brightness(1.55) saturate(1.2)'},{filter:'brightness(1)'}],{duration:sabMs(420),delay:vai[q]*55})}}
+/* la carta giocata vola: la galleria nella sua casella, le azioni (ingrandite a metà strada, così tutti vedono quale) sul bersaglio */
 const SBFX={async pre(prev,ns,own){const e=ns.ev[0],mia=own&&cap&&cap.length?cap[0]:null;if(!e||RM)return{};
   if(e.t==='path'){if(mia){Snd.play('whoosh');const b=ns.board[e.x+','+e.y],q=ctr('#cell'+e.x+'_'+e.y).r;await flyCards([mia],'#cell'+e.x+'_'+e.y,{fade:false,dur:380,scale:q?q.width/mia.r.width:.6},id=>sabCardH(id,{r:b?b.r:0}))}}
   else if(e.c&&(e.t==='act'||e.t==='rock'||e.t==='map')){Snd.play('whoosh');const a=e.t==='act'?'#av'+e.to:e.t==='rock'?`#cell${e.x}_${e.y}`:'#cell8_'+e.y,T=ctr(a);
@@ -85,10 +103,10 @@ const SBFX={async pre(prev,ns,own){const e=ns.ev[0],mia=own&&cap&&cap.length?cap
    if(T.r&&o)await volaNodi([{n,r:{left:o.left+o.width/2-w/2,top:o.top+o.height/2-w*.7,width:w,height:w*1.4}}],T,{dur:own?520:820,arco:40,zoom:1.5,scale:.4,fade:true})}
   return{}},
  async run(prev,ns,own){for(const e of ns.ev){const q='#cell'+e.x+'_'+e.y;
-  if(e.t==='path'){Snd.play('pick');const c=ctr(q);burst(c.x,c.y,['#c8a27a','#8a6a4a'],14,{v:3,sq:true});bump(q,'newt',700)}
-  else if(e.t==='goal'){const c=ctr(q);bump(q,'gira',700);await W(350);if(e.gold){Snd.play('gold');banner('ORO!','Il filone è stato trovato');burst(c.x,c.y,['#ffd34d','#fff1a0','#fff'],120,{v:9,sq:true});await W(1100)}else{Snd.play('coal');flt(q,'carbone…','gry');await W(500)}}
-  else if(e.t==='rock'){Snd.play('rock');shake(10);const c=ctr(q);burst(c.x,c.y,['#6b5240','#3a2a1e','#9a8a7a'],40,{v:5,sq:true})}
-  else if(e.t==='act'){const male=e.a==='break'||e.a==='trap',txt={break:'rotto!',fix:'riparato',trap:'in prigione',free:'libero',theft:'furto',handsoff:'furto fermato',hats:'nuovo ruolo',inspect:'ispezione',swap:'scambio'}[e.a]||'';flt('#av'+e.to,txt,male?'red':'grn');bump('#av'+e.to,male?'scossa':'newt',600);Snd.play(male?'impact':'heal')}
+  if(e.t==='path'){Snd.play('pick');const c=ctr(q);burst(c.x,c.y,['#c8a27a','#8a6a4a'],14,{v:3,sq:true});bump(q,'newt',700);sabLuce(ns,e.x+','+e.y)}
+  else if(e.t==='goal'){const c=ctr(q);bump(q,'gira',900);await W(450);if(e.gold){if(!RM){const g=sabPezzo('pepita',c.x,c.y,c.r?c.r.width*1.5:80);sabMuovi(g,[{transform:'scale(.2)',opacity:0},{transform:'translateY(-30px) scale(2.1)',opacity:1,offset:.45},{transform:'translateY(-30px) scale(2)',opacity:1,offset:.8},{transform:'translateY(-60px) scale(2.3)',opacity:0}],1500).then(()=>g.remove());Snd.play('gold');burst(c.x,c.y,['#ffd34d','#fff1a0','#fff'],60,{v:7,sq:true});await W(900)}else Snd.play('gold');banner('ORO!','Il filone è stato trovato');burst(c.x,c.y,['#ffd34d','#fff1a0','#fff'],120,{v:9,sq:true});await W(1100)}else{Snd.play('coal');flt(q,'carbone…','gry');await W(500)}}
+  else if(e.t==='rock'){Snd.play('rock');shake(10);await sabCrollo(q);const c=ctr(q);burst(c.x,c.y,['#6b5240','#3a2a1e','#9a8a7a'],40,{v:5,sq:true})}
+  else if(e.t==='act'){const male=e.a==='break'||e.a==='trap',txt={break:'rotto!',fix:'riparato',trap:'in prigione',free:'libero',theft:'furto',handsoff:'furto fermato',hats:'nuovo ruolo',inspect:'ispezione',swap:'scambio'}[e.a]||'',K=SAB.C[e.c]||{},tt=e.tool||K.tool||(K.tools||[]).find(x=>prev&&prev.broken[e.to][x]&&!ns.broken[e.to][x]);if((e.a==='break'||e.a==='fix')&&tt)await sabAttrezzo('#av'+e.to,tt,e.a==='break');flt('#av'+e.to,txt,male?'red':'grn');bump('#av'+e.to,male?'scossa':'newt',600);Snd.play(male?'impact':'heal')}
   else if(e.t==='map'){Snd.play('deal');if(own&&isMine(e.p)&&!ui.tv){const b=ns.board['8,'+e.y];banner(b&&b.id==='GOLD'?'È L’ORO':'Solo carbone',`La meta ${SAB_META[e.y]}: lo sai solo tu`);await W(1500)}else flt('#av'+e.p,'guarda una meta','gold')}
   else if(e.t==='pass')flt('#av'+e.p,e.sc?'scarta':'passa','gry');
   else if(e.t==='nugget'){Snd.play('draw');flt('#av'+e.p,'+'+e.v,'gold')}

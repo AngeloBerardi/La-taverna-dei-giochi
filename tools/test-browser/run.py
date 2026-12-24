@@ -1583,12 +1583,12 @@ async def sc_dudo_trivia_teste_parole(b, srv):
     # Teste Matte
     for f in ('telefono', 'computer'):
         await viste.formato(pg, f); await ev(viste.APRI, viste.stato('zucca'))
-        r = await ev("(()=>{const c=[...document.querySelectorAll('.zs')].map(e=>e.getBoundingClientRect()),m=r=>[r.left+r.width/2,r.top+r.height/2];return[c.length,c.slice(1).every((r,i)=>{const[a,b]=[m(c[i]),m(r)],dx=Math.abs(a[0]-b[0]),dy=Math.abs(a[1]-b[1]);return dx<2&&dy<r.height*1.5||dy<2&&dx<r.width*1.5}),[...document.querySelectorAll('.zs>b')].every(e=>e.textContent)]})()")
-        check(r == [40, True, True], f'teste matte, {f}: 40 caselle a serpente, ognuna accanto alla precedente e col suo nome {r}')
+        r = await ev("(()=>{const c=[...document.querySelectorAll('.zs')].map(e=>e.getBoundingClientRect()),m=r=>[r.left+r.width/2,r.top+r.height/2];return[c.length,c.slice(1).every((r,i)=>{const[a,b]=[m(c[i]),m(r)],d=Math.hypot(a[0]-b[0],(a[1]-b[1])*r.width/r.height)/r.width;return d>.9&&d<1.3}),[...document.querySelectorAll('.zs>b')].every((e,i)=>e.textContent===String(i+1)&&parseFloat(getComputedStyle(e).fontSize)>=11)]})()")
+        check(r == [40, True, True], f'teste matte, {f}: 40 caselle lungo il sentiero, ognuna accanto alla precedente senza coprirla e col suo numero {r}')
     await premi('Enter'); await ferma(); check(await ev("!ZT.va()&&!!document.querySelector('#ztime')"), 'teste matte: Invio pesca, il cronometro è fermo')
     await premi(' '); a = await ev('ZT.va()'); await premi(' '); check(a and await ev('!ZT.va()&&ZT.acc>0'), 'teste matte: Spazio avvia e ferma il tempo')
     await ev("ZT.acc=59.9;ZT.avvia()"); await pg.wait_for_timeout(500); check(await ev("ZT.resta()===0&&!ZT.va()&&document.getElementById('ztime').disabled"), 'teste matte: allo scadere il tempo si ferma')
-    await ev("document.querySelector('[data-a=zres][data-v=\"1\"]').click()"); r = await ev("(async()=>{let d=0,v=0;while(ui.anim){d=d||!!document.querySelector('.cubo');v=v||!!document.querySelector('#fx>u,#fx>[style*=translate]');await new Promise(r=>setTimeout(r,8))}return[!!d,!!v,G.pos[0]>0]})()"); check(all(r), f'teste matte: dado, pedina che cammina, casella nuova {r}')
+    await ev("document.querySelector('[data-a=zres][data-v=\"1\"]').click()"); r = await ev("(async()=>{let d=0,v=0;while(ui.anim){d=d||!!document.querySelector('.zdado');v=v||!!document.querySelector('.zped.cammina');await new Promise(r=>setTimeout(r,8))}return[!!d,!!v,G.pos[0]>0]})()"); check(all(r), f'teste matte: dado, pedina che cammina, casella nuova {r}')
     # Parole in Codice
     await viste.formato(pg, 'telefono'); st = viste.stato('spie'); st['s']['words'] = await ev("SPIE.WORDS.slice().sort((a,b)=>b.length-a.length).slice(0,25)"); await ev(viste.APRI, st)
     r = await ev("[...document.querySelectorAll('.spw')].map(e=>{const b=e.firstChild,q=b.getBoundingClientRect(),c=e.getBoundingClientRect();return[parseFloat(getComputedStyle(b).fontSize),q.width<=c.width+.5&&q.height<parseFloat(getComputedStyle(b).fontSize)*1.5]})")

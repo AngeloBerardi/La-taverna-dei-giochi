@@ -93,10 +93,10 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/19-lobby-iso.css` | 1 |  |
 | `css/20-lobby-campeggio-e-sala.css` | 9 |  |
 | `css/20a-mente.css` | 10 |  |
-| `css/20b-raccolto.css` | 5 |  |
+| `css/20b-raccolto.css` | 16 |  |
 | `css/20c-furfante.css` | 6 |  |
 | `css/21-valle-selvaggia.css` | 14 |  |
-| `css/22-discesa-tascabile.css` | 7 |  |
+| `css/22-discesa-tascabile.css` | 27 |  |
 | `css/23-scaffale-scatole.css` | 4 |  |
 | `css/24-gattini.css` | 6 |  |
 | `css/24a-giro.css` | 3 |  |
@@ -108,8 +108,8 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/29-trono.css` | 18 |  |
 | `css/29b-spie.css` | 5 |  |
 | `css/29c-quiz.css` | 4 |  |
-| `css/29d-zucca.css` | 5 |  |
-| `css/29e-fantasma.css` | 6 |  |
+| `css/29d-zucca.css` | 14 |  |
+| `css/29e-fantasma.css` | 16 |  |
 | `css/29f-regicide-legacy.css` | 13 |  |
 | `css/29g-regicide-x.css` | 16 |  |
 | `css/29h-accordi.css` | 17 |  |
@@ -127,7 +127,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/42-catan-tv.css` | 5 |  |
 | `css/43-tv-lowpoly.css` | 11 |  |
 | `css/44-voto.css` | 2 |  |
-| `css/46-tv-tavoli.css` | 10 |  |
+| `css/46-tv-tavoli.css` | 12 |  |
 | `css/47-hud.css` | 13 |  |
 | `css/48-computer.css` | 3 |  |
 | `css/49-regicide.css` | 9 |  |
@@ -203,8 +203,8 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/12e-soglia.js` | 1 | Soglia |
 | `js/app/13-regicide.js` | 12 | pileH, RGV, SEMETXT, regicideH, regClick, regPre, regPasso |
 | `js/app/14-the-gang.js` | 13 | GCOL, gcardH, GSTELLA, gStelle, chipH, gIco, GPOSTI |
-| `js/app/15-saboteur.js` | 14 | SBDIR, sabImbocchi, sabRiquadro, sabTargets, sabFermo, sabCaselle, sabGiocabile |
-| `js/app/15a-saboteur-disegni.js` | 16 | SEP, sabTratto, SAB_STRATI, sabScavo, sabSeg, sabSasso, sabFrana |
+| `js/app/15-saboteur.js` | 18 | SBDIR, sabImbocchi, sabRiquadro, sabTargets, sabFermo, sabCaselle, sabGiocabile |
+| `js/app/15a-saboteur-disegni.js` | 6 | sabUrl, sabNome, sabPronte, SAB_ANGOLI, tileSVG, SAB_CROCE, sabAttr |
 | `js/app/15b-saboteur-miniera.js` | 6 | SZ, szQui, szSu, szT, sabRuota, sabDove |
 | `js/app/16-azul.js` | 25 | AZC, azImg, azT, azUno, azPrecarica, azTrac, azBoard |
 | `js/app/17-isola-arte.js` | 10 | ISD, OLN, SH, EL, PA, LN, EY |
@@ -216,14 +216,16 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/19-machiavelli.js` | 10 | mWork, mOrig, mPasso, mTogli, mSposta, mCardH, mOrdina |
 | `js/app/19a-burraco.js` | 12 | bcardH, burPunti, burOrdina, burMete, burTipo, burMeldH, burFasciaH |
 | `js/app/20-the-mind.js` | 10 | MCOL, mcardH, mStella, MBruc, mPila, mPosti, mindH |
-| `js/app/21-harvest-valley.js` | 7 | HPC, hcardH, harvSrc, harvMossa, hvDelta, harvAiuto, harvH |
-| `js/app/21a-raccolto-arte.js` | 8 | HVP, hvAt, HVPIANTA, hvErba, HVART, hvSvg, hvIco |
+| `js/app/21-harvest-valley.js` | 12 | HPC, HDICE, hvNome, hvLett, hcardH, hvCarta, harvSrc |
+| `js/app/21a-raccolto-arte.js` | 3 | hvUrl, hvVar, hvFig, hvStadi, hvImg, hvTess, hvIco |
+| `js/app/21b-raccolto-mosse.js` | 16 | HVMO, HVMOSSE, hvCresce, hvCartello, hvPunti, hvMercato, hvVola |
 | `js/app/22-scoundrel.js` | 6 | SSY, scardH, scSottoH, scoundH, scPrendi, sclClick, SCFXX |
-| `js/app/22a-mostri-arte.js` | 17 | DINK, dLin, DARMA, DCAPO, dUmano, BST, DUM |
+| `js/app/22a-mostri-arte.js` | 10 | DINK, dLin, DARMA, DCAPO, dUmano, BST, DUM |
 | `js/app/22b-valle-selvaggia.js` | 17 | VHC, VPC, VGOAL, vPix, vEdgeTri, vHexPts, vBoardH |
 | `js/app/22b2-valle-disegni.js` | 12 | vUrl, VDC, vPronte, vPrecarica, vImg, vTerra, vDisco |
 | `js/app/22b3-valle-mosse.js` | 12 | VA, vCen, vRett, vNodo, vVolo, vNascondi, VMO |
-| `js/app/22c-discesa-tascabile.js` | 23 | DSN, DSV, dIc, DPIP, ddieH, dMonFig, dSt |
+| `js/app/22c-discesa-tascabile.js` | 25 | DSN, DPC, DAS, ddieH, DNF, dNome, dFg |
+| `js/app/22c2-discesa-mosse.js` | 15 | DMV, dAn, dQ, dMostra, dDici, dPosa, dVia |
 | `js/app/22d-perudo.js` | 27 | PDP, dieH, tastiDi, tkH, CUBO, tiraDado, camminaPedina |
 | `js/app/22e-gattini.js` | 14 | KST, KTX, kTx, KORD, kcardH, kbackH, kSort |
 | `js/app/22e2-gattini-arte.js` | 7 | KART, K, OCCHI, BOCCA, gatto, zampa, stella |
@@ -250,8 +252,9 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22j-trono.js` | 13 | TCI, TCAT, TTAG, TGRP, TTX, TPC, tcImg |
 | `js/app/22k-spie.js` | 7 | SPCOL, SPT, SPSEG, SPNOME, spSeg, spK, spParola |
 | `js/app/22l-quiz.js` | 9 | QPC, QIC, qcol, qXY, qSett, qIco, qRuota |
-| `js/app/22m-zucca.js` | 9 | ZPC, zcat, multiSq, nsqZ, ZIC, zSeg, zTipo |
-| `js/app/22n-fantasma.js` | 22 | FAC, FTK, FTV, FMC, FTI, fIc, fBig |
+| `js/app/22m-zucca.js` | 24 | ZPC, zcat, nsqZ, ZIC, zSeg, zNome, ZINC |
+| `js/app/22n-fantasma.js` | 15 | FAC, FTK, FTV, FMC, FTI, fIc, fBig |
+| `js/app/22n2-fantasma-vista.js` | 20 | LDN, fTik, fantasmaMapH, fantasmaFumettoH, fantasmaBinarioH, fleg, fManif |
 | `js/app/22o-rl-arte.js` | 19 | RLA, ICO, icon, iconIn, P, C, EYE |
 | `js/app/22p-regicide-legacy.js` | 23 | RLV, rlegacyH, rlPercorsoH, rlPrepH, rlEndH, rlClick, RLFX |
 | `js/app/22q-regicide-x.js` | 14 | RX, titolo, motto |
@@ -275,7 +278,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/24p-valle-tv.js` | 3 | valleTVH |
 | `js/app/24q-voto.js` | 4 | Voto, seen, devs, nomi, attiva, ans, resto |
 | `js/app/24r-squadre.js` | 5 | Prep, TN, rnd, open, mescola, fixSpies, valid |
-| `js/app/24s-tv-giochi.js` | 16 | TVM, dkc, bmesh, pawn, SPTV, spieTVH, QZTV |
+| `js/app/24s-tv-giochi.js` | 13 | TVM, dkc, bmesh, pawn, SPTV, spieTVH, QZTV |
 | `js/app/24t-copertine.js` | 44 | COP, P, FAC, svg |
 | `js/app/24u-regicide-legacy-tv.js` | 8 | RLTEX, rlTex, rlCard3, rlFace, RLC, RLTV, rlegacyTVH |
 | `js/app/24y-tv-tavoli.js` | 27 | TVT, briscolaTVH, scopaTVH, burracoTVH, machTVH, unoTVH, peruTVH |
