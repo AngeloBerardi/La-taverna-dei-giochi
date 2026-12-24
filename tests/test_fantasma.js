@@ -39,10 +39,11 @@ function gioca(seed,n,detSmart,ghostSmart){const R=carica.rng(seed);F.setRnd(R);
  assert(s.over,'la partita finisce');return s.over.winners.includes(0)}
 let det=0,N=40;for(let i=0;i<N;i++)det+=gioca(50+i,5,true,false)?0:1;assert(det>=N*.9,'detective che vedono il Fantasma vincono ('+det+'/'+N+')');
 let gh=0;for(let i=0;i<N;i++)gh+=gioca(200+i,4,false,true)?1:0;assert(gh>=N*.8,'Fantasma abile contro detective a caso ('+gh+'/'+N+')');
-// mappa della vista: a ogni forma del riquadro i 72 cerchi stanno dentro, non si toccano, e le linee di bus e metro non coprono incroci dove non fermano
+// mappa della vista: nelle due forme disegnate i 72 cerchi stanno dentro, non si toccano, e le linee di bus e metro non coprono incroci dove non fermano; ogni corsa parte e arriva sulle sue fermate
 {const src=require('fs').readFileSync(require('path').join(__dirname,'../src/js/app/22n-fantasma.js'),'utf8'),V=new Function('FANTASMA','document','ui',src+';return FMAP')(F,{addEventListener(){}},{});
- for(const asp of[.6,.95,1.45,2.2]){const J=V.proietta(asp),P=Array.from({length:F.N},(_,i)=>J.p(i%F.W,Math.floor(i/F.W)));assert(Math.abs(J.W/J.H-asp)<.01,'stessa forma del riquadro');
-  P.forEach((a,i)=>{assert(a[0]>=V.R&&a[0]<=J.W-V.R&&a[1]>=V.R&&a[1]<=J.H-V.R,'incrocio '+(i+1)+' visibile');P.forEach((b,j)=>{if(j>i)assert(Math.hypot(a[0]-b[0],a[1]-b[1])>2*V.R+3,'cerchi '+(i+1)+' e '+(j+1)+' separati')})});
+ for(const forma of['v','o']){const J=V.proietta(forma),P=Array.from({length:F.N},(_,i)=>J.p(i%F.W,Math.floor(i/F.W)));assert(forma==='v'?J.W<J.H:J.W>J.H*1.3,'forma '+forma);
+  P.forEach((a,i)=>{assert(a[0]>=J.R&&a[0]<=J.W-J.R&&a[1]>=J.R&&a[1]<=J.H-J.R,'incrocio '+(i+1)+' visibile');P.forEach((b,j)=>{if(j>i)assert(Math.hypot(a[0]-b[0],a[1]-b[1])>2*J.R+3,'cerchi '+(i+1)+' e '+(j+1)+' separati')})});
+  for(const t of[...F.TYPES,'ferry'])for(let i=0;i<F.N;i++)for(const j of F.adj[t][i])if(j>i){const n=V.via(J,t,j,i).match(/-?[\d.]+/g).map(Number);assert.deepStrictEqual([n.slice(0,2),n.slice(-2)],[P[i],P[j]],t+' '+(i+1)+'-'+(j+1)+' va da fermata a fermata')}
   for(const[t,l]of[['bus',1],['metro',-1]])for(let i=0;i<F.N;i++)for(const j of F.adj[t][i])if(j>i){const n=V.linea(J,i,j,l).match(/-?[\d.]+/g).map(Number),q=[];for(let k=2;k<n.length;k+=6)q.push([n[k+4],n[k+5]]);q.pop();
-   q.forEach(c=>P.forEach((b,m)=>{if(m!==i&&m!==j)assert(Math.hypot(c[0]-b[0],c[1]-b[1])>V.R,t+' '+(i+1)+'-'+(j+1)+' non copre '+(m+1))}))}}}
+   q.forEach(c=>P.forEach((b,m)=>{if(m!==i&&m!==j)assert(Math.hypot(c[0]-b[0],c[1]-b[1])>J.R,t+' '+(i+1)+'-'+(j+1)+' non copre '+(m+1))}))}}}
 console.log('fantasma OK',det,gh);

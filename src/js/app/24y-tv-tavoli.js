@@ -352,33 +352,37 @@ function harvTVH() {
 }
 /* ================= MINIERA DEI NANI ================= */
 function sabotTVH() {
+  sabCarica();
   const s = G,
     o = s.over,
     sum = s.phase === 'summary' && s.res;
   const ks = Object.keys(s.board).map(k => k.split(',').map(Number)),
     xs = ks.map(k => k[0]),
     ys = ks.map(k => k[1]);
-  const x0 = Math.min(0, ...xs) - 1,
-    x1 = Math.max(8, ...xs) + 1,
-    y0 = Math.min(-2, ...ys) - 1,
-    y1 = Math.max(2, ...ys) + 1,
+  const x0 = Math.min(0, ...xs),
+    x1 = Math.max(8, ...xs),
+    y0 = Math.min(-2, ...ys),
+    y1 = Math.max(2, ...ys),
     cols = x1 - x0 + 1,
     rws = y1 - y0 + 1;
   let cells = '';
   for (let y = y0; y <= y1; y++)
     for (let x = x0; x <= x1; x++) {
       const b = s.board[x + ',' + y];
-      cells += `<div class="cell ${b ? 'full' : ''}" id="cell${x}_${y}">${b ? tileSVG(b.id, b.r, { hidden: b.hidden }) : ''}</div>`;
+      cells += `<div class="cell ${b ? 'full' : ''}${b && b.hidden ? ' meta' : ''}" id="cell${x}_${y}">${b ? tileSVG(b.id, b.r, { hidden: b.hidden }) : ''}</div>`;
     }
-  const tw = `min(${(60 / rws).toFixed(2)}vh,${(52 / cols).toFixed(2)}vw)`;
+  const tw = `min(${(51 / rws).toFixed(2)}vh,${(54 / cols).toFixed(2)}vw)`;
   const board = `<div class="mine tvk-mine" style="--tw:${tw}"><div class="grid" style="grid-template-columns:repeat(${cols},var(--tw))">${cells}</div></div>`;
   const TN = { pick: 'piccone', lamp: 'lanterna', cart: 'carrello' };
   const tools = i =>
     SAB.TOOLS.filter(t => s.broken[i][t])
-      .map(t => `<span class="tvk-brk">${TN[t]} rotto</span>`)
-      .join('') + (s.trap[i] ? '<span class="tvk-brk">in trappola</span>' : '');
+      .map(t => `<span class="tvk-brk" title="${TN[t]}">${sabAttr(t, true)}</span>`)
+      .join('') + (s.trap[i] ? `<span class="tvk-brk">${sabIco('gabbia')}</span>` : '');
   const center = sum ? `<div class="tvk-sum"><h3>Fine del round ${s.round}</h3><p>${esc(s.res.txt || '')}</p></div>${board}` : board;
-  const role = i => (sum || o ? SAB.RN[(sum ? s.res.roles : s.roles)[i]] : '');
+  const role = i => {
+    const r = sum || o ? (sum ? s.res.roles : s.roles)[i] : '';
+    return r && sabIco(r) + SAB.RN[r];
+  };
   const end = o
     ? TVT.fine(true, o.win != null ? 'Vince ' + TVT.nm(s, o.win) + '!' : 'Vincono in ' + o.winners.length, 'Pepite d’oro dopo tre round',
         s.names.map((n, i) => ({ n: esc(n), v: o.scores[i] + ' pepite', w: o.winners.includes(i) })))
@@ -389,8 +393,8 @@ function sabotTVH() {
     center,
     side: true,
     seat: i => ({ act: i === s.cur && !o && !sum, body: TVT.backs(s.hands[i].length) + `<div class="tvk-tools">${tools(i)}</div>`, tag: role(i) }),
-    right: `<div class="tv3-lt">Nani</div>${TVT.rows(
-      s.names.map((n, i) => ({ n: esc(n), v: s.hands[i].length, st: tools(i) || '<span>attrezzi in ordine</span>', c: TVT.pc(i), act: i === s.cur && !o && !sum }))
+    right: `<div class="tv3-lt">Pepite d’oro</div>${TVT.rows(
+      s.names.map((n, i) => ({ n: esc(n), v: s.score[i], st: tools(i) ? '<span>non può scavare</span>' : '<span>attrezzi in ordine</span>', c: TVT.pc(i), act: i === s.cur && !o && !sum }))
     )}`,
     end,
   });

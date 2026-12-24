@@ -109,7 +109,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/29b-spie.css` | 5 |  |
 | `css/29c-quiz.css` | 4 |  |
 | `css/29d-zucca.css` | 5 |  |
-| `css/29e-fantasma.css` | 6 |  |
+| `css/29e-fantasma.css` | 16 |  |
 | `css/29f-regicide-legacy.css` | 13 |  |
 | `css/29g-regicide-x.css` | 18 |  |
 | `css/29h-accordi.css` | 17 |  |
@@ -127,7 +127,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/42-catan-tv.css` | 5 |  |
 | `css/43-tv-lowpoly.css` | 11 |  |
 | `css/44-voto.css` | 2 |  |
-| `css/46-tv-tavoli.css` | 13 |  |
+| `css/46-tv-tavoli.css` | 14 |  |
 | `css/47-hud.css` | 13 |  |
 | `css/48-computer.css` | 3 |  |
 | `css/49-regicide.css` | 7 |  |
@@ -202,8 +202,8 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/12e-soglia.js` | 1 | Soglia |
 | `js/app/13-regicide.js` | 10 | pileH, RGV, SEMETXT, regicideH, regClick, regPre |
 | `js/app/14-the-gang.js` | 13 | GCOL, gcardH, GSTELLA, gStelle, chipH, gIco, GPOSTI |
-| `js/app/15-saboteur.js` | 14 | SBDIR, sabImbocchi, sabRiquadro, sabTargets, sabFermo, sabCaselle, sabGiocabile |
-| `js/app/15a-saboteur-disegni.js` | 16 | SEP, sabTratto, SAB_STRATI, sabScavo, sabSeg, sabSasso, sabFrana |
+| `js/app/15-saboteur.js` | 18 | SBDIR, sabImbocchi, sabRiquadro, sabTargets, sabFermo, sabCaselle, sabGiocabile |
+| `js/app/15a-saboteur-disegni.js` | 6 | sabUrl, sabNome, sabPronte, SAB_ANGOLI, tileSVG, SAB_CROCE, sabAttr |
 | `js/app/15b-saboteur-miniera.js` | 6 | SZ, szQui, szSu, szT, sabRuota, sabDove |
 | `js/app/16-azul.js` | 25 | AZC, azImg, azT, azUno, azPrecarica, azTrac, azBoard |
 | `js/app/17-isola-arte.js` | 10 | ISD, OLN, SH, EL, PA, LN, EY |
@@ -250,7 +250,8 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22k-spie.js` | 7 | SPCOL, SPT, SPSEG, SPNOME, spSeg, spK, spParola |
 | `js/app/22l-quiz.js` | 9 | QPC, QIC, qcol, qXY, qSett, qIco, qRuota |
 | `js/app/22m-zucca.js` | 9 | ZPC, zcat, multiSq, nsqZ, ZIC, zSeg, zTipo |
-| `js/app/22n-fantasma.js` | 22 | FAC, FTK, FTV, FMC, FTI, fIc, fBig |
+| `js/app/22n-fantasma.js` | 15 | FAC, FTK, FTV, FMC, FTI, fIc, fBig |
+| `js/app/22n2-fantasma-vista.js` | 20 | LDN, fTik, fantasmaMapH, fantasmaFumettoH, fantasmaBinarioH, fleg, fManif |
 | `js/app/22o-rl-arte.js` | 19 | RLA, ICO, icon, iconIn, P, C, EYE |
 | `js/app/22p-regicide-legacy.js` | 23 | RLV, rlegacyH, rlPercorsoH, rlPrepH, rlEndH, rlClick, RLFX |
 | `js/app/22q-regicide-x.js` | 14 | RX, titolo, motto |
@@ -276,7 +277,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/24p-valle-tv.js` | 3 | valleTVH |
 | `js/app/24q-voto.js` | 4 | Voto, seen, devs, nomi, attiva, ans, resto |
 | `js/app/24r-squadre.js` | 5 | Prep, TN, rnd, open, mescola, fixSpies, valid |
-| `js/app/24s-tv-giochi.js` | 16 | TVM, dkc, bmesh, pawn, SPTV, spieTVH, QZTV |
+| `js/app/24s-tv-giochi.js` | 13 | TVM, dkc, bmesh, pawn, SPTV, spieTVH, QZTV |
 | `js/app/24t-copertine.js` | 44 | COP, P, FAC, svg |
 | `js/app/24u-regicide-legacy-tv.js` | 8 | RLTEX, rlTex, rlCard3, rlFace, RLC, RLTV, rlegacyTVH |
 | `js/app/24y-tv-tavoli.js` | 30 | TVT, briscolaTVH, scopaTVH, burracoTVH, machTVH, unoTVH, peruTVH |

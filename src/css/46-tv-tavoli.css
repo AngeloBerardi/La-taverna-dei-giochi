@@ -81,8 +81,8 @@
 .hvtv .tv3-pl .tvk-seat{position:static;transform:none;width:auto;display:grid;padding:.9vh .8vw;gap:.3vh .6vw;border-radius:0;border:1px solid rgba(240,193,102,.18);border-left:.7vh solid var(--pc);background:rgba(18,12,7,.7);box-shadow:none;text-align:left}.hvtv .tv3-pl .tvk-seat.act{background:rgba(90,58,16,.9);border-color:#f0c166;border-left-color:var(--pc);box-shadow:0 0 2vh rgba(240,193,102,.35)}.hvtv.n5 .tv3-pl{gap:.6vh}.hvtv.n5 .tv3-pl .tvk-seat{padding:.5vh .8vw}
 .hvtv .hvav{grid-area:d;width:4vh;height:4vh;display:grid;place-items:center;background:var(--pc);color:#fff;font:800 2.5vh var(--f-d);text-shadow:0 1px 2px #000a}.hvtv .hvi{width:2.9vh;height:2.9vh;vertical-align:-.7vh;margin-right:.3vh}.hvtv .tv3-st{flex-wrap:wrap;gap:.3vh 1vw}.hvtv:is(.n4,.n5) .tv3-feed li:nth-child(n+3){display:none}
 /* miniera */
-.tvk-mine{background:none;padding:0}.tvk-mine .cell{width:var(--tw);height:calc(var(--tw)*1.4)}
-.tvk-tools{display:flex;flex-wrap:wrap;gap:.3vw;justify-content:center}.tvk-brk{font-size:1.5vh;padding:.1vh .4vw;border-radius:.5vh;background:#8a2a24;color:#fff}
+.tvk-mine{background:none;padding:0}.tvk-saboteur .tvk-plan{background:radial-gradient(ellipse at 12% 50%,rgba(255,190,96,.3),transparent 46%),radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(0,0,0,.5)),url(/assets/sabotatori/terra.webp) 50%/cover #1b1a1e}.tvk-saboteur .tvk-brk .sat{width:5.4vh;height:5.4vh}.tvk-saboteur .grid{gap:.3vh}.tvk-mine .cell{width:var(--tw);height:calc(var(--tw)*1.4)}
+.tvk-tools{display:flex;flex-wrap:wrap;gap:.3vw;justify-content:center}.tvk-brk{font-size:1.5vh;padding:.1vh .4vw;border-radius:.5vh;background:#8a2a24;color:#fff}.tvk-brk:has(.sat){padding:0;background:none}.tvk-brk .sat{width:3.6vh;height:3.6vh}.tvk-tag .sat{display:inline-block;vertical-align:middle;width:4.4vh;height:4.4vh;margin:-1.4vh .3vw -1.2vh -.3vw}
 /* micio bomba, bestiole, trame */
 .tvk-kdisc .kc{zoom:1.5}
 .tvk-bomb{font:700 3vh var(--f-d,Georgia,serif);color:#f6ead0}.tvk-bomb b{font-size:6vh;color:#e0453a;margin-right:.4vw}
