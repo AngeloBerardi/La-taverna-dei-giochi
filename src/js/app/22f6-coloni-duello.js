@@ -1,145 +1,159 @@
 /* ================= I COLONI: IL DUELLO – vista =================
-   Due principati (il tuo grande, l'avversario piccolo), mazzi, mano. Si gioca toccando: strade e colonie sulla fila centrale,
-   regioni per le scelte, posti sopra/sotto le colonie per le carte. Stato dei tocchi in ui.dqs (si azzera a ogni mossa). */
+   Guscio HUD.html. Tavolo sul mare: i due principati uno di fronte all'altro (carte quadrate: colonie e strade in mezzo, regioni agli angoli,
+   espansioni sopra e sotto) e tra loro la fila dei mazzi, i dadi e i due segni. Sul telefono il mio principato è grande e quello dell'avversario è
+   una striscia che si apre al tocco. Le carte sono piccoli diorami nostri fatti in Blender (tools/duello3d → assets/duello).
+   Stato dei tocchi in ui.dqs (si azzera a ogni mossa). Mosse animate e stato mostrato durante l'animazione (ui.dqm): 22f7-coloni-duello-mosse.js. */
 const CDS_SHORT={L:'Bosco',A:'Colline',G:'Campi',N:'Pascolo',R:'Montagna',O:'Miniera'};
-function cduMe(){const v=viewer();return v>=0?v:0}
-function cduCost(c){return Object.keys(c).map(t=>`<i class="cc t-${t}">${c[t]}</i>`).join('')}
-function cduStat(cd){return[cd.fr?'Forza '+cd.fr:'',cd.ab?'Abilità '+cd.ab:'',cd.co?'Comm. '+cd.co:'',cd.pr?'Progr. '+cd.pr:'',cd.bo?'Doppio':''].filter(Boolean).join(' · ')}
-/* illustrazioni nostre, piatte: paesaggi delle regioni (100×70) e figure delle carte (48×40) */
-const cduP=(d,f,x)=>`<path d="${d}" fill="${f}"${x||''}/>`,cduC=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
-const CDS_LAND={
- L:cduP('M0 50q25-10 50 0t50-2V70H0z','#1f4a28')+[10,30,52,74,92].map((x,i)=>cduP(`M${x} ${14+i%2*8}l13 34h-26z`,i%2?'#235c31':'#2f7a3f')).join(''),
- A:cduP('M0 46q22-30 46-2q24-28 54 4V70H0z','#8f3a1f')+cduP('M8 56h18v8H8zM28 56h18v8H28zM18 46h18v8H18zM62 58h18v8H62z','#e08a5c',' stroke="#5a2210" stroke-width="1.5"'),
- G:cduP('M0 38q50-14 100 0V70H0z','#b98a1c')+[8,22,36,50,64,78,92].map(x=>cduP(`M${x} 68V38`,'none',' stroke="#fbe27a" stroke-width="3"')+cduP(`M${x} 30q7 8 0 17q-7-9 0-17z`,'#fbe27a')).join(''),
- N:cduP('M0 40q30-18 55-2q20-12 45 0V70H0z','#5f9a44')+[[22,52],[66,58]].map(([x,y])=>cduC(x,y,9,'#fdfaf0')+cduC(x+8,y-4,6,'#fdfaf0')+cduC(x+11,y-5,3.5,'#2b2118')+cduP(`M${x-4} ${y+7}v7M${x+4} ${y+7}v7`,'none',' stroke="#2b2118" stroke-width="2.5"')).join(''),
- R:cduP('M0 64L28 18l16 26 16-34 40 54v6H0z','#4d4a68')+cduP('M28 18l-7 12 7-3 8 4zM60 10l-8 17 8-4 11 8z','#f4f2ff'),
- O:cduP('M0 62L34 14 56 40 72 24l28 38v8H0z','#8a5a10')+cduP('M36 70V50q14-16 28 0v20z','#2a1a08')+[[20,62],[74,58],[82,66],[68,67]].map(([x,y])=>cduC(x,y,4,'#ffe66b')).join('')};
-const cduHouse=(x,y,w,roof)=>cduP(`M${x} ${y}h${w}v${38-y}h-${w}z`,'#f3e3bd',' stroke="#3a2a12" stroke-width="1.5"')+cduP(`M${x-3} ${y}l${w/2+3}-10 ${w/2+3} 10z`,roof,' stroke="#3a2a12" stroke-width="1.5"')+cduP(`M${x+w/2-3} 38v-9h6v9z`,'#5a3a1a');
-const cduMan=(body,extra)=>cduP('M12 40q0-18 12-18t12 18z',body,' stroke="#2b1a10" stroke-width="1.5"')+cduC(24,14,8,'#f0c39a')+extra;
-const cduShip=sail=>cduP('M6 28h36l-7 9H13z','#8a5a22',' stroke="#3a2a12" stroke-width="1.5"')+cduP('M23 28V4','none',' stroke="#3a2a12" stroke-width="2"')+cduP('M25 5q17 8 15 20H25zM21 8L10 25h11z',sail,' stroke="#3a2a12" stroke-width="1.2"')+cduP('M2 39q6-4 11 0t11 0t11 0t11 0','none',' stroke="#2f6f9a" stroke-width="2.5"');
-const CDS_ART={
- abbazia:cduHouse(8,22,22,'#8a3b2a')+cduHouse(32,14,10,'#8a3b2a')+cduP('M37 4v-4M35 2h4','none',' stroke="#3a2a12" stroke-width="1.5"'),
- mercato:cduP('M6 18h36l-4-10H10z','#c0392b')+cduP('M14 18l2-10h6v10zM30 18V8h6l2 10z','#f6ecd0')+cduP('M9 18v20M39 18v20M6 30h36','none',' stroke="#5a3a1a" stroke-width="2.5"')+cduC(17,27,3,'#e67e22')+cduC(24,27,3,'#d9b23a')+cduC(31,27,3,'#4cae5c'),
- sala:cduHouse(8,20,32,'#4a5a8a')+cduC(24,24,3,'#d9b23a'),
- magazzino:cduHouse(6,22,36,'#6b4a26')+cduP('M10 38v-8h8v8zM30 38v-10h8v10z','#b07a3a',' stroke="#3a2a12"'),
- dazio:cduP('M2 26q22-20 44 0v12h-8q-3-12-14-12T10 38H2z','#b8b0a0',' stroke="#3a2a12" stroke-width="1.5"')+cduP('M2 39h44','none',' stroke="#2f6f9a" stroke-width="3"'),
- segheria:cduHouse(4,22,20,'#2f6a3a')+cduC(34,28,10,'#c9ced6')+cduC(34,28,3,'#4a4f57'),
- fornace:cduP('M10 38V22q14-18 28 0v16z','#b5522e',' stroke="#3a2a12" stroke-width="1.5"')+cduP('M18 38q0-14 6-14t6 14z','#ffb02e')+cduP('M32 14V3h6v17z','#7a3a22'),
- mulino:cduHouse(14,20,20,'#8a5a22')+cduP('M24 18L8 4M24 18L40 4M24 18L8 32M24 18L40 32','none',' stroke="#5a3a1a" stroke-width="3.5"')+cduC(24,18,3,'#3a2a12'),
- filanda:cduC(17,24,12,'none').replace('fill="none"','fill="none" stroke="#6b4a26" stroke-width="3"')+cduP('M17 12v24M5 24h24','none',' stroke="#6b4a26" stroke-width="1.5"')+cduC(36,28,8,'#fdfaf0')+cduP('M17 36l-6 4M17 36l8 4M24 16l12 6','none',' stroke="#3a2a12" stroke-width="2"'),
- fonderia:cduP('M8 22h30l-6 8h-6v5h8v4H14v-4h8v-5q-10 0-14-8z','#4a4f57',' stroke="#1d2026"')+cduC(30,12,3,'#ffb02e')+cduC(22,8,2,'#ffb02e')+cduC(38,8,2,'#ffb02e'),
- arciere:cduMan('#3f7a3a',cduP('M38 4q10 16 0 32M38 4v32M20 20h24','none',' stroke="#5a3a1a" stroke-width="2"')),
- cavaliere:cduMan('#8a94a6',cduP('M16 13q8-14 16 0v4H16z','#aeb6c4',' stroke="#2b1a10"')+cduP('M4 20h11v9q-5 8-11 0z','#c0392b',' stroke="#2b1a10"')),
- mercenario:cduMan('#5a3a2a',cduP('M38 38V6','none',' stroke="#5a3a1a" stroke-width="3"')+cduP('M38 8q10 0 8 12q-4-5-8-4z','#c9ced6',' stroke="#2b1a10"')),
- condottiera:cduMan('#a8323a',cduP('M16 14q-3-13 8-9t9 11l3 8-6-3q0-9-14-7z','#c9702a')+cduP('M40 38V4','none',' stroke="#5a3a1a" stroke-width="2"')+cduP('M40 5h-10l3 5-3 5h10z','#d9b23a')),
- menestrello:cduMan('#7a3f9a',cduC(32,30,7,'#c98a3a')+cduP('M35 26L45 14','none',' stroke="#5a3a1a" stroke-width="3"')+cduP('M16 9l18-6-6 8z','#2f7a3c')),
- viandante:cduMan('#7a6a3a',cduP('M11 11h26l-6-3q-2-7-7-7t-7 7z','#6b4a26')+cduP('M9 40L13 8','none',' stroke="#5a3a1a" stroke-width="2.5"')),
- veggente:cduC(24,19,13,'#9fd4ff')+cduC(20,15,4,'#fff')+cduP('M14 38l3-7h14l3 7z','#6b4a26')+cduP('M41 4l2 5 5 2-5 2-2 5-2-5-5-2 5-2z','#7a3f9a'),
- orafo:[[15,31],[31,31],[23,22]].map(([x,y])=>cduC(x,y,8,'#f5c02a')+cduC(x,y,4,'#ffe66b')).join('')+cduP('M30 4l12 12-4 4L26 8z','#4a4f57'),
- carovana:cduP('M7 24q2-18 17-18t17 18z','#f6ecd0',' stroke="#3a2a12" stroke-width="1.5"')+cduP('M5 24h38v7H5z','#8a5a22')+cduC(13,34,5,'#3a2a12')+cduC(35,34,5,'#3a2a12'),
- trasloco:cduP('M10 16q14-14 28 0M38 25q-14 14-28 0','none',' stroke="#3a2a12" stroke-width="3.5"')+cduP('M41 8v12H29zM7 33V21h12z','#3a2a12'),
- cartografo:cduP('M5 8l13-4 12 5 13-4v27l-13 4-12-5-13 4z','#f6ecd0',' stroke="#3a2a12" stroke-width="1.5"')+cduP('M10 28q8-16 14-6t14-8','none',' stroke="#a8323a" stroke-width="2" stroke-dasharray="3 2"')+cduP('M35 11l5 5m0-5l-5 5','none',' stroke="#a8323a" stroke-width="2"')};
-const cduArt=id=>`<svg class="dqart" viewBox="0 0 48 40" aria-hidden="true">${id.startsWith('nave_')?cduShip('#f6ecd0')+cduC(33,18,3.5,{L:'#2f7a3f',A:'#c25a32',G:'#e8c02a',N:'#7fb862',R:'#6e6a8a',O:'#c5870f'}[id.slice(5)]):id==='gnave'?cduShip('#c0392b'):CDS_ART[id]||''}</svg>`;
-const cduLand=t=>`<svg class="dqland" viewBox="0 0 100 70" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${CDS_LAND[t]}</svg>`;
-function cduCardH(id,cls,attrs){const cd=CDUEL.CARDS[id];return`<button class="dqc k-${cd.k}${cls||''}" ${attrs}><b>${esc(cd.n)}</b>${cduArt(id)}<em>${esc(cd.d)}</em><span class="cost">${cduCost(cd.cost)}</span><small>${cduStat(cd)}</small></button>`}
-/* bersagli evidenziati: dipende dalla fase e dalla modalità scelta */
+const DQC=['#e2493a','#3f8fe0'],DQTIPO={ed:'Edificio',nave:'Nave',eroe:'Eroe',az:'Azione'};
+/* che cosa fa ogni faccia del dado evento, in parole */
+const DQEV=['Chi ha più di 7 risorse perde lana e oro.','Chi ha il segno del commercio ruba 1 risorsa.','Chi ha più abilità prende 1 risorsa.','Tutti prendono 1 risorsa a scelta.','Si scopre una carta evento.','Si scopre una carta evento.'];
+const dqImg=(f,cls='')=>`<img class="${cls}" src="/assets/duello/${f}.webp" alt="" draggable="false">`;
+const dqDado=(n,cls='')=>dqImg('d_'+n,'dq-f '+cls),dqDadoEv=(e,cls='')=>dqImg('ev_'+Math.min(4,e),'dq-f '+cls);
+let dqPre=0;
+function dqPrecarica(){if(dqPre)return;dqPre=1;const l=['strada','colonia','citta','dorso','dorso_ev','s_eroe','s_comm','bandito',...CDUEL.IDS,...Object.keys(CDUEL.EVNAME).map(k=>'e_'+k)];
+ for(const t of CDUEL.TY)l.push('r_'+t,'g_'+t);for(let n=1;n<7;n++)l.push('d_'+n);for(let n=0;n<5;n++)l.push('ev_'+n);l.forEach(n=>{new Image().src='/assets/duello/'+n+'.webp'})}
+/* un principato alla volta: telefoni e finestre basse; dal computer in su i due principati interi */
+const dqUno=()=>!ui.tv&&(innerWidth<1100||innerHeight<600);
+function cduMe(){const v=viewer();return v>=0?v:local().includes(1)&&!local().includes(0)?1:0}
+/* merci che mancano per pagare un costo; e in parole */
+function dqManca(P,cost){const o={};for(const t in cost){const h=CDUEL.regs(P).filter(x=>x[1].t===t).reduce((a,x)=>a+x[1].r,0);if(h<cost[t])o[t]=cost[t]-h}return o}
+const dqLista=o=>Object.keys(o).map(t=>o[t]+' '+CDUEL.TN[t]).join(', ');
+function cduCost(c,P){const m=P?dqManca(P,c):{};return Object.keys(c).map(t=>`<i class="cc t-${t}${m[t]?' manca':''}" title="${c[t]} ${CDUEL.TN[t]}">${dqImg('g_'+t)}<u>${c[t]}</u></i>`).join('')}
+const DQP=[['fr','spada','forza'],['co','bilancia','commercio'],['ab','nota','abilità'],['pr','libro','progresso']];
+const cduStat=cd=>DQP.filter(x=>cd[x[0]]).map(([k,i,n])=>`<i class="dq-st k-${k}" title="${cd[k]} ${n}">${ic(i,13)}<u>${cd[k]}</u></i>`).join('')+(cd.bo?`<i class="dq-st k-bo t-${cd.bo}" title="raddoppia">${dqImg('g_'+cd.bo)}<u>×2</u></i>`:'')+(cd.t?`<i class="dq-st k-bo t-${cd.t}" title="scambio 2 a 1">${dqImg('g_'+cd.t)}<u>2:1</u></i>`:'');
+/* la carta intera: in mano, nelle scelte, in volo */
+function cduCardH(id,cls,attrs,P){const cd=CDUEL.CARDS[id];
+ return`<button class="dqc k-${cd.k}${cls||''}" ${attrs}><b>${esc(cd.n)}</b><span class="dq-q">${dqImg(id)}<span class="dq-sts">${cduStat(cd)}</span></span><em>${esc(cd.d)}</em><span class="cost">${Object.keys(cd.cost).length?cduCost(cd.cost,P):'<small>gratis</small>'}</span></button>`}
 /* attributi di un pezzo del tavolo: data-m per l'ultima mossa e i voli; per la tastiera, .off fuori dalle mosse e un numero sui bersagli quando si sta scegliendo */
 const cduM=(i,k)=>`data-m="cd${i}:${k}"`;
+/* bersagli evidenziati: dipende dalla fase e dalla modalità scelta */
 function cduTargets(s,me,d){const C=CDUEL,P=s.p[me],T={mine:new Set(),opp:new Set(),slots:new Set(),cols:new Set(),eL:'',eR:''};
  if(!myTurn()||s.cur!==me)return T;
  if(s.phase==='choose'){const q=s.pend[0];if(q&&q.p===me)C.opts(s,q).forEach(r=>(q.k==='gain'?T.mine:T.opp).add(r));return T}
- if(s.phase!=='main')return T;
+ if(s.phase!=='main'||d.mode==='info')return T;
  const all=f=>C.regs(P).forEach(x=>{if(f(x[1]))T.mine.add(x[0])});
  if(d.mode==='place'){const id=s.hands[me][d.sel],cd=id&&C.CARDS[id];
   if(cd&&C.canPay(P,cd.cost)&&!(cd.uniq&&C.has(P,id)))P.cols.forEach((c,i)=>{for(const sd of['top','bot'])if(C.freeSlot(c,sd)>=0)T.slots.add(i+':'+sd)})}
  else if(d.mode==='trade')all(r=>r.t!==d.tr&&r.r<3);
- else if(d.mode==='orafo')all(r=>r.r<3);
+ else if(d.mode==='orafo'){if(C.canPay(P,C.CARDS.orafo.cost))all(r=>r.r<3)}
  else if(d.mode==='carovana')all(r=>d.pick.length<2?r.r>0:r.r<3);
  else if(d.mode==='trasloco')all(()=>true);
  else if(d.mode==='gnave'){if(!d.pick.length){P.cols.forEach((c,i)=>{for(const sd of['top','bot'])if(c[sd].includes('gnave'))C.nb(i,sd).forEach(ref=>{if(C.R(P,ref).r>=2)T.mine.add(ref)})})}else all(r=>r.r<3)}
- else{
-  if(C.canPay(P,C.COST.citta))P.cols.forEach((c,i)=>{if(c.c===1)T.cols.add(i)});
-  const rd=C.canPay(P,C.COST.strada),co=C.canPay(P,C.COST.colonia);
+ else{const w=d.mode==='build'?d.w:d.mode==='scout'?'colonia':'';
+  if((!w||w==='citta')&&C.canPay(P,C.COST.citta))P.cols.forEach((c,i)=>{if(c.c===1)T.cols.add(i)});
+  const rd=(!w||w==='strada')&&C.canPay(P,C.COST.strada),co=(!w||w==='colonia')&&C.canPay(P,C.COST.colonia);
   if(P.rl?co:rd)T.eL='1';if(P.rr?co:rd)T.eR='1'}
  return T}
+/* una regione: paesaggio, dado col numero, i tre posti delle merci (nel gioco vero si ruota la carta), nome */
+function dqRegH(P,i,ref,r,attrs,cls=''){const C=CDUEL,j=+ref.slice(1),sd=ref[0]==='t'?'top':'bot',vic=[P.cols[j-1],P.cols[j]].filter(Boolean),x2=vic.some(c=>c[sd].some(id=>id&&C.CARDS[id].bo===r.t)),sal=vic.some(c=>c[sd].includes('magazzino'));
+ return`<div class="dqr rg-${r.t} n${r.r}${cls}" ${cduM(i,ref)} ${attrs} aria-label="${CDS_SHORT[r.t]} ${r.n}, ${r.r} risorse">${dqImg('r_'+r.t,'dq-sc')}<span class="dqp">${[0,1,2].map(k=>`<i class="${k<r.r?'on':''}">${k<r.r?dqImg('g_'+r.t):''}</i>`).join('')}</span>`
+  +`<span class="dqn">${dqDado(r.n)}</span>${x2||sal?`<span class="dq-ex">${x2?'<u>×2</u>':''}${sal?`<u title="al sicuro dai banditi">${ic('scudo',12)}</u>`:''}</span>`:''}<small>${CDS_SHORT[r.t]}</small></div>`}
 /* le misure delle caselle le fa il CSS (container query) da colonne e righe: il tavolo riempie lo spazio su telefono e computer */
 function cduBoard(s,i,mine,T){let nk=0;const num=on=>on&&T.num&&++nk<10?` data-k="${nk}"`:'',C=CDUEL,P=s.p[i],m=P.cols.length,tex=P.cols.some(c=>c.top.length>1)?1:0,bex=P.cols.some(c=>c.bot.length>1)?1:0;
- const yt1=0,yt0=1+tex,yc=yt0+1,yb0=yc+1,yb1=yb0+1,yrb=yb0+bex+1,rows=yrb+1,hot=mine?T.mine:T.opp;
- const at=(x,y,cls,inner,attrs)=>`<div class="${cls}" style="left:calc(var(--dqu)*${x});top:calc(var(--dqh)*${y})" ${attrs||''}>${inner||''}</div>`;
- let h='';
- const reg=(ref,r,x,y)=>{h+=at(x,y,`dqr rg-${r.t}${hot.has(ref)?' dqhot':' off'}`,`${cduLand(r.t)}<b class="dqn">${r.n}</b><small>${CDS_SHORT[r.t]}</small><span class="dqp">${[0,1,2].map(k=>`<i class="${k<r.r?'on':''}"></i>`).join('')}</span>`,`${cduM(i,ref)} data-a="cdreg" data-v="${i}:${ref}"${num(hot.has(ref))} role="button" aria-label="${CDS_SHORT[r.t]} ${r.n}, ${r.r} risorse"`)};
- P.rt.forEach((r,j)=>reg('t'+j,r,2*j,yt0-1));P.rb.forEach((r,j)=>reg('b'+j,r,2*j,yrb));
- P.cols.forEach((c,ci)=>{const x=1+2*ci,city=c.c===2;
-  h+=at(x,yc,`dqs${city?' city':''}${mine&&T.cols.has(ci)?' dqhot':' off'}`,`<svg viewBox="0 0 48 40" aria-hidden="true">${city?cduHouse(5,22,14,'#a5471f')+cduHouse(21,14,11,'#a5471f')+cduHouse(34,24,10,'#8a3b2a'):cduHouse(13,20,22,'#8a5a22')}</svg><small>${city?'Città':'Colonia'}</small>`,cduM(i,'c'+ci)+(mine?` data-a="cdcol" data-v="${ci}" role="button"`:''));
-  if(ci<m-1)h+=at(x+1,yc,'dqroad');
-  for(const sd of['top','bot'])c[sd].forEach((id,k)=>{const y=sd==='top'?(k?yt1:yt0):(k?yb1:yb0);
-   if(id){const cd=C.CARDS[id];h+=at(x,y,`dqx off k-${cd.k}`,`${cduArt(id)}<b>${esc(cd.n)}</b><small>${cduStat(cd)}</small>`,`${cduM(i,ci+sd+k)} data-lente data-a="cdinfo" data-v="${id}" role="button" title="${esc(cd.n+': '+cd.d)}"`)}
-   else h+=at(x,y,`dqslot${mine&&T.slots.has(ci+':'+sd)?' dqhot':''}`,'',cduM(i,ci+sd+k)+(mine&&T.slots.has(ci+':'+sd)?` data-a="cdslot" data-v="${ci}:${sd}"${num(1)} role="button"`:''))})});
- const end=(x,built,on,side)=>at(x,yc,`dqroad end ${built?'built':'ghost'}${mine&&on?' dqhot':''}`,'',cduM(i,side)+(mine&&on?` data-a="cdend" data-v="${side}"${num(1)} role="button"`:''));
+ const yt=tex,yc=yt+1,yb=yc+1,hot=mine?T.mine:T.opp,pos=(x,y)=>`style="--x:${x};--y:${y}"`;let h='';
+ P.rt.forEach((r,j)=>{const ref='t'+j,on=hot.has(ref);h+=dqRegH(P,i,ref,r,`${pos(2*j,yt)} data-a="cdreg" data-v="${i}:${ref}"${num(on)} role="button"`,on?' dqhot':' off')});
+ P.rb.forEach((r,j)=>{const ref='b'+j,on=hot.has(ref);h+=dqRegH(P,i,ref,r,`${pos(2*j,yb)} data-a="cdreg" data-v="${i}:${ref}"${num(on)} role="button"`,on?' dqhot':' off')});
+ P.cols.forEach((c,ci)=>{const x=1+2*ci,city=c.c===2,on=mine&&T.cols.has(ci);
+  h+=`<div class="dqs${city?' city':''}${on?' dqhot':' off'}" ${pos(x,yc)} ${cduM(i,'c'+ci)}${mine?` data-a="cdcol" data-v="${ci}" role="button"`:''} aria-label="${city?'Città, 2 punti':'Colonia, 1 punto'}">${dqImg(city?'citta':'colonia','dq-sc')}<span class="dq-pv">${c.c}</span><small>${on?'Fai città':city?'Città':'Colonia'}</small></div>`;
+  if(ci<m-1)h+=`<div class="dqroad built" ${pos(x+1,yc)}>${dqImg('strada','dq-sc')}</div>`;
+  for(const sd of['top','bot'])c[sd].forEach((id,k)=>{const y=sd==='top'?yt-k:yb+k,on=mine&&T.slots.has(ci+':'+sd)&&!id&&k===C.freeSlot(c,sd);
+   if(id){const cd=C.CARDS[id];h+=`<div class="dqx off k-${cd.k}" ${pos(x,y)} ${cduM(i,ci+sd+k)} data-a="cdinfo" data-v="${id}" role="button" aria-label="${esc(cd.n+': '+cd.d)}">${dqImg(id,'dq-sc')}<span class="dq-sts">${cduStat(cd)}</span><small>${esc(cd.n)}</small></div>`}
+   else h+=`<div class="dqslot${on?' dqhot':''}" ${pos(x,y)} ${cduM(i,ci+sd+k)}${on?` data-a="cdslot" data-v="${ci}:${sd}"${num(1)} role="button" aria-label="Metti qui"`:''}></div>`})});
+ const end=(x,built,on,side)=>{on=mine&&on;return`<div class="dqroad end ${built?'built':'ghost'}${on?' dqhot':''}" ${pos(x,yc)} ${cduM(i,side)}${on?` data-a="cdend" data-v="${side}"${num(1)} role="button" aria-label="${built?'Fonda una colonia':'Costruisci una strada'}"`:''}>${built?dqImg('strada','dq-sc'):''}${on?`<small>${built?'+ Colonia':'+ Strada'}</small>`:''}</div>`};
  h+=end(0,P.rl,T.eL,'L')+end(2*m,P.rr,T.eR,'R');
- return`<div class="dqb" style="--cols:${2*m+1};--rows:${rows}">${h}</div>`}
-function cduHandH(s,me,d){const C=CDUEL,P=s.p[me],cards=s.hands[me].map((id,i)=>{const cd=C.CARDS[id],pay=cd.k==='az'||C.canPay(P,cd.cost);
-  return cduCardH(id,(d.sel===i?' sel':'')+(pay?'':' dim'),`data-a="cdhand" data-v="${i}"`)});
- return cards.length?fanRowsH(cards,6):'<span class="muted">Nessuna carta in mano</span>'}
-function cduStacksH(s,me,d){const mio=myTurn()&&s.cur===me,tocca=mio&&(s.phase==='draw'?d.sel!=null||s.hands[me].length<CDUEL.limit(s,me):s.phase==='exch'&&d.sel!=null);return`<div class="dqstacks">${s.stacks.map((x,k)=>`<button class="dqstack${d.to===k?' sel':''}${tocca?'':' off'}"${tocca?` data-k="${k+1}"`:''} data-a="cdstack" data-v="${k}" ${x.length?'':'disabled'} aria-label="Mazzo ${k+1}, ${x.length} carte"><b>${x.length}</b></button>`).join('')}<button class="dqev off" data-a="cdinfo" data-v="ev">${s.nev?'Evento: '+esc(CDUEL.EVNAME[s.nev]):'Eventi: '+s.evs.length}</button></div>`}
-const cd0=(s,me,d)=>d.sel!=null&&CDUEL.CARDS[s.hands[me][d.sel]];
-function cduHint(s,me,d){const C=CDUEL,q=s.pend[0];
- if(s.over)return'Partita finita.';
- if(s.cur!==me&&!needCover())return'Tocca a '+s.names[s.cur]+(s.phase==='choose'?' scegliere…':'…');
- if(s.phase==='roll')return d.mode==='veg'?'Scegli il numero del dado di produzione.':'Tira i dadi, poi costruisci e gioca carte.';
- if(s.phase==='choose')return q.k==='gain'?q.w+': tocca una tua regione per metterci 1 risorsa.':q.w+': tocca una regione dell’avversario per rubare 1 risorsa.';
- if(s.phase==='main'){const id=s.hands[me][d.sel],cd=id&&C.CARDS[id];
-  if(d.mode==='place')return cd.n+': '+cd.d+' Tocca un posto libero sopra o sotto una colonia.';
-  if(d.mode==='trade')return'Scambi 3 '+C.TN[d.tr]+' (2 con la nave): tocca la regione che riceve la risorsa.';
-  if(d.mode==='orafo')return'Orafo: tocca le 2 regioni che ricevono le risorse ('+d.pick.length+'/2).';
-  if(d.mode==='carovana')return d.pick.length<2?'Carovana: tocca 2 risorse da dare ('+d.pick.length+'/2).':'Carovana: ora tocca 2 regioni da riempire ('+(d.pick.length-2)+'/2).';
-  if(d.mode==='trasloco')return'Trasloco: tocca due tue regioni da scambiare di posto ('+d.pick.length+'/2).';
-  if(d.mode==='gnave')return d.pick.length?'Veliero: tocca la regione che riceve 1 risorsa.':'Veliero: tocca la regione accanto da cui spendere 2 risorse.';
-  if(d.mode==='scout')return'Cartografo: tocca la strada in fondo per fondare la colonia e scegliere le regioni.';
-  return'Tocca una strada o una colonia per costruire; gioca carte dalla mano; scambia; poi fine azioni.'}
- if(s.phase==='draw'){if(cd0(s,me,d))return cd0(s,me,d).n+': '+cd0(s,me,d).d+' Ora tocca il mazzo sotto cui metterla.';const lim=C.limit(s,me),n=s.hands[me].length;return n>lim?'Hai troppe carte: scegli una carta e il mazzo sotto cui metterla.':'Pesca da un mazzo ('+n+'/'+lim+').'}
- if(s.phase==='exch')return d.sel==null?'Scambio facoltativo: scegli una carta da mettere sotto un mazzo, o salta.':d.to==null?'Scegli il mazzo sotto cui metterla.':d.look?'Scegli il mazzo da guardare (paghi 2 risorse).':'Scegli il mazzo da cui pescare la prima carta.';
+ return`<div class="dq-scorri" data-p="${i}"><div class="dqb" style="--cols:${2*m+1};--rows:${3+tex+bex};--rap:${m<3?1.2:1.45}">${h}</div></div>`}
+/* l'avversario sul telefono: tutto il suo principato in una striscia, da toccare per aprirlo */
+function dqMiniH(s,i){const P=s.p[i];let h='';const g=(x,r,cls,inner,a='')=>{h+=`<span class="${cls}" style="grid-column:${x};grid-row:${r}" ${a}>${inner}</span>`};
+ P.rt.forEach((r,j)=>g(2*j+1,'1/4','dq-dr',dqRegH(P,i,'t'+j,r,'')+dqRegH(P,i,'b'+j,P.rb[j],'')));
+ P.cols.forEach((c,ci)=>{const l=sd=>c[sd].filter(Boolean).map((id,k)=>`<i ${cduM(i,ci+sd+k)}>${dqImg(id)}</i>`).join('');
+  g(2*ci+2,'1/4','dq-dc',`<span class="dq-dx">${l('top')}</span><span class="dqs${c.c===2?' city':''}" ${cduM(i,'c'+ci)}>${dqImg(c.c===2?'citta':'colonia','dq-sc')}<span class="dq-pv">${c.c}</span></span><span class="dq-dx">${l('bot')}</span>`)});
+ const L=x=>`<span class="dq-vl${P[x]?' on':''}" ${cduM(i,x==='rl'?'L':'R')}></span>`;
+ return`<button class="dqmini" style="--pc:${DQC[i]}" data-a="cdsee" aria-label="Guarda il principato di ${esc(s.names[i])}">${P.cols.length<3?`<span class="dq-mn"><b>${esc(s.names[i])}</b><small>tocca per aprire</small></span>`:""}<span class="dq-mg" style="--cols:${2*P.cols.length+1}">${L('rl')}${h}${L('rr')}</span></button>`}
+/* la fila di mezzo: quattro mazzi, gli eventi, i dadi e i due segni, che scorrono verso chi li ha */
+function cduStacksH(s,me,d){const C=CDUEL,mio=myTurn()&&s.cur===me,tocca=mio&&(s.phase==='draw'?d.sel!=null||s.hands[me].length<C.limit(s,me):s.phase==='exch'&&d.sel!=null),D=s.dice||ui.dqu,tira=mio&&s.phase==='roll';
+ return`<div class="dq-mezzo"><div class="dqstacks">${s.stacks.map((x,k)=>`<button class="dqstack${d.to===k?' sel':''}${tocca&&(x.length||s.hands[me].length>C.limit(s,me)||s.phase==='exch')?' dqhot':' off'}"${tocca?` data-k="${k+1}"`:''} data-a="cdstack" data-v="${k}" ${x.length||tocca?'':'disabled'} aria-label="Mazzo ${k+1}, ${x.length} carte">${dqImg('dorso')}<b>${x.length}</b></button>`).join('')}
+ <button class="dqev off" data-a="cdinfo" data-v="ev" aria-label="Eventi${s.nev?': '+esc(C.EVNAME[s.nev]):''}">${dqImg(s.nev?'e_'+s.nev:'dorso_ev')}<small>${s.nev?esc(C.EVNAME[s.nev].split(' ')[0]):'Eventi'}</small></button></div>
+ <${tira?'button':'div'} class="dq-dadi${s.dice?'':' vecchi'}${tira?' pronti':''}"${tira?' data-a="cdroll" aria-label="Tira i dadi"':''}>${dqDado(D?D.n:1)}${dqDadoEv(D?D.e:4)}</${tira?'button':'div'}>
+ <div class="dq-segni">${[['eroe','comando','forza'],['comm','commercio','commercio']].map(([k,n,c])=>{const h=s.tok[k];return`<span class="dq-segno k-${k} ${h==null?'mezzo':h===me?'giu':'su'}" title="Segno del ${n} (3 o più punti ${c}): ${h==null?'libero':esc(s.names[h])}">${dqImg('s_'+k)}</span>`}).join('')}</div></div>`}
+const dqPunti=(s,i)=>DQP.map(([k,icn,n])=>`<i title="${n}">${ic(icn,16)}<u>${CDUEL.pts(s,i,k)}</u><span>${n}</span></i>`).join('');
+/* computer e TV: la targa accanto a ogni principato */
+const dqTargaH=(s,i)=>`<div class="dq-targa${i===s.turn&&!s.over?' act':''}" data-p="${i}" style="--pc:${DQC[i]}"><b>${esc(s.names[i])}</b><span class="dq-tp"><strong>${CDUEL.vp(s,i)}</strong><small>di ${s.goal} punti</small></span><div class="dq-tq">${dqPunti(s,i)}</div><span class="dq-tc" title="carte in mano">${s.hands[i].map(()=>dqImg("dorso")).slice(0,7).join("")}<u>${s.hands[i].length}</u></span></div>`;
+/* che cosa si costruisce e quanto costa: sempre in vista */
+function dqCostrH(s,me,d){const C=CDUEL,P=s.p[me],mio=myTurn()&&s.cur===me&&s.phase==='main';
+ if(d.menu&&mio)return`<div class="dq-costr menu"><div class="dqtrm">${C.TY.map(t=>{const k=C.rate(P,t),have=C.regs(P).filter(x=>x[1].t===t).reduce((a,x)=>a+x[1].r,0);return`<button class="dqtt t-${t}" data-a="cdtr" data-v="${t}" ${have>=k?'':'disabled'} aria-label="Dai ${k} ${C.TN[t]}">${dqImg('g_'+t)}<u>${k}:1</u></button>`}).join('')}</div><button class="dq-cb no" data-annulla data-a="cdtrm" aria-label="Chiudi gli scambi">${ic('x',18)}</button></div>`;
+ return`<div class="dq-costr">${[['strada','Strada'],['colonia','Colonia'],['citta','Città']].map(([k,n])=>`<button class="dq-cb${mio&&C.canPay(P,C.COST[k])?' si':''}${d.mode==='build'&&d.w===k?' sel':''}" data-a="cdb" data-v="${k}" aria-label="${n}: ${dqLista(C.COST[k])}">${dqImg(k)}<span>${n}</span><span class="cost">${cduCost(C.COST[k],P)}</span></button>`).join('')}
+ <button class="dq-cb sc" data-a="cdtrm" ${mio?'':'disabled'} aria-label="Scambia risorse">${ic('scambio',20)}<span>Scambia</span></button></div>`}
+function cduTavolo(s,me,d,T,tv){const op=1-me,uno=dqUno()&&!tv,showOp=uno&&(T.opp.size>0||!!d.seeOp);
+ const lato=(i,cls)=>`<div class="dqside ${cls}" data-chi="${i}" style="--pc:${DQC[i]}">${cduBoard(s,i,!tv&&i===me,T)}</div>`,mezzo=cduStacksH(s,me,d);
+ if(uno)return`<div class="dqt one">${showOp?`<div class="dq-chi" style="--pc:${DQC[op]}"><b>${esc(s.names[op])}</b><button class="dqsee" data-a="cdsee">Torna al tuo</button></div>${mezzo}${lato(op,'op grande')}`:dqMiniH(s,op)+mezzo+lato(me,'me grande')}</div>`;
+ const R=i=>3+(s.p[i].cols.some(c=>c.top.length>1)?1:0)+(s.p[i].cols.some(c=>c.bot.length>1)?1:0),ev=s.nev;
+ return`<div class="dqt due${tv?' tv':''}" style="--mz:${R(op)+R(me)>7?11.5:14.5}cqh;--ro:${R(op)};--rm:${R(me)};--fo:${(R(op)*.92).toFixed(2)}fr;--fm:${R(me)}fr">${dqTargaH(s,op)}${lato(op,'op')}<button class="dq-evc" data-a="cdinfo" data-v="ev">${dqImg(ev?'e_'+ev:'dorso_ev')}<b>${ev?esc(CDUEL.EVNAME[ev]):'Eventi'}</b><small>${ev?'ultimo evento':'nessuno ancora'}</small></button>${mezzo}${dqTargaH(s,me)}${lato(me,'me')}${tv?'<span></span>':dqCostrH(s,me,d)}</div>`}
+function cduHandH(s,me,d){const C=CDUEL,P=s.p[me],cards=s.hands[me].map((id,i)=>{const cd=C.CARDS[id],pay=C.canPay(P,cd.cost)&&!(cd.uniq&&C.has(P,id));
+  return cduCardH(id,(d.sel===i?' sel':'')+(pay?'':' dim'),`data-a="cdhand" data-v="${i}" data-lente aria-label="${esc(cd.n+': '+cd.d)}"`,P)});
+ return cards.length?fanRowsH(cards,8):'<span class="muted">Nessuna carta in mano</span>'}
+/* perché una carta non si può giocare adesso */
+function dqPerche(s,me,id){const C=CDUEL,P=s.p[me],cd=C.CARDS[id],m=dqManca(P,cd.cost);
+ if(Object.keys(m).length)return'Ti manca: '+dqLista(m)+'.';if(cd.uniq&&C.has(P,id))return'Ne hai già una nel principato.';
+ if(s.phase==='main'){if(id==='veggente')return'Si gioca prima di tirare i dadi.';if(id==='cartografo'&&!(P.rl||P.rr))return'Serve una strada libera in fondo.';
+  if(id==='cartografo'&&!C.canPay(P,C.COST.colonia))return'Per la colonia ti manca: '+dqLista(dqManca(P,C.COST.colonia))+'.';
+  if(cd.k!=='az'&&!P.cols.some(c=>C.freeSlot(c,'top')>=0||C.freeSlot(c,'bot')>=0))return'Nessun posto libero: costruisci una colonia o una città.'}
  return''}
-function cduCtl(s,me,d){const C=CDUEL,P=s.p[me];if(!myTurn()||s.cur!==me||needCover())return'';
- if(s.phase==='roll'){const v=s.hands[me].includes('veggente');
-  if(d.mode==='veg')return`<div class="dqnum">${[1,2,3,4,5,6].map(n=>`<button class="b sm disc" data-a="cdvn" data-v="${n}" data-k="${n}">${n}</button>`).join('')}</div><div class="ctl"><button class="b disc sm" data-annulla data-a="cdcancel">Indietro</button></div>`;
-  return`<div class="ctl"><button class="b play" data-a="cdroll">Tira i dadi</button>${v?'<button class="b disc sm" data-a="cdveg">Veggente</button>':''}</div>`}
- if(s.phase==='main'){if(d.mode)return`<div class="cfb"><div class="cfb-t"><span>${esc(cduHint(s,me,d))}</span></div><div class="cfb-b"><button class="b cfb-no" data-annulla data-a="cdcancel">Annulla</button></div></div>`;
-  const menu=d.menu?`<div class="dqtrm">${C.TY.map(t=>{const k=C.rate(P,t),have=C.regs(P).filter(x=>x[1].t===t).reduce((a,x)=>a+x[1].r,0);return`<button class="dqtt t-${t}" data-a="cdtr" data-v="${t}" ${have>=k?'':'disabled'}>${C.TN[t]} ${k}:1</button>`}).join('')}</div>`:'';
-  return`${menu}<div class="ctl"><button class="b sm disc" data-a="cdtrm" aria-expanded="${!!d.menu}">Scambia</button>${C.has(P,'gnave')?'<button class="b sm disc" data-a="cdgn">Veliero</button>':''}<button class="b play sm" data-a="cdfin">Fine azioni</button></div>`}
- const cosa=`<div class="cfb-t"><span>${esc(cduHint(s,me,d))}</span></div>`;if(s.phase==='choose'||s.phase==='draw')return cosa;
- if(s.phase==='exch')return`${cosa}<div class="ctl"><button class="b sm disc ${d.look?'sel':''}" data-a="cdlook" ${d.sel==null?'disabled':''}>Guarda un mazzo (2 risorse)</button><button class="b disc sm" data-a="cdskip">Salta</button></div>`;
+function cduHint(s,me,d){const C=CDUEL,q=s.pend[0],id=d.sel!=null?s.hands[me][d.sel]:null;
+ if(s.phase==='roll')return d.mode==='veg'?'Veggente: scegli il numero del dado.':'Tira i dadi, poi costruisci e gioca carte.';
+ if(s.phase==='choose')return q.k==='gain'?q.w+': tocca una tua regione, riceve 1 risorsa.':q.w+': tocca una regione dell’avversario e prendi 1 risorsa.';
+ if(s.phase==='main')return{place:'Tocca un posto illuminato.',trade:'Dai '+(d.tr?C.rate(s.p[me],d.tr)+' '+C.TN[d.tr]:'')+': tocca la regione che riceve 1 risorsa.',orafo:'Tocca le 2 regioni che ricevono ('+d.pick.length+'/2).',
+   carovana:d.pick.length<2?'Tocca le 2 risorse da dare ('+d.pick.length+'/2).':'Ora tocca 2 regioni da riempire ('+(d.pick.length-2)+'/2).',trasloco:'Tocca le due regioni da scambiare ('+d.pick.length+'/2).',
+   gnave:d.pick.length?'Veliero: tocca la regione che riceve 1 risorsa.':'Veliero: tocca la regione da cui dare 2 risorse.',scout:'Tocca la strada in fondo e scegli le 2 regioni.'}[d.mode]||'Costruisci, gioca carte o scambia.';
+ if(s.phase==='draw'){const lim=C.limit(s,me),n=s.hands[me].length;return n>lim?(id?'Tocca il mazzo sotto cui metterla.':'Hai troppe carte: scegline una da scartare.'):'Pesca da un mazzo ('+n+' di '+lim+').'}
+ if(s.phase==='exch')return d.sel==null?'Se vuoi, cambia una carta della mano.':d.to==null?'Tocca il mazzo sotto cui metterla.':d.look?'Tocca il mazzo da guardare (costa 2 risorse).':'Tocca il mazzo da cui pescare.';
  return''}
+/* la carta scelta (o la costruzione): grande, con effetto, costo e che cosa manca */
+function dqSchedaH(o){return`<div class="dq-sch"><span class="dq-si">${dqImg(o.img)}</span><div class="dq-sx"><b>${esc(o.nome)}</b><small>${o.tipo}</small><p>${esc(o.testo)}</p><span class="cost">${o.costo}</span></div><div class="dq-sf"><span class="${o.no?'dq-no':'dq-ok'}">${esc(o.no||o.ora||'')}</span><button class="b cfb-no" data-annulla data-a="cdcancel">Annulla</button></div></div>`}
+function dqComandi(s,me,d){const C=CDUEL,P=s.p[me],mio=myTurn()&&s.cur===me&&!needCover(),riga=(b='')=>`<div class="dq-riga">${HUD.stato(s,'',mio?esc(cduHint(s,me,d)):'')}${b?`<div class="dq-bt">${b}</div>`:''}</div>`;
+ if(!mio)return riga();
+ const id=d.sel!=null?s.hands[me][d.sel]:null;
+ if(d.mode==='veg')return riga(`<div class="dqnum">${[1,2,3,4,5,6].map(n=>`<button data-a="cdvn" data-v="${n}" data-k="${n}" aria-label="Numero ${n}">${dqDado(n)}</button>`).join('')}</div><button class="b cfb-no" data-annulla data-a="cdcancel">Indietro</button>`);
+ if(id&&s.phase!=='exch'){const cd=C.CARDS[id];return dqSchedaH({img:id,nome:cd.n,tipo:DQTIPO[cd.k]+(cd.k==='az'?'':' · '+(cduStat(cd)||'')),testo:cd.d,costo:Object.keys(cd.cost).length?cduCost(cd.cost,P):'<small>gratis</small>',no:s.phase==='draw'?'':dqPerche(s,me,id),ora:cduHint(s,me,d)})}
+ if(d.mode==='build'){const w=d.w,m=dqManca(P,C.COST[w]),T=cduTargets(s,me,d),n={strada:'Strada',colonia:'Colonia',citta:'Città'}[w];
+  return dqSchedaH({img:w,nome:n,tipo:w==='strada'?'Costruzione':(w==='citta'?2:1)+(w==='citta'?' punti':' punto'),testo:{strada:'Allunga il principato: serve per fondare una colonia.',colonia:'Porta 2 regioni nuove e 2 posti per le carte.',citta:'Sopra una colonia: altri 2 posti per le carte.'}[w],costo:cduCost(C.COST[w],P),
+   no:Object.keys(m).length?'Ti manca: '+dqLista(m)+'.':T.eL||T.eR||T.cols.size?'':w==='colonia'?'Serve prima una strada libera in fondo.':w==='citta'?'Hai già solo città.':'Hai già le strade: fonda una colonia.',ora:'Tocca il posto illuminato.'})}
+ if(d.mode)return riga('<button class="b cfb-no" data-annulla data-a="cdcancel">Annulla</button>');
+ if(s.phase==='roll')return riga(`${s.hands[me].includes('veggente')?'<button class="b" data-a="cdveg">Veggente</button>':''}<button class="b play" data-a="cdroll">${ic('dado',18)} Tira i dadi</button>`);
+ if(s.phase==='main')return riga(`${C.has(P,'gnave')?'<button class="b" data-a="cdgn">Veliero</button>':''}<button class="b play" data-a="cdfin">Fine azioni</button>`);
+ if(s.phase==='exch')return riga(`${d.sel==null?'':`<button class="b${d.look?' on':''}" data-a="cdlook">Guarda (2 ris.)</button>`}<button class="b play" data-a="cdskip">Salta</button>`);
+ return riga()}
 function cduScoutH(s,d){if(d.scoutSide==null)return'';const idx=s.regs.map((r,j)=>[r,j]).sort((a,b)=>CDUEL.TY.indexOf(a[0].t)-CDUEL.TY.indexOf(b[0].t)||a[0].n-b[0].n);
- return`<div class="modal"><div class="box"><h3>Scegli 2 regioni (${d.sc.length}/2)</h3><div class="dqscout">${idx.map(([r,j])=>`<button class="dqr rg-${r.t}${d.sc.includes(j)?' dqhot':''}" data-a="cdsc" data-v="${j}">${cduLand(r.t)}<b class="dqn">${r.n}</b><small>${CDS_SHORT[r.t]}</small></button>`).join('')}</div><div class="col"><button class="b disc" data-annulla data-a="cdscx">Annulla</button></div></div></div>`}
+ return`<div class="modal dq-mod"><div class="box"><h3>Scegli 2 regioni (${d.sc.length}/2)</h3><div class="dqscout">${idx.map(([r,j])=>`<button class="dqr rg-${r.t}${d.sc.includes(j)?' dqhot':''}" data-a="cdsc" data-v="${j}" aria-label="${CDS_SHORT[r.t]} ${r.n}">${dqImg('r_'+r.t,'dq-sc')}<span class="dqn">${dqDado(r.n)}</span></button>`).join('')}</div><div class="col"><button class="b disc" data-annulla data-a="cdscx">Annulla</button></div></div></div>`}
 function cduPickH(s,me){if(s.phase!=='pick'||!s.look||s.look.p!==me||!myTurn())return'';
- return`<div class="modal"><div class="box"><h3>Scegli una carta del mazzo</h3><div class="dqpick">${s.stacks[s.look.stack].map((id,j)=>cduCardH(id,'',`data-a="cdpick" data-v="${j}"`)).join('')}</div></div></div>`}
-function cduPlayersH(s){const C=CDUEL;return s.names.map((n,i)=>`<div class="dqpr${i===s.turn&&!s.over?' act':''}"><b>${esc(n)}${seatTag(i)}</b><strong>${C.vp(s,i)} punti</strong><span>Forza ${C.pts(s,i,'fr')} · Abilità ${C.pts(s,i,'ab')} · Commercio ${C.pts(s,i,'co')} · Progresso ${C.pts(s,i,'pr')}</span><span>${s.hands[i].length} carte · ${C.nres(s.p[i])} risorse${s.tok.eroe===i?' · segno del comando':''}${s.tok.comm===i?' · segno del commercio':''}</span></div>`).join('')}
-function cduInfoH(s){const id=ui.cdinfo;if(!id)return'';const C=CDUEL,cd=C.CARDS[id];
- const body=cd?`<div class="dqbig k-${cd.k}">${cduArt(id)}</div><h3>${esc(cd.n)}</h3><p>${esc(cd.d)}</p><p class="muted">${Object.keys(cd.cost).length?'Costo: '+Object.keys(cd.cost).map(t=>cd.cost[t]+' '+C.TN[t]).join(', '):'Gratis'}</p>`
-  :`<h3>${s.nev?esc(C.EVNAME[s.nev]):'Eventi'}</h3><p>${s.nev?esc(C.EVDESC[s.nev]):'Nessun evento pescato finora.'}</p>`;
- return`<div class="modal"><div class="box">${body}<div class="col"><button class="b disc" data-annulla data-a="cdinfox">Chiudi</button></div></div></div>`}
-function cduH(){const s=G,C=CDUEL,watch=!!ui.tv||!local().length,me=cduMe(),op=1-me,cover=needCover(),key=s.gid+':'+s.evn;
+ return`<div class="modal dq-mod"><div class="box"><h3>Scegli una carta del mazzo</h3><div class="dqpick">${s.stacks[s.look.stack].map((id,j)=>cduCardH(id,'',`data-a="cdpick" data-v="${j}"`)).join('')}</div></div></div>`}
+function cduInfoH(s){const id=ui.cdinfo;if(!id)return'';const C=CDUEL,cd=C.CARDS[id],ev=s.nev;
+ const body=cd?`<div class="dqbig k-${cd.k}">${dqImg(id)}<span class="dq-sts">${cduStat(cd)}</span></div><h3>${esc(cd.n)}</h3><small>${DQTIPO[cd.k]}</small><p>${esc(cd.d)}</p><p class="cost">${Object.keys(cd.cost).length?cduCost(cd.cost):'Gratis'}</p>`
+  :`<div class="dqbig">${dqImg(ev?'e_'+ev:'dorso_ev')}</div><h3>${ev?esc(C.EVNAME[ev]):'Eventi'}</h3><p>${ev?esc(C.EVDESC[ev]):'Nessun evento pescato finora.'}</p><small>${s.evs.length} carte nel mazzo</small>`;
+ return`<div class="modal dq-mod"><div class="box dq-info">${body}<div class="col"><button class="b disc" data-annulla data-a="cdinfox">Chiudi</button></div></div></div>`}
+function cduEndH(s){const w=s.over.win;return`<div class="modal late dq-mod" style="--late:${(.6*SP).toFixed(2)}s"><div class="box endbox win"><div class="dqbig">${dqImg('citta')}</div><h2>Vince ${esc(s.names[w])}!</h2><div class="scores">${s.names.map((n,i)=>`<div class="${i===w?'w':''}"><span>${esc(n)}</span><b>${s.over.scores[i]}</b><small>punti</small></div>`).join('')}</div><div class="col"><button class="b play" data-a="rematch">Rivincita</button><button class="b disc" data-a="tolobby">Torna alla stanza</button></div></div></div>`}
+/* mentre una mossa si anima si disegna lo stato mostrato fin lì, non quello finale */
+const dqVista=()=>ui.anim&&ui.dqm&&G&&ui.dqm.evn===G.evn&&ui.dqm.gid===G.gid?ui.dqm.s:G;
+function cduH(){dqPrecarica();const s=dqVista(),C=CDUEL,watch=!!ui.tv||!local().length,me=cduMe(),cover=needCover(),key=s.gid+':'+G.evn+':'+me;
  if(ui.cdk!==key){ui.cdk=key;ui.dqs={}}
  const d=ui.dqs;d.pick=d.pick||[];d.sc=d.sc||[];
- const T=cduTargets(s,me,d);T.num=s.phase==='choose'||!!d.mode;const ov=s.over&&!ui.anim;
- /* un principato alla volta (quello dell'avversario quando si deve scegliere lì) sui telefoni bassi e, su tutti, dalla quarta colonia: le caselle restano toccabili */
- const tel=innerWidth<700,basso=innerHeight<740&&tel,short=basso||tel&&s.p.some(P=>P.cols.length>3),showOp=short&&(T.opp.size>0||!!d.seeOp);
- const info=`<span class="chip">Fino a ${s.goal} punti</span>${s.dice?`<span class="chip">Dado ${s.dice.n} · ${C.EVN[s.dice.e]}</span>`:''}<span class="chip">Turno ${s.tn}</span>`;
- const segni=i=>[s.tok.eroe===i?['corona','','segno del comando']:0,s.tok.comm===i?['moneta','','segno del commercio']:0].filter(Boolean),quanto=i=>carteTxt(s.hands[i].length)+' · '+C.nres(s.p[i])+' ris.';
- /* i dati dei due stanno nei posti; sopra il principato basta il nome (tutto, invece, sui telefoni bassi dove i posti non ci sono) */
- const vedi=short?`<button class="dqsee" data-a="cdsee">${showOp?'Torna al tuo':'Guarda l’avversario'}</button>`:'',head=i=>!basso?`<div class="dqhead${i===s.turn&&!s.over?' act':''}"><b>${esc(s.names[i])}</b>${vedi}</div>`:`<div class="dqhead${i===s.turn&&!s.over?' act':''}"><b>${esc(s.names[i])}${seatTag(i)}</b><span>${C.vp(s,i)} punti</span><span class="dqtk">${s.tok.eroe===i?'comando ':''}${s.tok.comm===i?'commercio':''}</span><span class="muted">${s.hands[i].length} carte · ${C.nres(s.p[i])} risorse</span>${vedi}</div>`;
- const side=(i,cls)=>`<div class="dqside ${cls}">${head(i)}${cduBoard(s,i,i===me,T)}</div>`;
- const mid=`<div class="dqt${short?' one':''}"><div class="dqg">${short?side(showOp?op:me,'me')+cduStacksH(s,me,d):side(op,'op')+cduStacksH(s,me,d)+side(me,'me')}</div></div>`;
- const hand=watch?'':cover?coverH(s.cur):`<div class="handbox dqhand"><div class="hlabel">La tua mano${multiLocal()?' · '+esc(s.names[me]):''}</div>${cduHandH(s,me,d)}</div>`;
- const end=ov?`<div class="modal late" style="--late:${(.6*SP).toFixed(2)}s"><div class="box endbox win"><div class="crown">${ic('corona',40)}</div><h2>Vince ${esc(s.names[s.over.win])}!</h2><div class="scores">${s.names.map((n,i)=>`<div class="${i===s.over.win?'w':''}"><span>${esc(n)}</span><b>${s.over.scores[i]}</b><small>punti</small></div>`).join('')}</div><div class="col"><button class="b play" data-a="rematch">Rivincita</button><button class="b disc" data-a="tolobby">Torna alla stanza</button></div></div></div>`:'';
- return fixH({title:GN('coloniduello'),chips:info,strip:basso?'':stripH(s,i=>({b:C.vp(s,i),sotto:quanto(i),ris:segni(i)})),mid,bot:bubbleH(s,cduHint(s,me,d),null)+cduCtl(s,me,d),hand,players:cduPlayersH(s),end:end+cduScoutH(s,d)+cduPickH(s,me)+cduInfoH(s)})}
-/* schermo comune: i due principati, mai le mani */
-function cduTVH(){const s=G,C=CDUEL,T={mine:new Set(),opp:new Set(),slots:new Set(),cols:new Set()};
+ const T=cduTargets(s,me,d);T.num=s.phase==='choose'||!!d.mode;queueMicrotask(dqDopo);
+ const scelta=myTurn()&&s.cur===me&&!cover&&(d.sel!=null&&s.phase!=='exch'||d.mode==='build');
+ return HUD.html({titolo:GN('coloniduello'),fatti:[`A <b>${s.goal}</b> punti`,`Turno <b>${s.tn}</b>`,...(s.dice?[`${esc(C.EVN[s.dice.e])}`]:[])],
+  posti:HUD.posti(s,i=>({punti:C.vp(s,i)+`<small>/${s.goal}</small>`,c:DQC[i],sotto:'',ris:[['mano_',s.hands[i].length,'carte in mano'],...DQP.map(([k,icn,n])=>[icn,C.pts(s,i,k),n]).filter(x=>x[1]||!dqUno())].map(x=>x[0]==='mano_'?[`<span class="dq-cm">${dqImg('dorso')}</span>`,x[1],x[2]]:x)})),
+  tavolo:cduTavolo(s,me,d,T),scheda:dqUno()&&!watch&&!scelta?dqCostrH(s,me,d):'',azioni:watch?'':dqComandi(s,me,d),
+  mano:watch?'':cover?coverH(s.cur):`<div class="dqhand">${cduHandH(s,me,d)}</div>`,fine:(G.over&&!ui.anim?cduEndH(G):'')+cduScoutH(s,d)+cduPickH(s,me)+cduInfoH(s)})}
+/* dopo il disegno: i principati larghi tornano dov'erano scorsi, o dove c'è qualcosa da toccare */
+function dqDopo(){if(!G||G.g!=='coloniduello')return;ui.dqx=ui.dqx&&ui.dqx.gid===G.gid?ui.dqx:{gid:G.gid};
+ document.querySelectorAll('.dq-scorri').forEach(e=>{const w=e.scrollWidth-e.clientWidth;if(w<2)return;const p=e.dataset.p,x=ui.dqx[p];e.scrollLeft=x==null?w/2:x;
+  if(ui.anim||!ui.dqs||!ui.dqs.mode&&G.phase!=='choose')return;const r=e.getBoundingClientRect(),h=[...e.querySelectorAll('.dqhot')].map(t=>t.getBoundingClientRect());if(h.length&&!h.some(q=>q.left>=r.left-4&&q.right<=r.right+4))e.scrollLeft+=h[0].left-r.left-r.width/2+h[0].width/2})}
+document.addEventListener('scroll',e=>{const t=e.target;if(t.classList&&t.classList.contains('dq-scorri')&&ui.dqx)ui.dqx[t.dataset.p]=t.scrollLeft},true);
+addEventListener('resize',()=>{if(ui.screen==='game'&&G&&G.g==='coloniduello'&&!ui.anim&&!!document.querySelector('.dqt.one')!==dqUno()&&!ui.tv)render()});
+/* schermo comune: i due principati uno di fronte all'altro, mai le mani */
+function cduTVH(){dqPrecarica();const s=dqVista(),C=CDUEL,T={mine:new Set(),opp:new Set(),slots:new Set(),cols:new Set()};
  return TVT.page(s,{side:true,state:s.over?'Partita finita':TVT.turn(s,s.cur),
-  seat:i=>({act:i===s.turn&&!s.over,body:TVT.backs(s.hands[i].length),tag:C.vp(s,i)+' punti'}),
-  center:`<div class="dqtv">${[0,1].map(i=>`<div class="dqside"><div class="dqhead"><b>${TVT.nm(s,i)}</b></div>${cduBoard(s,i,false,T)}</div>`).join('')}</div>`,
-  right:`<div class="tv3-lt">Fino a ${s.goal} punti</div>${TVT.rows(s.names.map((n,i)=>({n:esc(n),v:C.vp(s,i),st:`<span>forza ${C.pts(s,i,'fr')} · commercio ${C.pts(s,i,'co')}</span>`,c:TVT.pc(i),act:i===s.turn&&!s.over})))}`,
+  seat:i=>({act:i===s.turn&&!s.over,c:DQC[i],body:TVT.backs(s.hands[i].length),tag:C.vp(s,i)+' punti'}),
+  center:`<div class="dqtv">${cduTavolo(s,1,{},T,true)}</div>`,
+  right:`<div class="tv3-lt">Fino a ${s.goal} punti</div>${TVT.rows(s.names.map((n,i)=>({n:esc(n),v:C.vp(s,i),st:`<span>forza ${C.pts(s,i,'fr')} · commercio ${C.pts(s,i,'co')}</span>`,c:DQC[i],act:i===s.turn&&!s.over})))}`,
   end:s.over?TVT.fine(true,'Vince '+TVT.nm(s,s.over.win)+'!',esc(s.over.reason),s.names.map((n,i)=>({n:esc(n),v:s.over.scores[i]+' punti',w:i===s.over.win}))):''})}
 function cduClick(a,v){const s=G,C=CDUEL;
  if(a==='cdinfo'){ui.cdinfo=v;return render()}
@@ -153,13 +167,13 @@ function cduClick(a,v){const s=G,C=CDUEL;
  if(a==='cdvn')return dispatch({t:'play',i:hand.indexOf('veggente'),n:+v});
  if(a==='cdcancel'){reset();return render()}
  if(a==='cdhand'){const i=+v,id=hand[i];if(id==null)return;
-  if(s.phase==='main'){if(d.sel===i){reset();return render()}reset();d.sel=i;const cd=C.CARDS[id];
-   d.mode=cd.k!=='az'?'place':id==='orafo'||id==='carovana'||id==='trasloco'?id:id==='cartografo'?'scout':null;
-   if(!d.mode){d.sel=null;ui.err=cd.d}}
+  if(s.phase==='main'){if(d.sel===i){reset();return render()}reset();Snd.play('sel');d.seeOp=false;d.sel=i;const cd=C.CARDS[id];
+   d.mode=cd.k!=='az'?'place':dqPerche(s,me,id)?'info':id==='cartografo'?'scout':id}
+  else if(s.phase==='roll'||s.phase==='choose'){ui.cdinfo=id}
   else{d.sel=d.sel===i?null:i;d.to=null}
   return render()}
  if(a==='cdslot'){const[c,sd]=v.split(':');if(d.mode==='place')return dispatch({t:'play',i:d.sel,col:+c,side:sd});return}
- if(a==='cdcol'){if(s.phase==='main'&&!d.mode)return dispatch({t:'build',w:'citta',col:+v});return}
+ if(a==='cdcol'){if(s.phase==='main'&&(!d.mode||d.mode==='build'&&d.w==='citta'))return dispatch({t:'build',w:'citta',col:+v});return}
  if(a==='cdend'&&s.phase==='main'){const built=v==='L'?P.rl:P.rr;
   if(!built)return dispatch({t:'build',w:'strada',side:v});
   if(d.mode==='scout'){d.scoutSide=v;d.sc=[];return render()}
@@ -167,6 +181,7 @@ function cduClick(a,v){const s=G,C=CDUEL;
  if(a==='cdsc'){const j=+v;if(d.sc.includes(j))d.sc=d.sc.filter(x=>x!==j);else d.sc.push(j);
   if(d.sc.length===2){const side=d.scoutSide,sc=d.sc.slice();reset();return dispatch({t:'build',w:'colonia',side,scout:sc})}return render()}
  if(a==='cdscx'){d.scoutSide=null;d.sc=[];return render()}
+ if(a==='cdb'){if(s.phase!=='main')return;const via=d.mode==='build'&&d.w===v;reset();if(!via){d.mode='build';d.w=v;d.seeOp=false;Snd.play('sel')}return render()}
  if(a==='cdtrm'){const m=!d.menu;reset();d.menu=m;return render()}
  if(a==='cdtr'){reset();d.mode='trade';d.tr=v;return render()}
  if(a==='cdgn'){reset();d.mode='gnave';return render()}
@@ -189,12 +204,3 @@ function cduClick(a,v){const s=G,C=CDUEL;
  if(a==='cdlook'){d.look=!d.look;return render()}
  if(a==='cdskip')return dispatch({t:'skip'});
  if(a==='cdpick')return dispatch({t:'pick',j:+v})}
-const CDFX={async pre(){return{}},async run(prev,ns){for(const e of ns.ev){
-  if(e.t==='roll'){Snd.play('dice');await W(380)}
-  else if(e.t==='prod'){Snd.play('redeem');await W(90)}
-  else if(e.t==='build'){Snd.play('impact');await W(220)}
-  else if(e.t==='card'){Snd.play('sel');await W(140)}
-  else if(e.t==='draw'||e.t==='trade'){Snd.play('sel');await W(90)}
-  else if(e.t==='raid'||e.t==='steal'){Snd.play('err');await W(260)}
-  else if(e.t==='event'||e.t==='tok'){Snd.play('turn');await W(220)}}
-  endFx(ns)}};

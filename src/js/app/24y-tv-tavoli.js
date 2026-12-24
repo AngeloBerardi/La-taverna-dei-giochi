@@ -235,36 +235,28 @@ function unoTVH() {
     end,
   });
 }
-/* ================= DADI DEL BUGIARDO ================= */
+/* ================= DADI DEL BUGIARDO: lo stesso tavolo del telefono (22d-perudo.js), visto in prospettiva. I dadi compaiono solo alla rivelazione ================= */
 function peruTVH() {
   const s = G,
     sum = s.phase === 'summary' && s.res,
-    r = s.res,
     o = s.over,
-    tot = PERU.total(s);
-  const hit = x => r && (x === r.bid.f || (x === 1 && !r.pal && r.bid.f !== 1));
-  const cup = i => {
-    if (sum) return `<div class="tvk-dice">${r.hands[i].map(d => dieH(d, { cls: hit(d) ? 'hit' : 'miss' })).join('') || '<small>fuori</small>'}</div>`;
-    return s.hands[i].length ? `<div class="tvk-cup"><b>${s.hands[i].length}</b><small>dadi</small></div>` : '<div class="tvk-cup out"><small>fuori</small></div>';
-  };
-  const bid = s.bid
-    ? `<div class="tvk-bid"><b>${s.bid.q}</b><span>×</span><i class="tvk-bd">${dieH(s.bid.f)}</i><small>dichiara ${TVT.nm(s, s.bid.p)}</small></div>`
-    : '<div class="tvk-bid none"><small>Nessuna dichiarazione: si apre il round</small></div>';
-  let center;
-  if (sum) {
-    const what = r.kind === 'calza' ? 'Calza' : 'Dudo';
-    const res = r.loser != null ? `<b>${TVT.nm(s, r.loser)}</b> perde un dado` : r.gain ? `<b>${TVT.nm(s, r.challenger)}</b> recupera un dado` : 'Nessuno perde dadi';
-    center = `<div class="tvk-bid"><b>${r.bid.q}</b><span>×</span><i class="tvk-bd">${dieH(r.bid.f)}</i><small>${what} di ${TVT.nm(s, r.challenger)}</small></div><div class="tvk-reveal">Sul tavolo: <b>${r.count}</b> · ${res}</div>`;
-  } else center = bid + (s.pal != null ? `<div class="tvk-pal">PALIFICO · ${TVT.nm(s, s.pal)}</div>` : '');
-  const end = o ? TVT.fine(true, 'Vince ' + TVT.nm(s, o.win) + '!', esc(o.reason || ''), s.names.map((n, i) => ({ n: esc(n), v: o.scores[i] + ' dadi', w: i === o.win }))) : '';
-  return TVT.page(s, {
-    sub: `Round ${s.round} · ${tot} dadi in tavola · gli assi sono jolly`,
+    qt = peruQuanti(s),
+    tot = qt.reduce((a, b) => a + b, 0);
+  document.documentElement.dataset.tv3 = '1';
+  return LP.shell({
+    cls: `tvk-pg tvk-perudo n${s.n}`,
+    logo: esc(GN('perudo')),
+    sub: `Round ${s.round} · ${tot} dadi in tavola · ${s.pal != null ? 'palifico: gli assi non sono jolly' : 'gli assi (il sole) sono jolly'}`,
     state: o ? 'Partita finita' : sum ? 'Si scoprono i dadi' : TVT.turn(s, s.cur, s.bid ? 'rilancia o dice Dudo' : 'apre la dichiarazione'),
-    center,
-    cz: 1,
-    seat: i => ({ act: i === s.cur && !o && !sum, out: !s.hands[i].length && !(sum && r.hands[i].length), body: cup(i), tag: s.bid && s.bid.p === i && !sum ? 'ha dichiarato' : '' }),
-    right: `<div class="tv3-lt">Dadi rimasti</div>${TVT.rows(s.names.map((n, i) => ({ n: esc(n), v: s.hands[i].length, c: TVT.pc(i), act: i === s.cur && !o && !sum })))}`,
-    end,
+    mid: peruTavoloH(s, -1),
+    right: `<div class="tv3-lt">Dadi rimasti</div><ul class="tv3-pl">${s.names
+      .map(
+        (n, i) =>
+          `<li class="k${i % 6} ${i === s.cur && !o && !sum ? 'act' : ''}" style="--pc:${PDC[i % 6]}">${pcupH(i, qt[i] ? 0 : 9)}<span class="tv3-n">${esc(n)}</span><b class="tv3-vp">${qt[i] || '–'}</b></li>`
+      )
+      .join('')}</ul>${LP.feedH(s)}`,
+    foot: '',
+    end: o && !ui.anim ? TVT.fine(true, 'Vince ' + TVT.nm(s, o.win) + '!', esc(o.reason || ''), s.names.map((n, i) => ({ n: esc(n), v: o.scores[i] + ' dadi', w: i === o.win }))) : '',
   });
 }
 /* ================= LA BANDA ================= */

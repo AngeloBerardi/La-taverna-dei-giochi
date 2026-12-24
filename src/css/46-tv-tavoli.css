@@ -54,14 +54,13 @@
 .tvk-uno{gap:4vw}.tvk-uturn{position:relative}
 .tvk-pend{font:900 7vh var(--f-d,Georgia,serif);color:#ffd34d;text-shadow:0 .4vh 1vh #000}
 .tvk-ucol{display:flex;align-items:center;gap:.8vw;font:700 2.6vh var(--f-d,Georgia,serif);color:#f6ead0}.tvk-ucol i{width:3vh;height:3vh;border-radius:50%;border:.3vh solid #fff}
-/* dadi del bugiardo */
-.tvk-cup{display:flex;align-items:baseline;gap:.4vw;padding:.4vh 1vw;border-radius:1vh;background:rgba(0,0,0,.35);color:#f6ead0}.tvk-cup b{font:800 4vh var(--f-d,Georgia,serif);color:#ffd98a}.tvk-cup small{font-size:1.8vh}
-.tvk-dice{display:flex;flex-wrap:wrap;justify-content:center;gap:.4vw;zoom:1.2}.tvk-dice .miss{opacity:.35}
-.tvk-bid{display:flex;align-items:center;gap:1.4vw;flex-wrap:wrap;justify-content:center;color:#f6ead0}
-.tvk-bid>b{font:900 12vh/1 var(--f-d,Georgia,serif);color:#ffd98a;text-shadow:0 .5vh 1.2vh rgba(0,0,0,.6)}.tvk-bid>span{font:700 6vh var(--f-d,Georgia,serif)}
-.tvk-bd{display:inline-flex;zoom:3}.tvk-bid small{flex-basis:100%;font:700 2.6vh var(--f-d,Georgia,serif);color:#f0d9ae}
-.tvk-reveal{font:700 3vh var(--f-d,Georgia,serif);color:#f6ead0}.tvk-reveal b{color:#ffd98a}
-.tvk-pal{padding:.6vh 1.4vw;border-radius:1vh;background:#8a2a1a;color:#fff3c4;font:800 2.6vh var(--f-d,Georgia,serif);letter-spacing:.1em}
+/* dadi del bugiardo: il tavolo del telefono (32-perudo.css) in prospettiva, misure da sofà */
+.tvk-perudo{background:linear-gradient(180deg,#140a0490,#140a0430),#3b2413 url(/assets/dudo/assi.webp) center/cover!important}
+.tvk-perudo .pdtav{--cw:19vh;--dw:7.6vh;--tm:5.6vh;height:100%;border:0;border-radius:2vh;background-image:url(/assets/dudo/tavolo-tv.webp);background-size:100% 100%;box-shadow:0 0 0 .8vh #5b3a1e,0 0 0 1.1vh #c9973b}.tvk-perudo .tv3-mid{padding:1.2vh}
+.tvk-perudo .pdtav.n5{--cw:17vh}.tvk-perudo .pdtav.n6{--cw:14vh;--dw:6.7vh}.tvk-perudo .pdtav:is(.n3,.n5) .pcentro{top:36%}.tvk-perudo .pdtav.n3 .pstoria{display:none}.tvk-perudo.n6 .tv3-feed li:nth-child(n+3){display:none}
+.tvk-perudo .pseat{transform:translate(-50%,var(--ny));padding:0;border:0;background:none;box-shadow:none;width:17vw}.tvk-perudo .pseat .pnome{font-size:3vh}.tvk-perudo .ptarga{padding:2vh 1vw .4vh;background-size:auto 1.8vh,auto}.tvk-perudo .pseat em{font-size:2.8vh}.tvk-perudo .pbm .pd{--s:4.6vh}.tvk-perudo .pnum{font-size:3.6vh}
+.tvk-perudo .pby{font-size:3vh}.tvk-perudo .pverdict{font-size:3.2vh}.tvk-perudo .pconta small{font-size:2.3vh}.tvk-perudo .pstoria{font-size:2.6vh}.tvk-perudo .pstoria small{font-size:2.2vh}
+.tvk-perudo .tv3-pl{gap:.8vh}.tvk-perudo .tv3-pl li{--cw:5vh;grid-template-columns:auto 1fr auto;grid-template-areas:"d n v";background:var(--fa) 0 100%/auto 1.3vh repeat-x,#fbf0d4;color:#2a1a0a;padding:.3vh .8vw 1.6vh}.tvk-perudo .tv3-pl .pcup{grid-area:d}.tvk-perudo .tv3-pl .tv3-vp{color:#a02318;font-variant-numeric:lining-nums}.tvk-perudo .tv3-pl li.act{outline:.4vh solid #ffd84a}
 /* la banda */
 .tvk-heist{display:flex;align-items:center;gap:2vw;font:800 3.2vh var(--f-d,Georgia,serif);color:#f6ead0}
 .tvk-vs,.tvk-as{display:flex;gap:.6vw}
