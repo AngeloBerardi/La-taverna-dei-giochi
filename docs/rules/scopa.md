@@ -13,7 +13,8 @@ Presa obbligatoria: non si può calare una carta che potrebbe prendere. Se c'è 
 ## Test del motore (3)
 `tests/test_briscola_scopa.js`: 40 carte sempre presenti; partite a 2, 3, 4 concluse; bot che cerca scope e settebello vince 79-96%.
 ## Riferimento visivo
-Panno verde, carte scoperte al centro senza ordine fisso, mazzo da un lato, prese coperte accanto a chi le ha fatte; la carta con cui si è fatta scopa resta scoperta e di traverso nel mazzetto, così le scope si contano a colpo d'occhio. Stesse carte della Briscola.
-Vista (`23-registri…`, `49b-scopa.css`): tavolo grande con carte misurate sul riquadro; carta scelta = prese possibili illuminate; una sola presa: secondo tocco; più prese: un pulsante con le carte di ognuna.
+Carte scoperte al centro senza ordine fisso, mazzo da un lato, prese coperte accanto a chi le ha fatte; la carta con cui si è fatta scopa resta scoperta e di traverso nel mazzetto, così le scope si contano a colpo d'occhio. Stesse carte, stesso panno e stesso dorso della Briscola.
+Tavolo comune ai giochi di carte (`49d-tavolo-vero.css`, immagini in `assets/tavolo` rese con `tools/tavolo3d`): cornice di legno intagliato con angoli d'ottone, panno tessuto con un ricamo sottile, luce calda dall'alto a sinistra, mazzi che si assottigliano, dorsi nostri. I movimenti li fa un motore solo (`18b-mosse-carte.js`): la vista disegna lo stato, ogni carta va da sé dal posto vecchio al nuovo. Un tocco accelera gli spettacoli lunghi.
+Vista (`23-registri…`, `49b-scopa.css`): carte grandi al centro, appena storte, misurate sul riquadro; carta scelta = prese possibili illuminate; una sola presa: secondo tocco; più prese: un pulsante con le carte di ognuna. La carta giocata si posa su ciò che prende, poi vanno via insieme; le nuove carte escono dal mazzo una alla volta; a fine mano le voci arrivano una per una.
 ## Fonti
 Regole tradizionali, voce «Scopa» di Wikipedia italiana.

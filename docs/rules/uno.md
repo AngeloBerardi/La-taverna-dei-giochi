@@ -33,6 +33,7 @@ Regolamento ufficiale del gioco (meccaniche); i punteggi delle carte seguono il 
 
 ## Riferimento visivo
 Scritto a memoria: durante il lavoro (dicembre 2026) la rete non dava accesso a foto del gioco vero, quindi mancano i link. Da confrontare con foto prima di altri ritocchi.
-- **Tavolo**: mazzo coperto e pila degli scarti al centro, giocatori in cerchio, nessuna plancia. Qui: due frecce attorno alle pile dicono il verso e hanno il colore in gioco.
-- **Carte**: cartoncino a bordo bianco, riquadro a tinta piena (rosso, giallo, verde, blu; nero per i jolly), ovale bianco inclinato con il valore grande, valore piccolo negli angoli. Dorso nero con ovale rosso: qui la scritta è «ULTIMA», nessun logo.
+- **Tavolo**: mazzo coperto e pila degli scarti al centro, giocatori in cerchio, nessuna plancia. Qui: tavolo moderno laccato con un angolo per ogni colore e panno scuro (`49d-tavolo-vero.css`, `tools/tavolo3d`); una corsia di frecce attorno alle pile scorre nel verso di gioco e ha il colore in gioco; gli scarti si ammucchiano storti, il mazzo si assottiglia; gli avversari hanno le carte coperte a ventaglio.
+- **Carte**: cartoncino a bordo bianco, riquadro a tinta piena (rosso, giallo, verde, blu; nero per i jolly), ovale bianco inclinato con il valore grande, valore piccolo negli angoli. Dorso nostro: nero con quattro nastri di colore che girano attorno a un tondo, nessuna scritta e nessun logo.
 - **Stile**: stampa piatta a colori primari, simboli geometrici (divieto, doppia freccia, +2, +4).
+- **Movimenti** (`18b-mosse-carte.js`, `UNFX`): la carta cade dalla mano sugli scarti, il jolly allarga un'onda del colore scelto, i +2 e +4 escono dal mazzo uno alla volta verso chi li subisce, le mani scambiate si incrociano.
