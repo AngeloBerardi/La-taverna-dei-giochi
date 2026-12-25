@@ -17,9 +17,22 @@ function pixFrom3(o){var t={beret:0,crown:1,hood:2,elmo:3,none:4,top:5,brim:5,ba
 function myLook(){var m=A.R().mine;if(m.av3)return normFig(m.av3);var s=null;try{s=JSON.parse(A.ST('rg-av3')||'null')}catch(e){ERR.n(e)}if(s)return normFig(s);return avTo3(m.av,null,0)}
 E.saveLook=function(){var o=Object.assign({},FIG[6]);delete o.hat;var m=A.R().mine;m.av3=o;m.av=pixFrom3(o);A.ST('rg-av3',JSON.stringify(o));A.ST('rg-av',JSON.stringify(m.av));A.save()};
 /* ---- aree ---- */
-function build(n){if(n==='ing')return sceneSolo();if(n==='bosco')return sceneBosco();ROOM=A.R().on?A.R().code||'…':'—';FIG[6]=myLook();var S=sceneLocanda3();return S}
-function uiFor(n){closeJuke(false);document.body.classList.remove('cust-open');var room=n!=='ing';$('login').classList.toggle('show',!room);$('sbar').classList.toggle('show',room);$('chat').classList.toggle('show',room);$('sim').classList.toggle('show',n==='loc');
+function build(n){ROOM=A.R().on?A.R().code||'…':'—';FIG[6]=myLook();return sceneMondo()}
+function uiFor(){closeJuke(false);document.body.classList.remove('cust-open');var st=MODO==='dentro'||MODO==='fuori';$('login').classList.toggle('show',MODO==='nome');$('sbar').classList.toggle('show',st);$('chat').classList.toggle('show',st);$('sim').classList.toggle('show',MODO==='dentro');
+  app.parentNode.classList.toggle('casa',MODO==='casa');document.documentElement.classList.toggle('casa3',MODO==='casa'&&!!E.on);app.classList.toggle('m-casa',MODO==='casa');
   ['zbar','vote','cust','zpg','juke'].forEach(function(x){$(x).classList.remove('show')});closePage();closeList();closeRooms();$('chat').classList.remove('open')}
+/* cambio di vista: la scena è sempre la stessa, cambiano meta del pupazzo, tetto, telecamera e pannelli */
+function cambia(m){if(m===MODO)return sync();var da=MODO;if(da==='fuori'&&m==='dentro')return sync();if(cur&&cur.cust&&m!=='casa')cur.closeCust(true);if(cur&&cur.zoom>=0)cur.exitZoom();if(cur&&cur.zoomFire)cur.exitFire();
+  MODO=m;uiFor();var S=cur;S.sit=false;S.siede=null;sync();if(!da)return;
+  if(m==='dentro'){A.daFuori();S.entra()}else if(m==='casa'){if(PRIMO){PRIMO=false;S.goal=null;S.path=[];S.openCust('nuovo')}else S.torna()}}
+E.menuH=function(){var x=document.querySelector('.hm-cro');return (x?x.offsetHeight+8:0)+(document.documentElement.classList.contains('has-pl')?64:0)};
+/* un posto toccato nel mondo o nel menu: si cammina fin lì, poi l'azione vera dell'app */
+var inCammino=null;
+E.vai=function(n,cb){if(!cur||!cur.vai||RM||!E.on)return cb();if(inCammino){var c0=inCammino;inCammino=null;clearTimeout(c0.t);cur.arrivo=null;return cb()}
+  var q=inCammino={},fine=function(){if(inCammino!==q)return;inCammino=null;clearTimeout(q.t);cb()};if(n==='taverna'){cur.vai(n,fine);q.t=setTimeout(fine,2600)}else{cur.vai(n,fine);q.t=setTimeout(fine,1500)}};
+E.luogo=function(n){var b=document.querySelector(n==='amici'?'#plancia [data-v="amici"]':'.hm [data-luogo-m="'+n+'"]');if(n==='amici'){E.vai('amici',function(){if(b)b.click()});return}if(b&&!b.disabled)b.click();else toast('Serve il collegamento alla taverna')};
+$('tags').addEventListener('click',function(e){var b=e.target.closest('[data-luogo]');if(b){e.stopPropagation();E.luogo(b.dataset.luogo)}});
+var mondoRes=[],mondoOk=false;E.mondoPronto=function(){mondoOk=true;app.classList.add('pronto');mondoRes.splice(0).forEach(function(r){r(true)})};
 /* pupazzi remoti: vanno tolti dalla scena a cui appartengono (le scene restano in cache), altrimenti al ritorno ne compare uno fermo accanto a quello che cammina */
 function clearWalkers(){Object.keys(walk).forEach(function(id){var W=walk[id],S0=W.S||cur;try{(S0?S0.g:W.f.parent).remove(W.f)}catch(e){ERR.n(e)}if(W.tag){W.tag.el.remove();if(S0){var k=S0.tags.indexOf(W.tag);if(k>=0)S0.tags.splice(k,1)}}});walk={};peopleSig=''}
 function disposeScene(S0){if(!S0)return;var keys=['map','normalMap','roughnessMap','metalnessMap','emissiveMap','alphaMap','bumpMap','aoMap'];
@@ -32,29 +45,29 @@ function setArea(n,instant){
     var S=CACHE[n]||(CACHE[n]=build(n));cur=S;area=n;
     S.tags.forEach(function(t){t.el.style.display=t.el.dataset.d||''});
     cam=S.ortho?ocam:camera;scene.add(S.g);scene.background=new T.Color(S.bg);scene.fog.color.set(S.bg);scene.fog.density=S.fog;renderer.toneMappingExposure=S.exp;
-    uiFor(n);if(S.onEnter)S.onEnter();peopleSig='';walk={};sync();
-    if(n==='loc'||n==='bosco')E.movedTo(S.pos,false,true);
+    if(S.onEnter)S.onEnter();peopleSig='';walk={};sync();
+    if(MODO!=='casa')E.movedTo(S.pos,false,true);
     requestAnimationFrame(function(){$('fade').style.opacity=0;busy=false});
   };
   if(instant){doit();return}
   busy=true;$('fade').style.opacity=1;setTimeout(doit,500);
 }
-function goArea(n){if(!busy)setArea(n)}
 /* ---- ingresso: nome e seduta ---- */
 $('myname').value=NAME;
+[['[data-a=mus]','nota'],['[data-a=cfg]','ingr'],['#rtog','amici'],['#ctog','chat']].forEach(function(q){var b=app.querySelector(q[0]);if(b)b.innerHTML=A.ic(q[1],20)});
 $('myname').addEventListener('input',function(){NAME=this.value});
 $('myname').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();$('enter').click()}},true);
 $('enter').onclick=function(){
   if(busy)return;NAME=$('myname').value.trim().slice(0,14);if(!NAME){toast('Scrivi il tuo nome nel modulo');$('myname').focus();return}
   $('myname').blur();busy=true;
-  var fin=function(){busy=false;toast('Ciao, '+NAME);A.act('setname')};
+  var fin=function(){busy=false;PRIMO=!A.inv()&&!A.ST('rg-av3');A.act('setname')};
   if(cur&&cur.enter)cur.enter(fin);else fin();
 };
 /* ---- persone: ospiti seduti al tavolo, altri telefoni liberi di camminare ---- */
 var peopleSig='',walk={},seenChat={},chatInit=false,seenEmo={},jukeT=0;
 function figKey(dev,k){return dev+'|'+k}
 function sync(){
-  if(!cur||area==='ing')return;
+  if(!cur)return;
   var R0=A.R(),me=A.ME(),M0=A.members(),seats=A.seats(),list=[],walkers=[];
   var seenSeat={};
   seats.forEach(function(s,i){if(s.dev===me.dev&&s.k==='m')return;if(seenSeat[figKey(s.dev,s.k)])return;seenSeat[figKey(s.dev,s.k)]=1;var m=M0.find(function(x){return x.id===s.dev})||{},gu=s.k==='m'?m:((m.guests||[]).find(function(x){return x.k===s.k})||{});
@@ -65,7 +78,7 @@ function sync(){
   // camminatori remoti nell'area corrente
   var live={};walkers.forEach(function(w){if(w.p.a!==area)return;live[w.e.id]=1;var W=walk[w.e.id];
     if(!W||W.sig!==w.e.sig){if(W){cur.g.remove(W.f);W.tag.el.remove();cur.tags.splice(cur.tags.indexOf(W.tag),1)}
-      var f=figure(w.e.o);f.scale.setScalar(.55);f.position.set(w.p.x,0,w.p.z);cur.g.add(f);var tg=addTag(cur,new T.Vector3(0,4.3,0),esc(w.e.name),'');tg.follow=f;W=walk[w.e.id]={f:f,tag:tg,sig:w.e.sig,x:w.p.x,z:w.p.z,S:cur}}
+      var f=figure(w.e.o);ombra(f);f.scale.setScalar(.55);f.position.set(w.p.x,0,w.p.z);cur.g.add(f);var tg=addTag(cur,new T.Vector3(0,4.3,0),esc(w.e.name),'');tg.follow=f;W=walk[w.e.id]={f:f,tag:tg,sig:w.e.sig,x:w.p.x,z:w.p.z,S:cur}}
     W.tx=w.p.x;W.tz=w.p.z});
   Object.keys(walk).forEach(function(id){if(!live[id]){var W=walk[id];cur.g.remove(W.f);W.tag.el.remove();var k=cur.tags.indexOf(W.tag);if(k>=0)cur.tags.splice(k,1);delete walk[id]}});
   // info in basso
@@ -83,7 +96,7 @@ function sync(){
   MUS.mute=!A.Snd().mus;musVol(MUS.vol);A.duck(MUS.cur>=0&&!MUS.mute);
   // errori dell'app
   var er=A.ui().err;if(er&&er!==E.lastErr)toast(er);E.lastErr=er;
-  if(area==='loc'&&ROOM!==roomLabel())roomChanged();
+  if(ROOM!==roomLabel())roomChanged();
   if($('roomp').classList.contains('on'))renderRooms();
 }
 function bubbleFor(id,text){var me=A.ME(),f=null;if(id===figKey(me.dev,'m'))f=cur.me;else if(walk[id])f=walk[id].f;else if(cur.npc){var n=cur.npc.find(function(x){return x.id===id&&!x.out});if(n)f=n.f}
@@ -91,7 +104,8 @@ function bubbleFor(id,text){var me=A.ME(),f=null;if(id===figKey(me.dev,'m'))f=cu
 function roomLabel(){var R0=A.R();return R0.on?R0.code||'…':'—'}
 function roomChanged(){var now=roomLabel(),soft=ROOM.length<2||now.length<2||ROOM==='…'||ROOM==='—'||now==='…'||now==='—';
   if(soft&&cur&&cur.setRoomSign){ROOM=now;cur.setRoomSign(now);return}
-  clearWalkers();var old=[CACHE.loc,CACHE.bosco];delete CACHE.loc;delete CACHE.bosco;seenChat={};chatInit=false;$('clog').innerHTML='';
+  if(cur&&cur.setRoomSign){clearWalkers();if(cur.setPeople){cur.peopleInit=false;cur.setPeople([]);peopleSig=''}ROOM=now;cur.setRoomSign(now);seenChat={};chatInit=false;$('clog').innerHTML='';return}
+  clearWalkers();var old=[CACHE.loc];delete CACHE.loc;seenChat={};chatInit=false;$('clog').innerHTML='';
   setArea('loc');setTimeout(function(){old.forEach(function(S0){if(S0&&S0!==cur)disposeScene(S0)})},900)}
 E.sendChat=function(v){var R0=A.R();if(!R0.on){toast('La chat funziona nelle stanze online');return}A.ui().cm=v;A.act('chatsend')};
 /* ---- posizione: la mando agli altri telefoni (al massimo ogni ~0,6 s) ---- */
@@ -101,10 +115,10 @@ var ps={x:1e9,z:1e9,t:0};
 function sendPos(x,z,sit,quiet){var R0=A.R();if(!R0.on)return;ps.x=x;ps.z=z;ps.t=performance.now();R0.mine.pos3={a:area,x:+x.toFixed(2),z:+z.toFixed(2),sit:!!sit,t:Date.now()};
   clearTimeout(posT);posT=setTimeout(function(){A.savePos()},quiet?400:0)}
 /* mentre cammino mando la posizione vera ogni ~0,45 s (e un ultimo assestamento quando mi fermo): gli altri telefoni seguono lo stesso percorso */
-function posStream(S,now){if(area==='ing'||!S.pos||S.sit||!A.R().on)return;var d=Math.hypot(S.pos.x-ps.x,S.pos.z-ps.z);
+function posStream(S,now){if(MODO==='nome'||MODO==='casa'||!S.pos||S.sit||!A.R().on)return;var d=Math.hypot(S.pos.x-ps.x,S.pos.z-ps.z);
   if(d>.4&&now-ps.t>450)sendPos(S.pos.x,S.pos.z,false);else if(d>.03&&now-ps.t>1000)sendPos(S.pos.x,S.pos.z,false)}
-function walkersTick(dt){Object.keys(walk).forEach(function(id){var W=walk[id],dx=W.tx-W.x,dz=W.tz-W.z,L0=Math.hypot(dx,dz),f=W.f;
-  if(L0>.05){var st=Math.min(L0,Math.max(6.5,L0*2.6)*dt);W.x+=dx/L0*st;W.z+=dz/L0*st;f.rotation.y=Math.atan2(dx,dz);f.position.y=Math.abs(Math.sin(performance.now()/80))*.09}else f.position.y=0;
+function walkersTick(dt){Object.keys(walk).forEach(function(id){var W=walk[id];W.f.scale.setScalar(W.x<14.4&&W.z<11.4?.55:.92);var dx=W.tx-W.x,dz=W.tz-W.z,L0=Math.hypot(dx,dz),f=W.f;
+  if(L0>.05){var st=Math.min(L0,Math.max(6.5,L0*2.6)*dt);W.x+=dx/L0*st;W.z+=dz/L0*st;f.rotation.y=Math.atan2(dx,dz);f.position.y=0}anima(f,performance.now()/1000,dt,{va:L0>.05});
   if(L0>40){W.x=W.tx;W.z=W.tz}f.position.x=W.x;f.position.z=W.z})}
 /* ---- proposta di gioco condivisa: 30 secondi, ✓/✗ visibili a tutti ---- */
 var seenProp={},doneProp={},lastVoteSig='';
@@ -178,27 +192,29 @@ stage.addEventListener('pointercancel',function(){ptr=null});
 var FMIN=1000/(+A.ST('rg-3dfps')||40)-4,v3=new T.Vector3(),raf=0,fpsN=0,fpsT=0,fpsChecked=A.ST('rg-3dforce')==='1';
 var primoFrame=false,primoRes=null;
 /* risolve dopo il primo fotogramma disegnato (la Soglia dell'app aspetta questo prima di mostrare la scena) */
-E.pronta=function(){return primoFrame?Promise.resolve(true):new Promise(function(r){primoRes=r})};
+E.pronta=function(){return Promise.all([mondoOk?true:new Promise(function(r){mondoRes.push(r)}),fotogramma()])};
+function fotogramma(){return primoFrame?Promise.resolve(true):new Promise(function(r){primoRes=r})}
 function frame(now){
   raf=0;if(!E.on||document.hidden)return;raf=requestAnimationFrame(frame);
   if(now-(frame.l||0)<FMIN)return;
   var t=now/1000,S=cur,c=S.cam;
   var w=app.clientWidth||390,h=app.clientHeight||844,dt=Math.min(.05,(now-(frame.l||now))/1000);frame.l=now;
-  if(!fpsChecked){if(frame.p&&now-frame.p>600){fpsT=0;fpsN=0}frame.p=now;if(!fpsT)fpsT=now;fpsN++;if(now-fpsT>4500){fpsChecked=true;var fps=fpsN*1000/(now-fpsT);if(fps<12){A.fallback('Il 3D è troppo lento su questo telefono: passo alla taverna semplice.');return}}}
+  if(!fpsChecked&&mondoOk){if(frame.p&&now-frame.p>600){fpsT=0;fpsN=0}frame.p=now;if(!fpsT)fpsT=now;fpsN++;if(now-fpsT>4500){fpsChecked=true;var fps=fpsN*1000/(now-fpsT);if(fps<12){A.fallback('Il 3D è troppo lento su questo telefono: passo alla taverna semplice.');return}}}
   adaptQuality(now);
   if(renderer.domElement.width!==Math.round(w*renderer.getPixelRatio())||renderer.domElement.height!==Math.round(h*renderer.getPixelRatio())){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
   var wantE=S.view&&S.view.exp?S.view.exp:S.exp;renderer.toneMappingExposure+=(wantE-renderer.toneMappingExposure)*Math.min(1,dt*4);
   if(S.view){if(camera.fov!==50){camera.fov=50;camera.updateProjectionMatrix()}if(!S.vp){S.vp=S.view.pos.clone();S.vl=S.view.look.clone()}var za=Math.min(1,dt*4);S.vp.lerp(S.view.pos,za);S.vl.lerp(S.view.look,za);camera.position.copy(S.vp);camera.lookAt(S.vl);cam=camera}
-  else{cam=ocam;var hw=c.fitW/2,hh=hw*h/w;ocam.left=-hw;ocam.right=hw;ocam.top=hh;ocam.bottom=-hh;ocam.updateProjectionMatrix();
+  else{cam=ocam;var liberi=Math.max(h*.35,h-(c.su||0)-(c.giu||0)),hw=Math.max(c.fitW/2,(c.fitH||0)/2*w/liberi),hh=hw*h/w,sp=((c.giu||0)-(c.su||0))/2*(2*hw/w);ocam.left=-hw;ocam.right=hw;ocam.top=hh-sp;ocam.bottom=-hh-sp;ocam.updateProjectionMatrix();
     ocam.position.set(c.tx+Math.sin(c.az)*120*Math.cos(c.el),c.ty+Math.sin(c.el)*120,c.tz+Math.cos(c.az)*120*Math.cos(c.el));ocam.lookAt(c.tx,c.ty,c.tz)}
   var fk=RM?.2:1;
   S.fires.forEach(function(s){var p=s.userData.ph,k=s.scale.y>1.5?1:.34;s.scale.set((1.7+Math.sin(t*9+p)*.28*fk)*(k<1?.34:1),(2.6+Math.sin(t*11+p*2)*.5*fk)*(k<1?.34:1),1);s.position.y=s.userData.base.y+Math.sin(t*7+p)*.12*fk*(k<1?.3:1);s.material.opacity=(k<1?.7:.55)+Math.sin(t*13+p)*.15*fk});
   S.flick.forEach(function(f){f.l.intensity=f.b*(1+f.a*fk*(Math.sin(t*17+f.p)+Math.sin(t*9.3+f.p)*.7))});
   if(S.fx)for(var fi=0;fi<S.fx.length;fi++)S.fx[fi](t,dt);if(S.tick)S.tick(t,dt);
-  if(area!=='ing'){walkersTick(dt);posStream(S,now);if(area!=='loc')E.voteTick(dt)}
+  walkersTick(dt);posStream(S,now);
   var tg=S.tags;for(var i=0;i<tg.length;i++){var o=tg[i];if(o.follow){v3.set(o.follow.position.x,o.follow.position.y+o.pos.y,o.follow.position.z)}else v3.copy(o.pos);v3.project(cam);
     o.el.style.transform='translate('+Math.round((v3.x*.5+.5)*w)+'px,'+Math.round((-v3.y*.5+.5)*h)+'px) translate(-50%,-100%)'}
   renderer.render(scene,cam);
+  var k9=S.view?0:S.ap||0;POST.disegna(cam,RM?0:t,S.view?{sole:[S.pos.x,9,S.pos.z-6],fascio:.16,dio:0,ox:-.15,oy:1.15}:{sole:[8-6*k9,14-9*k9,2+2*k9],fascio:.40-.18*k9,dio:.85-.35*k9,ox:-.15+.05*k9,oy:1.22});
   if(!primoFrame){primoFrame=true;if(primoRes){var pr=primoRes;primoRes=null;pr(true)}}
 }
 /* qualità adattiva: se il telefono non regge (dopo un rientro dal background, scaldato…), prima si abbassa la risoluzione e poi si tolgono le ombre.
@@ -208,6 +224,7 @@ function adaptQuality(now){if(!fpsChecked)return;if(aq.p&&now-aq.p>600){aq.n=0;a
   if(now-aq.t<2500)return;var f=aq.n*1000/(now-aq.t);aq.n=0;aq.t=now;
   if(f>=22){aq.low=0;return}if(++aq.low<2)return;aq.low=0;
   var pr=renderer.getPixelRatio();
+  if(POST.on&&pr<=1.5){POST.on=false;MONDO.U.uDet.value=.8;return}
   if(pr>1){renderer.setPixelRatio(Math.max(1,pr-.5))}
   else if(renderer.shadowMap.enabled){renderer.shadowMap.enabled=false;scene.traverse(function(o){var m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(function(x){x.needsUpdate=true})})}}
 function loop(){if(!raf&&E.on){frame.l=0;raf=requestAnimationFrame(frame)}}
@@ -215,13 +232,14 @@ document.addEventListener('visibilitychange',function(){fpsT=0;fpsN=0;frame.p=0;
 /* ---- chiamate dall'app a ogni render ---- */
 E.show=function(screen){
   E.on=true;app.style.display='';setPl();
-  if(screen==='name'){if(area!=='ing'){CACHE={};setArea('ing',true)}var inv=A.inv();$('lq').textContent=inv?'Sei invitato alla stanza '+inv+'. Come ti chiami?':'Benvenuto! Come ti chiami?';$('enter').textContent=inv?'Siediti al tavolo':'Siediti'}
-  else{if(area==='ing'||!area)setArea('loc',area!=='ing');else sync()}
+  if(screen==='name'){var inv=A.inv();$('lq').textContent=inv?'Sei invitato alla stanza '+inv+'. Come ti chiami?':'Benvenuto, viandante! Come ti chiami?';$('enter').textContent=inv?'Siediti al tavolo':'Avanti'}
+  var m=screen==='name'?'nome':screen==='casa'?'casa':'dentro';if(!cur){MODO=m;uiFor();setArea('loc',true);if(m==='casa')cur.torna()}else cambia(m);
+  document.documentElement.classList.toggle('casa3',MODO==='casa');
   loop();
 };
 /* la barra in basso dell'app (plancia) è fissa sopra la lobby: i pannelli salgono di quanto è alta */
 function setPl(){var w=app.parentNode;if(w&&w.style)w.style.setProperty('--pl',document.documentElement.classList.contains('has-pl')?'64px':'0px')}
-E.hide=function(){closeJuke(false);document.body.classList.remove('cust-open');if(cur&&cur.clearGame&&!activeProp())cur.clearGame();E.on=false;app.style.display='none';if(MUS.ctx)musPlay(-1);jukeT=0;A.duck(false)};
+E.hide=function(){closeJuke(false);document.body.classList.remove('cust-open');if(cur&&cur.clearGame&&!activeProp())cur.clearGame();E.on=false;document.documentElement.classList.remove('casa3');app.style.display='none';if(MUS.ctx)musPlay(-1);jukeT=0;A.duck(false)};
 E.sync=function(){if(E.on){setPl();sync()}};
-E.go=function(n){goArea(n)};E.openJuke=function(){openJuke()};
+E.go=function(n){if(n==='bosco')cur.esci();else{MODO='dentro';uiFor();cur.entra()}};E.modo=function(){return MODO};E.S=function(){return cur};E.mondo=function(){return MONDO};E.openJuke=function(){openJuke()};
 return E;

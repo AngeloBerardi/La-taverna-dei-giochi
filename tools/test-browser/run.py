@@ -308,18 +308,23 @@ async def sc_home_crocevia(b, srv):
     await pg.click('.hm-sg[data-v=solo]'); await pg.wait_for_timeout(150)
     check(await pg.evaluate('ui.solo===true'), 'senza 3D l\'insegna agisce subito')
     check(not pg.errs, f'nessun errore JS {pg.errs[:1]}'); await ctx.close()
-    ctx = await new_context(b, srv.port, extra_init="localStorage.setItem('rg-lb','3d');localStorage.setItem('cv-3d','si');"); pg = await page(ctx, srv.url, 6000)
+    ctx = await new_context(b, srv.port, extra_init="localStorage.setItem('rg-lb','3d');localStorage.setItem('rg-3dforce','1');"); pg = await page(ctx, srv.url, 6000)
     if not await pg.evaluate('VENDOR.gl()'): print('  --   WebGL assente: crocevia 3D non verificabile'); await ctx.close(); return
     await pg.evaluate("(()=>{ui.inroom=false;ui.glist=false;ui.tab='room';render()})()"); await pg.wait_for_timeout(1500)
-    check(await pg.query_selector('.hm-hero.cv-on canvas.hm-cv') is not None, 'lobby 3D: il canvas del crocevia è nella scena')
-    check(await pg.evaluate("['cammino','idle'].includes(Crocevia.st.mode)"), 'l\'omino arriva al crocevia')
-    if os.environ.get('SCATTA'): await pg.wait_for_function("Crocevia.st.mode==='idle'", timeout=60000); await pg.screenshot(path=os.environ['SCATTA'], timeout=120000)
-    # lo stato si legge nell'istante del tocco: l'azione vera parte 750 ms dopo, e su una macchina carica un'attesa da qui arriva tardi
-    await pg.evaluate("document.addEventListener('click',()=>{window.__tocco=Crocevia.st.fine==='via'&&!ui.solo},{once:true})")
-    await pg.click('.hm-sg[data-v=solo]')
-    check(await pg.evaluate('window.__tocco===true'), 'tocco: prima parte l\'omino')
-    await pg.wait_for_function('ui.solo===true', timeout=20000)
-    check(await pg.query_selector('.hm-cv') is None, 'cambiata pagina: canvas parcheggiato')
+    await pg.wait_for_function("L3D.dbg()&&L3D.dbg().S().mondo", timeout=60000)
+    check(await pg.evaluate("[document.documentElement.classList.contains('casa3'),L3D.dbg().modo(),!!document.querySelector('.hm-sc')]") == [True, 'casa', False], 'home 3D: il mondo fa da sfondo, senza scena disegnata')
+    check(await pg.evaluate("document.querySelectorAll('.tag.luogo').length") == 7, 'home 3D: sette posti toccabili')
+    await pg.evaluate("document.querySelector('.hm-sg[data-v=solo]').click()")
+    check(await pg.evaluate("Crocevia.K.verso==='solo'&&!ui.solo"), 'tocco: prima parte il personaggio')
+    await pg.wait_for_function('ui.solo===true', timeout=30000)
+    await pg.evaluate("Plancia.act('taverna')"); await pg.wait_for_timeout(500)
+    await pg.evaluate("(()=>{const b=document.querySelector('.hm-sg[data-v=entra]');b.click();document.querySelector('.hm-sg[data-v=entra]').click()})()")
+    await pg.wait_for_timeout(700)
+    check(await pg.evaluate("[ui.inroom,L3D.dbg().modo()]") == [True, 'dentro'], 'secondo tocco: niente attesa, si entra nella sala')
+    await pg.wait_for_function("L3D.dbg().S().ap>.98", timeout=120000)
+    check(await pg.evaluate("[MONDO_VIS('tetto'),MONDO_VIS('sala')]".replace('MONDO_VIS', "(k=>L3D.dbg().mondo().gruppi[k].visible)")) == [False, True], 'dentro: tetto via, sala in vista')
+    await pg.evaluate("L3D.dbg().go('bosco')"); await pg.wait_for_function("L3D.dbg().modo()==='fuori'&&L3D.dbg().S().ap<.02", timeout=60000)
+    check(True, 'dal cortile il tetto si richiude')
     check(not pg.errs, f'nessun errore JS {pg.errs[:1]}'); await ctx.close()
 
 ELO_PARTITA = """async([gioco,seats,over])=>{await startGame(gioco,seats);await Q;
@@ -957,11 +962,13 @@ async def arriva(pg, cond, ms=3000):
     except Exception: return False
 
 async def sc_catan_isola(b, srv):
-    """Coloni: l'isola 3D parte, sta sotto la plancia, i coloni ci sono e i bersagli restano toccabili."""
+    """Coloni: l'isola 3D parte, sta sotto la plancia, i coloni ci sono e i bersagli restano toccabili.
+    Isola sempre uguale (seme fisso): su una a caso una colonia può toccare solo il deserto, e allora non manda nessuno a lavorare."""
     ctx = await new_context(b, srv.port, name='Anna', extra_init="localStorage.setItem('rg-isola','si');"); pg = await page(ctx, srv.url, 2500)
-    st = await pg.evaluate("""(()=>{let g=CATAN.newGame(4,['Anna','Bruno','Carla','Dario'],{x:'base'});while(g.phase==='setup'){const m=CATAN.moves(g,g.cur);g=CATAN.act(g,{...m[0],seat:g.cur}).s}g.phase='main';g.dice=[2,3];const r=g.res[g.cur];CATAN.RES.forEach(q=>{g.bank[q]-=4;r[q]+=4});g.g='catan';g.gid='isola';return{s:g,io:g.cur,opts:{}}})()""")
+    st = await pg.evaluate("""(()=>{let k=7;CATAN.setRnd(()=>(k=k*16807%2147483647)/2147483647);let g=CATAN.newGame(4,['Anna','Bruno','Carla','Dario'],{x:'base'});CATAN.setRnd(Math.random);while(g.phase==='setup'){const m=CATAN.moves(g,g.cur);g=CATAN.act(g,{...m[0],seat:g.cur}).s}g.phase='main';g.dice=[2,3];const r=g.res[g.cur];CATAN.RES.forEach(q=>{g.bank[q]-=4;r[q]+=4});g.g='catan';g.gid='isola';return{s:g,io:g.cur,opts:{}}})()""")
     await pg.evaluate(viste.APRI, st); await pg.wait_for_function('C3D.attivo||C3D.fallito', timeout=90000)
-    check(await pg.evaluate("C3D.attivo&&!!document.querySelector('.cwrap canvas.c3d')&&!!document.querySelector('.cboard.tre')&&C3D.conta().coloni>=8"), 'isola 3D accesa, con i coloni')
+    r = await pg.evaluate("({attiva:C3D.attivo,tela:!!document.querySelector('.cwrap canvas.c3d'),plancia:!!document.querySelector('.cboard.tre'),coloni:C3D.attivo?C3D.conta().coloni:0,schermata:ui.screen,gioco:G&&G.g})")
+    check(r['attiva'] and r['tela'] and r['plancia'] and r['coloni'] >= 8, f'isola 3D accesa, con i coloni {r}')
     await pg.evaluate("C3D.passo(1,4);document.querySelector('.ctile[data-v=road]').click()"); r = await pg.evaluate("(()=>{const t=document.querySelector('.ctg'),r=t.querySelector('.ctz').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,t.dataset.v]})()")
     await pg.evaluate("C3D.passo(0,1)"); await pg.mouse.click(r[0], r[1]); await pg.wait_for_timeout(200); check(await pg.evaluate('ui.cpos&&ui.cpos.el') == r[2], 'con l\'isola 3D il tocco sceglie il tratto')
     check(not pg.errs, f'nessun errore ({pg.errs[:2]})'); await ctx.close()

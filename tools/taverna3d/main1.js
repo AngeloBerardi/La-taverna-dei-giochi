@@ -24,7 +24,8 @@ var FIG=[
   {robe:0x3a2a48,hat:'hood',hatc:0x1e1428,skin:0xf0c4a0},{robe:0x5a2a1a,hat:'bald',hatc:0x1a1008,skin:0xd9a374},
   {robe:0x9a3a1c,head:'brim',hatc:0x4a2410,skin:0xf0c4a0,hair:'short',hairc:0x3a2414,beard:'none',glasses:'none',blush:false,freckles:false,collar:'gorgiera',collarc:0xcfc2a2,beltc:0x1a0f09,prop:'none',body:'normale',height:'medio',eyes:'tondi',brows:'sottili',mouth:'sorriso',nose:'tondo',ears:'normali',jewel:'none',outfit:'veste',cape:'none',capec:0x6a1a2a}
 ];
-function person(S,i,x,y,z,face,sc){var f=figure(FIG[i===6?6:((i%6)+6)%6],i===6);if(i===6){var rg=mesh(new T.TorusGeometry(1.7,.09,8,40),std({color:0x000000,emissive:0xffb23e,emissiveIntensity:1.8}),0,.05,0,false,false);rg.rotation.x=PI/2;f.add(rg)}f.position.set(x,y,z);f.rotation.y=face;f.scale.setScalar(sc);S.g.add(f);return f}
+function person(S,i,x,y,z,face,sc){var f=figure(FIG[i===6?6:((i%6)+6)%6],i===6);if(i===6){var rg=mesh(new T.TorusGeometry(1.7,.09,8,40),std({color:0x000000,emissive:0xffb23e,emissiveIntensity:1.8}),0,.05,0,false,false);rg.rotation.x=PI/2;f.add(rg)}ombra(f);f.position.set(x,y,z);f.rotation.y=face;f.scale.setScalar(sc);S.g.add(f);return f}
+var ombraT=null;function ombra(f){if(!ombraT)ombraT=new T.CanvasTexture(spriteCanvas([[0,'rgba(20,10,30,.62)'],[.5,'rgba(20,10,30,.42)'],[1,'rgba(20,10,30,0)']]));var o=new T.Mesh(GEO('ombra',function(){return new T.PlaneGeometry(6,5)}),new T.MeshBasicMaterial({map:ombraT,transparent:true,depthWrite:false,fog:false}));o.rotation.x=-PI/2;o.position.y=.3;o.renderOrder=1;f.add(o)}
 function faceTo(x,z,tx,tz){return Math.atan2(tx-x,tz-z)}
 
 /* stanza ad angolo: pavimento + due pareti (a -x e -z) */
