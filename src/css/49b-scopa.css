@@ -1,13 +1,24 @@
-/* ---- Scopa: il tavolo prende tutto lo spazio; mazzo e prese in una striscia sul telefono, a sinistra sul computer ---- */
-.h2 .felt.scopa{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:4px;padding:6px 8px}
-.sc-lati{flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:4px;border-bottom:1px solid rgba(243,233,207,.18)}.h2 .sc-lati .pile .stk{width:36px;height:50px;margin:3px 6px 1px 0}.h2 .sc-lati .pile .stk .card{--cw:36px}.h2 .sc-lati .pile{font-size:11px;line-height:1.1}
-.sc-lati .mzp{flex:0 1 auto;min-width:0}
-.felt.scopa .table{flex:1 1 0;min-height:0;width:100%;gap:12px;align-content:center;padding:12px 2px 2px}.felt.scopa .tslot .card{--cw:var(--cel,54px)}
-.tslot.prende .card{box-shadow:0 0 0 3px #6fe39a,0 0 16px #6fe39a}.tslot.no .card{filter:brightness(.72)}
+/* ---- Scopa: le carte in tavola prendono il centro; mazzo, avversari e le loro prese in alto, le mie in basso a destra ---- */
+.h2 .felt.scopa,.tvk .felt.scopa{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);gap:0;padding:0 10px;flex-wrap:nowrap}
+.sc-su{grid-area:1/1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:8px;padding-top:12px}.sc-su .mz3{--mzw:40px}
+.sc-altri{display:flex;justify-content:space-evenly;gap:4px;margin-top:-12px;min-width:0}.sc-p{display:flex;flex-direction:column;align-items:center;min-width:0}.sc-p .dor3{--dw:36px;height:38px;align-items:flex-end}.sc-p .targa3{position:relative;z-index:2;margin-top:-4px}.sc-altri.n3 .dor3{--dw:28px;height:30px}.sc-altri.n3 .targa3{padding:2px 7px;font-size:12px}
+.sc-p.t0 .targa3{border-color:#e09a35}.sc-p.t1 .targa3{border-color:#4f8fdc}
+.sc-mz{display:flex;gap:2px}.sc-mz .mzp{flex-direction:column;gap:3px;text-align:center;align-items:center;max-width:92px}.sc-mz .mzn>b{display:none}
+.sc-giu{grid-area:3/1;display:flex;justify-content:flex-end;align-items:flex-end;min-height:62px;padding-bottom:7px;position:relative}.scopa .mzp{--mz:38px}.sc-giu .mzp{flex-direction:column;gap:2px;text-align:center}.sc-giu .mzn>b{display:none}
+.felt.scopa .table{min-height:0;width:100%;height:100%;gap:14px;align-content:center;padding:8px 4px}.felt.scopa .tslot{position:relative;transform:rotate(var(--rz,0deg))}.felt.scopa .tslot .card{--cw:var(--cel,54px)}
+.felt.scopa .tslot.tsel{transform:translateY(-8px)}.tslot.prende .card,.tslot.presa>.card{box-shadow:0 0 0 3px #6fe39a,0 0 18px #6fe39a!important}.felt.scopa .tslot.can .card{box-shadow:0 0 0 3px #6fe39acc,0 0 14px #6fe39a99}.felt.scopa .tslot.tsel .card{box-shadow:0 0 0 4px #ffd34d,0 0 18px #ffd34d}.tslot.no .card{filter:brightness(.72)}
+/* la carta giocata tocca quello che prende, poi vanno via insieme */
+.sc-sopra{position:absolute;left:9%;top:36%;z-index:5;transform:rotate(var(--rz))}
 .sc-op{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}.h2-az .sc-op .b{flex:none;gap:4px;padding:5px 9px}.sc-op .card{--cw:28px}.sc-op .h2-txt{display:none}.sc-op small{font:800 13px var(--f-b)}
+.g-scopa .h2-az{min-height:66px}
 @media (min-width:1100px) and (min-height:600px){
- .h2 .felt.scopa{flex-direction:row;padding:16px 20px;gap:20px}.felt.scopa .table{height:100%;padding:12px 0 0}
- .sc-lati{flex-direction:column;align-items:flex-start;justify-content:space-evenly;width:clamp(150px,19%,260px);padding:0 14px 0 0;border:0;border-right:1px solid rgba(243,233,207,.18)}.h2 .sc-lati .pile .stk{width:calc(56px*var(--k,1));height:calc(79px*var(--k,1))}.h2 .sc-lati .pile .stk .card{--cw:calc(56px*var(--k,1))}
- .sc-lati .mzp{flex-direction:column;align-items:flex-start;gap:4px}
+ .h2 .felt.scopa{padding:0 clamp(30px,5vh,56px)}.g-scopa .h2-st{min-height:86px}.sc-su{padding-top:clamp(26px,5vh,54px);grid-template-columns:minmax(150px,1fr) auto minmax(150px,1fr)}.sc-su .mz3{--mzw:calc(58px*var(--k,1))}.sc-su .deckbox{justify-self:start}.sc-mz{justify-self:end}
+ .sc-altri{gap:3vw;margin-top:calc(clamp(26px,5vh,54px)*-1)}.sc-p .dor3{--dw:calc(56px*var(--k,1));height:calc(60px*var(--k,1))}.sc-altri.n3 .dor3{--dw:calc(46px*var(--k,1));height:calc(50px*var(--k,1))}.sc-altri.n3 .targa3,.sc-p .targa3{font-size:calc(14px*var(--k,1));padding:3px 12px}
+ .scopa .mzp{--mz:calc(46px*var(--k,1))}.sc-giu{min-height:0;height:0}.sc-giu>.mzp{position:absolute;right:0;bottom:clamp(26px,4.4vh,46px);}.sc-mz .mzp{max-width:none}
+ .sc-giu .ogg{display:block}.sc-giu .boccale{left:0;bottom:clamp(18px,3.4vh,40px);height:21vh}.felt.scopa .table{grid-area:1/1/-1/2;padding:calc(92px*var(--k,1)) calc(110px*var(--k,1)) calc(24px*var(--k,1))}.sc-su,.sc-giu{z-index:2;pointer-events:none}.felt.scopa button{pointer-events:auto}
  .sc-op .card{--cw:42px}.sc-op .h2-txt{display:block}
 }
+@media (max-width:819px) and (min-height:760px){:is(.g-briscola,.g-scopa) .h2-mano .hand .card{--cw:clamp(70px,21vw,92px)}}
+/* TV */
+.tvk .felt.scopa{padding:0 5vh}.tvk .sc-su{padding-top:5vh;grid-template-columns:18vh 1fr 18vh}.tvk .sc-su .mz3{--mzw:9.5vh}.tvk .sc-su .deckbox{justify-self:start}.tvk .sc-mz{justify-self:end}.tvk .sc-altri{margin-top:-5vh;gap:2vw}.tvk .sc-p .dor3{--dw:9vh!important;height:10vh!important}.tvk .scopa .mzp{--mz:8vh}.tvk .sc-mz .mzp{max-width:none}.tvk .sc-p .targa3{max-width:none}.tvk .felt.scopa .table{padding:0 16vh}
+.tvk .sc-giu{position:absolute!important;inset:auto 5vh 5vh;min-height:0}.tvk .sc-giu .ogg{display:block}.tvk .sc-giu .boccale{left:0;bottom:0;height:22vh}.tvk .sc-giu .ciotola{left:14vh;bottom:-1vh;width:15vh;height:14vh}

@@ -15,7 +15,7 @@ function confermaH(o){const p=o.punti==null?'':Array.isArray(o.punti)?o.punti.ma
  return`<div class="cfb">${o.testo||p?`<div class="cfb-t">${o.testo?`<span>${o.testo}</span>`:''}${p}</div>`:''}<div class="cfb-b">${o.no?`<button class="b cfb-no" data-annulla data-a="${o.no[0]}" data-v="${o.no[1]??''}">Annulla</button>`:''}<button class="b play" data-conferma data-a="${o.si[0]}" data-v="${o.si[1]??''}" ${o.spento?'disabled':''}>${o.si[2]}</button></div></div>`}
 function playersH(s,{teams=false,extra}={}){return HUD.posti(s,i=>({sotto:carteTxt(s.hands[i].length),t:teams?i%2:null}),extra)}
 const carteTxt=n=>n+(n===1?' carta':' carte');
-function fanH(cards,rend,{mine,dv,many}={}){const owner=viewer(),n=cards.length,same=seen.h&&seen.h.owner===owner,prevIds=new Set(same?seen.h.ids:[]),now=Date.now()/1000;
+function fanH(cards,rend,{mine,dv,many}={}){const owner=viewer(),n=cards.length,same=seen.h&&seen.h.owner===owner,prevIds=new Set(same?seen.h.ids:[]),now=Mz.gioco()?0:Date.now()/1000;/* nei tavoli di carte la mano sta ferma: stesso stato, stessa pagina */
  const h=`<div class="hand ${many?'many':''}" id="hand">${cards.map((c,i)=>{const mid=(n-1)/2,rot=many?0:(i-mid)*(rend===icardH?1.7:n>6?3.2:4),ty=many?0:Math.pow(Math.abs(i-mid),2)*1.8,isNew=seen.h!==null&&!prevIds.has(c);
   return`<div class="slot ${ui.sel.includes(c)?'sel':''}" style="--rot:${rot}deg;--ty:${ty}px">${rend(c,{cls:(mine?'':'off ')+(isNew?'deal ':(many?'':'fl8 ')),style:`--fd:-${((now+i*.43)%3.6).toFixed(2)}s`,attrs:`data-a="sel" data-v="${c}" tabindex="0" role="button"`,dv:dv?dv(c):0,nofoil:many})}</div>`}).join('')||'<span class="muted">Nessuna carta in mano</span>'}</div>`;
  seen.h={owner,ids:cards};return h}
@@ -41,7 +41,7 @@ function renderOra(){
  if(h!==RD.html||!app.firstChild){
   const sc=[...app.querySelectorAll('[data-sc]')].map(e=>e.scrollTop);
   if(key===RD.key)app.setAttribute('data-fermo','');else app.removeAttribute('data-fermo');
-  app.innerHTML=h;RD.html=h;render.n=++RD.n;
+  Mz.prima();app.innerHTML=h;RD.html=h;render.n=++RD.n;
   if(sc.length)[...app.querySelectorAll('[data-sc]')].forEach((e,i)=>{if(sc[i])e.scrollTop=sc[i]});
   if(id){const el=document.getElementById(id);if(el&&el.focus)el.focus({preventScroll:true})}
  }else RD.saltati++;
@@ -59,9 +59,11 @@ function fitHand(h){const sl=[...h.children].filter(x=>x.classList.contains('slo
  let ov=cw-Math.min(cw+8,(R-L-cw)/(n-1));h.style.setProperty('--ov',ov+'px');
  for(let k=0;k<2;k++){let a=1e9,b=-1e9;sl.forEach(x=>{const q=x.getBoundingClientRect();a=Math.min(a,q.left);b=Math.max(b,q.right)});
   const fuori=Math.max(0,L-a)+Math.max(0,b-R);if(fuori<1)break;ov+=fuori/(n-1)+.5;h.style.setProperty('--ov',ov+'px')}}
-function afterRender(){Crocevia.dopo();adaptScreen();Ultima.applica();Tasti.dopo();{const x=ui.screen==='game'&&G&&G.g==='regix',d=document.documentElement.dataset;d.rx=x?'1':'';d.rxs=x&&G.en?P((ui.viewEn||G.en).c).s:''}if(ui.tv)TV.panel();LP.away();if(!(ui.tv&&ui.screen==='game'&&G&&G.g==='catan'))CTV.hide();if(!(ui.tv&&ui.screen==='game'&&G&&isRG(G.g)))RTV3.hide();const u3=lob3()&&(ui.screen==='room'||ui.screen==='name');Plancia.draw();if(typeof C3D!=='undefined')C3D.dopo();if(u3)L3D.show(ui.screen);else{L3D.hide();if(ui.lobby!=='hall'&&(ui.screen==='room'||ui.screen==='name'))tvIso()}const h=$('#hand');
+/* data-tc: il tavolo di carte in corso (18b-mosse-carte.js, 49d-tavolo-vero.css); poi le misure e, per ultimi, i movimenti */
+function afterRender(){document.documentElement.dataset.tc=Mz.gioco()?G.g:'';afterRender0();Mz.dopo()}
+function afterRender0(){Crocevia.dopo();adaptScreen();Ultima.applica();Tasti.dopo();{const x=ui.screen==='game'&&G&&G.g==='regix',d=document.documentElement.dataset;d.rx=x?'1':'';d.rxs=x&&G.en?P((ui.viewEn||G.en).c).s:''}if(ui.tv)TV.panel();LP.away();if(!(ui.tv&&ui.screen==='game'&&G&&G.g==='catan'))CTV.hide();const u3=lob3()&&(ui.screen==='room'||ui.screen==='name');Plancia.draw();if(typeof C3D!=='undefined')C3D.dopo();if(u3)L3D.show(ui.screen);else{L3D.hide();if(ui.lobby!=='hall'&&(ui.screen==='room'||ui.screen==='name'))tvIso()}const h=$('#hand');
  if(h&&!h.classList.contains('many'))fitHand(h);
- if(h){const deals=[...h.querySelectorAll('.card.deal')];if(deals.length&&!RM){const t=ctr(G&&isRG(G.g)?'#ptav':'#deck');deals.forEach((c,i)=>{const r=c.getBoundingClientRect();if(c.animate)c.animate([{transform:`translate(${t.x-(r.left+r.width/2)}px,${t.y-(r.top+r.height/2)}px) scale(.45) rotate(-25deg)`,opacity:.3},{transform:'none',opacity:1}],{duration:520*Math.max(SP,.1),delay:i*90*SP,easing:'cubic-bezier(.2,1.2,.4,1)',fill:'backwards'});if(i<6)setTimeout(()=>Snd.play('deal'),i*90*SP)})}}
+ if(h){const deals=[...h.querySelectorAll('.card.deal')];if(deals.length&&!RM&&!Mz.gioco()){const t=ctr(G&&isRG(G.g)?'#ptav':'#deck');deals.forEach((c,i)=>{const r=c.getBoundingClientRect();if(c.animate)c.animate([{transform:`translate(${t.x-(r.left+r.width/2)}px,${t.y-(r.top+r.height/2)}px) scale(.45) rotate(-25deg)`,opacity:.3},{transform:'none',opacity:1}],{duration:520*Math.max(SP,.1),delay:i*90*SP,easing:'cubic-bezier(.2,1.2,.4,1)',fill:'backwards'});if(i<6)setTimeout(()=>Snd.play('deal'),i*90*SP)})}}
  if(G&&isRG(G.g)&&G.en&&ui.screen==='game'){const en=ui.viewEn||G.en;if(seen.e&&seen.e!==en.c&&!RM){const b=$('#boss');if(b&&b.animate)b.animate([{transform:'translateY(-60px) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:600*SP,easing:'cubic-bezier(.2,1.3,.4,1)'})}seen.e=en.c}}
 addEventListener('resize',()=>afterRender());
 

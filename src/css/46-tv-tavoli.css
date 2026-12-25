@@ -33,7 +33,7 @@
 /* centro */
 .tvk-row{display:flex;align-items:center;justify-content:center;gap:3vw;flex-wrap:wrap}
 .tvk-pile,.tvk-trump,.tvk-kdisc,.tvk-tdisc,.tvk-aside{display:flex;flex-direction:column;align-items:center;gap:.6vh}
-.tvk-pile small,.tvk-trump small,.tvk-kdisc small,.tvk-tdisc small,.tvk-aside small,.tvk-disc small{font:700 1.8vh var(--f-d,Georgia,serif);color:#f0d9ae;letter-spacing:.06em;text-transform:uppercase}
+.tvk-pile small,.tvk-trump small,.tvk-kdisc small,.tvk-tdisc small,.tvk-aside small{font:700 1.8vh var(--f-d,Georgia,serif);color:#f0d9ae;letter-spacing:.06em;text-transform:uppercase}
 .tvk-empty{font:600 2.4vh var(--f-d,Georgia,serif);color:rgba(246,234,208,.7)}
 .tvk-trick,.tvk-table{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:1.4vw;min-height:12vh;background:none}
 .tvk-trick .tc{display:flex;flex-direction:column;align-items:center;gap:.5vh}.tvk-trick .tc span{font:700 1.9vh var(--f-d,Georgia,serif);color:#f6ead0}
@@ -42,18 +42,6 @@
 .tvk-sum h3{margin:0 0 1vh;font:800 3.4vh var(--f-t,Georgia,serif);color:#f0c166}.tvk-sum p{margin:.6vh 0;font-size:2.4vh}
 .tvk-tab{border-collapse:collapse;font-size:2.3vh;margin:0 auto}.tvk-tab th,.tvk-tab td{padding:.5vh 1.2vw;border-bottom:1px solid rgba(240,193,102,.2)}
 .tvk-tab th{color:#f0c166;font-family:var(--f-d,Georgia,serif)}.tvk-tab td:first-child{text-align:left;color:#d8c49a}.tvk-tab td.w{color:#ffd98a;font-weight:800}.tvk-tab tr.tot td{font-weight:800;color:#fff3c4}
-/* burraco */
-.tvk-disc{display:flex;flex-direction:column;align-items:center;gap:.6vh;padding:0;background:none;border:0}.tvk-disc .dfan{display:flex}.tvk-disc .dfan .card+.card{margin-left:-1.6vw}
-.tvk-teams{display:grid;grid-template-columns:1fr 1fr;gap:1.4vw;width:100%}
-.tvk-team{min-width:0;padding:1vh .8vw;background:rgba(0,0,0,.28);border-top:.5vh solid var(--pc);border-radius:1vh}
-.tvk-th{display:flex;flex-direction:column;align-items:center;gap:.2vh;font:700 1.9vh var(--f-d,Georgia,serif);color:#f6ead0;margin-bottom:.8vh}.tvk-th span{color:#d8c49a;font-weight:600}
-.tvk-team .melds{display:flex;flex-wrap:wrap;gap:.8vh .8vw;justify-content:center}.tvk-team .meld{zoom:1.35}
-/* machiavelli */
-.tvk .tvk-mtab{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:1.2vh 1.2vw;max-width:100%}.tvk-mtab .mm{padding:.4vh .4vw;margin:0;zoom:1.7;width:auto}
-/* ultima carta */
-.tvk-uno{gap:4vw}.tvk-uturn{position:relative}
-.tvk-pend{font:900 7vh var(--f-d,Georgia,serif);color:#ffd34d;text-shadow:0 .4vh 1vh #000}
-.tvk-ucol{display:flex;align-items:center;gap:.8vw;font:700 2.6vh var(--f-d,Georgia,serif);color:#f6ead0}.tvk-ucol i{width:3vh;height:3vh;border-radius:50%;border:.3vh solid #fff}
 /* dadi del bugiardo: il tavolo del telefono (32-perudo.css) in prospettiva, misure da sofà */
 .tvk-perudo{background:linear-gradient(180deg,#140a0490,#140a0430),#3b2413 url(/assets/dudo/assi.webp) center/cover!important}
 .tvk-perudo .pdtav{--cw:19vh;--dw:7.6vh;--tm:5.6vh;height:100%;border:0;border-radius:2vh;background-image:url(/assets/dudo/tavolo-tv.webp);background-size:100% 100%;box-shadow:0 0 0 .8vh #5b3a1e,0 0 0 1.1vh #c9973b}.tvk-perudo .tv3-mid{padding:1.2vh}

@@ -10,9 +10,9 @@ const primoQ=(...q)=>q.find(x=>document.querySelector(x))||q[q.length-1];
 const stretto=matchMedia('(max-width:819px)');
 stretto.addEventListener('change',()=>{if(ui.screen==='game'&&G&&(G.g==='burraco'||G.g==='machiavelli'))render()});
 /* o: {id, n carte, testo, nome, t squadra, scope: carte di traverso, v: che cosa mostra il foglio (vuoto = niente da mostrare)} */
-function mazzettoH(o){const sc=(o.scope||[]).slice(-4),dorsi=o.n?Math.min(4,1+Math.floor(o.n/7)):0;
+function mazzettoH(o){const sc=(o.scope||[]).slice(-4),h=o.n?Math.min(.34,.03+o.n*.0065):0;
  return`<button class="mzp${o.t!=null?' t'+o.t:''}${o.n?'':' vuoto'}" id="${o.id}" data-a="z" data-v="${o.v||''}" ${o.v?'':'disabled'} aria-label="Prese di ${esc(o.nome)}: ${o.testo.replace(/<[^>]*>/g,'')}${o.v?'. Mostra l’ultima presa':''}">`
-  +`<span class="mzs" style="--sc:${sc.length}">${sc.map((c,i)=>`<span class="mzt" style="--i:${i}">${icardH(c)}</span>`).join('')}${dorsi?Array.from({length:dorsi},(_,i)=>`<span class="mzd" style="--i:${i}">${cardH('',{back:1})}</span>`).join(''):'<i class="mzv"></i>'}</span><span class="mzn"><b>${esc(o.nome)}</b><small>${o.testo}</small></span></button>`}
+  +`<span class="mzs" style="--sc:${sc.length};--h:${h.toFixed(3)}">${sc.map((c,i)=>`<span class="mzt" style="--i:${i};--rz:90deg">${icardH(c,{attrs:`data-v="${c}"`})}</span>`).join('')}${o.n?`<i class="mz3-c"></i>${[1,2,3].filter(k=>o.n>k*2).map(k=>`<span class="mzd" style="--r:${Mz.storta(o.id+k+(o.n>>2),6)}deg">${cardH('',{back:1})}</span>`).join('')}<span class="mzd" style="--r:${Mz.storta(o.id+o.n,5)}deg">${cardH('',{back:1})}</span>`:'<i class="mzv"></i>'}</span><span class="mzn"><b>${esc(o.nome)}</b><small>${o.testo}</small></span></button>`}
 /* mano su una o più file. o: {mine, a: azione del tocco} */
 function manoRigheH(cards,rend,{mine,a='sel',sel=ui.sel}={}){const owner=viewer(),same=seen.h&&seen.h.owner===owner,prima=new Set(same?seen.h.ids:[]),n=cards.length,q=Math.max(1,Math.ceil(n/(stretto.matches?13:32))),per=Math.ceil(n/q);
  const slot=c=>`<div class="slot ${sel.includes(c)?'sel':''}">${rend(c,{cls:(mine?'':'off ')+(seen.h!==null&&same&&!prima.has(c)?'deal':''),attrs:`data-a="${a}" data-v="${c}" tabindex="0" role="button" ${sel.includes(c)?'aria-pressed="true"':''}`})}</div>`;
@@ -39,7 +39,7 @@ const Tira={v:null,l:null,n:null,x:0,y:0,fino:0,ora:0,
    l.slice(0,8).forEach((c,i)=>{const o=document.querySelector(`#app ${g.da}[data-v="${c}"]`);if(!o)return;o.classList.add('tirata');const k=clonaPezzo(o);k.style.width=r.width+'px';k.style.height=r.height+'px';k.style.position='absolute';k.style.left=i*r.width*.42+'px';k.style.top='0';k.style.margin='0';k.style.transform='none';k.style.opacity='1';T.n.appendChild(k)});
    T.w=r.width/2;T.h=r.height*.7;$('#fx').appendChild(T.n);document.documentElement.classList.add('tirando');g.mete(l).forEach(x=>x.classList.add('meta'));Snd.play('sel')}
   T.n.style.transform=`translate(${e.clientX-T.w}px,${e.clientY-T.h}px)`;const c=T.sotto(e);document.querySelectorAll('.sopra').forEach(x=>x!==c&&x.classList.remove('sopra'));if(c)c.classList.add('sopra')},
- su(e){const T=Tira;if(T.v==null||e.pointerId!==T.id)return;if(!T.n)return T.via();const g=T.gioco(),l=T.l,c=e.type==='pointerup'&&T.sotto(e);T.fino=Date.now()+120;T.via();if(g&&c&&myTurn()){T.ora=Date.now();g.posa(c,l)}},
+ su(e){const T=Tira;if(T.v==null||e.pointerId!==T.id)return;if(!T.n)return T.via();const g=T.gioco(),l=T.l,c=e.type==='pointerup'&&T.sotto(e);T.fino=Date.now()+120;{const r=T.n.firstElementChild&&T.n.firstElementChild.getBoundingClientRect();T.r=r?{l,x:r.left+r.width/2,y:r.top+r.height/2}:null}T.via();if(g&&c&&myTurn()){T.ora=Date.now();g.posa(c,l)}},
  via(){Tira.v=null;Tira.el=null;if(Tira.n)Tira.n.remove();Tira.n=null;document.documentElement.classList.remove('tirando');document.querySelectorAll('.tirata,.meta,.sopra').forEach(x=>x.classList.remove('tirata','meta','sopra'))}
 };
 document.addEventListener('pointerdown',Tira.giu);document.addEventListener('pointermove',Tira.muovi);['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,Tira.su));

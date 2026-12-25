@@ -35,7 +35,7 @@
 }
 /* computer: tavolo in cornice; pile a sinistra, nemico al centro alto quanto il tavolo, campo di battaglia a destra */
 @media (min-width:1100px) and (min-height:600px){
- .rgt{grid-template:"cas boss campo" minmax(0,1fr) "pil boss campo" minmax(0,2fr) "pil nome campo" auto/auto minmax(0,1fr) minmax(0,1fr);gap:6px 18px;padding:12px 16px;border:12px solid #5b3a1e;border-radius:16px;box-shadow:inset 0 0 0 3px #c9a24a,inset 0 0 60px #000b,0 0 0 2px #1d1208,0 6px 18px #0009;background:radial-gradient(ellipse at 40% 45%,#1f6a54,#124236 75%)}
+ .rgt{grid-template:"cas boss campo" minmax(0,1fr) "pil boss campo" minmax(0,2fr) "pil nome campo" auto/auto minmax(0,1fr) minmax(0,1fr);gap:6px 18px;padding:18px 24px}
  .rgt .side{padding:12px 14px 0}.rgt .cas{justify-content:flex-start}.rgt .pil{gap:18px;justify-content:flex-end;padding-bottom:4px}.h2 .rgt .pile{font-size:14px}.h2 .rgt .pile .stk{width:clamp(48px,8.8vh,100px);height:clamp(67px,12.3vh,140px)}.h2 .rgt .pile .stk .card{--cw:clamp(48px,8.8vh,100px)}
  .rg-mis{padding:16px 30px 16px}.rgt .nameplate{max-width:440px}.rgt .nameplate .rib{font-size:22px}.rgt .nameplate em{font-size:16px;margin:4px 0}.hpbar{height:10px;max-width:300px}
  .rgt .gem{width:60px;height:60px;font-size:27px}.rgt .gem.sh{width:46px;height:46px;font-size:18px}.rgt .gem small{font-size:12px}.rgt .imm{font-size:14px;top:-13px}.rg-dopo{bottom:52px;height:32px;font-size:22px}
@@ -44,3 +44,15 @@
  .rg-st .h2-st{min-height:112px;border:1px solid rgba(245,205,150,.16)}.rg-prev{min-height:58px;gap:6px}.rg-prev .chip{font-size:16px;padding:5px 9px}.rg-prev .meter{max-width:none;height:32px}.rg-prev .meter b{font-size:18px}
  :is(.g-regicide,.g-regix) .hand .card .dv,.g-rlegacy .hand .card .dv{font-size:16px;padding:5px 9px}
 }
+/* il tavolo del castello (49d): panno viola ricamato, quercia e ferro; pile con lo spessore, campo di battaglia delimitato dal ricamo */
+.rgt.tavolo3{padding:6px 6px 7px}.rgt.tavolo3 .pile{color:#f0e2c4;text-shadow:0 1px 3px #000}.rgt.tavolo3 .pile .stk{margin-bottom:calc(var(--hp) + 3px)}
+.rgt.tavolo3 .pile .stk .card,.rgt.tavolo3 .pile .stk .card:nth-child(n+2){transform:none;z-index:2}.rgt.tavolo3 .pile .mz3-c{inset:0 0 calc(var(--hp)*-1);border-radius:4px;--cw:60px;--h:0}
+.rgt.tavolo3 .rg-campo{background:#0a061480;border:1px solid #e6d2a055;border-radius:6px;box-shadow:inset 0 0 18px #0007}.rgt.tavolo3 .nameplate em{color:#efe2ff;text-shadow:0 1px 3px #000}
+.rgt.tavolo3 .boss .card{box-shadow:0 2px 0 #cdbb92,0 5px 0 #6b5734,0 14px 24px #000b}
+@media (max-width:1099px){.rgt.tavolo3{--ri:28px}.rg-mis{padding-inline:12px}}
+@media (min-width:1100px) and (min-height:600px){.rgt.tavolo3{padding:22px 28px}.rgt.tavolo3>.ogg{display:block;position:absolute;right:4.6%;bottom:7%;height:22%;aspect-ratio:197/255}.rgt.tavolo3 .rg-campo{padding-bottom:24px}
+ :is(.g-regicide,.g-regix) .h2-mano{position:relative!important}:is(.g-regicide,.g-regix) .h2-mano::before{content:"";position:absolute;left:0;bottom:12%;width:11%;height:76%;background:url(/assets/tavolo/elmo.webp) center/contain no-repeat}}
+.rgt.tavolo3 .pil{justify-content:safe center;padding-top:11px;gap:9px}.g-regix .rgt.tavolo3 .pile .stk{--hp:5px!important}
+@media (min-width:1100px) and (min-height:600px){.h2 .rgt.tavolo3 .pile .stk{width:clamp(44px,7vh,100px);height:clamp(62px,9.8vh,140px)}.h2 .rgt.tavolo3 .pile .stk .card{--cw:clamp(44px,7vh,100px)}.rgt.tavolo3 .side{padding-top:14px}.rgt.tavolo3 .pil{gap:15px;justify-content:flex-end}.rgt.tavolo3 .rg-campo{background:radial-gradient(ellipse,#0a061466,#0a061414 75%);border-style:dashed;box-shadow:none}}
+@media (min-width:1100px) and (min-height:900px){.h2:is(.g-regicide,.g-regix) .hand:not(.rl-file){padding-bottom:30px}}
+.rgt .boss.caduto,.rgt .boss.caduto *{visibility:hidden}

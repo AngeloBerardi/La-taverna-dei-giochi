@@ -1,4 +1,5 @@
-function pileH(id,label,n,face){return`<div class="pile ${n?'':'empty'}" id="${id}"><div class="stk">${n?(face?cardH(face,{}):[0,1,2].slice(0,Math.min(3,n)).map(()=>cardH('',{back:1})).join('')):''}</div>${label}${n?`<b>${n}</b>`:''}</div>`}
+/* pila del castello: lo spessore dice quante carte restano (taglio delle carte in 49d) */
+function pileH(id,label,n,face){return`<div class="pile ${n?'':'empty'}" id="${id}"><div class="stk" style="--hp:${Math.min(16,Math.round(n*.45)+1)}px">${n?`<i class="mz3-c"></i>${face?cardH(face,{}):cardH('',{back:1})}`:''}</div>${label}${n?`<b>${n}</b>`:''}</div>`}
 /* ---- pezzi comuni ai tre Regicidi (anche 22p-regicide-legacy.js e 22q-regicide-x.js) ---- */
 const RGV={
  /* che cosa succede con questa mossa, provandola sul motore: solo ciò che è pubblico (danno, colpo del nemico), mai le carte pescate.
@@ -24,7 +25,7 @@ function regicideH(){
  const X=G.g==='regix',E=X?RGX:RG; /* Regicidio X: stessa vista, in più classi e tratti (22q-regicide-x.js) */
  if(X&&G.camp&&G.fase!=='fight')return RX.campH(G);
  if(ui.story&&ui.cfg)ui.cfg=false; /* la storia aperta dal menu di gioco prende il posto del menu */
- const s=G,en=ui.viewEn||s.en,cur=s.cur,cover=needCover(),mine=myTurn(),cname=esc(s.names[cur]),sel=ui.sel;
+ const s=Mz.s(),en=ui.viewEn||s.en,cur=s.cur,cover=needCover(),mine=myTurn(),cname=esc(s.names[cur]),sel=ui.sel;
  const owner=viewer(),okHand=!cover&&owner>=0;
  const hand=okHand?s.hands[owner].slice().sort((a,b)=>E.cv(a)-E.cv(b)||(a<b?-1:1)):[];
  const ob=s.phase==='discard'&&mine,A=X?RX.ACTS:ACTS;
@@ -36,7 +37,7 @@ function regicideH(){
   const vd=dopo&&dopo.resta!=null?dopo.resta:left,sd=pv&&pv.shield?Math.max(0,eff-pv.shield):eff;
   const tot=s.total||12,n=Math.min(tot,tot-s.castle.length);
   fatti=X&&s.camp?[RX.tappa(s)]:[`${A[rk][0]} · ${A[rk][1]}`,`Nemico <b>${n}</b> di ${tot}`];
-  boss=`<div class="rg-mis" data-misura="pezzi:1:1.4:0:330"><div class="boss ${su}" id="boss"><div class="frame">${cardH(en.c,{cls:'xl',boss:1,attrs:`aria-label="${RN[rk]} di ${SN[su]}: ${esc(titolo(en.c))}"`})}</div>
+  boss=`<div class="rg-mis" data-misura="pezzi:1:1.4:0:330"><div class="boss ${su}${s.caduto?' caduto':''}" id="boss"><div class="frame">${cardH(en.c,{cls:'xl',boss:1,attrs:`aria-label="${RN[rk]} di ${SN[su]}: ${esc(titolo(en.c))}"`})}</div>
    <div class="imm ${en.can?'off':''}">IMMUNE ${X?RX.simboli(en):SYM[su]}</div>${X?RX.sigillo(en):''}
    <div class="gem atk" id="gatk" title="Attacco">${eff}<small>ATT</small></div><div class="gem hp" id="ghp" title="Vita">${left}<small>VITA</small></div>${en.sh?`<div class="gem sh" title="Scudo dalle Picche">−${en.sh}</div>`:''}
    ${sd!==eff&&!(dopo&&dopo.cade)?`<div class="rg-dopo att" aria-label="Attacco dopo la giocata: ${sd}">${ic('freccia',14)}${sd}</div>`:''}${dopo&&dopo.resta!=null?`<div class="rg-dopo vita ${dopo.cade?'ko':''}" aria-label="Vita dopo la giocata: ${vd}">${dopo.cade?ic(dopo.esatto?'corona':'teschio',16):ic('freccia',14)+vd}</div>`:''}</div></div>
@@ -61,7 +62,7 @@ function regicideH(){
  else if(s.phase==='pick'){stato=RGV.stato('Hai giocato il Jolly','scegli chi gioca dopo',1);ctl=s.names.map((n,i)=>`<button class="b" data-a="pick" data-v="${i}">${esc(n)}</button>`).join('')}
  const mano=cover?coverH(cur):okHand?fanH(hand,(c,o)=>cardH(c,{...o,attrs:o.attrs+` aria-label="${E.fmt(c)}${SEMETXT[P(c).s]?' · '+SEMETXT[P(c).s]:' · annulla l’immunità del nemico'}"`})+(X?RX.sig(s,c):''),{mine:mine&&!scelgo,dv:ob?c=>E.cv(c):null}):'';
  return HUD.html({titolo:GN(s.g),fatti,posti:pls,
-  tavolo:`<div class="rgt"><div class="side cas">${pileH('pcastle','Castello',s.castle.length)}</div>${boss}<div class="side pil">${pileH('ptav','Taverna',s.tav.length)}${pileH('pdisc','Scarti',s.disc.length,s.disc.length?s.disc[s.disc.length-1]:null)}</div>${campo}</div>`,
+  tavolo:`<div class="rgt tavolo3"><div class="side cas">${pileH('pcastle','Castello',s.castle.length)}</div>${boss}<div class="side pil">${pileH('ptav','Taverna',s.tav.length)}${pileH('pdisc','Scarti',s.disc.length,s.disc.length?s.disc[s.disc.length-1]:null)}</div>${campo}${oggettoH('calice')}</div>`,
   scheda:X?RX.barra(s,okHand?owner:-1):'',stato,azioni:ctl,mano,
   fine:`${endH()}${ui.yc&&s.phase==='play'&&mine?RGV.cedi('yield','yieldno','Non giochi nessuna carta e subisci comunque l’attacco del nemico'+(X&&en&&en.tr==='spi'?', con 5 danni in più: è Spinoso':'')+'.'):''}${X?RX.info(s):''}${storyH()}`})}
 function regClick(a,v){const s=G;
@@ -72,7 +73,20 @@ function regClick(a,v){const s=G;
  if(a==='auto'){ui.sel=ENG[s.g].bestDiscard(s);return render()}
  if(a==='yieldask'){ui.yc=true;return render()}if(a==='yieldno'){ui.yc=false;return render()}if(a==='yield'){ui.yc=false;return dispatch({t:'yield'})}if(a==='flip')return dispatch({t:'flip'});
  if(a==='pick')return dispatch({t:'pick',to:+v})}
-async function regPre(prev,ns,own){const ev=ns.ev,pl=ev.find(e=>e.t==='play'),dc=ev.find(e=>e.t==='disc'),kill=ev.find(e=>e.t==='kill');
- if(pl){Snd.play('whoosh');const items=own&&cap&&cap.length?cap:avatarItems(pl.p,pl.c);await flyCards(items,'#boss',{fade:false,scale:.6})}
- if(dc&&own&&cap&&cap.length&&!pl){Snd.play('whoosh');await flyCards(cap,'#pdisc',{scale:.3,rot:30})}
- if(kill&&prev&&prev.en){const hit=ev.find(e=>e.t==='hit');ui.viewEn={...prev.en,dmg:prev.en.dmg+(hit?hit.v:0)}}return{}}
+/* la mossa si racconta in fasi: ui.view.s è il tavolo com'era più ciò che è già successo; runFx (06-effetti.js) lo aggiorna evento per evento */
+async function regPre(prev,ns,own){const ev=ns.ev,pl=ev.find(e=>e.t==='play'),dc=ev.find(e=>e.t==='disc'),kill=ev.find(e=>e.t==='kill'),x=pl||dc;
+ if(kill&&prev&&prev.en)ui.viewEn=prev.en;if(!x||!prev||!prev.en||!x.c)return{};
+ Snd.play('whoosh');Mz.uscita=uscita(x.p);const chi=(prev.chi||[]).slice();while(chi.length<prev.played.length)chi.push(-1);
+ ui.viewEn=prev.en;ui.view={s:{...prev,log:ns.log,over:null,hands:prev.hands.map((h,i)=>i===x.p?h.filter(c=>!x.c.includes(c)):h),...(pl?{played:[...prev.played,...pl.c],chi:[...chi,...pl.c.map(()=>pl.p)]}:{disc:[...prev.disc,...dc.c]})}};
+ Mz.ev=[x];render.ora();Mz.ev=null;
+ /* gli scarti degli altri: le carte escono dalla loro mano e si scoprono andando sulla pila */
+ if(dc&&dc.p!==viewer()){const da=Mz.uscita,a=Mz.dove('#pdisc .stk');if(da&&a)dc.c.slice(0,8).forEach((c,i)=>Mz.vola({n:cardH(c),da,a,att:i*70,giro:1,rz:+Mz.storta(c,8)}))}
+ await Mz.ferme();return{}}
+/* un passo del racconto: cambia il tavolo mostrato e aspetta le carte */
+async function regPasso(e,cambia){const v=ui.view&&ui.view.s;if(!v)return;Object.assign(v,cambia);if(cambia.en)ui.viewEn=cambia.en;Mz.ev=[e];render.ora();Mz.ev=null}
+/* n dorsi da una pila all'altra (o al posto di chi pesca) */
+const regDorsi=(da,a,n,att=0)=>Array.from({length:Math.min(5,n)},(_,i)=>{const D=Mz.dove(da),A=Mz.dove(a);return D&&A?Mz.vola({n:cardH('',{back:1}),da:D,a:{...A,w:Math.min(A.w,D.w)},att:att+i*65,rz:i*4-8,dur:300}):0});
+/* il nemico cade: si inclina, si spegne e la sua carta va negli scarti, o coperta in cima alla Taverna se il colpo era esatto */
+async function regCade(esatto){const b=document.querySelector('#boss'),c=b&&b.querySelector('.card');if(!c||!Mz.vivo())return Mz.att(500);
+ await Promise.race([b.animate([{transform:'none',filter:'none'},{transform:'translateY(-10px) rotate(-3deg)',filter:'brightness(1.7)',offset:.25},{transform:'translateY(16px) rotate(9deg) scale(.94)',filter:'brightness(.55) saturate(.4)'}],{duration:520*SP,easing:'ease-in',fill:'forwards'}).finished.catch(()=>0),Mz.att(620)]);
+ const D=Mz.rett(c);if(ui.view&&ui.view.s){ui.view.s.caduto=1;render.ora()}await Mz.vola({n:c,da:D,a:Mz.dove(esatto?'#ptav .stk':'#pdisc .stk'),rz0:9,rz:esatto?0:12,giro:esatto?2:0,dur:480})}
