@@ -17,6 +17,10 @@ Fine anticipata se mercato e fattorie sono finiti. Il trattore resta sulla grigl
 Recensione Opinionated Gamers (nov 2025) e schede pubbliche; regolamento ufficiale non reperito.
 
 ## Riferimento visivo
-- **Componenti** (dalle regole): carte terreno quadrate posate in una valle comune, fattorie nel colore del giocatore, mercato di 3 carte; nessun tabellone, i bordi della valle si fissano giocando.
-- **Non verificato**: Le pagine dei giochi non erano raggiungibili da questo ambiente (dicembre 2026): nessuna foto vista. Prima di altri ritocchi conviene confrontare con una foto del gioco vero.
-- **Da noi**: prato recintato sempre intero (`HARV.cornice`: staccionata piena sui lati fissati, tratteggiata su quelli mobili), tessere quadrate con bordo crema e campagna di tre quarti; il numero di piante disegnate è il valore. Fattoria con il tetto nel colore del giocatore e l'iniziale. Disegni in `21a-raccolto-arte.js`.
+- **Nessuna foto trovata**: la ricerca di immagini del 23 dicembre 2026 dà solo altri giochi di fattorie. L'aspetto qui sotto è una direzione nostra, non una copia dell'originale: se si trova una foto, confrontare tavolo, carte e colori.
+- **Dalle regole**: carte terreno quadrate posate in una valle comune, fattorie nel colore del giocatore, mercato di 3 carte, nessun tabellone; i bordi della valle si fissano giocando.
+- **La valle**: una campagna vista un po' dall'alto (52°), nello stesso mondo di Coloni e Cascata. Prato vero con ciuffi, fiori e sassi; siepe e staccionata sui lati ormai fissati, paletti con corda e bandierine su quelli che possono ancora spostarsi (`HARV.cornice`); intorno bosco, mulino che gira, campi, pecore e covoni.
+- **Le tessere** sono pezzi di terra che si fondono col prato: orto a tre file (1 carote, 2 cavoli, 3 zucche, su un cartello quadrato), frutteto con tanti alberi quanto il valore (2 gialli, 3 arancioni, 4 rossi, su un cartello tondo), grano che ondeggia e si unisce al vicino, stagno con anatre (il +1 azzurro sta sul cartello della coltura accanto), corvo sulla staccionata, cinghiale nel fango, rovi, trattore rosso. Mangiate: orto a buche, alberi spogli.
+- **Le fattorie** hanno tetto e bandiera del colore del giocatore, l'iniziale con i punti di adesso, e un edificio diverso per ognuno (silo, mulino, fienile, colombaia, serra): si riconoscono anche senza il colore.
+- **Movimenti** (`21b-raccolto-mosse.js`): la carta vola dal mercato e la coltura cresce a stadi, la fattoria si costruisce, cinghiale di corsa, corvo in volo, trattore che spinge; poi si accendono le tessere che contano. Alla fine bestie e fattorie una per una; un tocco accelera.
+- **Disegni**: `tools/raccolto3d/` (Blender, tutto nostro), immagini in `assets/raccolto/`.

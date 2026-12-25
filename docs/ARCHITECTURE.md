@@ -93,7 +93,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/19-lobby-iso.css` | 1 |  |
 | `css/20-lobby-campeggio-e-sala.css` | 9 |  |
 | `css/20a-mente.css` | 10 |  |
-| `css/20b-raccolto.css` | 5 |  |
+| `css/20b-raccolto.css` | 16 |  |
 | `css/20c-furfante.css` | 6 |  |
 | `css/21-valle-selvaggia.css` | 14 |  |
 | `css/22-discesa-tascabile.css` | 27 |  |
@@ -127,7 +127,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/42-catan-tv.css` | 5 |  |
 | `css/43-tv-lowpoly.css` | 11 |  |
 | `css/44-voto.css` | 2 |  |
-| `css/46-tv-tavoli.css` | 12 |  |
+| `css/46-tv-tavoli.css` | 14 |  |
 | `css/47-hud.css` | 13 |  |
 | `css/48-computer.css` | 3 |  |
 | `css/49-regicide.css` | 7 |  |
@@ -214,8 +214,9 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/19-machiavelli.js` | 9 | mWork, mOrig, mPasso, mTogli, mSposta, mCardH, mOrdina |
 | `js/app/19a-burraco.js` | 11 | bcardH, burPunti, burOrdina, burMete, burTipo, burMeldH, burFasciaH |
 | `js/app/20-the-mind.js` | 10 | MCOL, mcardH, mStella, MBruc, mPila, mPosti, mindH |
-| `js/app/21-harvest-valley.js` | 7 | HPC, hcardH, harvSrc, harvMossa, hvDelta, harvAiuto, harvH |
-| `js/app/21a-raccolto-arte.js` | 8 | HVP, hvAt, HVPIANTA, hvErba, HVART, hvSvg, hvIco |
+| `js/app/21-harvest-valley.js` | 12 | HPC, HDICE, hvNome, hvLett, hcardH, hvCarta, harvSrc |
+| `js/app/21a-raccolto-arte.js` | 3 | hvUrl, hvVar, hvFig, hvStadi, hvImg, hvTess, hvIco |
+| `js/app/21b-raccolto-mosse.js` | 16 | HVMO, HVMOSSE, hvCresce, hvCartello, hvPunti, hvMercato, hvVola |
 | `js/app/22-scoundrel.js` | 6 | SSY, scardH, scSottoH, scoundH, scPrendi, sclClick, SCFXX |
 | `js/app/22a-mostri-arte.js` | 10 | DINK, dLin, DARMA, DCAPO, dUmano, BST, DUM |
 | `js/app/22b-valle-selvaggia.js` | 17 | VHC, VPC, VGOAL, vPix, vEdgeTri, vHexPts, vBoardH |

@@ -1,39 +1,114 @@
-/* Valle del Raccolto: prato recintato, tessere, mercato. --cs = lato della casella, dalla misura del riquadro (la TV la imposta da sé) */
-.hwrap{display:flex;justify-content:center;padding:8px 0;overflow:hidden}.hgrid{position:relative;display:grid;gap:3px;justify-content:center}
-.hcell{width:var(--cs);height:var(--cs);position:relative;border-radius:calc(var(--cs)*.1)}
-.hc2{width:100%;height:100%;border-radius:calc(var(--cs,52px)*.1);border:max(2px,calc(var(--cs,52px)*.035)) solid #fbf3df;background:#86b84f;color:#2a1d10;position:relative;box-sizing:border-box;line-height:1;overflow:hidden;box-shadow:0 0 0 1px #3a2a1899,0 2px 4px #0006}
-.hvt{display:block;width:100%;height:100%}
-.hc2 b{position:absolute;top:3%;left:3%;min-width:1.35em;height:1.35em;border-radius:50%;background:#fff8e2;box-shadow:0 0 0 1.5px #7a5a2a;color:#4a2c10;font:900 max(12px,calc(var(--cs,52px)*.22))/1.35em var(--f-d,Georgia,serif);text-align:center;font-variant-numeric:lining-nums}
-.hc2 small{display:none}.hc2.farm{border-color:var(--pc)}
-.hc2.farm em{position:absolute;left:3%;top:3%;min-width:1.4em;height:1.4em;border-radius:3px;background:var(--pc);color:#fff;text-shadow:0 1px 1px #000a;text-align:center;font:900 max(12px,calc(var(--cs,52px)*.21))/1.4em var(--f-d,Georgia,serif)}
-.hc2.gone .hvt{filter:grayscale(1) brightness(.55)}
-/* mercato: carta con il nome sotto */
-.hmarket{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:6px}
-.hmarket .hc2{width:62px;height:80px;flex:none;--cs:62px;background:#fbf3df;display:flex;flex-direction:column}.hmarket .hvt{flex:1;min-height:0}
-.hmarket .hc2 small{display:block;padding:3px 0 2px;text-align:center;font:800 11px/1.1 var(--f-b,sans-serif);color:#3a2714}
-.hmarket .hc2.sel{outline:3px solid var(--gold,#f7c948);transform:translateY(-6px)}.hmarket .mk{cursor:pointer}
-/* sul tavolo di gioco: la valle recintata */
-.g-harvest .h2-tav{padding:6px 8px}
-.h2 .hwrap{flex:1 1 0;min-height:0;padding:9px;align-items:center}.h2 .hgrid{--cs:var(--cel,52px);background:#5d8a38;border-radius:6px;box-shadow:0 0 0 3px #47702a}
-.h2 .hgrid::before{content:"";position:absolute;inset:-8px;border:5px dashed #e9d9b0aa;border-radius:9px;pointer-events:none}
-.h2 .hgrid.fn::before{border-top:5px solid #c79a5c}.h2 .hgrid.fs::before{border-bottom:5px solid #c79a5c}.h2 .hgrid.fo::before{border-left:5px solid #c79a5c}.h2 .hgrid.fe::before{border-right:5px solid #c79a5c}
-.hcell.prato{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%234f7a2c' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 20l2-7M16 20l-1-8M42 48l2-7M46 48l-1-8M46 16l1-5M14 50l1-5'/%3E%3C/g%3E%3Ccircle cx='32' cy='30' r='1.8' fill='%23fff3c0'/%3E%3C/svg%3E") center/cover #7fae4a;box-shadow:inset 0 0 0 1.5px #ffffff30}
-.hcell.forse{background-color:#6f9d42;box-shadow:inset 0 0 0 1.5px #ffffff18}
-.hcell.tgt{cursor:pointer}.hcell.tgt.empty{background-color:#c9dd7a;box-shadow:inset 0 0 0 3px #fff3b0}
-.hcell.tgt:not(.empty):not(.dove) .hc2{outline:3px solid #fff3b0}.hcell.pick .hc2{outline:3px solid #35b866}.hcell.cal .hc2{filter:brightness(.72)}
-.hcell.dove .hc2{outline:3px solid #f7c948;box-shadow:0 0 16px #000a}
-.hdl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;min-width:1.7em;padding:0 .3em;border-radius:1em;text-align:center;font:900 max(15px,calc(var(--cs)*.25))/1.55em var(--f-d);font-variant-numeric:lining-nums;background:#fff8e2;color:#5a4630;box-shadow:0 1px 3px #0007}.hdl.su{background:#2f6b3a;color:#fff}.hdl.giu{background:#a02f22;color:#fff}
-.hcell.dove .hdl{top:auto;bottom:-4px;transform:translateX(-50%)}
-.hrk{position:absolute;right:-2px;bottom:-2px;z-index:2;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#7a1f18;color:#fff;box-shadow:0 0 0 1.5px #fbf3df}
-.hgh{display:none}.g-harvest .h2-fatti .info{margin:-6px 0}
-@media (hover:hover) and (pointer:fine){.hcell.tgt:hover .hgh{display:block;position:absolute;inset:0;opacity:.8}.hcell.tgt.empty:hover .hdl{top:auto;bottom:-4px;transform:translateX(-50%)}}
-.hvi{vertical-align:-3px}.h2-posti i:has(.hvd){display:none}.h2-el .h2-posti i:has(.hvd){display:inline-flex}.g-harvest .h2-posti.due .h2-n>small{gap:0 5px;flex-wrap:nowrap}
-.hvs small{display:flex;gap:10px;justify-content:center}.hvs small i{font-style:normal;display:inline-flex;gap:3px;align-items:center}
-.h2 .hmarket{padding:8px 0 2px;gap:8px}
-@media (max-width:819px){.h2 .hmarket .hc2{width:72px;height:80px;--cs:72px}}
-@media (max-width:819px) and (max-height:700px){.h2 .hmarket .hc2{height:66px}}
+/* Valle del Raccolto: prato, recinto e tessere rese in Blender, mercato di carte. --cs = lato della casella, dalla misura del riquadro (--cel) */
+.g-harvest .h2-tav{padding:0}
+.hwrap{--cs:var(--cel,60px);position:relative;flex:1 1 0;min-height:0;width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:36px 17px 22px;overflow:hidden;background:url(/assets/raccolto/prato.webp) center/calc(var(--cs)*4) #68a63d;box-shadow:inset 0 0 26px #1c3a0e99}
+.hgrid{position:relative;display:grid;isolation:isolate}
+/* tessera: l'immagine è più grande della casella, verso l'alto */
+.hcell{position:relative;width:var(--cs);height:var(--cs);-webkit-tap-highlight-color:transparent}
+.hc2{position:absolute;inset:0;line-height:1;color:#2a1d10;transform-origin:50% 78%}
+.hvt{position:absolute;left:-10%;top:-35%;width:120%;height:142%;max-width:none;display:block;pointer-events:none;transform-origin:50% 82%}
+.hvt.hs{opacity:0}
+.hcell.prato::before{content:"";position:absolute;inset:4%;border-radius:16%;background:#d8f59a24;box-shadow:inset 0 0 0 1.5px #efffc944}
+.hcell.forse::before{background:#2c5a1a1f;box-shadow:none;border:1.5px dashed #efffc93d}
+.hcell.void{opacity:0}
+/* grano: i campi uniti si toccano */
+.hcell.pe::after,.hcell.ps .hc2::before{content:"";position:absolute;background:url(/assets/raccolto/g-pa.webp) 50% 62%/480% auto;pointer-events:none;z-index:1}
+.hcell.pe::after{left:92%;top:0;width:17%;height:88%;background-size:706% auto;border-radius:6px}.hcell.ps .hc2::before{left:7%;top:82%;width:86%;height:24%;background-size:139% auto;background-position:50% 52%;border-radius:6px}
+/* cartelli: valore su legno chiaro, bandiera con iniziale e punti della fattoria, pericolo */
+.hc2>b,.hc2>em{position:absolute;z-index:2;left:2%;top:0;display:flex;align-items:center;gap:.12em;font:900 max(13px,calc(var(--cs,60px)*.21))/1 var(--f-d,Georgia,serif);font-style:normal;font-variant-numeric:lining-nums}
+.hc2>b{min-width:1.32em;height:1.32em;justify-content:center;padding:0 .16em;box-sizing:border-box;border-radius:.3em;background:linear-gradient(#fff6dc,#f3dfb0);color:#4a2c10;box-shadow:0 0 0 max(1.5px,.07em) #8a5a2c,0 .12em .2em #0007}
+.hc2.fruit>b{border-radius:50%;box-shadow:0 0 0 max(1.5px,.07em) #b3362a,0 .12em .2em #0007}
+.hc2>b u{text-decoration:none;font-size:max(11px,.66em);color:#fff;background:#1f7fb8;border-radius:.6em;padding:.12em .28em}
+.hc2>em{height:1.36em;padding:0 .62em 0 .3em;background:var(--pc);color:#fff;text-shadow:0 1px 2px #000c;clip-path:polygon(0 0,100% 0,calc(100% - .36em) 50%,100% 100%,0 100%)}.hc2>em u{text-decoration:none;font-size:.86em;padding-left:.34em;margin-left:.12em;border-left:1.5px solid #fff9}
+.hcell .hc2>em{filter:drop-shadow(0 1px 2px #000a)}
+.hc2.gone>b{opacity:.6;text-decoration:line-through}
+.hrk{position:absolute;right:0;bottom:2%;z-index:3;display:grid;place-items:center;width:max(24px,33%);aspect-ratio:1;border-radius:50%;background:#c8362a;box-shadow:0 0 0 2px #fff3dc,0 2px 4px #0008}.hrk .hvi{width:84%;height:84%}
+.hvi{width:18px;height:18px;object-fit:contain;vertical-align:-4px}
+/* luce a terra sotto le tessere che contano */
+.hvlu{position:absolute;inset:1%;border-radius:17%;opacity:0;pointer-events:none}
+.hvlu.on{opacity:1;background:color-mix(in srgb,var(--lc) 52%,transparent);box-shadow:inset 0 0 0 max(3px,calc(var(--cs)*.045)) #fff6c8,0 0 calc(var(--cs)*.16) 2px var(--lc)}
+/* caselle che si possono scegliere */
+.hcell.tgt{cursor:pointer}
+.hcell.tgt.empty::before{background:#fff3a066;box-shadow:inset 0 0 0 3px #fff6c4,0 0 10px #fff3a0aa;border:0}
+.hcell.tgt.piena:not(.dove)::before,.hcell.pick::before,.hcell.dove::before{content:"";position:absolute;inset:1%;border-radius:17%;background:#fff3a055;box-shadow:inset 0 0 0 3px #fff6c4,0 0 9px #fff3a0}
+.hcell.pick::before{background:#35b86677;box-shadow:inset 0 0 0 4px #c9ffd9}
+.hcell.dove::before{border:0;background:#ffd84a88;box-shadow:inset 0 0 0 4px #fffbe0,0 0 16px 3px #ffd84a}
+.hcell.cal .hc2{filter:brightness(.9) saturate(.82)}.hcell.dove:not(.piena)>.hc2{opacity:.94}
+.hdl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;min-width:1.7em;padding:0 .3em;border-radius:1em;text-align:center;font:900 max(16px,calc(var(--cs)*.22))/1.5em var(--f-d);font-variant-numeric:lining-nums;background:#fff8e2;color:#5a4630;box-shadow:0 0 0 2px #7a5a2a55,0 2px 4px #0007}.hdl.su{background:#2f6b3a;color:#fff;box-shadow:0 0 0 2px #d9f7c0,0 2px 4px #0007}.hdl.giu{background:#a02f22;color:#fff;box-shadow:0 0 0 2px #ffd9cc,0 2px 4px #0007}
+.hcell.dove .hdl{top:auto;bottom:-3%;transform:translateX(-50%)}
+.hpiu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;padding:0 .4em;border-radius:1em;background:var(--lc);color:#fff;font:900 max(20px,calc(var(--cs)*.38))/1.4em var(--f-d);font-variant-numeric:lining-nums;text-shadow:0 1px 2px #000a;box-shadow:0 0 0 3px #fff6dc,0 4px 8px #0008}
+.hgh{display:none}.hgh .hc2>:is(b,em){display:none}
+@media (hover:hover) and (pointer:fine){.hcell.tgt.empty:hover .hgh{display:block;position:absolute;inset:0;opacity:.8}.hcell.tgt.empty:hover .hdl{top:auto;bottom:-3%;transform:translateX(-50%)}}
+#app .g-harvest .hcell.ultima,#app .g-harvest .hcell.ultima:not(.dove){outline:0}.hcell.ultima:not(.dove):not(.tgt)::before{content:"";position:absolute;inset:1%;border-radius:17%;background:#fff3a040;box-shadow:inset 0 0 0 max(2px,calc(var(--cs)*.03)) #ffe88a}
+/* siepi, staccionate, corde, fianchi */
+.hrec,.hang,.hfia{position:absolute;pointer-events:none;background-repeat:repeat-x}
+.hrec.n{left:0;right:0;top:calc(var(--cs)*-.55);height:calc(var(--cs)*.7);background-image:url(/assets/raccolto/lato-n.webp);background-size:calc(var(--cs)*2) 100%}
+.hrec.s{left:0;right:0;top:calc(100% - var(--cs)*.24);height:calc(var(--cs)*.7);background-image:url(/assets/raccolto/lato-s.webp);background-size:calc(var(--cs)*2) 100%;z-index:3}
+.hrec:is(.o,.e){top:calc(var(--cs)*-.06);bottom:calc(var(--cs)*-.04);width:calc(var(--cs)*.9);background-repeat:repeat-y;background-size:100% calc(var(--cs)*2)}
+.hrec.o{left:calc(var(--cs)*-.495);background-image:url(/assets/raccolto/lato-o.webp)}.hrec.e{right:calc(var(--cs)*-.495);background-image:url(/assets/raccolto/lato-e.webp)}
+.hrec.n.corda,.hrec.s.corda{height:calc(var(--cs)*.35);background-image:url(/assets/raccolto/corda-o.webp);background-size:var(--cs) 100%}.hrec.n.corda{top:calc(var(--cs)*-.27)}.hrec.s.corda{top:calc(100% - var(--cs)*.15)}
+.hrec:is(.o,.e).corda{width:calc(var(--cs)*.35);background-image:url(/assets/raccolto/corda-v.webp);background-size:100% var(--cs)}.hrec.o.corda{left:calc(var(--cs)*-.21)}.hrec.e.corda{right:calc(var(--cs)*-.21)}
+.hang{width:calc(var(--cs)*.65);aspect-ratio:130/150;background:url(/assets/raccolto/angolo.webp) center/100% 100%;z-index:3}
+.hang.no{left:calc(var(--cs)*-.5);top:calc(var(--cs)*-.68)}.hang.ne{right:calc(var(--cs)*-.5);top:calc(var(--cs)*-.68)}.hang.so{left:calc(var(--cs)*-.5);bottom:calc(var(--cs)*-.36)}.hang.se{right:calc(var(--cs)*-.5);bottom:calc(var(--cs)*-.36)}
+.hfia{display:none;top:50%;translate:0 -50%;width:calc(var(--cs)*2.6);height:calc(var(--cs)*7);background-size:100% 100%}
+.hfia.o{right:calc(100% + var(--cs)*.42);background-image:url(/assets/raccolto/fianco-o.webp)}.hfia.e{left:calc(100% + var(--cs)*.42);background-image:url(/assets/raccolto/fianco-e.webp)}
+.hpale{position:absolute;left:34.6%;top:39%;width:44%;aspect-ratio:1;translate:-50% -50%;scale:1 .64}.hpale::before{content:"";position:absolute;inset:0;background:url(/assets/raccolto/pale.webp) center/contain no-repeat;animation:hv-gira 16s linear infinite;animation-delay:var(--ora)}
+@keyframes hv-gira{to{transform:rotate(-360deg)}}
+/* campagna sopra e sotto, dove la valle è larga e bassa */
+.hfas{position:absolute;left:50%;translate:-50% 0;width:calc(var(--cs)*12);height:calc(var(--cs)*1.6);pointer-events:none;background:url(/assets/raccolto/fascia-n.webp) center/calc(var(--cs)*6) 100%}.hfas.n{bottom:calc(100% + var(--cs)*.42)}.hfas.s{top:calc(100% + var(--cs)*.42);background-image:url(/assets/raccolto/fascia-s.webp)}
+/* vita lenta: grano, fumo dei camini, nuvole, uccelli */
+.hcell .hvo{transform-origin:50% 88%;animation:hv-vento 4.6s ease-in-out infinite;animation-delay:var(--ora)}@keyframes hv-vento{0%,100%{transform:skewX(-1.3deg)}50%{transform:skewX(1.6deg)}}
+.hvfu{display:none;position:absolute;left:47%;top:-24%;width:15%;aspect-ratio:1;pointer-events:none}.hcell .hvfu{display:block}
+.hvfu::before,.hvfu::after{content:"";position:absolute;inset:0;background:url(/assets/raccolto/fumo.webp) center/contain no-repeat;opacity:0;filter:brightness(1.25);animation:hv-fumo 5s linear infinite;animation-delay:var(--ora)}.hvfu::after{animation-delay:calc(var(--ora) - 2.5s)}
+@keyframes hv-fumo{0%{transform:scale(.4);opacity:0}15%{opacity:.75}100%{transform:translate(40%,-75%) scale(1.15);opacity:0}}
+.hcielo{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.hvnu{position:absolute;left:0;width:46%;height:30%;border-radius:50%;background:radial-gradient(closest-side,#12330a3d,#12330a00);animation:hv-nube 70s linear infinite;animation-delay:var(--ora)}.hvnu.n1{top:8%}.hvnu.n2{top:56%;animation-duration:96s}
+@keyframes hv-nube{from{transform:translateX(-120%)}to{transform:translateX(330%)}}
+.huc{position:absolute;left:0;top:30%;width:100%;animation:hv-uccelli 47s linear infinite;animation-delay:var(--ora)}.huc.u1{top:34%;padding-left:26px}.huc.u2{top:27%;padding-left:44px}
+@keyframes hv-uccelli{0%,62%{transform:translate(calc(-14% - 90px),60px)}100%{transform:translate(110%,-90px)}}
+.huc svg{animation:hv-ali .5s ease-in-out infinite alternate}@keyframes hv-ali{to{transform:scaleY(.35)}}
+@media (prefers-reduced-motion:reduce){.hpale::before,.hcell .hvo,.hvfu::before,.hvfu::after{animation:none}}
+/* pezzi in movimento sopra la pagina */
+.hvb,.hvpolv,.hvz{position:fixed;z-index:77;pointer-events:none;background-repeat:no-repeat;background-size:contain}
+.hvb.corsa{background:url(/assets/raccolto/corsa.webp) 0 0/400% 100%;animation:hv-passi .32s steps(4) infinite}.hvb.volo{background:url(/assets/raccolto/volo.webp) 0 0/400% 100%;animation:hv-passi .42s steps(4) infinite}@keyframes hv-passi{to{background-position:133.333% 0}}
+.hvb.marcia{background-size:100% 100%}
+.hvpolv{aspect-ratio:130/90;background-image:url(/assets/raccolto/polvere.webp)}.hvz{border-radius:28%}
+.hvolo{width:var(--cs);height:var(--cs)}.hvolo .hcell{width:100%;height:100%}.hvolo .hvo{animation:none}
+.fl.hvfl{z-index:79;padding:0 .4em;border-radius:1em;background:var(--lc);line-height:1.4;color:#fff;text-shadow:0 1px 2px #000a;box-shadow:0 0 0 3px #fff6dc,0 4px 8px #0008}
+/* mercato: carta di pergamena con la figura sul prato, valore, nome; con più posto anche che cosa fa */
+.hmarket{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:9px 8px 5px}
+.hc2.mk{--cs:72px;position:relative;inset:auto;display:flex;flex-direction:column;min-width:0;padding:4px;box-sizing:border-box;border-radius:9px;background:#fbf0d4;box-shadow:0 0 0 1px #8a6a3c,0 3px 0 #b99a62,0 6px 10px #0006;transform-origin:50% 50%}
+.hc2.mk[data-a]{cursor:pointer}.hc2.mk.farm{box-shadow:0 0 0 2.5px var(--pc),0 3px 0 2px #8a6a3c,0 6px 10px #0006}
+.hcf{position:relative;display:block;height:74px;border-radius:6px;overflow:hidden;background:url(/assets/raccolto/prato.webp) 30% 40%/220px}
+.mk .hvt{left:0;top:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.mk .hvo{animation:none}.hc2.mk>:is(b,em){left:-4px;top:-5px}
+.hct{display:block;min-width:0;text-align:center;padding:4px 0 1px}.hct small{display:block;font:800 13px/1.1 var(--f-b,sans-serif);color:#3a2714}.hct q{display:none;quotes:none}
+.hc2.mk.sel{transform:translateY(-7px);box-shadow:0 0 0 3px #ffd21e,0 4px 0 2px #b98a1c,0 0 16px 3px #ffe27a}.hc2.mk.giu{filter:brightness(.8)}
+/* mazzo, dove si libera il posto della fattoria */
+.hvmaz{display:flex;flex-direction:column;min-width:0;padding:4px;color:#e6d3b4}.hvmaz i{display:block;height:74px;box-sizing:border-box;border-radius:9px;border:4px solid #fbf0d4;background:repeating-linear-gradient(45deg,#5f8f35 0 7px,#6da03d 7px 14px);box-shadow:0 0 0 1px #8a6a3c,3px 3px 0 #e2cf9f,4px 4px 0 1px #8a6a3c,6px 6px 0 #cdb780,8px 8px 10px #0007}.hvmaz .hct{padding-top:9px}.hvmaz .hct small{color:#e6d3b4}
+/* conteggio finale */
+.hvfin{position:relative;display:flex;align-items:center;gap:12px;margin:9px 10px 5px;padding:8px 12px 20px;min-height:104px;box-sizing:border-box;border-radius:12px;background:#fbf0d4;color:#2a1b0d;box-shadow:inset 0 5px 0 var(--pc,#8a6a3c),0 0 0 1px #8a6a3c,0 3px 0 #b99a62,0 6px 10px #0006;cursor:pointer}
+.hvfa{position:relative;flex:none;width:76px;height:80px;display:grid;place-items:center;--cs:0px}.hvfa .hvt{left:0;top:0;width:100%;height:100%;object-fit:contain}.hvfa>img:not(.hvt){width:60px;height:60px;object-fit:contain}
+.hvft{min-width:0}.hvft>b{font:800 19px/1.15 var(--f-d)}.hvft p{margin:6px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;font:700 15px/1.25 var(--f-b);color:#5a4632}.hvft p span{display:inline-flex;align-items:center;gap:2px;font-weight:900;color:#2a1b0d}.hvft p .hvi{width:22px;height:22px}.hvft strong{font:900 22px/1 var(--f-d);color:#a5520a;font-variant-numeric:lining-nums}
+.hvfr{position:absolute;right:12px;bottom:5px;font:700 12px var(--f-b);color:#7a5a34}
+.hfretta{position:absolute;inset:0;z-index:6;border:0;background:none;cursor:pointer}
+/* fine partita */
+.hvend h2{margin:0}.hvtro{position:relative;width:150px;height:150px;margin:4px auto 0;border-radius:50%;background:url(/assets/raccolto/prato.webp) center/260px;box-shadow:0 0 0 4px #c9973b}.hvtro .hvt{left:4%;top:-8%;width:92%;height:108%;object-fit:contain}
+.hvtab{width:100%;margin:12px 0 4px;border-collapse:collapse;font:700 16px var(--f-b);font-variant-numeric:lining-nums}.hvtab th,.hvtab td{padding:7px 4px;text-align:center;border-bottom:1px solid #f0c16633}.hvtab tr>th:first-child{text-align:left}.hvtab th i{display:inline-block;width:13px;height:13px;margin-right:7px;border-radius:3px;background:var(--pc)}.hvtab .hvi{width:24px;height:24px}.hvtab td b{font:900 22px var(--f-d);color:#f0c166}.hvtab tr.w{background:#f0c1662b}
+.g-harvest .h2-fatti .info{margin:-6px 0}.h2-posti i:has(.hvd){display:none}.h2-el .h2-posti i:has(.hvd){display:inline-flex}.g-harvest .h2-posti.due .h2-n>small{gap:0 5px;flex-wrap:nowrap}.g-harvest .h2-posti .hvi{width:15px;height:15px;vertical-align:-3px}
+.g-harvest .h2-sch{padding:0;min-height:119px}
+/* telefono: scegliendo una carta la frase si accorcia e lascia il posto ai pulsanti, così la valle non cambia misura */
+@media (max-width:819px){.g-harvest:not(.conta) .h2-st{height:80px;min-height:0;box-sizing:border-box}.g-harvest .h2-az{min-height:12px}.g-harvest:has(.cfb) .h2-st{height:22px;padding:0 10px}.g-harvest:has(.cfb) .h2-st>:is(b,.h2-nar){display:none}.g-harvest:has(.cfb) .h2-az{height:70px;min-height:0;align-items:center}}
+@media (max-width:819px) and (max-height:760px){.hcf,.hvmaz i{height:54px}.g-harvest .h2-sch{min-height:98px}.hwrap{padding:30px 17px 16px}.hvfin{min-height:86px}}
+@media (max-width:819px) and (max-height:700px){.hwrap{padding:24px 14px 12px}}
+@media (min-width:820px){.hfia{display:block}}
 @media (min-width:1100px) and (min-height:600px){
- .g-harvest .h2-tav{padding:8px;background:radial-gradient(ellipse at 50% 40%,#4d6b34,#2b3f1e 80%);border:12px solid #5b3a1e;border-radius:16px;box-shadow:inset 0 0 0 3px #c9a24a,0 0 0 2px #1d1208}
- .h2 .hmarket .hc2{width:84px;height:104px;--cs:84px}.h2 .hmarket .hc2 small{font-size:13px;padding:4px 0 3px}
- .h2-posti i:has(.hvd){display:inline-flex}.g-harvest .h2-posti.due .h2-n>small{gap:0 5px;flex-wrap:nowrap}
+ .h2.g-harvest{grid-template-areas:"tav top" "tav dx"}
+ .g-harvest .h2-tav{border:10px solid #5b3a1e;border-radius:16px;box-shadow:inset 0 0 0 3px #c9a24a,0 0 0 2px #1d1208,0 6px 18px #0009}.hwrap{padding:5.4vh 60px 3.4vh;border-radius:7px;box-shadow:inset 0 0 0 3px #c9a24a,inset 0 0 40px #1c3a0e99}
+ .hmarket{grid-template-columns:1fr 1fr;gap:10px;padding:6px 6px 8px}.g-harvest .h2-sch{min-height:clamp(196px,27vh,300px)}
+ .hc2.mk{--cs:84px;flex-direction:row;align-items:center;gap:8px;padding:5px}.hcf{flex:none;width:44%;height:clamp(76px,10.6vh,132px)}
+ .hvmaz{flex-direction:row;align-items:center;gap:16px;padding:5px}.hvmaz i{flex:none;width:40%;height:clamp(76px,10.6vh,132px)}.hvmaz .hct{padding:0}.hvmaz .hct q{color:#b8a68d}
+ .hct{flex:1;text-align:left;padding:0}.hct small{font-size:clamp(15px,1.9vh,20px)}.hct q{display:block;margin-top:4px;font:600 clamp(12px,1.5vh,16px)/1.2 var(--f-b);color:#5a4632}
+ .hvfin{margin:6px;padding:14px 16px 26px}.hvfa{width:120px;height:126px}.hvft>b{font-size:23px}.hvft p{font-size:18px}.hvft p .hvi{width:28px;height:28px}.hvft strong{font-size:30px}.hvfr{font-size:14px}
+ .h2-posti i:has(.hvd){display:inline-flex}.g-harvest .h2-posti .hvi{width:18px;height:18px}.g-harvest .h2-az{min-height:66px}.g-harvest .h2-dx{min-height:0}
 }
+@media (min-width:1100px) and (max-height:900px){.g-harvest .fx-side{flex-basis:0}.g-harvest:has(.cfb) .fx-side{visibility:hidden;padding:0}}
