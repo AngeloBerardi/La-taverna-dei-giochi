@@ -7,11 +7,25 @@ gruppo = ['cortile']; codice = [EST]
 rnd = random.Random(5)
 def hexc(h): return np.array([(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255])
 def var(c, a=.08):
+    if isinstance(c, int): ult[0] = c
     c = hexc(c) if isinstance(c, int) else np.array(c, float); k = 1 + rnd.uniform(-a, a); return np.clip(c * k + rnd.uniform(-a, a) * .12, 0, 1)
 def rot(rx=0, ry=0, rz=0):
     cx, sx, cy, sy, cz, sz = math.cos(rx), math.sin(rx), math.cos(ry), math.sin(ry), math.cos(rz), math.sin(rz)
     X = np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]]); Y = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]); Z = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]])
     return Y @ X @ Z
+ult = [0x8a5a30]     # ultimo colore chiesto: da li' si capisce il materiale
+def materia(h, cod):
+    if cod == FOGLIA: return 6
+    if cod in (FUOCO, LUCINA, CIELO): return 0
+    r, g_, b = hexc(h); M, m = max(r, g_, b), min(r, g_, b); s = (M - m) / (M + 1e-9); hue = 0 if M == m else (60 * ((g_ - b) / (M - m)) if M == r else 60 * ((b - r) / (M - m)) + 120 if M == g_ else 60 * ((r - g_) / (M - m)) + 240) % 360
+    if h in (0xe6c88e, 0xd8a862): return 3
+    if h in (0xe8b03a, 0x34343e, 0x2a2a30): return 7
+    if gruppo[0] == 'terra': return 5
+    if gruppo[0] in ('tetto', 'muri') and (hue < 16 or hue > 345 or 170 < hue < 200) and s > .45 and M > .3: return 4
+    if s < .24 and M > .35: return 2
+    if 14 <= hue <= 38 and s > .3 and M < .82: return 1
+    if hue < 14 and M < .45: return 1
+    return 0
 pila = [(np.eye(3), np.zeros(3))]
 class in_:
     """sistema di riferimento locale: with in_(x,y,z,ry=..):"""
@@ -21,11 +35,12 @@ class in_:
 deforma = [None]
 def metti(v, f, col, liscio=False, cod=None):
     """v Nx3, f lista di facce, col colore unico o per vertice"""
-    g = G.setdefault(gruppo[0], dict(v=[], f=[], c=[], k=[], s=[], n=0)); v = np.asarray(v, float); M, t = pila[-1]; v = v @ M.T + t
+    g = G.setdefault(gruppo[0], dict(v=[], f=[], c=[], k=[], s=[], m=[], n=0)); v = np.asarray(v, float); M, t = pila[-1]; asse_ = int(np.argmax(np.abs(M[:, int(np.argmax(v.max(0) - v.min(0)))]))); v = v @ M.T + t
+    if isinstance(col, int): ult[0] = col
     if deforma[0] is not None: v = deforma[0](v)
     c = hexc(col) if isinstance(col, int) else np.asarray(col, float)
     if c.ndim == 1: c = np.repeat(c[None], len(v), 0)
-    n = g['n']; g['v'].append(v); g['c'].append(c); g['k'].append(np.full(len(v), codice[0] if cod is None else cod)); g['f'] += [tuple(n + i for i in q) for q in f]; g['s'] += [liscio] * len(f); g['n'] += len(v)
+    n = g['n']; g['m'].append(np.full(len(v), materia(ult[0], codice[0] if cod is None else cod) + 16 * asse_)); g['v'].append(v); g['c'].append(c); g['k'].append(np.full(len(v), codice[0] if cod is None else cod)); g['f'] += [tuple(n + i for i in q) for q in f]; g['s'] += [liscio] * len(f); g['n'] += len(v)
 def linee(h, c, passo):
     n = max(1, int(math.ceil((2 * h - 2 * c) / passo))); return [-h] + list(np.linspace(-h + c, h - c, n + 1)) + [h]
 def box(w, h, d, x=0, y=0, z=0, col=0x8a5a30, r=.05, passo=1.1, rx=0, ry=0, rz=0, a=.08, sotto=True, cod=None):

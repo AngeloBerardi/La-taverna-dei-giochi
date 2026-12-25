@@ -117,7 +117,7 @@ function sendPos(x,z,sit,quiet){var R0=A.R();if(!R0.on)return;ps.x=x;ps.z=z;ps.t
 /* mentre cammino mando la posizione vera ogni ~0,45 s (e un ultimo assestamento quando mi fermo): gli altri telefoni seguono lo stesso percorso */
 function posStream(S,now){if(MODO==='nome'||MODO==='casa'||!S.pos||S.sit||!A.R().on)return;var d=Math.hypot(S.pos.x-ps.x,S.pos.z-ps.z);
   if(d>.4&&now-ps.t>450)sendPos(S.pos.x,S.pos.z,false);else if(d>.03&&now-ps.t>1000)sendPos(S.pos.x,S.pos.z,false)}
-function walkersTick(dt){Object.keys(walk).forEach(function(id){var W=walk[id];W.f.scale.setScalar(W.x<14.4&&W.z<11.4?.55:.78);var dx=W.tx-W.x,dz=W.tz-W.z,L0=Math.hypot(dx,dz),f=W.f;
+function walkersTick(dt){Object.keys(walk).forEach(function(id){var W=walk[id];W.f.scale.setScalar(W.x<14.4&&W.z<11.4?.55:.92);var dx=W.tx-W.x,dz=W.tz-W.z,L0=Math.hypot(dx,dz),f=W.f;
   if(L0>.05){var st=Math.min(L0,Math.max(6.5,L0*2.6)*dt);W.x+=dx/L0*st;W.z+=dz/L0*st;f.rotation.y=Math.atan2(dx,dz);f.position.y=0}anima(f,performance.now()/1000,dt,{va:L0>.05});
   if(L0>40){W.x=W.tx;W.z=W.tz}f.position.x=W.x;f.position.z=W.z})}
 /* ---- proposta di gioco condivisa: 30 secondi, ✓/✗ visibili a tutti ---- */
@@ -214,6 +214,7 @@ function frame(now){
   var tg=S.tags;for(var i=0;i<tg.length;i++){var o=tg[i];if(o.follow){v3.set(o.follow.position.x,o.follow.position.y+o.pos.y,o.follow.position.z)}else v3.copy(o.pos);v3.project(cam);
     o.el.style.transform='translate('+Math.round((v3.x*.5+.5)*w)+'px,'+Math.round((-v3.y*.5+.5)*h)+'px) translate(-50%,-100%)'}
   renderer.render(scene,cam);
+  var k9=S.view?0:S.ap||0;POST.disegna(cam,RM?0:t,S.view?{sole:[S.pos.x,9,S.pos.z-6],fascio:.16,dio:0,ox:-.15,oy:1.15}:{sole:[8-6*k9,14-9*k9,2+2*k9],fascio:.40-.18*k9,dio:.85-.35*k9,ox:-.15+.05*k9,oy:1.22});
   if(!primoFrame){primoFrame=true;if(primoRes){var pr=primoRes;primoRes=null;pr(true)}}
 }
 /* qualità adattiva: se il telefono non regge (dopo un rientro dal background, scaldato…), prima si abbassa la risoluzione e poi si tolgono le ombre.
@@ -223,6 +224,7 @@ function adaptQuality(now){if(!fpsChecked)return;if(aq.p&&now-aq.p>600){aq.n=0;a
   if(now-aq.t<2500)return;var f=aq.n*1000/(now-aq.t);aq.n=0;aq.t=now;
   if(f>=22){aq.low=0;return}if(++aq.low<2)return;aq.low=0;
   var pr=renderer.getPixelRatio();
+  if(POST.on&&pr<=1.5){POST.on=false;MONDO.U.uDet.value=.8;return}
   if(pr>1){renderer.setPixelRatio(Math.max(1,pr-.5))}
   else if(renderer.shadowMap.enabled){renderer.shadowMap.enabled=false;scene.traverse(function(o){var m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(function(x){x.needsUpdate=true})})}}
 function loop(){if(!raf&&E.on){frame.l=0;raf=requestAnimationFrame(frame)}}

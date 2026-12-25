@@ -70,7 +70,7 @@ function fuoriScena(S,W,D){
   /* mare di piccole cose: a ogni fotogramma */
   var cT=0,apPrec=-1;
   /* fuori il pupazzo è più grande (si deve vedere da lontano), sulla porta torna alla misura della sala */
-  S.mis=.78;S.fuoriTick=function(t,dt){var mm=S.cust||inCasa(S.pos)||S.pos.x<17.2&&S.pos.z<9?.55:.78;S.mis+=(mm-S.mis)*Math.min(1,dt*5);S.me.scale.setScalar(S.mis);if(S.tu)S.tu.pos.y=S.mis*7.1;
+  S.mis=.78;S.fuoriTick=function(t,dt){var mm=S.cust||inCasa(S.pos)||S.pos.x<17.2&&S.pos.z<9?.55:.92;S.mis+=(mm-S.mis)*Math.min(1,dt*5);S.me.scale.setScalar(S.mis);if(S.tu)S.tu.pos.y=S.mis*7.1;
     var mira=MODO==='dentro'&&(S.ap>.02||S.pos.x<17.6)?1:0;if(RM)S.ap=mira;else{var v=dt*(mira?.85:1.15);S.ap+=Math.max(-v,Math.min(v,mira-S.ap))}
     MONDO.tick(t);cT-=dt;if(S.mondo&&(cT<=0||Math.abs(S.ap-apPrec)>.004)){cT=5;apPrec=S.ap;MONDO.cielo(S.ap);MONDO.apri(S.ap);S.colora();var mu=MONDO.gruppi.muri;S.ins.position.y=mu.position.y-mu.userData.y;S.ins.visible=mu.visible;S.dentroV(S.ap>.001)}
     fumi.forEach(function(s){var c=s.userData.c,p=(t*.06+s.userData.ph)%1;s.position.set(c[0]+p*3.4+Math.sin(t*.5+p*6)*.5*p,c[1]+p*8+(MONDO.gruppi.tetto?MONDO.gruppi.tetto.position.y-MONDO.gruppi.tetto.userData.y:0),c[2]);var k=1.3+p*4;s.scale.set(k,k,1);s.material.opacity=S.ap>.02?0:.42*Math.sin(p*PI);s.visible=S.ap<.02});

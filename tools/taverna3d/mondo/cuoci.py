@@ -42,7 +42,7 @@ for n, o in obj.items():
     lu = np.clip(np.sqrt(np.clip(lu / SC, 0, 1)) * 255, 0, 255).astype('u1')
     v = q['V'][vi[primo]]; c = np.concatenate(q['c'])[vi[primo]]; k = np.concatenate(q['k'])[vi[primo]]
     lo = v.min(0); hi = v.max(0); pq = np.round((v - lo) / (hi - lo) * 65535).astype('<u2'); idx = inv[tri].astype('<u4'); T = idx.reshape(-1, 3); T = T[(T[:, 0] != T[:, 1]) & (T[:, 1] != T[:, 2]) & (T[:, 0] != T[:, 2])]
-    A = [np.concatenate([pq, np.zeros((m, 1), '<u2')], 1).tobytes(), np.concatenate([nq[primo], np.zeros((m, 1), 'i1')], 1).tobytes(), np.concatenate([np.round(c * 255).astype('u1'), k[:, None].astype('u1')], 1).tobytes(), np.concatenate([lu, np.zeros((m, 1), 'u1')], 1).tobytes(), T.astype('<u4').tobytes()]
+    A = [np.concatenate([pq, np.zeros((m, 1), '<u2')], 1).tobytes(), np.concatenate([nq[primo], np.zeros((m, 1), 'i1')], 1).tobytes(), np.concatenate([np.round(c * 255).astype('u1'), k[:, None].astype('u1')], 1).tobytes(), np.concatenate([lu, np.concatenate(q['m'])[vi[primo]][:, None].astype('u1')], 1).tobytes(), T.astype('<u4').tobytes()]
     testa['gruppi'][n] = dict(v=m, i=int(T.size), lo=lo.round(4).tolist(), hi=hi.round(4).tolist(), da=len(corpo)); corpo += b''.join(A)
 j = json.dumps(testa, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); f = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../assets/mondo/mondo.bin')); os.makedirs(os.path.dirname(f), exist_ok=True); import gzip; open(f, 'wb').write(gzip.compress(struct.pack('<I', len(j)) + j + corpo, 9, mtime=0))
 print('scritto', f, round(os.path.getsize(f) / 1e6, 2), 'MB', {n: q['v'] for n, q in testa['gruppi'].items()}, round(time.time() - t0), 's')

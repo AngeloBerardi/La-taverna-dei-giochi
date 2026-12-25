@@ -6,7 +6,7 @@ D=os.path.dirname(os.path.abspath(__file__))+'/'
 REPO=os.path.abspath(D+'../..')+'/'
 rd=lambda f:open(D+f).read()
 core=rd('core.js')
-inner='\n'.join([rd('pre.js'),core,rd('fig.js'),rd('fire.js'),rd('main1.js'),rd('main2.js'),rd('catalog.js'),rd('mondo.js'),rd('fuori.js'),rd('main2e.js'),rd('music.js'),rd('page.js'),rd('eng0.js'),rd('eng.js')])
+inner='\n'.join([rd('pre.js'),core,rd('fig.js'),rd('fire.js'),rd('main1.js'),rd('main2.js'),rd('catalog.js'),rd('mondo.js'),rd('post.js'),rd('fuori.js'),rd('main2e.js'),rd('music.js'),rd('page.js'),rd('eng0.js'),rd('eng.js')])
 import hashlib
 inner=inner.replace('/assets/mondo/mondo.bin','/assets/mondo/mondo.bin?v='+hashlib.md5(open(REPO+'assets/mondo/mondo.bin','rb').read()).hexdigest()[:8])
 inner=inner.replace("$('toast')","$('l3dtoast')")

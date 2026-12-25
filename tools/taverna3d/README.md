@@ -13,5 +13,6 @@ Dati in più nel documento del membro: `av3` (pupazzo 3D; `av` viene derivato pe
 Home, ingresso, sala e cortile sono la stessa scena; cambia solo `MODO` (`nome`, `casa`, `dentro`, `fuori`) in `fuori.js`: telecamera, tetto e pannelli.
 - `mondo/forme.py`: forme di base; `mondo/scena.py`: modelli e lampade; `mondo/cuoci.py`: calcolo della luce con Cycles e scrittura di `assets/mondo/mondo.bin`.
 - Ogni vertice porta tre luci separate (sole, cielo, lampade) e `mondo.js` le mescola. Scelta dell'utente: **sempre fine giornata**, luce calda e soffusa (niente ore, neve o feste). Palette in `LUCE.sera`; per controllare i modelli alla luce piena: `localStorage['mondo-luce']='giorno'`.
-- Personaggi (`fig.js`): testa grande, braccia e gambe con perno; `anima()` muove passo, respiro, ciglia, saluto e posa seduta. Tutte le opzioni del guardaroba passano da `FIGPART`.
+- Personaggi (`fig.js`): **burattini di legno grotteschi** (scelta dell'utente). `TESTE` sono teste scolpite (sfera deformata da `colpi`), `SAGOME` le corporature, `FIGPART` i pezzi; naso, bocca e occhi si appoggiano al viso con `zf()`. `compatta()` fonde i pezzi fuori dal guardaroba (`MODIF`). `soprannome()` dà il soprannome dalla faccia.
+- Resa (`post.js`): bagliori, raggi ed effetto diorama a un quarto di risoluzione; si spegne da sola se il telefono rallenta. I materiali del mondo (legno, pietra, intonaco, tegole, erba) stanno nel quarto byte della luce (`materia()` in `mondo/forme.py`).
 - I posti (`POSTI`) sono collegati ai pulsanti della home con `data-cv` / `data-luogo-m`.

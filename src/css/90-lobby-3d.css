@@ -194,7 +194,7 @@ body:has(.ov.on) #zbar,#l3d body:has(.ov.on) #zpg{display:none!important}
 #l3dapp{background:var(--cielo,#0f1c3e)}
 #l3d #stage{opacity:0;transition:opacity .7s}
 #l3dapp.pronto #stage{opacity:1}
-#l3d .vig{background:radial-gradient(130% 95% at 50% 46%,transparent 62%,rgba(20,6,10,.5))}
+#l3d .vig{background:none}
 #l3d .tag.luogo{display:none;padding:0;border:0;background:none;pointer-events:auto}
 #l3dapp.m-casa .tag.luogo{display:block}
 #l3dapp.m-casa .tag:not(.luogo):not(.bub){display:none}
@@ -217,4 +217,6 @@ body:has(.ov.on) #zbar,#l3d body:has(.ov.on) #zpg{display:none!important}
 #l3d .hudr .hb{display:grid;place-items:center;width:42px;height:42px;padding:0}
 #l3d #sbar svg{display:block;margin:auto}
 #l3d #sbar .btn.ghost{background:rgba(36,20,12,.78)}
+#l3d #cust .sopr{margin:-4px 0 0;font:500 14px "Alegreya Sans",sans-serif;color:#ffe2a8}
+@media(min-width:760px){#l3d #cust{max-height:76vh}}
 #l3d .hint{}
