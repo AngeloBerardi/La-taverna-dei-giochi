@@ -23,8 +23,7 @@ const MOSSE={
   vola:(e,s,pr,mia)=>e.t==='place'?{da:mia&&document.querySelector('.hmarket .sel')?'.hmarket .sel':null,html:mia?null:`<div style="--cs:52px;width:52px;height:52px">${hcardH(e.card)}</div>`,p:e.p,a:mS(e.x+','+e.y,'#hv '),dopo:1}
    :e.t==='tractor'?{da:mS(e.x+','+e.y,'#hv ')+' .hc2',a:mS(e.to.join?e.to.join(','):e.to,'#hv '),dopo:1}:null},
  valle:VMOSSE,
- discesa:{segna:(e,s)=>e.t==='move'?'.dhero':e.t==='hit'?mS(e.x+','+e.y):e.t==='mmove'?mS(e.to.join(',')):null,
-  vola:e=>e.t==='move'?{da:'.dhero',a:mS(e.to.join(',')),arco:14,zoom:1,nascondi:'.dhero'}:e.t==='mmove'?{da:`.dmo[data-xy="${e.from.join(',')}"]`,a:mS(e.to.join(',')),arco:8,zoom:1,nascondi:`.dmo[data-xy="${e.to.join(',')}"]`}:null},
+ discesa:{segna:e=>e.t==='mmove'?mS(e.to.join(','),'.dn '):null},/* i movimenti li anima DIFX (22c2-discesa-mosse.js) */
  scoundrel:{segna:e=>e.t==='weapon'||(e.t==='fight'&&e.weapon)?'.swc .mcd:last-child':null,
   vola:e=>e.t==='weapon'?{da:`.sroom [data-c="${e.c}"]`,a:'.swp',dopo:1}:e.t==='fight'?{da:`.sroom [data-c="${e.c}"]`,a:e.weapon?'.swp':'.slife',scale:.5,fade:!e.weapon}:e.t==='potion'?{da:`.sroom [data-c="${e.c}"]`,a:'.slife',scale:.4,fade:true}:null},
  island:{segna:e=>e.t==='move'||e.t==='eat'||e.t==='whale'?isXY(e.at||e.to):e.t==='swap'?[isXY(e.a),isXY(e.b)]:null},
