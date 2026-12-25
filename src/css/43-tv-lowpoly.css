@@ -1,6 +1,6 @@
 /* HUD 2D sopra i tavoli low-poly dello schermo comune (app/24n-tv-lowpoly.js, 24o-azul-tv.js, 24p-valle-tv.js).
-   Tutto in vh/vw per leggersi da lontano. I canvas 3D stanno dietro (#aztv3d, #vltv3d); senza WebGL il centro mostra il tavolo piatto (.tv3-mid). */
-#aztv3d,#vltv3d,#sptv3d,#qztv3d,#zutv3d,#fatv3d,#rltv3d{position:fixed;left:0;top:0;z-index:1;display:none;pointer-events:none}
+   Tutto in vh/vw per leggersi da lontano. I canvas 3D stanno dietro (#aztv3d); senza WebGL il centro mostra il tavolo piatto (.tv3-mid). */
+#aztv3d,#sptv3d,#qztv3d,#zutv3d,#rltv3d{position:fixed;left:0;top:0;z-index:1;display:none;pointer-events:none}
 html[data-tv3="1"] #tvpanel{display:none}
 .tv3{position:fixed;inset:0;z-index:60;display:grid;grid-template-columns:minmax(0,1fr) clamp(250px,22vw,400px);grid-template-rows:auto 1fr auto;gap:1.4vh 1.6vw;padding:2vh 2vw;box-sizing:border-box;pointer-events:none;color:#f6ead0;font-family:var(--f-b,inherit)}
 .tv3:has(.tv3-mid){background:linear-gradient(180deg,#241a10,#130d07)}
@@ -32,23 +32,37 @@ html[data-tv3="1"] #tvpanel{display:none}
 .tv3-endbox ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.8vh;font-size:3vh}
 .tv3-endbox li{display:flex;justify-content:space-between;gap:2vw;padding:.6vh 1.4vw;background:rgba(255,255,255,.05)}.tv3-endbox li small{color:#d8c49a;font-size:2.2vh}.tv3-endbox li.w{background:rgba(240,193,102,.22);font-weight:700}
 .lpg{display:inline-block;vertical-align:middle}
-/* Valle: tabella dei punti per animale e habitat, una colonna per giocatore */
-.vtv .tv3-pl li{grid-template-areas:"d n v";padding:.6vh .8vw}.vtv .tv3-st{display:none}.vtv .tv3-vp{font-size:3.4vh}
-.vtv-tab{width:100%;border-collapse:collapse;font-size:2vh}.vtv-tab th,.vtv-tab td{padding:.2vh .2vw;text-align:center;border-bottom:1px solid rgba(240,193,102,.14)}
-.vtv-tab th .lpg{width:3.2vh;height:3.2vh}.vtv-tab td{font:800 2.3vh var(--f-d,Georgia,serif)}.vtv-tab .tv3-dot{width:1.8vh;height:1.8vh}
-.vtv-tab .tot th,.vtv-tab .tot td{color:#ffd98a;font-size:2.8vh}
-.vtv .tv3-feed li:nth-child(n+3){display:none}.vtv.n3 .tv3-lt,.vtv.n4 .tv3-lt,.vtv.n3 .tv3-feed,.vtv.n4 .tv3-feed{display:none}
+/* Terre di Cascata: il sentiero al centro, le valli di tutti intorno, a destra posti e tabella dei punti */
+.tv3.vtv:has(.tv3-mid){background:linear-gradient(180deg,#3a2a1a,#1a110a)}
+.vtv-m{position:relative;height:100%;min-height:0;display:grid;gap:1.2vh;grid-template-columns:minmax(0,1fr) 15vh minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));grid-template-areas:"a s b" "c s d"}
+.vtv-m.n1{grid-template-columns:minmax(0,1fr) 15vh;grid-template-areas:"a s" "a s"}.vtv-m.n2{grid-template-areas:"a s b" "a s b"}
+.vtv-m.n3{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr);grid-template-areas:"s s s" "a b c"}
+.vtv-v{position:relative;min-height:0;min-width:0;border:.5vh solid #5b3a1e;border-radius:1.4vh;overflow:hidden;background:url(/assets/cascata/carta.webp) center/36vh;box-shadow:inset 0 0 4vh #3a240f99}
+.vtv-v.v0{grid-area:a}.vtv-v.v1{grid-area:b}.vtv-v.v2{grid-area:c}.vtv-v.v3{grid-area:d}
+.vtv-v.act{border-color:#ffd36b;box-shadow:inset 0 0 4vh #3a240f66,0 0 2.4vh #ffd36b88}
+.vtv-v>b{position:absolute;z-index:1;left:1vh;top:1vh;padding:.3vh 1.2vh;border-radius:9vh;background:var(--pc);color:#fff;font:800 2.4vh var(--f-b);text-shadow:0 1px 2px #000a}
+.vtv-v .vboard{position:absolute;inset:3vh 0 0;width:100%;height:calc(100% - 3vh)}
+.vtv-s{grid-area:s;min-height:0;display:flex;flex-direction:column;align-items:center;gap:.6vh}.vtv-s>b{font:800 2.2vh var(--f-d,Georgia,serif);color:#f0c166}
+.vtv-s .vdisp{flex:1;min-height:0;width:100%;grid-template-columns:1fr;grid-template-rows:repeat(4,minmax(0,1fr));gap:1vh}
+.vtv-s .vpt svg{width:auto;height:13.500vh}.vtv-s .vpk{width:7vh;height:7.800vh}
+.vtv-m.n3 .vtv-s{flex-direction:row;justify-content:center;gap:2vw}.vtv-m.n3 .vtv-s .vdisp{flex:0 0 62%;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr}.vtv-m.n3 .vtv-s .vpt svg{height:12vh}
+.vtv-held{position:absolute;z-index:3;left:50%;top:50%;translate:-50% -50%;display:flex;flex-direction:column;align-items:center;gap:.4vh;padding:1vh 1.4vh;border-radius:1.4vh;background:#1d1510ee;border:.3vh solid #ffd36b}
+.vtv-held img{width:10vh;height:11.200vh}.vtv-held small{font:700 2vh var(--f-b);color:#f0d9ae}
+.vtv-m.n3 .vtv-held{left:auto;right:4vh;top:0;translate:none;padding:.6vh 1.2vh}.vtv-m.n3 .vtv-held img{height:9vh;width:8vh}.vtv-m.n1 .vtv-held{left:9vh;top:auto;bottom:0}
+/* conteggio: la carta della voce prende il posto del sentiero */
+.vtv-m.conta:not(.n3){grid-template-columns:minmax(0,1fr) 24vh minmax(0,1fr)}.vtv-m.conta.n1{grid-template-columns:minmax(0,1fr) 34vh}
+.vtv .vfin{grid-area:s;align-self:center;flex-direction:column;text-align:center;padding:1.6vh}.vtv .vfin>img,.vtv .vfin>svg{width:100%;height:auto;max-height:16vh}.vtv .vfin>div{flex:none;width:100%}.vtv .vfin b{font-size:2.8vh}.vtv .vfin ul{flex-direction:column;gap:.8vh;margin-top:1vh}.vtv .vfin li{justify-content:space-between;font-size:2.2vh}
+.vtv .n3 .vfin{flex-direction:row;justify-self:center;text-align:left;gap:2vw;width:76%;height:14vh;padding:1vh 1.4vw}.vtv .n3 .vfin>img,.vtv .n3 .vfin>svg{width:18vh;height:12vh}.vtv .n3 .vfin>div{flex:1}.vtv .n3 .vfin b{font-size:3.2vh}.vtv .n3 .vfin ul{flex-direction:row;gap:2vw}.vtv .n3 .vfin li{font-size:2.6vh}
+.vtv .tv3-pl{gap:.7vh}.vtv .tv3-pl li{padding:.6vh .8vw}.vtv .tv3-vp{font-size:3.8vh}.vtv .tv3-st{align-items:center}.vtv:is(.n3,.n4) .tv3-pl li{grid-template-columns:auto 1fr auto auto;grid-template-areas:"d n s v";gap:.8vw}.vtv:is(.n3,.n4) .tv3-st>span:first-child{display:none}.vtv:is(.n3,.n4) .tv3-n{font-size:2.2vh}.vtv:is(.n3,.n4) .tv3-vp{min-width:5.500vh;text-align:right}.vtv .tv3-st [data-vpig]{display:inline-flex;align-items:center;gap:.4vh}.vtv .tv3-st .vani{width:2.6vh;height:2.900vh}
+.vtv-tab{width:100%;flex:0 1 58vh;border-collapse:collapse}.vtv-tab th,.vtv-tab td{padding:.15vh .2vw;text-align:center;border-bottom:1px solid rgba(240,193,102,.14)}.vtv-tab :is(.vani,.vhab){width:3.500vh;height:3.400vh;margin:auto}.vtv.n4 .vtv-tab th{height:3.600vh}
+.vtv-tab td{font:800 2.4vh var(--f-d,Georgia,serif);font-variant-numeric:lining-nums}.vtv-tab .tv3-dot{width:1.8vh;height:1.8vh}.vtv-tab .ora{background:#f0c16633}
+.vtv .tv3-feed li:nth-child(n+3){display:none}.vtv.n3 :is(.tv3-lt,.tv3-feed),.vtv.n4 :is(.tv3-lt,.tv3-feed){display:none}
 /* tavoli piatti di ripiego (senza WebGL) */
 .atv-flat{height:100%;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);grid-template-rows:auto 1fr;gap:1.6vh 1.6vw;align-content:start}
 .atv-fs{grid-column:1;display:flex;flex-wrap:wrap;gap:1vh;align-content:start}
 .atv-f{display:grid;grid-template-columns:1fr 1fr;gap:.4vh;width:10.5vh;padding:1vh;border-radius:50%;background:radial-gradient(#f5efe0,#d9cfae);aspect-ratio:1}.atv-f span{display:block;width:100%;aspect-ratio:1}
 .atv-c{grid-column:1;display:flex;flex-wrap:wrap;gap:.5vh;padding:1vh;background:rgba(0,0,0,.4);border-radius:1vh;align-content:start}.atv-c span{display:block;width:4.2vh;height:4.2vh}
 .atv-bs{grid-column:2;grid-row:1/3;display:grid;grid-template-columns:1fr 1fr;gap:1.4vh 1.4vw;align-content:start}.atv-bs.n2{grid-template-columns:1fr}.atv-bs .azb{--tz:min(3.5vh,1.7vw)}
-.vtv-flat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4vh 1.4vw;align-content:start;height:100%}.vtv-flat.n1{grid-template-columns:1fr}
-.vtv-fb{display:flex;flex-direction:column;gap:.6vh;padding:1vh;background:rgba(0,0,0,.35);border-radius:1.4vh}.vtv-fb.act{outline:.4vh solid #ffd36b}.vtv-fb b{font-size:2.4vh}
-.vtv-fb .vboard{width:100%;height:auto;max-height:28vh}
-.vtv-fd{grid-column:1/-1;display:flex;gap:2vw;justify-content:center}.vtv-fp{display:flex;align-items:center;gap:.8vw;padding:.6vh 1vw;background:rgba(255,255,255,.06);border-radius:1vh}
-.vtv-fp svg{width:7vh;height:7vh}.vtv-fp em{display:block;width:6vh;height:6vh;color:#f6ead0}.vtv-fp em .lpg{width:100%;height:100%}
 /* Parole in Codice, Quiz, Teste Matte, Fantasma sulla TV (app/24s-tv-giochi.js) */
 .tv3-fb{margin:auto;font-size:3vh;opacity:.8;text-align:center}
 .tv3-w{display:inline-block;width:1.8vh;height:1.8vh;border-radius:50%;border:.3vh solid;margin-right:.3vw}
@@ -58,7 +72,6 @@ html[data-tv3="1"] #tvpanel{display:none}
 .qztv-q{padding:1.4vh 1.2vw;border-radius:1.2vh;background:rgba(18,12,7,.85);border:.4vh solid var(--qc);display:flex;flex-direction:column;gap:1vh}
 .qztv-q small{color:var(--qc);font:800 2vh var(--f-d,Georgia,serif);text-transform:uppercase;letter-spacing:.1em}.qztv-q b{font:700 3.2vh/1.25 var(--f-d,Georgia,serif)}
 .qztv-q ol{margin:0;padding-left:2.2vw;font-size:2.6vh;display:flex;flex-direction:column;gap:.6vh;list-style:upper-alpha}
-.fatv .ftr{justify-content:flex-start;gap:.4vw}.fatv .ftr i{font-size:2vh;padding:.4vh .6vw;min-width:3vh}.fatv .ftr small{font-size:2vh;opacity:.7}
 .sptv-flat{display:grid;grid-template-columns:repeat(5,1fr);gap:.6vh;margin:auto;width:70%}.sptv-flat i{font-style:normal;padding:2vh 0;text-align:center;border-radius:.8vh;background:#e9dcb8;color:#2a1f12;font-size:2.4vh}
 .sptv-flat i.rR{background:#d8342c;color:#fff}.sptv-flat i.rB{background:#2468c9;color:#fff}.sptv-flat i.rN{background:#cdbb91}.sptv-flat i.rA{background:#1b1b24;color:#fff}
 .qztv .tv3-feed li:nth-child(n+3),.zutv .tv3-feed li:nth-child(n+4){display:none}

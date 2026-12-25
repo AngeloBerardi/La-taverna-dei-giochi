@@ -43,19 +43,22 @@ const TVT = (() => {
       .join('')}</table>`;
   function page(s, o) {
     document.documentElement.dataset.tv3 = '1';
-    const seats = s.names.map((_, i) => seat(s, i, o.seat(i), o.side)).join('');
+    const seats = o.vero ? '' : s.names.map((_, i) => seat(s, i, o.seat(i), o.side)).join('');
     /* tavolieri (o.side): i posti in colonna a sinistra, il tabellone occupa il resto */
-    const mid = o.side
+    /* o.vero: il tavolo di carte del telefono (cornice, panno, mazzi, dorsi) a tutto riquadro: i posti sono le targhe sul suo bordo */
+    const mid = o.vero
+      ? `<div class="tvk tvk-vero">${o.vero}</div>`
+      : o.side
       ? `<div class="tvk tvk-side" style="--cz:${o.cz || 1}"><div class="tvk-col">${seats}</div><div class="tvk-plan"><div class="tvk-c">${o.center}</div></div></div>`
       : `<div class="tvk ${o.tcls || ''}" style="--cz:${o.cz || 1}"><div class="tvk-felt"></div>${seats}<div class="tvk-c">${o.center}</div></div>`;
     return LP.shell({
-      cls: `tvk-pg tvk-${G.g} n${s.n}`,
+      cls: `tvk-pg tvk-${G.g} n${s.n} ${o.cls || ''}`,
       logo: esc(GN(G.g)),
       sub: o.sub || '',
       state: o.state || '',
       mid,
       right: (o.right || '') + LP.feedH(s),
-      foot: '',
+      foot: o.foot || '',
       end: s.over && !ui.anim ? o.end || '' : '',
     });
   }
@@ -63,21 +66,15 @@ const TVT = (() => {
   return { pc, nm, backs, pile, rows, fine, tab, page, turn };
 })();
 
-/* ================= BRISCOLA ================= */
+/* ================= BRISCOLA: lo stesso tavolo del telefono (23-registri…), con tutti e quattro i lati coperti ================= */
 function briscolaTVH() {
-  const s = G,
+  const s = Mz.s(),
     T = s.n === 4,
-    tr = (ui.view && ui.view.trick) || s.trick,
-    w = ui.view ? ui.view.w : -1,
+    w = ui.view ? ui.view.w ?? -1 : -1,
     ts = IT.P(s.trump).s,
     col = i => TVT.pc(T ? i % 2 : i),
-    tn = t => esc(IT.teamName(s, t));
-  const trick = `<div class="trick tvk-trick" id="trick">${
-    tr.map(x => `<div class="tc ${x.p === w ? 'win' : ''}">${icardH(x.c, { attrs: `data-v="${x.c}"` })}<span>${TVT.nm(s, x.p)}</span></div>`).join('') ||
-    '<span class="tvk-empty">Il tavolo è vuoto</span>'
-  }</div>`;
-  const trump = s.deck.length ? `<div class="tvk-trump">${icardH(s.trump)}<small>Briscola</small></div>` : '';
-  const center = `<div class="tvk-row">${TVT.pile(s.deck.length, 'Mazzo')}${trump}</div>${trick}`;
+    tn = t => esc(IT.teamName(s, t)),
+    conta = ui.view && ui.view.conta ? `<div class="tvk-conta">${Conta.html(ui.view.conta)}</div>` : '';
   const sv = `<svg class="isv i${ts}" viewBox="0 0 24 24">${ISU[ts]}</svg>`;
   const list = T
     ? [0, 1].map(t => ({ n: tn(t), v: s.taken.filter((_, i) => i % 2 === t).reduce((a, p) => a + p.length, 0), st: '<span>carte prese</span>', c: TVT.pc(t), act: s.cur % 2 === t && !s.over }))
@@ -89,32 +86,19 @@ function briscolaTVH() {
     : '';
   return TVT.page(s, {
     sub: `Briscola: <b>${IT.SN[ts]}</b> ${sv} · mazzo ${s.deck.length}`,
-    state: o ? 'Partita finita' : TVT.turn(s, s.cur),
-    center,
-    cz: 1.7,
-    seat: i => ({ act: i === s.cur && !o, c: col(i), body: TVT.backs(s.hands[i].length) }),
+    state: o ? 'Partita finita' : s.cur < 0 ? TVT.turn(G, G.cur) : TVT.turn(s, s.cur),
+    vero: brisTavoloH(s, 0, w, 1) + conta,
     right: `<div class="tv3-lt">${T ? 'Coppie' : 'Giocatori'}</div>${TVT.rows(list)}`,
     end,
   });
 }
 /* ================= SCOPA ================= */
 function scopaTVH() {
-  const s = G,
+  const s = Mz.s(),
     tn = t => esc(IT.teamName(s, t)),
     T = s.n === 4,
-    col = i => TVT.pc(T ? i % 2 : i),
     sum = s.phase === 'summary' && s.res && !ui.anim;
-  const table = `<div class="table tvk-table" id="table">${
-    s.table.map(x => `<div class="tslot">${icardH(x, { attrs: `data-v="${x}"` })}</div>`).join('') || '<span class="tvk-empty">Tavolo vuoto</span>'
-  }</div>`;
-  const recap = sum
-    ? `<div class="tvk-sum"><h3>Fine della mano ${s.round}</h3>${TVT.tab(s.scores.map((_, t) => tn(t)), [
-        ...s.res.rows.map(x => ({ l: x.label, v: x.vals, w: x.w })),
-        { l: 'Punti mano', v: s.res.pts.map(v => '+' + v), tot: 1 },
-        { l: 'Totale', v: s.scores, tot: 1 },
-      ])}</div>`
-    : '';
-  const center = recap || `<div class="tvk-row">${TVT.pile(s.deck.length, 'Mazzo')}</div>${table}`;
+  const recap = sum ? `<div class="tvk-conta">${Conta.html(scContaO(s))}</div>` : '';
   const list = s.scores.map((v, t) => ({
     n: tn(t),
     v,
@@ -129,40 +113,18 @@ function scopaTVH() {
     : '';
   return TVT.page(s, {
     sub: `Mano ${s.round} · si gioca a ${s.target}`,
-    state: o ? 'Partita finita' : sum ? `Fine mano: <b>${TVT.nm(s, s.cur)}</b> distribuisce` : TVT.turn(s, s.cur),
-    center,
-    cz: 1.7,
-    seat: i => ({ act: i === s.cur && !o && !sum, c: col(i), body: TVT.backs(s.hands[i].length), tag: s.scope[T ? i % 2 : i] ? s.scope[T ? i % 2 : i] + ' scope' : '' }),
+    state: o ? 'Partita finita' : sum ? `Fine mano: <b>${TVT.nm(s, s.cur)}</b> distribuisce` : s.cur < 0 ? TVT.turn(G, G.cur) : TVT.turn(s, s.cur),
+    vero: scopaTavoloH(s, 0, { tv: 1, presa: ui.view && ui.view.presa }) + recap,
     right: `<div class="tv3-lt">Punteggio</div>${TVT.rows(list)}`,
     end,
   });
 }
 /* ================= BURRACO ================= */
 function burracoTVH() {
-  const s = G,
+  const s = Mz.s(),
     tn = t => esc(IT.teamName(s, t)),
-    T = s.n === 4,
-    col = i => TVT.pc(i % 2),
     sum = s.phase === 'summary' && s.res && !ui.anim;
-  const melds = t =>
-    `<div class="tvk-team" style="--pc:${TVT.pc(t)}"><div class="tvk-th"><b>${tn(t)}</b><span>${s.pozzTaken[t] ? 'pozzetto preso' : 'pozzetto da prendere'}</span></div><div class="melds" id="melds${t}">${
-      s.melds[t]
-        .map(m => {
-          const b = BURR.isBurraco(m);
-          return `<div class="meld ${b ? (m.wild ? 'bs' : 'bp') : ''}">${m.cards.map(c => bcardH(c, { cls: 'sm' })).join('')}${b ? `<span class="btag">${m.wild ? 'Burraco sporco' : 'Burraco pulito'}</span>` : ''}</div>`;
-        })
-        .join('') || '<span class="tvk-empty">Nessuna combinazione</span>'
-    }</div></div>`;
-  const disc = `<div class="pile tvk-disc" id="bdisc"><div class="dfan">${s.disc.slice(-9).map(c => bcardH(c, { cls: 'sm', attrs: `data-v="${c}"` })).join('') || '<span class="tvk-empty">vuoto</span>'}</div><small>Scarti${s.disc.length ? ' · ' + s.disc.length : ''}</small></div>`;
-  const r = s.res;
-  const row = (l, k) => ({ l, v: r.map(x => (x[k] > 0 && k !== 'cards' ? '+' : '') + x[k]) });
-  const recap = sum
-    ? `<div class="tvk-sum"><h3>Fine della mano ${s.round}</h3>${TVT.tab([0, 1].map(tn), [
-        row('Carte calate', 'cards'), row('Burraco', 'bonus'), row('Chiusura', 'close'), row('Carte in mano', 'hand'), row('Pozzetto non preso', 'pozz'),
-        { l: 'Punti mano', v: r.map(x => x.tot), tot: 1 }, { l: 'Totale', v: s.scores, tot: 1 },
-      ])}</div>`
-    : '';
-  const center = recap || `<div class="tvk-row">${TVT.pile(s.deck.length, 'Mazzo')}${disc}</div><div class="tvk-teams">${melds(0)}${melds(1)}</div>`;
+  const recap = sum ? `<div class="tvk-conta">${Conta.html(burContaO(s))}</div>` : '';
   const list = [0, 1].map(t => ({
     n: tn(t),
     v: s.scores[t],
@@ -179,22 +141,20 @@ function burracoTVH() {
   return TVT.page(s, {
     sub: `Mano ${s.round}${!s.target ? ' · mano singola' : ' · si gioca a ' + s.target}`,
     state: o ? 'Partita finita' : sum ? 'Fine della mano' : TVT.turn(s, s.cur, ph),
-    center,
-    cz: 1.45,
-    tcls: 'tvk-wide',
-    seat: i => ({ act: i === s.cur && !o && !sum, c: col(i), body: TVT.backs(s.hands[i].length) }),
+    vero: burTavoloH(s, { my: 0, io: -1, tv: 1 }) + recap,
     right: `<div class="tv3-lt">Squadre</div>${TVT.rows(list)}`,
     end,
   });
 }
 /* ================= MACHIAVELLI ================= */
 function machTVH() {
-  const s = G,
+  const s = Mz.s(),
     fresh = new Set((s.ev.find(e => e.t === 'play') || { cards: [] }).cards);
   const melds =
-    s.table.map((m, i) => `<div class="mm ok" id="mm${i}"><div class="mmh">${m.map(c => mCardH(c, { cls: fresh.has(c) ? 'nw' : '' })).join('')}</div></div>`).join('') ||
+    s.table.map((m, i) => `<div class="mm ok" id="mm${i}"><div class="mmh">${m.map(c => mCardH(c, { cls: fresh.has(c) ? 'nw' : '', attrs: `data-v="${c}"` })).join('')}</div></div>`).join('') ||
     '<span class="tvk-empty">Il tavolo è vuoto</span>';
-  const center = `<div class="mtab tvk-mtab" id="mtab">${melds}</div><div class="tvk-row">${TVT.pile(s.stock.length, 'Tallone')}</div>`;
+  const vh = innerHeight / 100;
+  const dim = cartaMax(s.table.map(m => 1 + (m.length - 1) * 0.46 + 0.3), { file: 7, min: 5 * vh, max: 13 * vh, oltre: 3.4 * vh });
   const o = s.over;
   const end = o
     ? TVT.fine(o.win != null, o.win != null ? 'Vince ' + TVT.nm(s, o.win) + '!' : 'Pareggio', esc(o.txt || ''),
@@ -203,24 +163,15 @@ function machTVH() {
   return TVT.page(s, {
     sub: `Giro ${s.turn} · ${s.table.length} combinazioni in tavola`,
     state: o ? 'Partita finita' : TVT.turn(s, s.cur),
-    center,
-    cz: s.table.length > 8 ? 0.8 : 1,
-    tcls: 'tvk-wide',
-    seat: i => ({ act: i === s.cur && !o, body: TVT.backs(s.hands[i].length) }),
+    vero: machTavoloH(s, 0, melds, '', dim, 1),
     right: `<div class="tv3-lt">Carte in mano</div>${TVT.rows(s.names.map((n, i) => ({ n: esc(n), v: s.hands[i].length, c: TVT.pc(i), act: i === s.cur && !o })))}`,
     end,
   });
 }
 /* ================= ULTIMA CARTA ================= */
 function unoTVH() {
-  const s = G,
-    top = s.discard[s.discard.length - 1],
+  const s = Mz.s(),
     o = s.over;
-  const center = `<div class="tvk-row tvk-uno">${TVT.pile(s.deck.length, 'Mazzo')}<div class="uturn tvk-uturn" style="--uc:${UCOL[s.color]}"><div class="ucol"></div>${ucardH(top, {
-    cls: 'big',
-  })}<span class="uarr">${s.dir === 1 ? '↻' : '↺'}</span></div>${s.pend ? `<div class="tvk-pend">+${s.pend}</div>` : ''}</div>
-    <div class="tvk-ucol"><i style="background:${UCOL[s.color]}"></i>${UNO.CN[s.color]} · ${s.dir === 1 ? 'senso orario' : 'senso antiorario'}</div>`;
-  const tag = i => (s.miss === i ? 'senza ULTIMA!' : s.hands[i].length === 1 ? 'ULTIMA!' : '');
   const end = o
     ? TVT.fine(true, 'Vince ' + TVT.nm(s, o.win) + '!', esc(o.reason || ''), s.names.map((n, i) => ({ n: esc(n), v: (o.scores ? o.scores[i] : s.hands[i].length) + (o.scores ? ' punti' : ' carte'), w: i === o.win })))
     : '';
@@ -228,43 +179,33 @@ function unoTVH() {
   return TVT.page(s, {
     sub: `Mano singola · ${modo}`,
     state: o ? 'Partita finita' : TVT.turn(s, s.cur, s.pend ? 'deve rispondere al +' + s.pend : ''),
-    center,
-    cz: 1.5,
-    seat: i => ({ act: i === s.cur && !o, body: TVT.backs(s.hands[i].length), tag: tag(i), cls: s.hands[i].length === 1 ? 'hot' : '' }),
+    vero: unoPannoH(s, -1, { tv: 1 }),
     right: `<div class="tv3-lt">Carte in mano</div>${TVT.rows(s.names.map((n, i) => ({ n: esc(n), v: s.hands[i].length, c: TVT.pc(i), act: i === s.cur && !o })))}`,
     end,
   });
 }
-/* ================= DADI DEL BUGIARDO ================= */
+/* ================= DADI DEL BUGIARDO: lo stesso tavolo del telefono (22d-perudo.js), visto in prospettiva. I dadi compaiono solo alla rivelazione ================= */
 function peruTVH() {
   const s = G,
     sum = s.phase === 'summary' && s.res,
-    r = s.res,
     o = s.over,
-    tot = PERU.total(s);
-  const hit = x => r && (x === r.bid.f || (x === 1 && !r.pal && r.bid.f !== 1));
-  const cup = i => {
-    if (sum) return `<div class="tvk-dice">${r.hands[i].map(d => dieH(d, { cls: hit(d) ? 'hit' : 'miss' })).join('') || '<small>fuori</small>'}</div>`;
-    return s.hands[i].length ? `<div class="tvk-cup"><b>${s.hands[i].length}</b><small>dadi</small></div>` : '<div class="tvk-cup out"><small>fuori</small></div>';
-  };
-  const bid = s.bid
-    ? `<div class="tvk-bid"><b>${s.bid.q}</b><span>×</span><i class="tvk-bd">${dieH(s.bid.f)}</i><small>dichiara ${TVT.nm(s, s.bid.p)}</small></div>`
-    : '<div class="tvk-bid none"><small>Nessuna dichiarazione: si apre il round</small></div>';
-  let center;
-  if (sum) {
-    const what = r.kind === 'calza' ? 'Calza' : 'Dudo';
-    const res = r.loser != null ? `<b>${TVT.nm(s, r.loser)}</b> perde un dado` : r.gain ? `<b>${TVT.nm(s, r.challenger)}</b> recupera un dado` : 'Nessuno perde dadi';
-    center = `<div class="tvk-bid"><b>${r.bid.q}</b><span>×</span><i class="tvk-bd">${dieH(r.bid.f)}</i><small>${what} di ${TVT.nm(s, r.challenger)}</small></div><div class="tvk-reveal">Sul tavolo: <b>${r.count}</b> · ${res}</div>`;
-  } else center = bid + (s.pal != null ? `<div class="tvk-pal">PALIFICO · ${TVT.nm(s, s.pal)}</div>` : '');
-  const end = o ? TVT.fine(true, 'Vince ' + TVT.nm(s, o.win) + '!', esc(o.reason || ''), s.names.map((n, i) => ({ n: esc(n), v: o.scores[i] + ' dadi', w: i === o.win }))) : '';
-  return TVT.page(s, {
-    sub: `Round ${s.round} · ${tot} dadi in tavola · gli assi sono jolly`,
+    qt = peruQuanti(s),
+    tot = qt.reduce((a, b) => a + b, 0);
+  document.documentElement.dataset.tv3 = '1';
+  return LP.shell({
+    cls: `tvk-pg tvk-perudo n${s.n}`,
+    logo: esc(GN('perudo')),
+    sub: `Round ${s.round} · ${tot} dadi in tavola · ${s.pal != null ? 'palifico: gli assi non sono jolly' : 'gli assi (il sole) sono jolly'}`,
     state: o ? 'Partita finita' : sum ? 'Si scoprono i dadi' : TVT.turn(s, s.cur, s.bid ? 'rilancia o dice Dudo' : 'apre la dichiarazione'),
-    center,
-    cz: 1,
-    seat: i => ({ act: i === s.cur && !o && !sum, out: !s.hands[i].length && !(sum && r.hands[i].length), body: cup(i), tag: s.bid && s.bid.p === i && !sum ? 'ha dichiarato' : '' }),
-    right: `<div class="tv3-lt">Dadi rimasti</div>${TVT.rows(s.names.map((n, i) => ({ n: esc(n), v: s.hands[i].length, c: TVT.pc(i), act: i === s.cur && !o && !sum })))}`,
-    end,
+    mid: peruTavoloH(s, -1),
+    right: `<div class="tv3-lt">Dadi rimasti</div><ul class="tv3-pl">${s.names
+      .map(
+        (n, i) =>
+          `<li class="k${i % 6} ${i === s.cur && !o && !sum ? 'act' : ''}" style="--pc:${PDC[i % 6]}">${pcupH(i, qt[i] ? 0 : 9)}<span class="tv3-n">${esc(n)}</span><b class="tv3-vp">${qt[i] || '–'}</b></li>`
+      )
+      .join('')}</ul>${LP.feedH(s)}`,
+    foot: '',
+    end: o && !ui.anim ? TVT.fine(true, 'Vince ' + TVT.nm(s, o.win) + '!', esc(o.reason || ''), s.names.map((n, i) => ({ n: esc(n), v: o.scores[i] + ' dadi', w: i === o.win }))) : '',
   });
 }
 /* ================= LA BANDA ================= */
@@ -339,78 +280,58 @@ function mindTVH() {
   });
 }
 /* ================= VALLE DEL RACCOLTO ================= */
+/* la stessa valle del telefono, grande, tra il mercato (a sinistra) e i posti; voli, bestie e conteggio finale sono in 21b-raccolto-mosse.js */
 function harvTVH() {
-  const s = G,
-    o = s.over;
-  const occ = Object.keys(s.grid).map(k => k.split(',').map(Number));
-  if (!occ.length) occ.push([0, 0]);
-  const xs = occ.map(c => c[0]),
-    ys = occ.map(c => c[1]),
-    x0 = Math.min(...xs),
-    x1 = Math.max(...xs),
-    y0 = Math.min(...ys),
-    y1 = Math.max(...ys);
-  let gr = '';
-  for (let y = y0; y <= y1; y++)
-    for (let x = x0; x <= x1; x++) {
-      const c = s.grid[x + ',' + y];
-      gr += c ? `<div class="hcell">${hcardH(c)}</div>` : '<div class="hcell void"></div>';
-    }
-  const cols = x1 - x0 + 1,
-    rws = y1 - y0 + 1,
-    cs = `min(${(46 / Math.max(rws, 3)).toFixed(1)}vh,${(40 / Math.max(cols, 3)).toFixed(1)}vw)`;
-  const grid = `<div class="hgrid tvk-hgrid" style="grid-template-columns:repeat(${cols},var(--cs));--cs:${cs}">${gr}</div>`;
-  const mk = `<div class="hmarket tvk-hmk">${s.market.map(c => hcardH(c, { cls: 'mk' })).join('') || '<span class="tvk-empty">Mercato vuoto</span>'}<small>Mercato · mazzo ${s.deck.length}</small></div>`;
-  const live = (() => {
-    try {
-      return HARV.score(JSON.parse(JSON.stringify(s))).det.map(d => d.tot);
-    } catch (e) {
-      return s.names.map(() => 0);
-    }
-  })();
-  const sc = i => (o ? o.scores[i] : live[i]);
-  const end = o
-    ? TVT.fine(o.win != null, o.win != null ? 'Vince ' + TVT.nm(s, o.win) + '!' : 'Pareggio!', 'La valle è piena', s.names.map((n, i) => ({ n: esc(n), v: o.scores[i] + ' punti', w: (o.tie || []).includes(i) })))
+  document.documentElement.dataset.tv3 = '1';
+  const s = G, o = s.over, fin = ui.hfin, nm = i => esc(s.names[i]);
+  const det = o && o.det ? o.det : HARV.score(JSON.parse(JSON.stringify(s))).det;
+  const par = fin ? fin.par : o ? o.scores : det.map(d => d.tot);
+  const state = fin ? 'Si contano i punti' : o ? (o.win == null ? 'Pareggio in testa' : `<b>${nm(o.win)}</b> vince la partita`) : `<b>${nm(s.cur)}</b> sceglie una carta o una fattoria`;
+  const pls = s.names.map((n, i) => `<li class="tvk-seat ${i === s.cur && !o ? 'act' : ''}" style="--pc:${HPC[i]}"><span class="hvav" data-av="${i}">${esc(n[0] || '')}</span><span class="tv3-n">${esc(n)}</span><b class="tv3-vp" data-vn="${i}">${par[i]}</b>`
+    + `<span class="tv3-st">${fin ? '' : ['veg', 'fruit', 'wheat'].map(k => `<span>${hvIco(k)}<b>${det[i][k]}</b></span>`).join('')}<span>${hvIco('farm')}<b>${s.farms[i]}</b> da costruire</span></span></li>`).join('');
+  const mk = fin ? hvFinH(s, fin) : `<b class="hvtt">Mercato</b><div class="hmarket">${s.market.map(c => hvCarta(c)).join('') || '<span class="tvk-empty">Mercato vuoto</span>'}</div><small class="hvtd">Mazzo <b>${s.deck.length}</b></small>`;
+  const end = o && !fin && !ui.anim
+    ? LP.endH(o.win != null, o.win == null ? 'Pareggio!' : 'Vince ' + nm(o.win) + '!', 'La valle è piena', `<ul>${s.names.map((n, i) => `<li class="${(o.tie || []).includes(i) ? 'w' : ''}"><span>${esc(n)}</span><b>${o.scores[i]}</b></li>`).join('')}</ul>`)
     : '';
-  return TVT.page(s, {
-    sub: `Valle ${s.dims[0]}×${s.dims[1]} · ${Object.keys(s.grid).length} carte giocate`,
-    state: o ? 'Partita finita' : TVT.turn(s, s.cur),
-    center: grid + mk,
-    side: true,
-    seat: i => ({ act: i === s.cur && !o, c: HPC[i], body: `<div class="tvk-farm"><b>${s.farms[i]}</b><small>fattorie</small><b>${sc(i)}</b><small>punti</small></div>` }),
-    right: `<div class="tv3-lt">Punti (in corso)</div>${TVT.rows(s.names.map((n, i) => ({ n: esc(n), v: sc(i), st: `<span>fattorie da posare <b>${s.farms[i]}</b></span>`, c: HPC[i], act: i === s.cur && !o })))}`,
-    end,
+  return LP.shell({
+    cls: 'tvk-pg hvtv n' + s.n, logo: GN('harvest'), sub: `Valle ${Object.keys(s.grid).length}/${s.cap} · mazzo ${s.deck.length}`, state,
+    mid: `<div class="hvtm"><div class="hvts${fin ? ' conta' : ''}">${mk}</div>${hvValleH(s, { largo: true })}</div>`,
+    right: `<ul class="tv3-pl">${pls}</ul>${LP.feedH(s)}`, foot: '', end,
   });
 }
 /* ================= MINIERA DEI NANI ================= */
 function sabotTVH() {
+  sabCarica();
   const s = G,
     o = s.over,
     sum = s.phase === 'summary' && s.res;
   const ks = Object.keys(s.board).map(k => k.split(',').map(Number)),
     xs = ks.map(k => k[0]),
     ys = ks.map(k => k[1]);
-  const x0 = Math.min(0, ...xs) - 1,
-    x1 = Math.max(8, ...xs) + 1,
-    y0 = Math.min(-2, ...ys) - 1,
-    y1 = Math.max(2, ...ys) + 1,
+  const x0 = Math.min(0, ...xs),
+    x1 = Math.max(8, ...xs),
+    y0 = Math.min(-2, ...ys),
+    y1 = Math.max(2, ...ys),
     cols = x1 - x0 + 1,
     rws = y1 - y0 + 1;
   let cells = '';
   for (let y = y0; y <= y1; y++)
     for (let x = x0; x <= x1; x++) {
       const b = s.board[x + ',' + y];
-      cells += `<div class="cell ${b ? 'full' : ''}" id="cell${x}_${y}">${b ? tileSVG(b.id, b.r, { hidden: b.hidden }) : ''}</div>`;
+      cells += `<div class="cell ${b ? 'full' : ''}${b && b.hidden ? ' meta' : ''}" id="cell${x}_${y}">${b ? tileSVG(b.id, b.r, { hidden: b.hidden }) : ''}</div>`;
     }
-  const tw = `min(${(60 / rws).toFixed(2)}vh,${(52 / cols).toFixed(2)}vw)`;
+  const tw = `min(${(51 / rws).toFixed(2)}vh,${(54 / cols).toFixed(2)}vw)`;
   const board = `<div class="mine tvk-mine" style="--tw:${tw}"><div class="grid" style="grid-template-columns:repeat(${cols},var(--tw))">${cells}</div></div>`;
   const TN = { pick: 'piccone', lamp: 'lanterna', cart: 'carrello' };
   const tools = i =>
     SAB.TOOLS.filter(t => s.broken[i][t])
-      .map(t => `<span class="tvk-brk">${TN[t]} rotto</span>`)
-      .join('') + (s.trap[i] ? '<span class="tvk-brk">in trappola</span>' : '');
+      .map(t => `<span class="tvk-brk" title="${TN[t]}">${sabAttr(t, true)}</span>`)
+      .join('') + (s.trap[i] ? `<span class="tvk-brk">${sabIco('gabbia')}</span>` : '');
   const center = sum ? `<div class="tvk-sum"><h3>Fine del round ${s.round}</h3><p>${esc(s.res.txt || '')}</p></div>${board}` : board;
-  const role = i => (sum || o ? SAB.RN[(sum ? s.res.roles : s.roles)[i]] : '');
+  const role = i => {
+    const r = sum || o ? (sum ? s.res.roles : s.roles)[i] : '';
+    return r && sabIco(r) + SAB.RN[r];
+  };
   const end = o
     ? TVT.fine(true, o.win != null ? 'Vince ' + TVT.nm(s, o.win) + '!' : 'Vincono in ' + o.winners.length, 'Pepite d’oro dopo tre round',
         s.names.map((n, i) => ({ n: esc(n), v: o.scores[i] + ' pepite', w: o.winners.includes(i) })))
@@ -421,8 +342,8 @@ function sabotTVH() {
     center,
     side: true,
     seat: i => ({ act: i === s.cur && !o && !sum, body: TVT.backs(s.hands[i].length) + `<div class="tvk-tools">${tools(i)}</div>`, tag: role(i) }),
-    right: `<div class="tv3-lt">Nani</div>${TVT.rows(
-      s.names.map((n, i) => ({ n: esc(n), v: s.hands[i].length, st: tools(i) || '<span>attrezzi in ordine</span>', c: TVT.pc(i), act: i === s.cur && !o && !sum }))
+    right: `<div class="tv3-lt">Pepite d’oro</div>${TVT.rows(
+      s.names.map((n, i) => ({ n: esc(n), v: s.score[i], st: tools(i) ? '<span>non può scavare</span>' : '<span>attrezzi in ordine</span>', c: TVT.pc(i), act: i === s.cur && !o && !sum }))
     )}`,
     end,
   });
@@ -522,4 +443,6 @@ function thTVH() {
     VIEW[k] = () => (ui.tv ? TVV[k]() : f());
     LP.reg[k] = LP.reg[k] || { hide() {} };
   }
+  /* Regicidio e Regicidio X passano da regicideTVH (24j-regicide-tv.js) */
+  LP.reg.regicide = LP.reg.regix = { hide() {} };
 }

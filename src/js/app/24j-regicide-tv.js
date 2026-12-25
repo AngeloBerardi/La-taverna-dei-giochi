@@ -1,8 +1,9 @@
-/* ---- Regicide sullo schermo comune (?tv=CODICE): vista pensata per una TV, non il telefono ingrandito ----
-   Si usa quando ui.tv è vero (vedi regicideH in 13-regicide.js). Mostra solo informazioni pubbliche: niente mani,
-   solo il numero di carte di ciascuno; del Castello solo il grado dei nemici futuri, mai il seme (il mazzo è coperto). */
+/* ---- Regicidio e Regicidio X sullo schermo comune (?tv=CODICE): il tavolo del castello del telefono (cornice, panno, dorsi: 49d-tavolo-vero.css), visto dritto ----
+   Castello, Taverna e Scarti a sinistra, nemico dipinto al centro, a destra le carte giocate da ognuno; i giocatori siedono attorno con le sole carte coperte.
+   Solo informazioni pubbliche: niente mani, solo quante carte ha ciascuno; del Castello solo il grado dei nemici futuri, mai il seme (il mazzo è coperto).
+   Gli id (#boss, #gatk, #ghp, #played, #ptav, #pdisc, #dm<i>, #av<i>) sono quelli del telefono: il racconto della mossa (regPre, runFx) è lo stesso. */
 const RTV={
- // percorso dei 12 nemici: 4 Fanti, 4 Regine, 4 Re. Sconfitti = spuntati, attuale = acceso (con seme), futuri = solo grado
+ // percorso dei 12 nemici: 4 Fanti, 4 Regine, 4 Re. Sconfitti = segnati, attuale = acceso (con seme), futuri = solo grado
  percorsoH(s){const fatti=s.en?12-s.castle.length-1:12,cur=s.en?P(s.en.c):null;
   return'<div class="rtv-path" aria-label="Percorso nel castello">'+Array.from({length:12},(_,i)=>{const r='JQK'[Math.floor(i/4)],stato=i<fatti?'done':i===fatti&&s.en?'now':'next';
    return`<span class="${stato} r${r}">${stato==='now'?r+SYM[cur.s]:r}</span>`}).join('')+'</div>'},
@@ -10,30 +11,34 @@ const RTV={
   if(s.over)return s.over.win?'Il castello è liberato':'Il regno è perduto';
   if(s.phase==='discard')return`<b>${n}</b> deve scartare carte per <b>${s.owed}</b> punti`;
   if(s.phase==='pick')return`<b>${n}</b> ha giocato il Jolly: sceglie chi gioca dopo`;
-  return`Tocca a <b>${n}</b>`},
+  return`Tocca a <b>${n}</b>: attacca o cede`},
  finaleH(s){if(!s.over)return'';const w=s.over.win,fatti=s.en?12-s.castle.length-1:12;
-  return`<div class="rtv-end ${w?'win':'lose'}"><div class="rtv-endbox"><div class="rtv-crown">${ic(w?'corona':'teschio',72)}</div><h2>${w?'Regicidio compiuto!':'Il regno è perduto'}</h2>
-   <p>${w?'Tutti e 12 i sovrani corrotti sono caduti.':esc(s.over.reason||'')}</p><p class="rtv-sub">Nemici sconfitti: ${fatti} su 12</p></div></div>`},
- legendaH(){return'<ul class="rtv-leg"><li><i class="H">♥</i><b>Cuori</b> curano: gli scarti tornano nella Taverna</li><li><i class="D">♦</i><b>Quadri</b> pescano carte</li><li><i class="C">♣</i><b>Fiori</b> fanno danno doppio</li><li><i class="S">♠</i><b>Picche</b> riducono l’attacco</li></ul>'}
+  return`<div class="tv3-end rtv-end ${w?'win':'lose'}"><div class="tv3-endbox"><div class="tv3-crown">${ic(w?'corona':'teschio',72)}</div><h2>${w?'Regicidio compiuto!':'Il regno è perduto'}</h2>
+   <p>${w?'Tutti e 12 i sovrani corrotti sono caduti.':esc(s.over.reason||'')}</p><p>Nemici sconfitti: ${fatti} su 12</p></div></div>`},
+ /* i poteri dei semi; quello a cui il nemico è immune è spento e lo dice */
+ poteriH(en,X){const imm=en&&!en.can?(X?RX.simboli(en):SYM[P(en.c).s]):'';
+  return`<ul class="rtv-leg">${[['H','Cuori','gli scarti tornano nella Taverna'],['D','Quadri','si pescano carte'],['C','Fiori','danno doppio'],['S','Picche','il nemico colpisce meno']].map(([k,n,t])=>{const no=imm.includes(SYM[k]);
+   return`<li class="${k}${no?' no':''}"><i>${SYM[k]}</i><span><b>${n}</b>${no?'immune: nessun effetto':t}</span></li>`}).join('')}</ul>`},
+ bossH(s,en,X){const rk=P(en.c).r,su=P(en.c).s,hp=X?RGX.hpE(en):RG.hpOf[rk],atk=X?RGX.atkBase(en,s):RG.atOf[rk],eff=Math.max(0,atk-en.sh),left=Math.max(0,hp-en.dmg);
+  return`<div class="rtv-boss"><div class="boss ${su}${s.caduto?' caduto':''}" id="boss"><div class="frame">${cardH(en.c,{cls:'xl',boss:1})}</div>
+   <div class="imm ${en.can?'off':''}">IMMUNE ${X?RX.simboli(en):SYM[su]}</div>${X?RX.sigillo(en):''}
+   <div class="gem atk" id="gatk">${eff}<small>ATTACCO</small></div><div class="gem hp" id="ghp">${left}<small>VITA</small></div>${en.sh?`<div class="gem sh">−${en.sh}</div>`:''}</div>
+   <div class="nameplate"><span class="rib">${RN[rk]} di ${SN[su]}</span><em>${esc(titolo(en.c))} · ${en.can?'immunità annullata':X?RX.imm(en):IMMTXT[su]}</em>${X&&en.tr?`<em class="rtv-tr"><b>${RGX.TR[en.tr].n}</b>: ${esc(RGX.TR[en.tr].d)}</em>`:''}
+    <div class="hpbar"><i style="width:${left/hp*100}%"></i><b>${left} / ${hp}</b></div></div></div>`},
+ /* i posti attorno: uno in basso al centro, due in basso, tre e quattro anche negli angoli in alto */
+ POSTI:{1:['b'],2:['bl','br'],3:['al','ar','b'],4:['al','ar','br','bl']},
+ tavoloH(s,en,X){const pila=(id,t,n,face)=>pileH(id,t,n,face);
+  return`<div class="rtv-tav tavolo3 n${s.n}">
+   <div class="rtv-cas">${pila('pcastle','Castello',s.castle.length)}${RTV.percorsoH(s)}</div>
+   <div class="rtv-pil">${pila('ptav','Taverna',s.tav.length)}${pila('pdisc','Scarti',s.disc.length,s.disc.length?s.disc[s.disc.length-1]:null)}</div>
+   ${en?RTV.bossH(s,en,X):''}
+   ${RGV.campo(s,RGV.gruppi(s),c=>cardH(c,{cls:'sm',attrs:`data-c="${c}"`}),'rtv-field')}
+   ${s.names.map((_,i)=>`<div class="rtv-p p-${RTV.POSTI[s.n][i]}">${dorsiH(i,s.hands[i].length)}${targaH(s,i,{act:i===s.cur&&!s.over,tv:1,c:TVT.pc(i),sotto:carteTxt(s.hands[i].length)})}</div>`).join('')}</div>`}
 };
 function regicideTVH(){
- if(G.g==='regix'&&G.camp&&G.fase!=='fight')return`<div class="rxtvwrap">${RX.campH(G)}</div>`;
- const s=G,X=s.g==='regix',en=ui.viewEn||s.en,url=TV.linkGioco(),d3=RTV3.sync(s,en);document.documentElement.dataset.rtv3=d3?'1':'';
- let boss='',head='REGICIDE';
- if(en){const rk=P(en.c).r,su=P(en.c).s,hp=X?RGX.hpE(en):RG.hpOf[rk],atk=X?RGX.atkBase(en,s):RG.atOf[rk],eff=Math.max(0,atk-en.sh),left=Math.max(0,hp-en.dmg);
-  head=X&&s.camp?RX.tappa(s):`${(X?RX.ACTS:ACTS)[rk][0]} · ${(X?RX.ACTS:ACTS)[rk][1]} · nemico ${Math.min(12,12-s.castle.length)} di 12`;
-  boss=`<div class="rtv-boss ${su}" id="boss"><div class="rtv-face">${cardH(en.c,{cls:'xl',boss:1,style:'--cw:min(29vh,17vw)'})}${X?RX.sigillo(en):''}</div>
-   <div class="rtv-info"><div class="rtv-name">${RN[rk]} di ${SN[su]}</div><div class="rtv-title">${esc(titolo(en.c))}</div>
-    <div class="rtv-imm ${en.can?'off':''}">${en.can?'Immunità annullata dal Jolly':X?'Immune: '+RX.simboli(en)+' · '+RX.imm(en):'Immune ai '+SN[su].toLowerCase()+' '+SYM[su]+' · '+IMMTXT[su]}</div>${X&&en.tr?`<div class="rtv-tr">${ic(RGX.TR[en.tr].ic,22)}<b>${RGX.TR[en.tr].n}</b> ${esc(RGX.TR[en.tr].d)}</div>`:''}
-    <div class="rtv-hp"><i style="width:${left/hp*100}%"></i><b>${left}<small> / ${hp} vita</small></b></div>
-    <div class="rtv-stats"><span><b>${eff}</b> attacco${en.sh?` <small>(−${en.sh} scudo)</small>`:''}</span><span><b>${en.dmg}</b> danno subito</span></div></div></div>`}
- const played=s.played.map(c=>{const nw=!seen.p.has(c);return cardH(c,{cls:nw?'pop':'',style:`--cw:min(11vh,6.4vw);--r:${(hash(c)%9)-4}deg`})}).join('')||'<span class="rtv-empty">Nessuna carta sul campo</span>';seen.p=new Set(s.played);
- const pls=s.names.map((n,i)=>`<li class="${i===s.cur&&!s.over?'act':''}${X?' rx':''}">${X?RX.carta(s.cls[i],{cls:s.pw[i]?'usato':'',style:'--cw:min(7vh,4.2vw)'}):''}<span class="av">${esc(n[0]||'?')}</span><span class="n">${esc(n)}${X?`<small>${RGX.CLS[s.cls[i]].p}${s.pw[i]?' · usato':' · pronto'}</small>`:''}</span><span class="hc"><b>${s.hands[i].length}</b> carte</span></li>`).join('')+(s.n===1?`<li class="jk"><span class="av">J</span><span class="n">Jolly</span><span class="hc"><b>${s.jl}</b></span></li>`:'');
- const feed=s.log.slice(-5).reverse().map((t,i)=>`<li class="${i?'':'new'}">${esc(t)}</li>`).join('');
- return`<div class="rtv${d3?' d3':''}">
-  <header class="rtv-top"><div><div class="rtv-logo">${GN(s.g)}</div><div class="rtv-act">${head}</div></div>${d3?`<div class="rtv-state">${RTV.stato(s)}</div>`:''}
-   <div class="rtv-join"><div class="rtv-qr">${QR.svg(url,{scuro:'#1a1208',chiaro:'#f6ecd2'})}</div><div><div class="rtv-code">${esc(R.code||TV.code)}</div><div class="rtv-hint">Inquadra per sederti al tavolo</div></div></div></header>
-  ${d3?'':`<aside class="rtv-left">${RTV.percorsoH(s)}<div class="rtv-piles"><div><b>${s.castle.length}</b><small>Castello</small></div><div><b>${s.tav.length}</b><small>Taverna</small></div><div><b>${s.disc.length}</b><small>Scarti</small></div></div></aside>
-  <main class="rtv-main">${boss}<div class="rtv-state">${RTV.stato(s)}</div><div class="rtv-field">${played}</div></main>`}
-  <aside class="rtv-right"><ul class="rtv-pl">${pls}</ul><div class="rtv-lt">Cronaca</div><ul class="rtv-feed">${feed}</ul></aside>
-  <footer class="rtv-foot">${RTV.legendaH()}</footer>${RTV.finaleH(s)}</div>`}
+ if(G.g==='regix'&&G.camp&&G.fase!=='fight'){document.documentElement.dataset.tv3='';return`<div class="rxtvwrap">${RX.campH(G)}</div>`}
+ const s=Mz.s(),X=s.g==='regix',en=ui.viewEn||s.en,A=X?RX.ACTS:ACTS,rk=en?P(en.c).r:'K';
+ const righe=s.names.map((n,i)=>`<li class="${i===s.cur&&!s.over?'act':''}" style="--pc:${TVT.pc(i)}"><i class="tv3-dot"></i><span class="tv3-n">${esc(n)}</span><b class="tv3-vp">${s.hands[i].length}<small>${s.hands[i].length===1?'carta':'carte'}</small></b>${X?`<span class="tv3-st"><span><b>${RGX.CLS[s.cls[i]].n}</b> · ${RGX.CLS[s.cls[i]].p}${s.pw[i]?' (usato)':''}</span></span>`:''}</li>`).join('')
+  +(s.n===1?`<li style="--pc:#a463e0"><i class="tv3-dot"></i><span class="tv3-n">Jolly</span><b class="tv3-vp">${s.jl}</b></li>`:'');
+ return TVT.page(s,{cls:'rtv',sub:X&&s.camp?RX.tappa(s):`${A[rk][0]} · ${A[rk][1]} · nemico ${Math.min(12,12-s.castle.length)} di 12`,state:RTV.stato(s),vero:RTV.tavoloH(s,en,X),
+  right:`<div class="tv3-lt">Carte in mano</div><ul class="tv3-pl rtv-pl">${righe}</ul>`,foot:RTV.poteriH(en,X),end:RTV.finaleH(s)})}

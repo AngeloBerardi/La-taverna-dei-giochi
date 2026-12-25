@@ -13,7 +13,8 @@ In un tris non si possono avere due carte dello stesso seme (con 2 mazzi capita)
 ## Test del motore (3)
 `tests/test_machiavelli.js`: 108 carte sempre presenti, tavolo sempre valido, partite a 2, 3, 5 concluse; bot col solutore vince contro chi cala solo dalla mano.
 ## Riferimento visivo
-Un solo panno comune, tutte le combinazioni affiancate e scoperte con gli indici in vista, mano di ognuno in basso, tallone da un lato. Stesse carte francesi del Burraco (`11b-carte-francesi.js`), dorso unico per i due mazzi.
-Vista (`19-machiavelli.js`, `17-machiavelli.css`): la carta è la più grande con cui tutte le combinazioni ci stanno (mai sotto 44 px sul telefono, poi scorre il panno); in rosso ciò che non è valido, in verde dove le carte scelte stanno bene, contorno verde sulle carte calate in questo turno.
+Un solo panno comune, tutte le combinazioni affiancate e scoperte con gli indici in vista, mano di ognuno in basso, tallone da un lato. Stesse carte francesi del Burraco (`11b-carte-francesi.js`), dorso verde a rosoni.
+Tavolo comune ai giochi di carte (`49d-tavolo-vero.css`, immagini in `assets/tavolo` rese con `tools/tavolo3d`): cornice di legno intagliato con angoli d'ottone, panno tessuto con un ricamo sottile, luce calda dall'alto a sinistra, mazzi che si assottigliano, dorsi nostri. I movimenti li fa un motore solo (`18b-mosse-carte.js`): la vista disegna lo stato, ogni carta va da sé dal posto vecchio al nuovo. Un tocco accelera gli spettacoli lunghi.
+Vista (`19-machiavelli.js`, `17-machiavelli.css`): panno rosso scuro con archetti ricamati; la carta è la più grande con cui tutte le combinazioni ci stanno (mai sotto 44 px sul telefono, poi scorre il panno); in rosso su fondo scuro ciò che non è valido, in verde dove le carte scelte stanno bene, contorno verde sulle carte calate in questo turno. Prima la comodità: sul telefono, oltre sette combinazioni, la striscia con mazzo e avversari sparisce e lascia tutto il posto alle carte. Ogni spostamento scivola in meno di un quarto di secondo e non ferma i tocchi.
 ## Fonti
 Regole tradizionali, voce «Machiavelli (gioco di carte)» di Wikipedia italiana.

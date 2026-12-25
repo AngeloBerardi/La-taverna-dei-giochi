@@ -1379,7 +1379,7 @@ async def sc_armonie_e_cascata(b, srv):
     await viste.formato(pg, 'computer'); await ev(viste.APRI, viste.stato('accordi')); await pg.keyboard.press('2'); await pg.wait_for_timeout(80); check(await ev('ui.acj===1'), 'armonie: 2 sceglie il secondo disco')
     await ev(viste.APRI, viste.stato('valle')); e0 = await ev('G.evn'); await pg.keyboard.press('1'); await pg.wait_for_timeout(80)
     q = await ev("(()=>{const r=document.querySelector('.vboard [data-a=vspot]').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]})()"); await pg.mouse.move(*q); await pg.wait_for_timeout(100)
-    check(await ev("document.querySelectorAll('.vhov polygon').length>5&&!ui.vspot"), 'cascata: al passaggio del mouse si vede la tessera')
+    check(await ev("document.querySelectorAll('.vhov image').length>1&&!ui.vspot"), 'cascata: al passaggio del mouse si vede la tessera')
     await pg.keyboard.press('r'); await pg.wait_for_timeout(100); check(await ev('ui.vrot===5&&!ui.rules'), 'cascata: R gira la tessera e non apre le regole')
     await pg.mouse.wheel(0, -240); await pg.wait_for_timeout(60); check(await ev('VMap.s>1'), 'cascata: la rotella ingrandisce'); await ev("VMap.passo('0')")
     await pg.mouse.click(*q); await pg.wait_for_timeout(100); check(await ev(f"!!ui.vspot&&G.evn==={e0}&&!!document.querySelector('.cfb-d')"), 'cascata: anteprima coi punti previsti'); await pg.keyboard.press('Escape'); check(await ev('!ui.vspot&&ui.vtile===0'), 'cascata: Esc toglie il posto ma non la tessera')
@@ -1557,7 +1557,7 @@ async def sc_tavoli_di_festa(b, srv):
     check(await pg.evaluate('ui.pw==null&&ui.pt==null&&ui.pn==null'), 'bestie: Esc torna indietro di un passo alla volta')
     r = await pg.evaluate("[...document.querySelectorAll('.pleg .plr')].reduce((t,e)=>t+e.querySelectorAll('u i:not(.on)').length,0)===[...G.played.flat(),...G.out.filter(c=>c!=null),...G.aside.up].length"); check(r, 'bestie: il promemoria segna le copie uscite')
     # trono: fin dove si può pescare, conferma dello scambio con i punti, spazio pesca
-    await apri('trono', "s=>{s.row=['king','jester'];s.stacks=[{},{},{}];s.stacks[(s.cur+1)%3]={queen:2,minstrel:1}}", 'computer'); check(await pg.evaluate("document.querySelector('.tdice u').textContent==='6'&&/rischio \\d+%/.test(document.querySelector('.tdice').textContent)"), 'trono: «fino a 6» e il rischio')
+    await apri('trono', "s=>{s.row=['king','minstrel'];s.stacks=[{},{},{}];s.stacks[(s.cur+1)%3]={queen:2,minstrel:1}}", 'computer'); check(await pg.evaluate("document.querySelector('.tdice u').textContent==='6'&&/rischio \\d+%/.test(document.querySelector('.tdice').textContent)"), 'trono: «fino a 6» e il rischio')
     await tocca('[data-v=swap]'); await tocca('[data-a=ttg]'); n = await pg.evaluate("[document.querySelector('.cfb').textContent,G.evn]"); await pg.keyboard.press('Escape'); await pg.keyboard.press('Escape'); check(await pg.evaluate('!ui.tm&&!ui.tj') and 'Menestrello' in n[0], f'trono: scambio in anteprima e annullato {n}')
     await pg.keyboard.press(' '); await fatto(f"G.evn>{n[1]}", 'trono: la barra spaziatrice pesca')
     check(not pg.errs, f'nessun errore JS {pg.errs[:2]}'); await ctx.close()
@@ -1588,12 +1588,12 @@ async def sc_dudo_trivia_teste_parole(b, srv):
     # Teste Matte
     for f in ('telefono', 'computer'):
         await viste.formato(pg, f); await ev(viste.APRI, viste.stato('zucca'))
-        r = await ev("(()=>{const c=[...document.querySelectorAll('.zs')].map(e=>e.getBoundingClientRect()),m=r=>[r.left+r.width/2,r.top+r.height/2];return[c.length,c.slice(1).every((r,i)=>{const[a,b]=[m(c[i]),m(r)],dx=Math.abs(a[0]-b[0]),dy=Math.abs(a[1]-b[1]);return dx<2&&dy<r.height*1.5||dy<2&&dx<r.width*1.5}),[...document.querySelectorAll('.zs>b')].every(e=>e.textContent)]})()")
-        check(r == [40, True, True], f'teste matte, {f}: 40 caselle a serpente, ognuna accanto alla precedente e col suo nome {r}')
+        r = await ev("(()=>{const c=[...document.querySelectorAll('.zs')].map(e=>e.getBoundingClientRect()),m=r=>[r.left+r.width/2,r.top+r.height/2];return[c.length,c.slice(1).every((r,i)=>{const[a,b]=[m(c[i]),m(r)],d=Math.hypot(a[0]-b[0],(a[1]-b[1])*r.width/r.height)/r.width;return d>.9&&d<1.3}),[...document.querySelectorAll('.zs>b')].every((e,i)=>e.textContent===String(i+1)&&parseFloat(getComputedStyle(e).fontSize)>=11)]})()")
+        check(r == [40, True, True], f'teste matte, {f}: 40 caselle lungo il sentiero, ognuna accanto alla precedente senza coprirla e col suo numero {r}')
     await premi('Enter'); await ferma(); check(await ev("!ZT.va()&&!!document.querySelector('#ztime')"), 'teste matte: Invio pesca, il cronometro è fermo')
     await premi(' '); a = await ev('ZT.va()'); await premi(' '); check(a and await ev('!ZT.va()&&ZT.acc>0'), 'teste matte: Spazio avvia e ferma il tempo')
     await ev("ZT.acc=59.9;ZT.avvia()"); await pg.wait_for_timeout(500); check(await ev("ZT.resta()===0&&!ZT.va()&&document.getElementById('ztime').disabled"), 'teste matte: allo scadere il tempo si ferma')
-    await ev("document.querySelector('[data-a=zres][data-v=\"1\"]').click()"); r = await ev("(async()=>{let d=0,v=0;while(ui.anim){d=d||!!document.querySelector('.cubo');v=v||!!document.querySelector('#fx>u,#fx>[style*=translate]');await new Promise(r=>setTimeout(r,8))}return[!!d,!!v,G.pos[0]>0]})()"); check(all(r), f'teste matte: dado, pedina che cammina, casella nuova {r}')
+    await ev("document.querySelector('[data-a=zres][data-v=\"1\"]').click()"); r = await ev("(async()=>{let d=0,v=0;while(ui.anim){d=d||!!document.querySelector('.zdado');v=v||!!document.querySelector('.zped.cammina');await new Promise(r=>setTimeout(r,8))}return[!!d,!!v,G.pos[0]>0]})()"); check(all(r), f'teste matte: dado, pedina che cammina, casella nuova {r}')
     # Parole in Codice
     await viste.formato(pg, 'telefono'); st = viste.stato('spie'); st['s']['words'] = await ev("SPIE.WORDS.slice().sort((a,b)=>b.length-a.length).slice(0,25)"); await ev(viste.APRI, st)
     r = await ev("[...document.querySelectorAll('.spw')].map(e=>{const b=e.firstChild,q=b.getBoundingClientRect(),c=e.getBoundingClientRect();return[parseFloat(getComputedStyle(b).fontSize),q.width<=c.width+.5&&q.height<parseFloat(getComputedStyle(b).fontSize)*1.5]})")
@@ -1792,10 +1792,10 @@ async def sc_coloni_duello(b, srv):
     await pg.click('[data-a=cdskip]'); await pg.wait_for_timeout(600)
     check(await stato("s.turn===1&&s.phase==='roll'"), 'saltando lo scambio il turno passa all’avversario')
     check(not await pg.evaluate("/undefined|NaN/.test(document.body.innerText)"), 'nessun testo vuoto o NaN')
-    # computer: principati affiancati dentro il tavolo, carte con la descrizione, tasto Esci in alto a destra
+    # computer: principati uno di fronte all'altro con i mazzi in mezzo, tasto Esci in alto a destra
     await pg.set_viewport_size({'width': 1366, 'height': 768}); await pg.wait_for_timeout(900)
-    pc = await pg.evaluate("(()=>{const r=q=>document.querySelector(q).getBoundingClientRect(),m=r('.fx-mid'),a=r('.dqside.me .dqb'),o=r('.dqside.op .dqb'),x=r('.fx-top [data-a=leave],.fx-top .ib:last-of-type');return[a.right<=o.left+1,a.top>=m.top-1&&a.bottom<=m.bottom+1&&o.bottom<=m.bottom+1,document.documentElement.scrollHeight<=innerHeight+2,x.right>innerWidth-80&&x.top<80]})()")
-    check(all(pc), f'computer: affiancati, dentro il tavolo, senza scorrimento, Esci in alto a destra ({pc})')
+    pc = await pg.evaluate("(()=>{const r=q=>document.querySelector(q).getBoundingClientRect(),m=r('.h2-tav'),a=r('.dqside.me .dqb'),o=r('.dqside.op .dqb'),z=r('.dq-mezzo'),x=r('.h2-top [data-a=leave],.h2-top .ib:last-of-type');return[o.bottom<=z.top+1&&z.bottom<=a.top+1,o.top>=m.top-1&&a.bottom<=m.bottom+1&&a.right<=m.right+1,document.documentElement.scrollHeight<=innerHeight+2,x.right>innerWidth-80&&x.top<80]})()")
+    check(all(pc), f'computer: di fronte coi mazzi in mezzo, dentro il tavolo, senza scorrimento, Esci in alto a destra ({pc})')
     # schermo basso: un principato alla volta, con il tasto per guardare l'avversario
     await pg.set_viewport_size({'width': 390, 'height': 667}); await pg.evaluate("render()"); await pg.wait_for_timeout(700)
     n = await pg.evaluate("document.querySelectorAll('.dqb').length"); await pg.click('[data-a=cdsee]'); await pg.wait_for_timeout(500)

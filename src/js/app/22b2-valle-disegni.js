@@ -1,36 +1,65 @@
 /* ================= TERRE DI CASCATA: disegni e mappa =================
-   Tutto in SVG disegnato da noi, senza emoji: cinque segnalini di legno (un colore e una sagoma per specie), i paesaggi degli habitat, la pigna.
+   I pezzi sono immagini rese in Blender (tools/cascata3d/, in assets/cascata/): terre in rilievo viste dall'alto, dischi di legno, pigna, scene delle
+   carte. Una tessera intera è un'immagine (t-F0…2), una doppia è fatta di due metà già girate (t-F-0a… = Foresta sui lati 0, 1, 2): si gira la forma,
+   mai la figura, così la luce resta la stessa. In SVG ci sono la mappa, le evidenziazioni, i segni e le mini-valli.
    VMap è la mappa che si trascina, si pizzica e si ingrandisce con la rotella: muove solo il gruppo .vmap, senza ridisegnare la pagina. */
-const VDC={o:'#94623a',a:'#dcb671',s:'#f3b4a6',f:'#5b9fd0',v:'#e88a2c'};
-const vOc=(x,y,c='#1c100a',r=1.7)=>`<circle cx="${-x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
-/* gli animali stanno in un disco di raggio 20 centrato in 0,0 */
-const VDA={
- o:'<circle cx="-9" cy="-9" r="5.4" fill="#3d2313"/><circle cx="9" cy="-9" r="5.4" fill="#3d2313"/><circle cx="-9" cy="-9" r="2.5" fill="#b98a5a"/><circle cx="9" cy="-9" r="2.5" fill="#b98a5a"/><ellipse cy="1.5" rx="13" ry="12" fill="#4a2c17"/><ellipse cy="6.8" rx="6.6" ry="5" fill="#e0bd92"/><ellipse cy="4.6" rx="2.8" ry="2" fill="#1c100a"/><path d="M0 6.5V9M-3 9.6Q0 11.4 3 9.6" fill="none" stroke="#1c100a" stroke-width="1.1" stroke-linecap="round"/>'+vOc(5,-1.5,'#f6ecd2'),
- a:'<path d="M-3 -6C-8 -7 -12 -10 -12 -17M-9.5 -10L-16.5 -11M-6.5 -8L-6 -15.5M3 -6C8 -7 12 -10 12 -17M9.5 -10L16.5 -11M6.5 -8L6 -15.5" fill="none" stroke="#5a3718" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="-9.5" cy="-2" rx="4.4" ry="2.2" fill="#6b4322"/><ellipse cx="9.5" cy="-2" rx="4.4" ry="2.2" fill="#6b4322"/><path d="M-6 -6Q0 -9 6 -6L7 3Q5 15 0 16Q-5 15 -7 3Z" fill="#7d4f2a"/><ellipse cy="11.2" rx="4.5" ry="4" fill="#d9b083"/><ellipse cy="9.4" rx="2.6" ry="1.7" fill="#1c100a"/>'+vOc(3.7,-.5),
- s:'<path d="M-5 -7L1 -13.5L6 -5.5ZM-3 8L1 13.5L5 6.5Z" fill="#a83322"/><path d="M-16 1.5Q-4 -13 9 -2.5L17 -9.5Q14 1 17 10.5L9 4Q-4 15 -16 1.5Z" fill="#d2452f"/><path d="M-15.4 2.4Q-3 8 9 3.8Q-4 14.6 -15.4 2.4Z" fill="#ffe3d6"/><path d="M-7.4 -4.6Q-4.6 1 -7.6 6" fill="none" stroke="#8a2616" stroke-width="1.5"/><circle cx="-10.6" cy="-.4" r="1.7" fill="#1c100a"/><g fill="#8a2616"><circle cx="-1" cy="-3.6" r="1"/><circle cx="3" cy="-2" r="1"/><circle cx=".6" cy=".2" r="1"/></g>',
- f:'<path d="M0 -3Q8 -15 19 -9Q16.5 -7 17 -4Q13.5 -3.5 13.5 -.5Q9.5 0 6 4.500L4 10H-4L-6 4.500Q-9.5 0 -13.5 -.5Q-13.5 -3.5 -17 -4Q-16.5 -7 -19 -9Q-8 -15 0 -3Z" fill="#4a2f1c"/><path d="M-5 9H5L7 17L3.5 15.600L0 17.600L-3.5 15.600L-7 17Z" fill="#c96a3a"/><path d="M-4.6 -3Q0 13 4.6 -3Z" fill="#f0dcb8"/><circle cy="-6.5" r="5" fill="#fff6e2"/><path d="M-2 -5.500H2L0 -1Z" fill="#f2b21c"/>'+vOc(2.4,-7.4,'#1c100a',1.2),
- v:'<path d="M-14 -15L-4.5 -8H4.500L14 -15L15 1L0 16.500L-15 1Z" fill="#a83d0c"/><path d="M-11.8 -10.500L-7 -6.500L-11.5 -2.500ZM11.8 -10.500L7 -6.500L11.5 -2.500Z" fill="#3d1a0a"/><path d="M-15 1L-5.5 1.500L0 11L5.5 1.500L15 1L0 16.500Z" fill="#fff4e2"/><ellipse cy="13.6" rx="2.7" ry="2.2" fill="#1c100a"/>'+vOc(5.4,-1.6)};
-/* segnalino di legno: r = raggio */
-function vTok(a,x,y,r,o={}){return`<g class="vtk${o.cls?' '+o.cls:''}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(r/21).toFixed(3)})">${o.om?'<ellipse cx="1.5" cy="4" rx="21" ry="20" fill="#0007"/>':''}<circle r="20" fill="${VDC[a]}" stroke="${o.om?'#fff3d8':'#2a1b0f'}" stroke-width="${o.om?2.6:1.8}"/>${VDA[a]}</g>`}
-const vSvg=(g,cls='')=>`<svg class="vani ${cls}" viewBox="-21.5 -21.5 43 43" aria-hidden="true">${g}</svg>`;
-const VAI=Object.fromEntries([...'oasfv'].map(a=>[a,vSvg(vTok(a,0,0,20.5))]));
-const VPIG='<path d="M0 -15Q-3 -19 1 -20" fill="none" stroke="#4a2c12" stroke-width="3" stroke-linecap="round"/><path d="M0 -16Q15 -8 12 6Q9 18 0 19Q-9 18 -12 6Q-15 -8 0 -16Z" fill="#a8642c" stroke="#4a2c12" stroke-width="2"/><path d="M-11 -4Q-5 2 0 -5Q5 2 11 -4M-13 4Q-6 10 0 3Q6 10 13 4M-10 12Q-4 16 0 11Q4 16 10 12" fill="none" stroke="#5e3414" stroke-width="2.2"/>';
-const vPig=()=>vSvg(VPIG,'pg');
-/* paesaggi: un disegnino per spicchio, in una casella da -10 a 10 */
-const VHM={M:'<path d="M-11 8L-4 -8L1 1L5 -4L11 8Z" fill="#66717f"/><path d="M-4 -8L-6.8 -1.600L-4.2 -3L-2 -1.200L-.9 -2.400ZM5 -4L3 .4L5 -.4L7 .4Z" fill="#fff"/>',
- F:'<path d="M-5 -9L0 0H-2.500L1 7H-11L-7.5 0H-10Z" fill="#195230"/><path d="M5.5 -4L9.5 3H8L11 8.500H0L3 3H1.500Z" fill="#23683d"/>',
- P:'<path d="M-6 8Q-7 0 -10 -4M-6 8Q-5 -1 -4 -7M-6 8Q-3 1 0 -1M6 8Q5 2 2 -2M6 8Q7 0 8 -5M6 8Q9 3 11 1" fill="none" stroke="#8a741c" stroke-width="2" stroke-linecap="round"/><circle cx="-4" cy="-7" r="2.2" fill="#fff0b8"/><circle cx="8" cy="-5" r="2.2" fill="#e8734a"/>',
- W:'<path d="M-4 8V-4M3 8V-7" stroke="#24604f" stroke-width="1.8"/><rect x="-5.6" y="-8" width="3.2" height="7" rx="1.6" fill="#7a4a22"/><rect x="1.4" y="-10" width="3.2" height="7" rx="1.6" fill="#7a4a22"/><path d="M-11 8.500Q-7 5.5 -3 8.500T5 8.500T12 8.5" fill="none" stroke="#d5f2ea" stroke-width="2"/>',
- R:'<path d="M-11 -4Q-7 -8 -3 -4T5 -4T12 -4M-11 3Q-7 -1 -3 3T5 3T12 3" fill="none" stroke="#bcdcff" stroke-width="2.2" stroke-linecap="round"/>'};
-const vHab=h=>`<svg class="vhab" viewBox="-15 -15 30 30" aria-hidden="true"><polygon points="${vHexPts(0,0,14.5)}" fill="${VHC[h]}" stroke="#1b1410"/>${VHM[h]}</svg>`;
+const vUrl=n=>'/assets/cascata/'+n+'.webp',vN=n=>+n.toFixed(2);
+const VDC={o:'#6b3f22',a:'#d9a526',s:'#cf2f63',f:'#3f9fe0',v:'#ea6a1c'};
+let vPronte=0;const vTieni=[];
+/* le immagini si scaricano appena si apre la partita: una tessera nuova non appare mai vuota */
+function vPrecarica(){if(vPronte||typeof Image==='undefined')return;vPronte=1;const l=['pigna','carta'];
+ [...'oasfv'].forEach(a=>l.push('d-'+a,'i-'+a,'c-'+a));
+ [...'MFPWR'].forEach(h=>{for(let i=0;i<3;i++)l.push('t-'+h+i);for(let r=0;r<6;r++)l.push(`t-${h}-${r}a`,`t-${h}-${r}b`)});
+ l.forEach(n=>{const i=new Image();i.decoding='async';i.src=vUrl(n);vTieni.push(i)})}
+const vImg=(n,x,y,w,h,cls='')=>`<image href="${vUrl(n)}" x="${vN(x)}" y="${vN(y)}" width="${vN(w)}" height="${vN(h)}"${cls?` class="${cls}"`:''}/>`;
+/* terreno della tessera con centro in 0,0 e raggio z: prima lo spessore di cartone e terra, poi le due metà (quella più in alto per prima) */
+function vTerra(c,z,o={}){const id=c.t.id||0,u=n=>vImg('t-'+n,-z,-z*1.4533,z*2,z*2.56),l=[];
+ if(c.t.h.length===1)l.push(c.t.h[0]+id%3);else{const v='ab'[id&1],r=c.rot%6,q=(r+3)%6,alto=k=>Math.sin((k+1)*Math.PI/3);l.push(...[[c.t.h[0],r],[c.t.h[1],q]].sort((a,b)=>alto(b[1])-alto(a[1])).map(([h,k])=>`${h}-${k}${v}`))}
+ const a=z*.876,b=z*.506,s=z*(o.alto||.15);
+ return`<path d="M${vN(-a)} ${vN(b)}V${vN(b+s)}L0 ${vN(z*1.012+s)}L${vN(a)} ${vN(b+s)}V${vN(b)}Z" fill="#6d4a2b"/><path d="M0 ${vN(z)}V${vN(z*1.012+s)}L${vN(a)} ${vN(b+s)}V${vN(b)}Z" fill="#0003"/><path d="M${vN(-a)} ${vN(b+s*.45)}L0 ${vN(z*1.012+s*.45)}L${vN(a)} ${vN(b+s*.45)}" fill="none" stroke="#c49a63" stroke-width="${vN(z*.022)}"/>${l.map(u).join('')}`}
+/* disco di legno spesso, centrato in x,y con raggio r (l'ombra resta a terra) */
+const vDisco=(a,x,y,r,cls='')=>`<ellipse cx="${vN(x+r*.1)}" cy="${vN(y+r*.2)}" rx="${vN(r*1.06)}" ry="${vN(r)}" fill="#0006"/><g class="vdk${cls}">${vImg('d-'+a,x-r*1.01,y-r*1.2,r*2.02,r*2.262)}</g>`;
+/* gli animali che la tessera accoglie, stampati; o il disco di chi ci vive. Le tessere di una sola specie hanno il cerchio tratteggiato e la pigna */
+const VPO={1:[[0,0,.37]],2:[[-.32,0,.3],[.32,0,.3]],3:[[0,-.3,.285],[-.3,.22,.285],[.3,.22,.285]]};
+function vAbit(c,z){if(c.tok)return vDisco(c.tok,0,0,z*.49);let g='';
+ if(c.t.k)g+=`<circle r="${vN(z*.49)}" fill="#1b14104d" stroke="#fff6d8" stroke-width="${vN(z*.05)}" stroke-dasharray="${vN(z*.13)} ${vN(z*.08)}"/>`;
+ VPO[c.t.a.length].forEach(([x,y,r],j)=>{const a=c.t.a[j];g+=`<ellipse cx="${vN((x+.03)*z)}" cy="${vN((y+.06)*z)}" rx="${vN(r*z)}" ry="${vN(r*z)}" fill="#0006"/>`+vImg('i-'+a,(x-r)*z,(y-r)*z,2*r*z,2*r*z,'vtk')});
+ if(c.t.k)g+=vImg('pigna',z*.24,z*.12,z*.42,z*.467,'vpg');return g}
+/* una tessera intera col centro in cx,cy: sentiero, voli, anteprima col mouse */
+function vTileSVG(c,cx,cy,z,o={}){return`<g transform="translate(${vN(cx)} ${vN(cy)})"><g class="vgt">${vTerra(c,z)}</g>${o.sel?`<polygon points="${vHexPts(0,0,z)}" fill="none" stroke="#fff6d8" stroke-width="${vN(z*.075)}" stroke-linejoin="round"/>`:''}${vAbit(c,z)}</g>`}
+function vMiniTile(t,sel,rot=0){return`<svg viewBox="-28 -40 56 76" width="56" height="76" aria-hidden="true">${vTileSVG({t,rot,tok:null},0,0,30,{sel})}</svg>`}
+const VAI=Object.fromEntries([...'oasfv'].map(a=>[a,`<img class="vani" src="${vUrl('i-'+a)}" alt="" draggable="false">`]));
+const vGet=a=>`<img class="vget" src="${vUrl('d-'+a)}" alt="" draggable="false">`;
+const vPig=()=>`<img class="vani pg" src="${vUrl('pigna')}" alt="" draggable="false">`;
+/* habitat nella legenda: la tessera vera, piccola */
+const vHab=h=>`<svg class="vhab" viewBox="-27 -40 54 74" aria-hidden="true">${vImg('t-'+h+'0',-30,-43.6,60,76.8)}</svg>`;
 /* mini-valle nel posto di ogni giocatore: habitat e segnalini a colpo d'occhio */
 function vMiniMap(s,p,segna){const B=s.boards[p].cells,z=10,l=Object.keys(B).map(k=>{const[q,r]=VALLE.QR(k),[x,y]=vPix(q,r,z);return{k,x,y,c:B[k]}});
  const X=l.map(c=>c.x),Y=l.map(c=>c.y),x0=Math.min(...X)-11,y0=Math.min(...Y)-11,w=Math.max(...X)-x0+11,h=Math.max(...Y)-y0+11;
- return`<svg class="vmini" viewBox="${x0.toFixed(0)} ${y0.toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}" aria-hidden="true">${l.map(({k,x,y,c})=>`<g${segna?` data-m="${p}:${k}"`:''}>${[0,1,2,3,4,5].map(i=>{const H=VALLE.edgeH(c,i);return`<polygon points="${vEdgeTri(x,y,z,i)}" fill="${VHC[H]}" stroke="${VHC[H]}" stroke-width=".5"/>`}).join('')}${c.tok?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${VDC[c.tok]}" stroke="#fff3d8" stroke-width="1.6"/>`:''}</g>`).join('')}</svg>`}
+ return`<svg class="vmini" viewBox="${x0.toFixed(0)} ${y0.toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}" aria-hidden="true">${l.map(({k,x,y,c})=>`<g${segna?` data-m="${p}:${k}"`:''}>${[0,1,2,3,4,5].map(i=>{const H=VALLE.edgeH(c,i);return`<polygon points="${vEdgeTri(x,y,z,i)}" fill="${VHC[H]}" stroke="${VHC[H]}" stroke-width=".5"/>`}).join('')}${c.tok?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.200" fill="${VDC[c.tok]}" stroke="#fff3d8" stroke-width="1.700"/>`:''}</g>`).join('')}</svg>`}
+/* gruppi della valle che contano: per illuminare i corridoi e i punti finali (le regole restano nel motore) */
+const vVic=k=>{const[q,r]=VALLE.QR(k);return VALLE.DIRS.map(([a,b])=>VALLE.K(q+a,r+b))};
+function vCorr(B,h,da){const visto=new Set([da]),out=[{k:da,d:0}];for(let i=0;i<out.length;i++){const{k,d}=out[i];vVic(k).forEach((y,e)=>{if(B[y]&&!visto.has(y)&&VALLE.edgeH(B[k],e)===h&&VALLE.edgeH(B[y],(e+3)%6)===h){visto.add(y);out.push({k:y,d:d+1})}})}return out}
+function vCorrMax(B,h){let m=[];Object.keys(B).forEach(k=>{if(B[k].t.h.includes(h)&&!m.some(x=>x.k===k)){const g=vCorr(B,h,k);if(g.length>m.length)m=g}});return m.map(x=>x.k)}
+/* la mezza tessera (o tutta) di un habitat, per il bagliore */
+function vParte(c,h,z){const l=[0,1,2,3,4,5].filter(i=>VALLE.edgeH(c,i)===h);if(l.length===6)return vHexPts(0,0,z);const r=l.find(i=>!l.includes((i+5)%6)),P=[];
+ for(let j=0;j<4;j++){const a=Math.PI/180*(60*(r+j)-30);P.push((z*Math.cos(a)).toFixed(1)+','+(-z*Math.sin(a)).toFixed(1))}return P.join(' ')}
+/* gruppi di caselle che danno punti per una specie: [[caselle], punti] */
+function vPunti(B,a){const T=VALLE,ks=Object.keys(B).filter(k=>B[k].tok===a),vic=k=>vVic(k).filter(y=>B[y]&&B[y].tok===a);
+ if(a==='v')return ks.map(k=>[[k],new Set(vVic(k).filter(y=>B[y]&&B[y].tok).map(y=>B[y].tok)).size]).filter(g=>g[1]);
+ if(a==='f')return ks.filter(k=>!vic(k).length).map(k=>[[k],0]);
+ if(a==='a'){const usati=new Set(),out=[];for(;;){let m=null;ks.forEach(k=>{if(usati.has(k))return;[0,1,5].forEach(d=>{const l=[k];let[q,r]=T.QR(k);for(;;){q+=T.DIRS[d][0];r+=T.DIRS[d][1];const y=T.K(q,r);if(B[y]&&B[y].tok==='a'&&!usati.has(y))l.push(y);else break}if(!m||l.length>m.length)m=l})});
+   if(!m)return out;m=m.slice(0,4);m.forEach(k=>usati.add(k));out.push([m,T.T_ELK[m.length]])}}
+ const visto=new Set(),gr=[];ks.forEach(k=>{if(visto.has(k))return;const g=[k];visto.add(k);for(let i=0;i<g.length;i++)vic(g[i]).forEach(y=>{if(!visto.has(y)){visto.add(y);g.push(y)}});gr.push(g)});
+ return a==='o'?gr.filter(g=>g.length===2).map(g=>[g,0]):gr.filter(g=>g.every(k=>vic(k).length<=2)).map(g=>[g,T.T_SALM[Math.min(7,g.length)]])}
+/* schema di una carta dei punti: esagoni con i dischi al posto giusto */
+const VSC={o:[[0,0,'o'],[1,0,'o'],[0,1,''],[1,-1,''],[-1,1,''],[2,-1,'']],a:[[0,0,'a'],[1,0,'a'],[2,0,'a'],[3,0,'a']],s:[[0,1,'s'],[1,0,'s'],[2,0,'s'],[2,1,'s'],[1,1,'']],f:[[0,0,'f'],[1,0,''],[-1,0,''],[0,-1,''],[1,-1,''],[0,1,''],[-1,1,'']],v:[[0,0,'v'],[1,0,'o'],[-1,0,'s'],[1,-1,'f'],[-1,1,'a'],[0,1,''],[0,-1,'']]};
+function vSchema(a){const z=10,l=VSC[a].map(([q,r,t])=>[...vPix(q,r,z),t]),X=l.map(c=>c[0]),Y=l.map(c=>c[1]),x0=Math.min(...X)-10,y0=Math.min(...Y)-11,w=Math.max(...X)-x0+10,h=Math.max(...Y)-y0+11;
+ return`<svg class="vsch" viewBox="${vN(x0)} ${vN(y0)} ${vN(w)} ${vN(h)}" aria-hidden="true">${l.map(([x,y,t])=>`<polygon points="${vHexPts(x,y,9.4)}" fill="${t?'#fff8e4':'#e0cfa4'}" stroke="#a98a55" stroke-width="1"/>${t?vImg('i-'+t,x-7,y-7,14,14):''}`).join('')}</svg>`}
 /* ---- mappa: spostamento e ingrandimento restano tra un ridisegno e l'altro, per ogni valle guardata ---- */
 const VMap={k:'',s:1,x:0,y:0,hov:null,pt:new Map(),mosso:0,ferma:0,
  per(k){if(VMap.k!==k){VMap.k=k;VMap.centra()}},
- centra(){VMap.s=1;VMap.x=VMap.y=0},
+ centra(){VMap.s=1;VMap.x=VMap.y=0},quadro:null,
  get fuori(){return VMap.s!==1||!!VMap.x||!!VMap.y},
  tr:(cx,cy)=>`translate(${(cx+VMap.x-cx*VMap.s).toFixed(2)} ${(cy+VMap.y-cy*VMap.s).toFixed(2)}) scale(${VMap.s.toFixed(3)})`,
  el:()=>document.querySelector('#app .vwrap .vmap'),
@@ -49,7 +78,7 @@ const VMap={k:'',s:1,x:0,y:0,hov:null,pt:new Map(),mosso:0,ferma:0,
  su(e){if(!VMap.pt.delete(e.pointerId)||VMap.pt.size||!VMap.mosso)return;VMap.ferma=1;setTimeout(()=>{VMap.ferma=0},60)},
  /* la tessera scelta appare dove passa il mouse (o il fuoco della tastiera) prima di toccare */
  mostra(e){const k=e?e.dataset.v:null,g=document.querySelector('#app .vwrap .vhov');VMap.hov=k;if(!g)return;const d=k&&ui.vtile!=null&&G.disp[ui.vtile];if(!d||!d.t){g.innerHTML='';return}
-  const[x,y]=e.dataset.xy.split(',').map(Number);g.innerHTML=vTileSVG({t:d.t,rot:ui.vrot||0,tok:null},x,y,29,{sel:1})},
+  const[x,y]=e.dataset.xy.split(',').map(Number);g.innerHTML=vTileSVG({t:d.t,rot:ui.vrot||0,tok:null},x,y,30,{sel:1})},
  tasto(e){if(e.ctrlKey||e.metaKey||e.altKey||ui.tv||!(ui.screen==='game'&&G&&G.g==='valle')||ui.modal||ui.sheet||ui.rules||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName||''))return;const k=e.key;
   if(k==='+'||k==='-'){e.preventDefault();return VMap.passo(k==='+'?'1':'-1')}
   if(!/^r$/i.test(k)||!myTurn()||ui.vtile==null||G.phase!=='pick')return;e.preventDefault();valClick('vrot',e.shiftKey?'-1':'1')}

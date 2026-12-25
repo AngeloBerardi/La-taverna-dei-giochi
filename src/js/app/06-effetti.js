@@ -12,7 +12,8 @@ function say(t,ms=2200){const el=document.createElement('div');el.textContent=t;
 function flt(sel,text,cls,dx=0,dy=0){const c=ctr(sel);const d=add(null,'fl '+cls,Math.min(innerWidth-50,Math.max(50,c.x+dx)),c.y+dy,1600);d.textContent=text}
 function speech(text){const c=ctr('#boss');if(!c.r)return;const d=add(null,'speech',Math.min(innerWidth-120,Math.max(120,c.x)),c.r.top-6,2300);d.textContent=text}
 function bump(sel,cls,ms=600){const e=typeof sel==='string'?document.querySelector(sel):sel;if(!e||RM)return;e.classList.remove(cls);void e.offsetWidth;e.classList.add(cls);setTimeout(()=>e.classList.remove(cls),ms)}
-function shake(power=10){const a=$('#app');if(!a||RM||!a.animate)return;a.animate([{transform:'none'},{transform:`translate(${-power}px,${power/3}px)`},{transform:`translate(${power}px,${-power/3}px)`},{transform:`translate(${-power/2}px,0)`},{transform:'none'}],{duration:420})}
+/* sulla TV trema la pagina del gioco: la trasformazione su #app sposterebbe ciò che è fisso */
+function shake(power=10){const a=ui.tv&&document.querySelector('.tv3')||$('#app');if(!a||RM||!a.animate)return;a.animate([{transform:'none'},{transform:`translate(${-power}px,${power/3}px)`},{transform:`translate(${power}px,${-power/3}px)`},{transform:`translate(${-power/2}px,0)`},{transform:'none'}],{duration:420})}
 function banner(t,sub,cls=''){add(`<b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}`,'banner '+cls,null,null,1700)}
 function confetti(){const cs=['#f7c948','#e84a3d','#2f8be6','#35b866','#fff'];for(let i=0;i<80;i++){const d=add(null,'conf',null,null,4800);d.style.left=Math.random()*100+'vw';d.style.background=cs[i%5];d.style.animationDuration=1.8+Math.random()*2+'s';d.style.animationDelay=Math.random()*.9+'s'}}
 const SUITC={H:['#ff4a5a','#ff9aa4','#fff'],D:['#ffc93c','#fff1a0','#ff9a1e'],C:['#5be08a','#c8ffd8','#1fa04a'],S:['#8a9bff','#d6dcff','#5a3bd6'],X:['#ffd34d','#ff6ad5','#5cf0ff']};
@@ -56,30 +57,35 @@ function splash(c,first){const X=G&&G.g==='regix',rk=P(c).r,s=P(c).s,[a1,a2]=(X?
  add(`${act?`<div class="act">${a1}<b>${a2}</b></div>`:''}<div class="vs" style="--glow:${SUITC[s][0]}">${cardH(c,{boss:1,cls:'holo'})}</div><h2>${RN[rk]} di ${SN[s]}</h2><em>${esc(titolo(c))}</em>${tr?`<p class="rxspl">${RX.sigillo(tr)}${RGX.TR[tr.tr].n}</p>`:''}<q>${esc(motto(c))}</q>`,'splash',null,null,2800*Math.max(SP,.05));
  Snd.play('enemy');setTimeout(()=>{const c2=ctr('.splash .vs');burst(c2.x,c2.y,SUITC[s],40,{v:7,g:.05,dec:.02})},250*SP)}
 let prevRank=null;
-async function runFx(ev,own){const nm=i=>G.names[i]??'',B='#boss';let killed=null;
+async function runFx(ev,own){return ev.some(e=>e.t==='kill')?Mz.lungo(()=>runFx0(ev,own)):runFx0(ev,own)}
+async function runFx0(ev,own){const nm=i=>G.names[i]??'',B='#boss',mano=p=>primoQ('#hand','#av'+(p??(ui.view&&ui.view.s||G).cur));let killed=null;
  for(const e of ev){const T=e.t;
   if(T==='play'){if(e.c[0][0]==='X'){}else say(nm(e.p)+' gioca '+e.c.map(RG.fmt).join(' + '),2200)}
-  else if(T==='power'){const k=RGX.CLS[e.k];banner(k.p.toUpperCase(),nm(e.p)+' · '+k.n);Snd.play('redeem');await W(700)}
-  else if(T==='regen'){flt(B,'+'+e.v+' vita','red',0,-30);Snd.play('heal');await W(400)}
-  else if(T==='curse'){flt('#ptav','−'+e.v+' carte','gry');Snd.play('immune');await W(400)}
-  else if(T==='imm'){const c=ctr(B);flt(B,'IMMUNE '+SYM[e.s],'gry',0,-30);burst(c.x,c.y,['#999','#ccc'],14,{v:3});Snd.play('immune');await W(380)}
-  else if(T==='heal'){const a=ctr('#pdisc'),b=ctr('#ptav');burst(a.x,a.y,SUITC.H,26,{v:3,tx:b.x,ty:b.y,dec:.012});flt('#ptav','+'+e.v+' ♥','grn');Snd.play('heal');await W(450)}
-  else if(T==='draw'){Snd.play('draw');flt('#hand','+'+e.v+' carte','gold',0,-40);await W(420)}
-  else if(T==='hit'){const c=ctr(B);bump(B,'hitfx');shake(e.v>15?14:8);Snd.play('impact');burst(c.x,c.y,['#fff','#ffd34d','#ff6a3d'],30+Math.min(40,e.v*2),{v:6+e.v/6,g:.12,sq:true});add(null,'flash w',null,null,600);
+  else if(T==='power'){const k=RGX.CLS[e.k];banner(k.p.toUpperCase(),nm(e.p)+' · '+k.n);Snd.play('redeem');await Mz.att(700)}
+  else if(T==='regen'){flt(B,'+'+e.v+' vita','red',0,-30);Snd.play('heal');await Mz.att(400)}
+  else if(T==='curse'){flt('#ptav','−'+e.v+' carte','gry');Snd.play('immune');await Mz.att(400)}
+  else if(T==='imm'){const c=ctr(B);flt(B,'IMMUNE '+SYM[e.s],'gry',0,-30);burst(c.x,c.y,['#999','#ccc'],14,{v:3});Snd.play('immune');await Mz.att(380)}
+  else if(T==='heal'){const v=ui.view&&ui.view.s;if(v){const p=regDorsi('#pdisc .stk','#ptav .stk',e.v);await regPasso(e,{disc:v.disc.slice(0,Math.max(0,v.disc.length-e.v)),tav:[...Array(e.v).fill(''),...v.tav]});await Promise.all(p)}const a=ctr('#pdisc'),b=ctr('#ptav');burst(a.x,a.y,SUITC.H,26,{v:3,tx:b.x,ty:b.y,dec:.012});flt('#ptav','+'+e.v+' ♥','grn');Snd.play('heal');await Mz.att(450)}
+  else if(T==='draw'){Snd.play('draw');const v=ui.view&&ui.view.s;if(v){const io=viewer(),p=G.hands.flatMap((h,i)=>i===io||document.getElementById('dm'+i)?[]:regDorsi('#ptav .stk','#av'+i,h.length-v.hands[i].length,i*50));await regPasso(e,{hands:G.hands,tav:v.tav.slice(0,Math.max(0,v.tav.length-e.v))});await Promise.all([Mz.ferme(),...p])}flt(mano(e.p),'+'+e.v+' carte','gold',0,-40);await Mz.att(420)}
+  else if(T==='hit'){const v=ui.view&&ui.view.s;
+   /* le carte appena giocate si avventano sul nemico */
+   if(v&&Mz.vivo()){const q=ctr(B);document.querySelectorAll('#played .rg-gr:last-child .card').forEach((k,i)=>{const r=ctr(k);k.animate([{transform:'none'},{transform:'translateY(8px) scale(.96)',offset:.25},{transform:`translate(${(q.x-r.x)*.45}px,${(q.y-r.y)*.45}px) scale(1.12)`,offset:.6},{transform:'none'}],{duration:380*SP,delay:i*40*SP,easing:'cubic-bezier(.5,0,.6,1)'})});await Mz.att(220)}
+   if(v)await regPasso(e,{en:{...v.en,dmg:v.en.dmg+e.v}});const c=ctr(B);bump(B,'hitfx');shake(e.v>15?14:8);Snd.play('impact');burst(c.x,c.y,['#fff','#ffd34d','#ff6a3d'],30+Math.min(40,e.v*2),{v:6+e.v/6,g:.12,sq:true});add(null,'flash w',null,null,600);
    if(e.x2){const d=add('×2','x2',c.x+50,c.y-40,900);Snd.play('slash')}
-   flt(B,'−'+e.v,'red',0,-10);bump('#ghp','bump');if(Math.random()<.5)speech(pick(HURT));await W(560)}
-  else if(T==='shield'){const c=ctr(B);add(null,'ring',c.x,c.y,900);Snd.play('shield');flt('#gatk','−'+e.v,'blu',0,-30);bump('#gatk','bump');await W(450)}
+   flt(B,'−'+e.v,'red',0,-10);bump('#ghp','bump');if(Math.random()<.5)speech(pick(HURT));await Mz.att(560)}
+  else if(T==='shield'){const v=ui.view&&ui.view.s;if(v)await regPasso(e,{en:{...v.en,sh:v.en.sh+e.v}});const c=ctr(B);add(null,'ring',c.x,c.y,900);Snd.play('shield');flt('#gatk','−'+e.v,'blu',0,-30);bump('#gatk','bump');await Mz.att(450)}
   else if(T==='kill'){killed=e;const c=ctr(B);Snd.play(e.exact?'redeem':'kill');burst(c.x,c.y,e.exact?['#fff','#ffe9a0','#a0e8ff']:SUITC[P(e.c).s].concat(['#fff']),90,{v:9,g:.18,sq:true,dec:.012});add(null,'flash w',null,null,600);shake(16);
-   banner(e.exact?'REDENTO!':'SCONFITTO!',e.exact?RN[P(e.c).r]+' di '+SN[P(e.c).s]+' si unisce alla Taverna':titolo(e.c)+' è caduto');await W(1300);ui.viewEn=null;render()}
-  else if(T==='next'){await W(150);splash(e.c);await W(2300)}
+   banner(e.exact?'REDENTO!':'SCONFITTO!',e.exact?RN[P(e.c).r]+' di '+SN[P(e.c).s]+' si unisce alla Taverna':titolo(e.c)+' è caduto');await regCade(e.exact);await Mz.att(450);ui.viewEn=null;Mz.ev=ev;ui.view=null;render.ora();Mz.ev=null;await Mz.ferme()}
+  else if(T==='next'){await Mz.att(150);splash(e.c);await Mz.att(1900);if(Mz.rapido)document.querySelectorAll('#fx .splash').forEach(x=>x.remove())}
   else if(T==='atk'){const b=$(B);if(b&&b.animate&&!RM)b.animate([{transform:'none'},{transform:'translateY(-14px) scale(1.05)',offset:.3},{transform:'translateY(70px) scale(1.12)',offset:.55},{transform:'none'}],{duration:620*SP,easing:'ease-in-out'});
-   speech(pick(TAUNT));await W(330);Snd.play('atk');add('<i></i><i></i><i></i>','claw',null,null,700);add(null,'flash',null,null,600);shake(14);const h=ctr('#hand');burst(h.x,h.y-20,['#ff3b2f','#ff9a6a','#fff'],40,{v:7,ang:-1.57,spread:2.4});flt('#hand','⚔ −'+e.v,'red',0,-50);await W(500)}
-  else if(T==='block'){const c=ctr(B);add(null,'ring',c.x,c.y,900);flt(B,'BLOCCATO','blu');Snd.play('shield');await W(400)}
-  else if(T==='disc'){Snd.play('deal');await W(150)}
-  else if(T==='jester'){const c=ctr(B);burst(c.x,c.y,SUITC.X,60,{v:8,g:.05});banner('JOLLY!','L’immunità del nemico è annullata');Snd.play('redeem');await W(900)}
-  else if(T==='flip'){const h=ctr('#hand');burst(h.x,h.y,SUITC.X,50,{v:7,g:.1});banner('NUOVA MANO','Il Jolly rimescola la sorte');Snd.play('draw');await W(700)}
-  else if(T==='yield'){flt('#av'+e.p,'cede','gry');await W(250)}
+   speech(pick(TAUNT));await Mz.att(330);Snd.play('atk');add('<i></i><i></i><i></i>','claw',null,null,700);add(null,'flash',null,null,600);shake(14);const h=ctr(mano(e.p));burst(h.x,h.y-20,['#ff3b2f','#ff9a6a','#fff'],40,{v:7,ang:-1.57,spread:2.4});flt(mano(e.p),'⚔ −'+e.v,'red',0,-50);await Mz.att(500)}
+  else if(T==='block'){const c=ctr(B);add(null,'ring',c.x,c.y,900);flt(B,'BLOCCATO','blu');Snd.play('shield');await Mz.att(400)}
+  else if(T==='disc'){Snd.play('deal');await Mz.att(150)}
+  else if(T==='jester'){const c=ctr(B);burst(c.x,c.y,SUITC.X,60,{v:8,g:.05});banner('JOLLY!','L’immunità del nemico è annullata');Snd.play('redeem');await Mz.att(900)}
+  else if(T==='flip'){Mz.ev=[e];render.ora();Mz.ev=null;const h=ctr(mano(e.p));burst(h.x,h.y,SUITC.X,50,{v:7,g:.1});banner('NUOVA MANO','Il Jolly rimescola la sorte');Snd.play('draw');await Mz.att(700)}
+  else if(T==='yield'){flt('#av'+e.p,'cede','gry');await Mz.att(250)}
   else if(T==='turn'){if(!G.over&&G.n>1){if(isMine(e.p)&&!multiLocal()&&R.on){banner('IL TUO TURNO','');Snd.play('turn')}else if(!isMine(e.p))say('Tocca a '+nm(e.p),1600)}}
   else if(T==='win'){Snd.play('win');confetti();const c=ctr(B);burst(c.x,c.y,['#ffe9a0','#fff','#ffd34d'],120,{v:10,g:.1,sq:true})}
-  else if(T==='lose'){Snd.play('lose');shake(18)}}}
+  else if(T==='lose'){Snd.play('lose');shake(18)}}
+ if(ui.view){ui.view=null;ui.viewEn=null;render.ora();await Mz.ferme()}}
 /* coda degli stati: prima le carte volano, poi lo stato cambia, poi gli effetti */

@@ -1,0 +1,64 @@
+/* ---- IL TAVOLO VERO DELLE CARTE: cornice, panno ricamato, mazzi con lo spessore, dorsi, oggetti e movimenti.
+   Immagini in assets/tavolo, rese con tools/tavolo3d. html[data-tc=<gioco>] c'è solo nei giochi registrati in CARTE3 (app/18b-mosse-carte.js):
+   gli altri giochi che usano le stesse classi (.card, .pile, .felt) non cambiano. ---- */
+html{--pn:url(/assets/tavolo/panno-verde.webp);--or:url(/assets/tavolo/orlo-italiano.webp);--co:url(/assets/tavolo/cornice-legno.webp);--fo:url(/assets/tavolo/fondo-legno.webp);--do:url(/assets/tavolo/dorso-italiano.webp)}
+html[data-tc=burraco]{--pn:url(/assets/tavolo/panno-blu.webp);--or:url(/assets/tavolo/orlo-circolo.webp);--do:url(/assets/tavolo/dorso-circolo.webp)}
+html[data-tc=machiavelli]{--pn:url(/assets/tavolo/panno-rosso.webp);--or:url(/assets/tavolo/orlo-firenze.webp);--do:url(/assets/tavolo/dorso-firenze.webp)}
+html[data-tc=uno]{--pn:url(/assets/tavolo/panno-moderno.webp);--or:none;--co:url(/assets/tavolo/cornice-moderna.webp);--do:url(/assets/tavolo/dorso-ultima.webp)}
+html:is([data-tc=regicide],[data-tc=regix]){--pn:url(/assets/tavolo/panno-castello.webp);--or:url(/assets/tavolo/orlo-castello.webp);--co:url(/assets/tavolo/cornice-castello.webp);--fo:url(/assets/tavolo/fondo-pietra.webp);--do:url(/assets/tavolo/dorso-regno.webp)}
+/* la pagina è il piano di legno (o la pietra del castello) su cui poggia il tavolo, con la luce della lampada in alto */
+html[data-tc]:not([data-tc=""]):has(.h2) body::before{background:radial-gradient(75% 60% at 36% 22%,#ffb65a1f,#0000 70%),linear-gradient(180deg,#0d0705b8,#0d070566 30%,#0d070599),var(--fo) 50% 50%/cover #2a180e}
+/* cornice intagliata (angolo dell'immagine 168, bordo 66) attorno al panno tessuto; il ricamo sta appena dentro */
+.h2 .h2-tav>.tavolo3,.tvk .tavolo3{--bo:11px;--ri:34px;position:relative;border:var(--bo) solid #0000;border-image:var(--co) 168/calc(var(--bo)*2.545)/0 round;border-radius:calc(var(--bo)*.5);background:radial-gradient(90% 75% at 42% 34%,#ffe6a83d,#0000 62%),radial-gradient(120% 110% at 46% 42%,#0000 46%,#0008),var(--pn) 0 0/132px;background-clip:padding-box;box-shadow:inset 0 3px 9px #000b,inset 0 0 26px #0008,0 7px 16px #000b;overflow:hidden}
+.tavolo3::before{content:"";position:absolute;inset:3px;border:calc(var(--ri)*.5) solid #0000;border-image:var(--or) 120/var(--ri)/0 round;opacity:.5;pointer-events:none;z-index:0}
+.tavolo3>*{position:relative;z-index:1}
+html[data-tc=uno] .tavolo3::before{display:none}
+@media (min-width:1100px) and (min-height:600px){.h2 .h2-tav>.tavolo3{--bo:clamp(20px,3.1vh,32px);--ri:clamp(50px,8vh,84px);background-size:auto,auto,168px}}
+/* carta: cartoncino con lo spigolo in vista e un'ombra vera */
+:where(html[data-tc]:not([data-tc=""])) .card:is(.nap,.pc,.fr){border:1px solid #a8946c;box-shadow:inset 0 1px 0 #fffc,inset 0 -1px 0 #c9b68f,0 1px 0 #d8c8a4,0 2px 0 #8d7a57,0 4px 7px #0009;background:linear-gradient(150deg,#fffaf0,#f8efdb 55%,#efe3c8)}
+html[data-tc][data-dorso=""]:not([data-tc=""]):not([data-rx="1"]) .card.back:not([class*=" d-"]){border:0;background:var(--do) center/100% 100%;box-shadow:inset 0 0 0 1px #0003,0 1px 0 #d8c8a4,0 2px 4px #0008}
+html[data-tc]:not([data-tc=""]) .card.back{border-radius:calc(var(--cw)*.075)}
+html[data-tc]:not([data-tc=""]) .hand .card.fl8{animation:none}
+html[data-tc]:not([data-tc=""]) .hand .card.off{filter:brightness(.9)}
+/* MAZZO: sopra il dorso, sotto il taglio delle carte alto quanto ne restano (--h, in larghezze di carta) */
+.mz3{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;font:800 12px/1.1 var(--f-d);color:#f6ead0;text-shadow:0 1px 3px #000}
+.mz3 .stk{--cw:var(--mzw,56px);position:relative;width:var(--cw);height:calc(var(--cw)*(1.4 + var(--h)))}
+.mz3 .stk>.card{position:absolute;left:0;top:0;z-index:2}.mz3 .stk .card{--cw:inherit}
+.mz3-c{position:absolute;inset:0;z-index:1;border-radius:calc(var(--cw)*.075);background:linear-gradient(90deg,#0004,#0000 14% 84%,#0006),repeating-linear-gradient(0deg,#f4ead2 0 1px,#b7a57f 1px 2px,#e6d8b8 2px 3px);box-shadow:0 2px 3px #000a,3px calc(var(--cw)*var(--h)*.5 + 4px) 10px #000a}
+.mz3-n{position:absolute;right:-9px;top:-9px;z-index:4;min-width:25px;height:25px;padding:0 6px;display:grid;place-items:center;border-radius:13px;font:900 14px/1 var(--f-d);color:#2a1a08;background:radial-gradient(circle at 35% 25%,#ffe9a8,#e2ad4e 60%,#a9701f);border:1px solid #4a2c0c;box-shadow:0 2px 3px #0009;text-shadow:none;font-variant-numeric:lining-nums}
+.mz3.vuoto .stk{border:2px dashed #f3e9cf55;border-radius:6px;height:calc(var(--cw)*1.4)}
+/* mazzetti delle prese: lo stesso spessore, con le ultime carte messe giù un po' storte */
+html[data-tc] .mzp .mz3-c{inset:auto auto 0 0;width:var(--mz);height:calc(var(--mz)*(1.4 + var(--h)));--cw:var(--mz)}html[data-tc] .mzs{height:calc(var(--mz)*(1.4 + var(--h)));width:calc(var(--mz)*(1 + .42*min(var(--sc),1)) + var(--sc)*7px)}
+html[data-tc] .mzd{left:0;bottom:auto;top:0;z-index:2;transform:rotate(var(--r,0deg))}html[data-tc] .mzt{top:calc(var(--mz)*.22);left:calc(var(--mz)*.2 + (var(--i) + 1)*7px);transform:rotate(90deg);z-index:1}html[data-tc] .mzt .card{--cw:var(--mz)}
+html[data-tc] .mzp.ultima{outline:0}html[data-tc] .mzp.ultima .mzs{filter:drop-shadow(0 0 2px #ffe27a) drop-shadow(0 0 7px #ffe27a)}html[data-tc] .mzn{text-shadow:0 1px 3px #000}
+/* carte coperte in mano agli altri, aperte a ventaglio verso il bordo */
+.dor3{--dw:42px;display:flex;justify-content:center;pointer-events:none}.dor3>span{flex:none;margin-left:calc(var(--dw)*-.62);transform:rotate(calc(var(--rz)*-1)) translateY(calc(var(--j)*var(--j)*-.9px));transform-origin:50% -40%}.dor3>span:first-child{margin-left:0}.dor3 .card{--cw:var(--dw)}
+/* targa col nome, d'ottone brunito */
+.targa3{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:3px 11px 4px;border-radius:4px;font:800 14px/1.15 var(--f-b);color:#f6ead0;background:linear-gradient(180deg,#4a3018,#2b1a0c);border:1px solid #c9973b;box-shadow:inset 0 1px 0 #ffffff26,0 2px 5px #000a;white-space:nowrap}.targa3 b{overflow:hidden;text-overflow:ellipsis}.targa3 small{font:700 12px var(--f-b);color:#e6cfa0}
+.targa3.act{color:#2a1a06;background:linear-gradient(180deg,#ffe39a,#d99f3c);border-color:#5a3710;box-shadow:0 0 0 2px #ffe27a88,0 2px 8px #000a}.targa3.act small{color:#4a2f0c}
+/* oggetti attorno alle carte: riempiono gli angoli, non si toccano, spariscono dove serve spazio */
+.ogg{position:absolute;display:none;pointer-events:none;z-index:0;background:center/contain no-repeat}
+.ogg.boccale{aspect-ratio:205/320;background-image:url(/assets/tavolo/boccale.webp)}.ogg.candela{background-image:url(/assets/tavolo/candela.webp)}.ogg.monete{background-image:url(/assets/tavolo/monete.webp)}.ogg.fiches{background-image:url(/assets/tavolo/fiches.webp)}.ogg.calamaio{background-image:url(/assets/tavolo/calamaio.webp)}
+.ogg.calice{background-image:url(/assets/tavolo/calice.webp)}.ogg.elmo{background-image:url(/assets/tavolo/elmo.webp)}.ogg.bibita{background-image:url(/assets/tavolo/bibita.webp)}.ogg.ciotola{background-image:url(/assets/tavolo/ciotola.webp)}
+.ogg.candela::after{content:"";position:absolute;inset:-80%;background:radial-gradient(circle closest-side,#ffb65a55,#0000);animation:tc-lume 3.1s ease-in-out infinite alternate}@keyframes tc-lume{0%{opacity:.7}40%{opacity:1}65%{opacity:.78}100%{opacity:.95}}
+/* carte in volo (Mz.vola): due facce che girano davvero */
+.vc{position:fixed;z-index:78;perspective:900px;will-change:transform}.vc-g{position:absolute;inset:0;transform-style:preserve-3d}.vc-g>.card,.vc-g>.uc,.vc-d{position:absolute;left:0;top:0;backface-visibility:hidden}.vc-d{inset:0;transform:rotateY(180deg)}
+#fx .vc .card,#fx .vc .uc{box-shadow:0 1px 0 #d8c8a4,0 9px 15px #0009}
+.vc-dai{position:absolute;left:50%;bottom:33%;transform:translateX(-50%);padding:6px 16px;font:700 14px var(--f-b);color:#f3e3cf;background:#1d1510e0;border:1px solid #cf8f2c;animation:tc-dai 1.5s both}@media (min-width:1100px){.vc-dai{left:35%;bottom:30%}}@keyframes tc-dai{0%,100%{opacity:0}15%,80%{opacity:1}}
+/* CONTA dei punti: una voce alla volta */
+.conta h2{margin:0 0 10px}.conta-g{display:grid;grid-template-columns:minmax(0,1.25fr) repeat(var(--col),minmax(0,1fr));align-items:stretch;font:700 16px/1.2 var(--f-b);font-variant-numeric:lining-nums tabular-nums}
+.conta-g>*{display:flex;align-items:center;justify-content:center;padding:8px 4px;min-height:22px;border-bottom:1px solid #f5cd9626;text-align:center;overflow-wrap:anywhere}.conta-g>span:nth-of-type(1),.conta-g>.cr:not(.cv),.conta-g>span.cs,.conta-g>span.cz{justify-content:flex-start;text-align:left;color:#d9c8ad;gap:5px}.conta-g>b{color:#f0c166;font:800 15px/1.15 var(--f-d)}.conta-g>i{border:0}
+.cr{animation:tc-riga .34s var(--rit,0ms) cubic-bezier(.2,1.2,.4,1) both}.cr.w{color:#ffe08a;font-weight:900}.cr.w .ico{display:inline-block;vertical-align:-2px;margin-left:5px;color:#6fe39a}.cr i{font-style:normal;color:#a8967c}@keyframes tc-riga{0%{opacity:0;transform:translateY(12px) scale(.92)}}
+.conta strong{justify-content:center}.conta+.b,.conta+.muted{display:block;width:100%;max-width:320px;margin:14px auto 0;text-align:center}.conta strong.cs{font:900 26px/1 var(--f-d);color:#fff3cf}.cz{animation:tc-riga .4s var(--rit,0ms) both}.conta strong.cz{font:900 22px/1 var(--f-d);color:#f0c166}
+@media (max-width:480px){.conta-g>b{font-size:12.5px;letter-spacing:-.02em}.conta-g{grid-template-columns:minmax(0,1.05fr) repeat(var(--col),minmax(0,1fr))}}
+.cmini{display:inline-flex}.cmini .card{--cw:clamp(26px,7.4vw,40px)}.cmini .card+.card{margin-left:calc(var(--cw)*-.35)}
+@media (prefers-reduced-motion:reduce){.cr,.cz,.ogg.candela::after{animation:none}}
+/* TV (app/24y-tv-tavoli.js, o.vero): lo stesso tavolo, grande quanto il riquadro, con misure da sofà */
+.tvk-vero{position:relative;height:100%;display:flex;min-height:0}.tvk-vero>.tavolo3{--bo:3.4vh;--ri:9vh;flex:1;min-width:0;min-height:0;margin:0;background-size:auto,auto,26vh}
+.tvk-vero .targa3.tvk-seat{width:auto;padding:.5vh 1vw .7vh;gap:.6vw;flex-direction:row;font:800 3vh/1.1 var(--f-d);border-width:.25vh;border-left:.8vh solid var(--pc);border-radius:.7vh;background:linear-gradient(180deg,#4a3018,#2b1a0c)}.tvk-vero .targa3.tvk-seat.act{color:#2a1a06;background:linear-gradient(180deg,#ffe39a,#d99f3c)}
+.tvk-vero :is(.bbmani,.maltri,.sc-p) .tvk-seat{position:relative;left:auto;top:auto;transform:none}.tvk-vero .mz3{font-size:2vh}.tvk-vero .mz3-n{min-width:4vh;height:4vh;border-radius:2vh;font-size:2.4vh;right:-1.4vh;top:-1.4vh}.tvk-vero .mzn>small{font-size:2.2vh}
+.tvk-conta{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:#0a0503b0}.tvk-conta .conta{min-width:62%;padding:2.4vh 2.4vw;background:linear-gradient(180deg,#2c1c10,#1a0f07);border:.4vh solid #cf8f2c;box-shadow:0 2vh 6vh #000c;color:#f3e3cf}.tvk-conta .conta h2{font:800 4.4vh var(--f-d);color:#f0c166}.tvk-conta .conta-g{font-size:3vh}.tvk-conta .conta-g>*{padding:1.1vh .6vw}.tvk-conta .conta-g>b{font-size:3vh}.tvk-conta strong.cs{font-size:5vh!important}.tvk-conta strong.cz{font-size:4vh!important}.tvk-conta .cmini .card{--cw:5.4vh}
+/* #app[data-fermo] (06-effetti.css) azzera le animazioni a ogni ridisegno: queste raccontano la mossa e restano */
+#app[data-fermo] .conta .cr,#app[data-fermo] .conta .cz{animation-duration:.36s!important;animation-delay:var(--rit,0ms)!important}
+#app[data-fermo] .br-p.win .br-c .card{animation-duration:.5s!important}#app[data-fermo] .bm.burfatto .card{animation-duration:.8s!important}
+#app[data-fermo] .ugiro:not(.x) i{animation-duration:2.2s!important;animation-delay:calc(var(--k)*.1s - 2.2s)!important}#app[data-fermo] .ugiro.gira.gira{animation-duration:.7s!important}#app[data-fermo] .gposto.usalta.usalta{animation-duration:.55s!important}

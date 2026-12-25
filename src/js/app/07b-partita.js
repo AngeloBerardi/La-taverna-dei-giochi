@@ -24,13 +24,13 @@ function coverCheck(prev,ns){if(multiLocal()&&prev&&prev.cur!==ns.cur)ui.shown=-
 async function applyState(ns,own,rev){
  const ev=ns.ev||[],prev=G,isNew=!G||G.gid!==ns.gid,fresh=isNew||fxDone===null||ns.evn===fxDone||!ev.length||ui.screen!=='game';
  if(fresh){G=ns;Ultima.aggiorna(ns);if(rev!=null)R.grev=rev;fxDone=ns.evn;if(isNew){ui.ih=[];seen.h=null;seen.p=new Set();seen.e=null;prevRank=null;ui.shown=-1;ui.sel=[];ui.tsel=[]}else coverCheck(prev,ns);render();if(isNew&&ns.evn===0&&ui.screen==='game')intro(ns);cap=null;return}
- ui.anim=true;render();const F=FX[ns.g];let cx={};
+ Mz.finisci();ui.anim=true;render();const F=FX[ns.g];let cx={};
  try{if(F.pre)cx=await F.pre(prev,ns,own)||{};const volo=prepara(prev,ns,own);cap=null;G=ns;Ultima.aggiorna(ns);if(rev!=null)R.grev=rev;fxDone=ns.evn;coverCheck(prev,ns);render();/* la mia mossa non mi fa aspettare: il pezzo arriva mentre già posso continuare */const v=parti(volo,own);if(!own)await v;await F.run(prev,ns,own,cx)}
  finally{cap=null;ui.viewEn=null;ui.view=null;ui.anim=false;render();turnNote(prev,ns)}}
 function turnNote(prev,ns){if(ns.sim||ns.over||!prev||prev.cur===ns.cur||isRG(ns.g)||ns.phase==='summary')return;
  if(isMine(ns.cur)){if(!multiLocal()&&R.on){say('Tocca a te!',1400);Snd.play('turn')}}else say('Tocca a '+ns.names[ns.cur],1400)}
-function intro(ns){if(isRG(ns.g)){if(!ui.story&&ns.en)splash(ns.en.c,true);return}
- const g=GAMES.find(x=>x.id===ns.g);if(!g)return;banner(g.name.toUpperCase(),g.mode(ns.n));Snd.play('turn');setTimeout(()=>Snd.play('deal'),300)}
+function intro(ns){if(isRG(ns.g)){if(!ui.story&&ns.en){if(Mz.vivo()&&SP>=.1&&!needCover())Mz.lungo(()=>Mz.distribuisci({n:ns.hands[0].length,da:'#ptav .stk',mia:viewer(),posti:Mz.mano,vela:'.dor3',max:3})).then(()=>G===ns&&splash(ns.en.c,true),()=>0);else splash(ns.en.c,true)}return}
+ const g=GAMES.find(x=>x.id===ns.g);if(!g)return;if(Mz.vivo()&&SP>=.1&&CARTE3[ns.g].apri&&!needCover()){CARTE3[ns.g].apri(ns).catch(e=>console.warn(e));return}banner(g.name.toUpperCase(),g.mode(ns.n));Snd.play('turn');setTimeout(()=>Snd.play('deal'),300)}
 async function dispatch(a){if(!myTurn()&&!(G&&G.g==='uno'&&a.t==='uno'&&G.miss!=null&&isMine(G.miss)&&!G.over&&!ui.busy&&!ui.anim)&&!(G&&G.g==='regix'&&a.t==='ward'&&RX.puoBastione(G,a.by)))return;if(G.sim&&a.seat==null)a.seat=viewer();const r=ENG[G.g].act(G,a);if(r.err){ui.err=r.err;Snd.play('err');return render()}
  if(G.g==='island'){(ui.ih=ui.ih||[]).push(JSON.stringify(G));if(ui.ih.length>200)ui.ih.shift()}
  ui.err='';if(['play','discard','meld','add'].includes(a.t))captureSel();ui.sel=[];ui.tsel=[];

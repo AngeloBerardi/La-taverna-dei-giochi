@@ -35,10 +35,6 @@
 .rxzoom{display:grid;place-items:center;padding:6px 0}
 @media (prefers-reduced-motion:reduce){.sigillo{transition:none;transform:none}}
 /* schermo comune (vista di 24j-regicide-tv.js) */
-.rtv-face{position:relative}.rtv-face .sigillo{right:-2.4vh;top:3vh;width:9vh;height:9vh}.rtv-face .sigillo .ico{width:4.2vh;height:4.2vh}.rtv-face .sigillo::before{inset:1.3vh}
-.rtv-tr{align-self:flex-start;display:flex;align-items:center;gap:.8vw;padding:.7vh 1.2vw;background:#6e1f2c;color:#fbe6dc;font:600 2vh/1.25 var(--f-b)}.rtv-tr b{font:800 2.4vh var(--f-d);color:#fff1b8;white-space:nowrap}.rtv-tr .ico{flex:none;color:#fff1b8}
-.rtv-pl li.rx .av{display:none}.rtv-pl li.rx .card{flex:none;border-width:1.5px}.rtv-pl li.rx .card.usato{filter:grayscale(.85) brightness(.75)}
-.rtv-pl li.rx .n small{display:block;font:700 1.8vh var(--f-b);color:var(--mu,#b8a68d);letter-spacing:.02em}
 /* ==== Identità di Regicidio X: «ferro e brace» ====
    Si accende con html[data-rx="1"] (07f-viste-gioco.js, solo durante una partita di Regicidio X) e vince su ogni tema della Taverna.
    Stessa struttura di Regicidio, carattere diverso: notte di assedio, rame al posto dell'oro, cornici in ferro chiodato,
@@ -74,9 +70,6 @@ html[data-rx="1"] .rxbar{background:linear-gradient(90deg,rgba(90,20,24,.7),rgba
 /* scritta d'apertura del nemico: il sigillo del tratto sotto il nome */
 .splash .rxspl{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 0;font:800 16px var(--f-d);color:#ffd0c0}.splash .rxspl .sigillo{position:relative;right:auto;top:auto;transform:none}
 /* schermo comune */
-html[data-rx="1"] .rtv:not(.d3){background:radial-gradient(120% 90% at 50% 0,#4a1418,#120a0c 70%)}
-html[data-rx="1"] .rtv-pl li{background:#1e1214;border-color:rgba(232,120,70,.2)}html[data-rx="1"] .rtv-pl li.act{background:linear-gradient(120deg,rgba(255,154,60,.3),rgba(255,154,60,.06));border-color:#ff9a3c;box-shadow:inset .6vh 0 0 #ff9a3c}
-html[data-rx="1"] .rtv-imm{background:#3c3e4e}html[data-rx="1"] .rtv-logo{color:#ff9a3c}
 html[data-rx="1"] .gem.atk{background:radial-gradient(circle at 35% 30%,#ffd9a0,#d9701a 50%,#5a1a04)}
 html[data-rx="1"] .gem.sh{background:radial-gradient(circle at 35% 30%,#e6e9f5,#6a6f92 55%,#22223a)}
 /* mazzo a quattro colori, come nella prima versione di Regicidio X: ogni seme ha il suo colore (anche nelle carte figura e sul campo) */
@@ -89,10 +82,6 @@ html[data-rx="1"][data-rxs="H"]{--bg:#140810;--s1:#7a1c3a;--s2:#3a0a1c;--s3:#2a1
 html[data-rx="1"][data-rxs="D"]{--bg:#160e06;--s1:#a8701a;--s2:#5a3a10;--s3:#2a1c10}
 html[data-rx="1"][data-rxs="C"]{--bg:#08140e;--s1:#1f6a3a;--s2:#0f3a24;--s3:#123c48}
 html[data-rx="1"][data-rxs="S"]{--bg:#0a0818;--s1:#2e2264;--s2:#1a1238;--s3:#123c48}
-html[data-rx="1"][data-rxs="H"] .rtv:not(.d3){background:radial-gradient(120% 90% at 50% 0,#5a1430,#140810 70%)}
-html[data-rx="1"][data-rxs="D"] .rtv:not(.d3){background:radial-gradient(120% 90% at 50% 0,#6a4410,#160e06 70%)}
-html[data-rx="1"][data-rxs="C"] .rtv:not(.d3){background:radial-gradient(120% 90% at 50% 0,#14502c,#08140e 70%)}
-html[data-rx="1"][data-rxs="S"] .rtv:not(.d3){background:radial-gradient(120% 90% at 50% 0,#2a1e5a,#0a0818 70%)}
 /* ==== campagna: scalata della torre ==== */
 .rxcamp{display:flex;flex-direction:column;gap:10px;align-items:center}
 .rxtop{align-self:stretch;display:flex;align-items:center;gap:10px;padding:6px 10px 6px 8px;border:2px solid var(--line);border-radius:4px;background:var(--panel)}

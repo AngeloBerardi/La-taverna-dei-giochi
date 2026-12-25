@@ -1,87 +1,120 @@
-/* ---- AZULEJOS ---- plancia chiara di gesso con fregio blu, fabbriche tonde di maiolica (docs/rules/azul.md, «Riferimento visivo»).
-   Guscio HUD.html; le misure vengono dal riquadro del tavolo (container query): --fz fabbrica, --tz piastrella della mia plancia. */
-.azt{display:block;width:100%;height:100%}.azt.gh{opacity:.26;filter:saturate(.75)}.azt.om{opacity:.62}
-.azq{display:block;width:100%;height:100%;box-sizing:border-box;border:1px solid #0006}.azq.gh{opacity:.3;border-color:transparent}.azq.uno{background:#fff;border:2px solid #8a2a1a}
-.g-azul .h2-cosa{line-height:20px}.g-azul .h2-cosa .cfb-d{line-height:18px}@media (max-width:819px){.g-azul .h2-cosa{font-size:13px}}
-.g-azul .h2-tav{padding:6px 8px 2px}.g-azul .h2-st{min-height:68px}.g-azul .h2-az,.g-azul .h2-az:empty{min-height:60px}
+/* ---- AZULEJOS ---- tavolo di legno, fabbriche di cartone col rosone, piastrelle smaltate, plance color crema (docs/rules/azul.md, «Riferimento visivo»).
+   I pezzi sono immagini rese in Blender (assets/azulejos, tools/azulejos3d). Guscio HUD.html con la veste a pergamena (.cielo, 29z-cielo.css);
+   le misure vengono dal riquadro del tavolo (container query): --fz fabbrica, --tz piastrella della mia plancia, --rh altezza di una riga. */
+body:has(.h2.g-azul .cielo){background:linear-gradient(180deg,#0006,#0000 90px),url(/assets/azulejos/tavolo.webp) center/cover fixed #a86a33}
+.azt{display:block;width:100%;height:100%;overflow:visible}.azt.azom{opacity:.62}
+.g-azul .h2-cosa{line-height:20px}.g-azul .h2-cosa .cfb-d{line-height:18px;border-radius:9px}.g-azul .h2-cosa .cfb-d:is(.su,.giu){color:#fff!important}
+.g-azul .h2-tav{padding:4px 6px 2px;overflow:visible}.g-azul .h2-az,.g-azul .h2-az:empty{min-height:56px}
 /* ---- plancia ---- */
-.azb{--gap:max(1px,calc(var(--tz)*.06));--et:calc(var(--tz)*.45);box-sizing:border-box;padding:calc(var(--tz)*.22 + 3px);color:#1d2b4a;background:#efe6d2;border:2px solid #2c5fb0;border-radius:6px;box-shadow:inset 0 0 0 2px #efe6d2,inset 0 0 0 3px #2c5fb066}
-.azb.cur{border-color:#f0c166;box-shadow:0 0 0 2px #f0c166}
-.azh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;font:800 14px/1.2 var(--f-b)}.azh>b{min-width:0;overflow-wrap:anywhere}.azsc{flex:none;min-width:30px;padding:0 6px;text-align:center;background:#1f4d99;color:#fff;font:900 16px/22px var(--f-d);font-variant-numeric:lining-nums}
-.azg{display:grid;grid-template-rows:repeat(5,auto);gap:var(--gap)}
-.azro{display:grid;grid-template-columns:auto var(--et) auto;justify-content:center;align-items:center;border-radius:4px}
+.azb{--gap:max(1px,calc(var(--tz)*.06));--rh:calc(var(--tz)*1.08);--bw:max(8px,calc(var(--tz)*.38));position:relative;box-sizing:border-box;color:#33291a;background:#f1e4c6;border:var(--bw) solid #b98f4e;border-image:url(/assets/azulejos/plancia.webp) 60 fill/var(--bw);border-radius:8px;filter:drop-shadow(0 3px 3px #2a1204aa);padding:calc(var(--tz)*.1)}
+.azb.cur{outline:3px solid #ffd34d;outline-offset:0;box-shadow:0 0 14px 5px #ffd34dcc}.azb.piatta.cur{outline:0;box-shadow:none}
+.azh{position:absolute;left:0;top:calc(var(--tz)*.08);z-index:3;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;gap:calc(var(--tz)*.12);font:800 max(14px,calc(var(--tz)*.36))/1.25 var(--f-b)}.azh>b{padding:1px 12px 2px 8px;border-radius:3px 10px 10px 3px;background:var(--pc);color:#fff;text-shadow:0 1px 1px #000a}
+.azsc{flex:none;min-width:32px;padding:0 7px;border-radius:6px;text-align:center;background:#2b211a;color:#fff;font:900 max(17px,calc(var(--tz)*.44))/1.4 var(--f-d);font-variant-numeric:lining-nums}
+.azg{position:relative;display:grid;grid-template-rows:repeat(5,var(--rh))}
+.azro{position:relative;display:grid;grid-template-columns:auto calc(var(--tz)*.42) auto;justify-content:center;align-items:center;border-radius:6px}
 .azl,.azr{display:flex;gap:var(--gap)}
-.azs,.azw,.azf{flex:none;position:relative;display:block;box-sizing:border-box;width:var(--tz);height:var(--tz);border-radius:3px;font-style:normal}
-.azs,.azf{background:#d9ccb0;border:1px solid #a8987a}.azs.azvu{background:none;border:0}.azw{background:#e2dcd0;border:1px solid #b9ad95}
-.azs.f,.azs.om,.azw.f,.azf.f{background:none;border:0}.azs.om,.azf.om{outline:2px dashed #1f4d99;outline-offset:-1px}
-.aze{display:grid;place-items:center;align-content:center;font:800 11px/1.08 var(--f-b);white-space:nowrap}.aze>i{width:0;height:0;border:calc(var(--tz)*.16) solid transparent;border-left-color:#8fa3c6;border-right:0}.aze .giu{color:#a32318}
-.azfl{display:flex;gap:var(--gap);align-items:center;justify-content:center;margin-top:calc(var(--tz)*.18);border-radius:4px}
-.azf{background:#e6cfc3;border-color:#b98a78}.azf em{position:absolute;inset:0;display:grid;place-items:center;font:800 max(11px,calc(var(--tz)*.4))/1 var(--f-b);color:#8f2b1c}
-.azpen{min-width:calc(var(--tz)*1.1);text-align:center;font:900 max(12px,calc(var(--tz)*.42))/1 var(--f-d);color:#6b5f48}.azpen.giu{color:#a32318}.azb.mini .azpen:not(.giu){display:none}
-/* righe dove si può andare: fondo d'ottone; la scelta ha il bordo pieno */
-.azro.no .azl{opacity:.45}.azro.hot,.azfl.hot{cursor:pointer;background:#f6d98a;box-shadow:0 0 0 2px #d9a029}.azro.su,.azfl.su{background:#ffe9a8;box-shadow:0 0 0 3px #1f4d99}.azro.su .azs.om .azt,.azfl .azf.om .azt{opacity:.92}
-.azro.posa .azl{box-shadow:0 0 0 2px #d9a029}.azw.hot{cursor:pointer;background:#f6d98a;outline:2px solid #d9a029;outline-offset:-1px}.azw.hot.su{outline:3px solid #1f4d99}
-.azpv{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:2;min-width:24px;padding:0 3px;text-align:center;font:900 14px/20px var(--f-d);font-variant-numeric:lining-nums;background:#3a2d22;color:#f3e3cf}.azpv.su{background:#2f6b3a;color:#fff}.azpv.giu{background:#8a2a20;color:#fff}
-/* ultima mossa: su fondo chiaro serve un segno scuro sotto l'ottone */
-.azb .ultima{outline:3px solid #ffb800;outline-offset:0;box-shadow:0 0 0 4px #3a2300;z-index:1}.azb.piatta .ultima{outline-width:2px;box-shadow:none}.azfa.ultima{outline:3px solid #ffe27a}
+.azs,.azw,.azf{flex:none;position:relative;display:block;box-sizing:border-box;width:var(--tz);height:var(--tz);border-radius:calc(var(--tz)*.1);font-style:normal;background:url(/assets/azulejos/vuota.webp) center/100% 100%}
+.azs.azvu{background:none}.azf{background-image:url(/assets/azulejos/terra.webp)}
+.azw.m0{background-image:url(/assets/azulejos/m0.webp)}.azw.m1{background-image:url(/assets/azulejos/m1.webp)}.azw.m2{background-image:url(/assets/azulejos/m2.webp)}.azw.m3{background-image:url(/assets/azulejos/m3.webp)}.azw.m4{background-image:url(/assets/azulejos/m4.webp)}
+.azar{justify-self:center;width:0;height:0;border:calc(var(--tz)*.13) solid transparent;border-left-color:#b98f4e;border-right:0}
+.azf em{position:absolute;inset:0;display:grid;place-items:center;font:800 max(11px,calc(var(--tz)*.42))/1 var(--f-b);color:#7d2013}
+.azfl{display:flex;gap:var(--gap);align-items:center;justify-content:center;margin-top:calc(var(--tz)*.12);border-radius:6px}
+.azpen{min-width:calc(var(--tz)*1.1);text-align:center;font:900 max(12px,calc(var(--tz)*.45))/1 var(--f-d);color:#7a6440}.azpen.giu{color:#a32318}.azb.mini .azpen:not(.giu){display:none}
+/* segnapunti: venti caselle, il cubetto nero sul punteggio */
+.aztr{position:relative;display:grid;grid-template-columns:repeat(21,minmax(0,1fr));height:var(--th,16px);margin:0 0 calc(var(--tz)*.12);border-radius:4px;background:#e6cf9f;box-shadow:inset 0 0 0 1px #b98f4e}
+.aztr i{display:grid;place-items:center;font:800 11px/1 var(--f-b);color:#6b4a1c;border-left:1px solid #b98f4e88}.aztr i:first-child{border-left:0}.aztr i.n{background:#2f62ad;color:#fff}
+.azcu{position:absolute;left:calc((var(--k) + .5)*100%/21);top:50%;width:calc(var(--th,16px)*1.75);height:calc(var(--th,16px)*1.75);margin:calc(var(--th,16px)*-1.05) 0 0 calc(var(--th,16px)*-.875);background:url(/assets/azulejos/cubo.webp) center/contain no-repeat}
+/* righe dove si può andare: si accendono e dicono quante restano in riga e quante cadono; la scelta ha il bordo pieno */
+.aze{position:absolute;right:calc(50% + var(--tz)*.2 + (var(--r) + 1)*(var(--tz) + var(--gap)) + 3px);top:50%;transform:translateY(-50%);z-index:3;display:grid;justify-items:end;gap:1px;font:800 11px/1.15 var(--f-b);white-space:nowrap;pointer-events:none}.aze:empty{display:none}.azro:nth-last-child(-n+2) .aze{left:1px;right:auto;justify-items:start}
+.aze span{padding:1px 5px;border-radius:7px;background:#fff8e2;color:#2b4d1f;box-shadow:0 1px 2px #0006}.aze .giu{background:#b3281a;color:#fff}
+.azro.no .azl,.azro.no .azr{opacity:.5}.azro.hot,.azfl.hot{cursor:pointer;background:#ffe08a;box-shadow:0 0 0 2px #f0a81c,0 0 12px 2px #ffd34d}.azro.hot{z-index:1}.azfl.hot{background:#f7c9a8;box-shadow:0 0 0 2px #d9622a}
+.azro.su,.azfl.su{background:#fff3c0;box-shadow:0 0 0 3px #1f5fcf,0 0 14px 3px #ffd34d;z-index:2}.azfl .azf.azom .azt,.azro.su .azs.azom .azt{opacity:.95}.azro.hot:not(.su) .azs.azom .azt{opacity:.5}
+.azro.posa .azl{border-radius:6px;box-shadow:0 0 0 2px #f0a81c}.azw.hot{cursor:pointer;outline:3px solid #ffb800;outline-offset:-2px;box-shadow:0 0 10px 2px #ffd34d}.azw.hot.su{outline-color:#1f5fcf}
+.azpv{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:2;min-width:24px;padding:0 4px;border-radius:10px;text-align:center;font:900 14px/20px var(--f-d);font-variant-numeric:lining-nums;background:#3a2d22;color:#fff;box-shadow:0 1px 3px #0008}.azpv.su{background:#2f7a3a}.azpv.giu{background:#a32318}
+.azb .ultima{outline:3px solid #ffb800;outline-offset:-1px;box-shadow:0 0 8px 2px #ffd34d;z-index:1}.azb.piatta .ultima{outline-width:2px;box-shadow:none}.fase .ultima{outline:0;box-shadow:none}
+/* punti che saltano fuori accanto alla piastrella posata */
+.azpop{position:fixed;z-index:79;transform:translate(-50%,-50%);min-width:30px;padding:0 8px;border-radius:16px;text-align:center;background:#2f7a3a;border:2px solid #fff;color:#fff;font:900 22px/30px var(--f-d);font-variant-numeric:lining-nums;box-shadow:0 3px 8px #0009;pointer-events:none;animation:azpop 1.4s cubic-bezier(.2,1.3,.4,1) both}.azpop.giu{background:#b3281a}.azpop.pic{font-size:14px;line-height:19px;min-width:20px;padding:0 5px}
+@keyframes azpop{0%{opacity:0;transform:translate(-50%,20%) scale(.3)}18%{opacity:1;transform:translate(-50%,-70%) scale(1.25)}30%,70%{opacity:1;transform:translate(-50%,-85%) scale(1)}100%{opacity:0;transform:translate(-50%,-150%) scale(.9)}}
 /* ---- il tavolo ---- */
 .azx{flex:1 1 0;min-height:0;width:100%;container-type:size}
-.azin{--lab:58px;--nr:2;--cen:54px;--fz:min(24cqw,19cqh,104px);--fh:calc(var(--nr)*(var(--fz) + 4px) + var(--cen));--tz:min((100cqw - 22px - var(--lab))/10.7,(100cqh - var(--fh) - 40px)/6.3,58px);display:flex;flex-direction:column;gap:6px;width:100%;height:100%}
-.azx.n2 .azin{--fz:min(30cqw,20.2cqh,116px)}.azx.n4 .azin{--nr:3;--cen:0px;--fz:min(23.6cqw,18.2cqh,104px)}
-.azfab{flex:none;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center}
-.azx.n2 .azfab{padding:0 calc((100cqw - var(--fz)*3 - 8px)/2)}.azx.n2 .azcen{margin:0 calc((100cqw - var(--fz)*3 - 8px)/-2)}
-/* fabbrica: piatto tondo diviso in quarti, ogni quarto è un bersaglio; la vuota resta al suo posto, piccola */
-.azfa{flex:none;box-sizing:border-box;width:var(--fz);height:var(--fz);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;border-radius:50%;background:radial-gradient(closest-side,#f7f2e6 0 76%,#2c5fb0 77% 80%,#e9f0f8 81% 89%,#2c5fb0 90% 100%);box-shadow:0 3px 0 #0007}
-.azfa.e{transform:scale(.42);background:none;border:calc(var(--fz)*.07) solid #46689f;opacity:.7;box-shadow:none}.azfa.e.ultima{opacity:1}
-.azp{display:block;cursor:pointer}.azfa .azp{display:grid;padding:calc(var(--fz)*.015)}.azfa .azp .azt{width:calc(var(--fz)*.33);height:calc(var(--fz)*.33)}
+.azin{--fz:min(24.6cqw,calc((100cqh - 354px)/2),110px);--cen:clamp(46px,calc(100cqh - var(--fz)*2 - 308px),110px);display:flex;flex-direction:column;gap:4px;width:100%;height:100%}
+.azx.n2 .azin{--fz:min(30cqw,calc((100cqh - 354px)/2),116px)}.azx.n4 .azin{--fz:min(19.6cqw,calc((100cqh - 354px)/2),104px)}
+.azfab{flex:none;margin:auto 0;display:grid;grid-template-columns:repeat(4,var(--fz));grid-template-rows:var(--fz) auto var(--fz);justify-content:space-evenly;align-items:center}
+.azx.n2 .azfab{grid-template-columns:repeat(3,var(--fz))}.azx.n4 .azfab{grid-template-columns:repeat(5,var(--fz))}
+/* fabbrica: ogni quarto è un bersaglio, le piastrelle ci stanno sopra un po' storte */
+.azfa{grid-row:var(--gr);box-sizing:border-box;width:var(--fz);height:var(--fz);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;border-radius:50%;background:url(/assets/azulejos/disco.webp) center/108% 108% no-repeat}
+.azfa.e{opacity:.72}.azfa.ultima{outline:0;filter:drop-shadow(0 0 5px #ffe27a)}
+.azp{display:block;cursor:pointer}.azfa .azp{display:grid;padding:calc(var(--fz)*.018)}.azfa .azp .azt{width:calc(var(--fz)*.315);height:calc(var(--fz)*.315)}
 .azfa .azp:nth-child(odd){justify-items:end}.azfa .azp:nth-child(-n+2){align-items:end}.azfa .azp:nth-child(n+3){align-items:start}
-.azfa.qui{box-shadow:0 0 0 3px #f0c166}.azfa.qui .azp:not(.hl){opacity:.4}.azp.hl .azt,.azgr.hl .azt{outline:3px solid #ffb800;outline-offset:0;border-radius:4px}
-/* centro: le piastrelle uguali stanno in pila sfalsata, con il numero */
-.azcen{--cz:34px;--pas:calc(var(--cz)*min(.55,5/var(--tot,6)));box-sizing:border-box;flex:1 1 100%;min-width:0;min-height:50px;display:flex;flex-wrap:wrap;gap:0 6px;align-items:center;align-content:center;justify-content:center;padding:2px 6px;background:#1d1510;border:1px solid rgba(245,205,150,.22);border-radius:10px}
-.azx.n4 .azcen{flex:1 1 40%;height:var(--fz);--cz:32px;--pas:calc(var(--cz)*min(.4,4/var(--tot,6)))}.azcen>em{color:#b8a68d;font:600 13px var(--f-b)}
-.azuno{flex:none;width:28px;height:28px}
+.azfa .azp{position:relative}.azfa .azp::before{content:'';position:absolute;inset:-5px 0 0 -6px}.azfa .azp:nth-child(2)::before{inset:-5px -6px 0 0}.azfa .azp:nth-child(3)::before{inset:0 0 -5px -6px}.azfa .azp:nth-child(4)::before{inset:0 -6px -5px 0}/* il dito prende anche un po' fuori dal disco */
+.azfa.qui{filter:drop-shadow(0 0 7px #ffe27a)}.azfa.qui .azp:not(.hl) .azt{opacity:.55}
+/* la presa scelta si alza dal tavolo */
+.hl .azt{transform:translateY(-13%) scale(1.17);filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ffd34d)}.hl.su .azt{animation:azalza .26s cubic-bezier(.3,1.6,.5,1)}@keyframes azalza{0%{transform:none}}
+@media (prefers-reduced-motion:reduce){.hl.su .azt{animation:none}}
+/* centro: le piastrelle uguali stanno vicine, con il numero */
+.azcen{--cz:min(36px,calc(100cqw*.9/var(--tot)*1.5));--pas:calc(var(--cz)*min(1.04,6/var(--tot)));grid-row:2;grid-column:1/-1;box-sizing:border-box;min-width:0;height:var(--cen);display:flex;gap:0 10px;align-items:center;justify-content:center;padding:0 4px}
+.azcen>em{padding:4px 14px;border-radius:14px;background:#00000040;color:#ffeccb;font:700 13px var(--f-b)}
+.azuno{flex:none;width:var(--cz);height:var(--cz)}
 .azgr{position:relative;display:flex;align-items:center;justify-content:center;min-width:44px;height:44px;cursor:pointer}.azgr .azp{flex:none;width:var(--cz);height:var(--cz)}.azgr .azp+.azp{margin-left:calc(var(--pas) - var(--cz))}
-.azgr>b{position:absolute;right:-2px;bottom:0;min-width:18px;padding:0 3px;text-align:center;font:900 13px/18px var(--f-d);font-variant-numeric:lining-nums;color:#fff;background:#1d1510;border:1px solid #f0c166}
-/* la mia plancia: sempre nello stesso posto, righe alte quanto permette lo spazio */
-.azmia{flex:1 1 0;min-height:0;display:flex;justify-content:center;align-items:center}
-.azmia .azb{--tz:inherit;--et:var(--lab);height:100%;max-height:calc(6.2*max(46px,var(--tz) + 4px) + 22px);display:grid;grid-template-rows:minmax(0,5.1fr) minmax(0,1fr);gap:4px;padding:6px 8px}
-.azmia .azb.cur{border-color:#2c5fb0;box-shadow:inset 0 0 0 2px #efe6d2,inset 0 0 0 3px #2c5fb066}.azmia .azg{grid-template-rows:repeat(5,minmax(0,1fr));gap:2px}.azmia .azro{padding:0 3px}.azmia .azfl{margin:0}
+.azgr>b,.azsac>b{position:absolute;right:-7px;bottom:-3px;min-width:20px;padding:0 4px;border-radius:10px;text-align:center;font:900 14px/20px var(--f-d);font-variant-numeric:lining-nums;color:#fff;background:#2b211a;border:1.5px solid #f3e4c2}
+.azsac{grid-row:3;position:relative;align-self:center;justify-self:center;width:calc(var(--fz)*.8);height:calc(var(--fz)*.88)}.azsac img{display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 90%}.azsac>b{right:4px;bottom:4px}
+/* la mia plancia: sempre nello stesso posto */
+.azmia{flex:none;min-height:0;display:flex;justify-content:center;align-items:flex-end}
+.azmia .azb{--th:15px;--bw:9px;--rh:max(44px,calc(var(--tz) + 4px));--tz:min(calc((100cqw - 28px)/11),44px);width:100%;padding:0 3px}
+.azmia .azb.cur{outline:0;box-shadow:none}.azmia .azfl{margin-top:1px;min-height:40px}.azmia .aztr{margin-bottom:1px}
+/* sul telefono, nelle ultime due righe manca il posto per scrivere quante restano: si vede già dalle piastrelle in trasparenza */
+@media (max-width:1099px){.azmia .azro:nth-last-child(-n+2) .aze span:not(.giu){display:none}}
 /* ---- posti con la miniatura della plancia ---- */
-.g-azul .h2-top~* .azrd,.azrd{font-size:12px;color:#c9b89d}.azrd b{color:#f3e3cf}.azrd .giu{color:#ff9c8a}
-.g-azul .h2-posti .azb{--tz:min(calc((100vw/var(--q) - 28px)/10),13px);--gap:1px;--et:3px;padding:2px;border-width:1px;box-shadow:none;border-radius:2px;margin:0 auto}
-.g-azul .h2-posti .azb :is(.azs,.azw,.azf){border-radius:0;border-width:1px}.g-azul .h2-posti .azb .azfl{margin-top:2px;justify-content:flex-start;padding-left:1px}
+.g-azul .azrd{font-size:12px}.g-azul .h2-posti .azrd b.giu{color:#a32318}
+.g-azul .h2-posti .azb{--tz:min(calc((100vw/var(--q) - 34px)/10.8),13px);--rh:calc(var(--tz) + 1px);--gap:1px;--bw:3px;border-image:none;border-color:#b98f4e;border-radius:4px;padding:2px;filter:none;margin:0 auto}
+.g-azul .h2-posti .azb :is(.azs,.azw,.azf){border-radius:1px}.g-azul .h2-posti .azb .azfl{margin-top:2px;justify-content:flex-start;padding-left:1px}.g-azul .h2-posti .azar{border-width:2px}
 /* ---- foglio Giocatori: le plance grandi ---- */
-.g-azul~.h2-fg .h2-el{display:grid;gap:10px;justify-items:center}.g-azul~.h2-fg .azb{--tz:min(32px,(100vw - 60px)/11.4)}
+.g-azul~.h2-fg .h2-el{display:grid;gap:12px;justify-items:center}.g-azul~.h2-fg .azb{--tz:min(32px,calc((100vw - 74px)/11.4))}
 @media (max-width:1099px),(max-height:599px){
- .g-azul .h2-posti:is(.q1,.q2,.q3,.q4) .h2-p{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nome nome" "sub pt" "mini mini";align-content:start;padding:4px 4px 5px}.g-azul .h2-posti .h2-av{display:none}
- .g-azul .h2-posti .h2-n>small{display:contents}.g-azul .h2-posti .azrd{grid-area:sub}.g-azul .h2-posti :is(.azb,.azqui){grid-area:mini}.azqui{align-self:center;font:600 12px/1.2 var(--f-b);color:#b8a68d;white-space:normal}
+ .g-azul .h2-fatti{padding-bottom:4px}.g-azul .h2-st{min-height:46px;padding:2px 10px;margin:0 6px}.g-azul .h2-nar{display:none}.g-azul .h2-st>b{font-size:16px;line-height:1.15}.g-azul .h2-cosa{font-size:13px}
+ .g-azul .h2-posti:is(.q1,.q2,.q3,.q4) .h2-p{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nome pt" "mini mini";align-content:start;gap:1px 4px;padding:3px 4px 4px;border-left-width:4px}.g-azul .h2-posti .h2-av{display:none}
+ .g-azul .h2-posti .h2-n>small{display:contents}.g-azul .h2-posti .azrd{position:absolute;left:12px;top:30px;z-index:1;font-size:11px;line-height:1.05;width:min-content}.g-azul .h2-posti .azrd b{font-size:14px;display:block}.g-azul .h2-posti .azqui{padding-left:46px}.g-azul .h2-posti.q2 .azb{margin-right:0}
+ .g-azul .h2-posti.q4 .h2-p{grid-template-areas:"nome nome" "mini mini" "sub pt"}.g-azul .h2-posti.q4 .h2-n>b{font-size:12px;padding:0 6px 1px}.g-azul .h2-posti.q4 .azrd{position:static;grid-area:sub;width:auto;white-space:nowrap}.g-azul .h2-posti.q4 .azrd b{display:inline}.g-azul .h2-posti.q4 .azqui{padding:0 4px}.g-azul .h2-posti.q4 .h2-p{align-content:space-between}.g-azul .h2-posti :is(.azb,.azqui){grid-area:mini}.azqui{align-self:center;font:600 12px/1.25 var(--f-b);white-space:normal}
 }
-/* tavolette: i posti occupano solo la colonna di destra */
-@media (min-width:820px) and (max-width:1099px){.g-azul .h2-posti .azb{--tz:min(calc((46vw/var(--q) - 28px)/10),13px)}}
-/* telefoni bassi: niente miniature (la plancia intera è nel foglio Giocatori) */
-@media (max-height:700px){.g-azul .h2-posti :is(.azb,.azqui){display:none}.g-azul .h2-st{min-height:50px}.g-azul .h2-az,.g-azul .h2-az:empty{min-height:56px}.azin{--lab:52px}.aze span:has(+.giu){display:none}.azpv{min-width:20px;font-size:12px;line-height:15px}}
-@media (orientation:landscape) and (max-height:520px){.g-azul .h2-az,.g-azul .h2-az:empty{min-height:48px}.g-azul .h2-st{min-height:36px}}
-/* tavolo più largo che alto (telefono girato): fabbriche a sinistra, plancia a destra */
-@container (min-aspect-ratio:3/2) and (max-height:420px){
- .azin{flex-direction:row;align-items:center;--lab:50px;--fz:min(11.5cqw,28cqh);--tz:min((52cqw - 72px)/10.7,(100cqh - 34px)/6.3)}.azx.n2 .azin{--fz:min(14cqw,28cqh)}.azx.n4 .azin{--fz:min(11.2cqw,28cqh)}
- .azfab{flex:0 0 47cqw}.azx.n2 .azfab,.azx.n2 .azcen{padding:0;margin:0}
-}
+@media (min-width:820px) and (max-width:1099px){.g-azul .h2-posti .azb{--tz:min(calc((46vw/var(--q) - 34px)/10.8),13px)}}
+/* telefoni bassi: niente miniature (la plancia intera è nel foglio Giocatori), righe più strette */
+@media (max-height:760px){.g-azul .h2-posti :is(.azb,.azqui){display:none}.g-azul .h2-posti:is(.q2,.q3,.q4) .azrd{position:static;grid-area:mini;width:auto;white-space:nowrap}.g-azul .h2-posti .azrd b{display:inline;font-size:12px}}
+@media (max-height:700px){.azx .azin{--fz:min(24cqw,calc((100cqh - 246px)/2));--cen:40px}.azx.n4 .azin{--fz:min(19.6cqw,calc((100cqh - 246px)/2))}.azmia .azb{--rh:max(26px,calc((100cqh - var(--fz)*2 - 130px)/5));--tz:min(calc((100cqw - 32px)/11.1),calc(var(--rh) - 2px))}.azmia .azfl{min-height:var(--tz)}.azpv{font-size:12px;line-height:15px}.aze span:has(+.giu){display:none}}
+@media (orientation:landscape) and (max-height:520px){.g-azul .h2-az,.g-azul .h2-az:empty{min-height:48px}.g-azul .h2-st{min-height:36px}
+ /* telefono girato: fabbriche tutte in fila, centro e plancia sotto */
+ .azx .azin{--nc:8;--fz:calc(100cqw/var(--nc) - 2px);--cen:42px}.azx.n4 .azin{--nc:10;--fz:calc(100cqw/var(--nc) - 2px)}.azx.n2 .azin{--nc:6;--fz:min(62px,16cqw)}.azx .azfab.azfab{grid-template-columns:repeat(var(--nc),var(--fz));grid-template-rows:var(--fz) auto}.azfa,.azsac{grid-row:1}
+ .azmia .azb{--th:14px;--rh:max(22px,calc((100cqh - var(--fz) - 120px)/6));--tz:min(calc((100cqw - 32px)/11.1),calc(var(--rh) - 2px))}}
 /* mouse: passando su un colore si accendono tutte le piastrelle che si prenderebbero */
 @media (hover:hover) and (pointer:fine){
- .azfa:has([data-col="0"][data-a]:hover) [data-col="0"] .azt,.azfa:has([data-col="1"][data-a]:hover) [data-col="1"] .azt,.azfa:has([data-col="2"][data-a]:hover) [data-col="2"] .azt,.azfa:has([data-col="3"][data-a]:hover) [data-col="3"] .azt,.azfa:has([data-col="4"][data-a]:hover) [data-col="4"] .azt,.azgr[data-a]:hover .azt{outline:3px solid #ffe27a;border-radius:4px;filter:brightness(1.15)}
- .azro.hot:hover,.azfl.hot:hover{background:#ffe9a8}
+ .azfa:has([data-col="0"][data-a]:hover) [data-col="0"] .azt,.azfa:has([data-col="1"][data-a]:hover) [data-col="1"] .azt,.azfa:has([data-col="2"][data-a]:hover) [data-col="2"] .azt,.azfa:has([data-col="3"][data-a]:hover) [data-col="3"] .azt,.azfa:has([data-col="4"][data-a]:hover) [data-col="4"] .azt,.azgr[data-a]:hover .azt{outline:3px solid #ffe27a;border-radius:6px;filter:brightness(1.12)}
+ .azro.hot:not(.su):hover,.azfl.hot:not(.su):hover{background:#fff0b4}
 }
-/* ---- computer: fabbriche in cerchio con il centro in mezzo; sotto, la mia plancia e accanto tutte le altre ---- */
+/* ---- computer: fabbriche in cerchio col centro in mezzo, sotto la mia plancia; accanto, grandi, le plance degli altri ---- */
 @media (min-width:1100px) and (min-height:600px){
- .g-azul .h2-tav{padding:0}.g-azul .h2-az,.g-azul .h2-az:empty{min-height:56px}.g-azul .h2-st{min-height:92px}.g-azul .azrd{font-size:13px}
- .azx .azin,.azx.n4 .azin{--lab:74px;--tz:min((52cqw - 34px - var(--lab))/10.7,(47cqh - 66px)/6.7,66px);display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:10px 14px}
- .azx.n4 .azin{--fz:min(16.5cqh,11.6cqw)}.azx.n3 .azin{--fz:min(18cqh,13cqw)}.azx.n2 .azin{--fz:min(20cqh,15cqw)}
- .azfab,.azx.n2 .azfab{grid-column:1/-1;position:relative;display:block;padding:0}
- .azfa{position:absolute;left:calc(50% + var(--ax)*(50% - var(--fz)/2 - 6px));top:calc(50% + var(--ay)*(50% - var(--fz)/2 - 4px));translate:-50% -50%}
- .azcen,.azx.n2 .azcen,.azx.n4 .azcen{--cz:clamp(34px,6.4cqh,56px);--pas:calc(var(--cz)*min(1.06,9/var(--tot,6)));position:absolute;left:50%;top:50%;translate:-50% -50%;width:calc(100% - var(--fz)*3.1);height:calc(100% - var(--fz)*2 - 26px);margin:0;gap:4px 14px;background:none;border:0}
- .azuno{width:calc(var(--cz)*.9);height:calc(var(--cz)*.9)}.azgr{height:max(44px,var(--cz) + 4px)}.azgr>b{right:-8px;bottom:-4px;font-size:15px;line-height:20px;min-width:22px}
- .azmia .azb{height:auto;max-height:none;display:block;padding:8px 12px}.azmia .azg{grid-template-rows:repeat(5,auto);gap:4px}.azmia .azfl{margin-top:8px;padding:2px}.azmia .azh{font-size:17px}.aze{font-size:13px}.azpv{font-size:18px;line-height:24px;min-width:32px}
- .azo{display:grid;align-content:center;justify-content:space-evenly;justify-items:center;gap:10px;grid-template-columns:auto}.azo .azb{--tz:min((44cqw - 40px)/10.9,(47cqh - 66px)/6.7)}
- .azx.n3 .azo,.azx.n4 .azo{grid-template-columns:auto auto}.azx.n4 .azo .azb:last-child{grid-column:1/-1}.azx.n3 .azo .azb{--tz:min((22cqw - 24px)/10.9,34px)}.azx.n4 .azo .azb{--tz:min((22cqw - 24px)/10.9,(22cqh - 40px)/6.8)}
+ .g-azul .h2-tav{padding:0}.g-azul .h2-st{min-height:92px}.g-azul .azrd{font-size:13px}
+ .azx .azin{--ow:56cqw;--tz:min(calc((var(--ow) - 30px)/11.8),calc((52cqh - 56px)/7.5),74px);--fz:min(19.5cqh,12.4cqw);display:grid;grid-template-columns:var(--ow) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:10px 14px}
+ .azx.n4 .azin{--fz:min(17cqh,10.6cqw)}.azx.n2 .azin{--ow:calc(50cqw - 7px);--fz:min(19.5cqh,14.5cqw)}
+ .azx .azfab.azfab{position:relative;display:block;grid-area:1/1;margin:0}.azx.n2 .azfab.azfab{grid-column:1/-1}
+ .azfa{position:absolute;left:calc(50% + var(--ax)*(50% - var(--fz)/2 - 4px));top:calc(50% + var(--ay)*(50% - var(--fz)/2));translate:-50% -50%}
+ .azcen{--lw:calc(var(--ow) - var(--fz)*2.45);--cz:clamp(34px,5.8cqh,58px);--pas:min(calc(var(--cz)*1.04),calc((var(--lw) - var(--cz))/var(--max)));position:absolute;left:50%;top:50%;translate:-50% -50%;width:var(--lw);height:calc(100% - var(--fz)*2);flex-wrap:wrap;align-content:center;gap:4px 16px;padding:0}
+ .azx.n2 .azcen{--lw:calc(100cqw - var(--fz)*2.6)}
+ .azgr{height:max(44px,var(--cz) + 2px)}.azgr>b{font-size:16px;line-height:22px;min-width:24px}
+ .azsac{position:absolute;right:0;bottom:-6px;width:calc(var(--fz)*.74);height:calc(var(--fz)*.81)}.azsac>b{font-size:17px;line-height:24px;min-width:30px}
+ .azmia{grid-area:2/1;align-items:stretch}.azmia .azb{--th:20px;--tz:inherit;--bw:calc(var(--tz)*.4);--rh:calc(var(--tz)*1.09);padding:4px 8px}.azmia .azfl{margin-top:6px;min-height:0;padding:2px}.azmia .aztr{margin-bottom:6px}
+ .aze{font-size:13px}.azpv{font-size:18px;line-height:26px;min-width:34px;border-radius:13px}
+ .azo{grid-area:1/2/3/3;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:10px}.azx.n3 .azo{justify-content:space-evenly}.azx.n2 .azo{grid-area:2/2}
+ .azo .azb{--th:16px;--tz:min(calc((44cqw - 44px)/11.8),calc((50cqh - 50px)/7.2))}.azx.n4 .azo .azb{--th:14px;--tz:min(calc((44cqw - 44px)/11.8),calc((33.3cqh - 44px)/7.2))}.azx.n4 .azo .aztr i{font-size:11px}.azx.n2 .azo .azb{--th:20px;--tz:min(calc((var(--ow) - 30px)/11.8),calc((52cqh - 56px)/7.5),74px);--bw:calc(var(--tz)*.4);--rh:calc(var(--tz)*1.09);padding:4px 8px}
+ .azpop{font-size:28px;line-height:38px;min-width:40px;border-radius:20px}.azpop.pic{font-size:20px;line-height:26px}
  .g-azul~.h2-fg .azb{--tz:36px}
 }
+/* ---- schermo comune: fabbriche al centro, plance ai lati ---- */
+.tv3.atv:has(.tv3-mid){background:linear-gradient(180deg,#000a,#0000 16vh),url(/assets/azulejos/tavolo.webp) center/cover}
+.tv3.atv{grid-template-columns:minmax(0,1fr) 16vw}.tv3.atv .tv3-mid{overflow:visible}.atv .tv3-st{flex-wrap:wrap;gap:0 1vw}.atv .tv3-n{font-size:2.25vh;white-space:normal;overflow-wrap:anywhere}.atv.n4 .tv3-feed li:nth-child(n+3){display:none}
+.atv-m{--tz:min(3.75vh,2.1vw);--fz:13vh;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 1vw;height:100%}.atv-m.n3{--fz:14.4vh}.atv-m.n2{--tz:min(3.9vh,2.2vw);--fz:15.6vh}
+.atv-l{display:flex;flex-direction:column;justify-content:space-evenly;gap:1vh}
+.atv-m .azb{--th:2.2vh;--gap:.2vh;padding:.4vh .6vh}.atv-m .azh{font-size:2.4vh}.atv-m .azsc{font-size:3vh;line-height:3.6vh}.atv-m .aztr i{font-size:1.6vh}
+.atv-m .azfab.azfab{position:relative;display:block;margin:0}
+.atv-m .azfa{position:absolute;left:calc(50% + var(--ax)*(50% - var(--fz)/2));top:calc(50% + var(--ay)*(50% - var(--fz)/2));translate:-50% -50%}
+.atv-m .azcen{--cz:5.4vh;--pas:min(calc(var(--cz)*1.03),calc(13vw/var(--max)));position:absolute;left:50%;top:50%;translate:-50% -50%;width:calc(100% - var(--fz)*1.9);height:auto;flex-wrap:wrap;gap:1vh 1.4vw}
+.atv-m .azcen>em{font-size:2.2vh;padding:.6vh 1vw}.atv-m .azgr{height:5.8vh}.atv-m :is(.azgr,.azsac)>b{font-size:2.4vh;line-height:3.2vh;min-width:3.4vh;border-radius:1.6vh}
+.atv-m .azsac{position:absolute;right:-1vw;bottom:-1vh;width:11vh;height:12vh}

@@ -1,14 +1,26 @@
 /* ================= DUNGEON IN UNA CARTA =================
-   Turno: 1) i tre dadi vanno su Velocità, Attacco, Difesa (tocca il dado e la casella, o trascinalo); già alla scelta del dado la carta mostra dove si
-   arriva e chi si può colpire (DISC.prova + DISC.raggio); 2) si muove e si colpisce; prima di chiudere si legge il danno previsto (DISC.previsione).
-   Toccando un mostro, o passandoci sopra col mouse, si vedono le caselle che può minacciare. Figure in 22a-mostri-arte.js.
+   Un diorama visto dall'alto: stanza, muri, terreni, miniature (tre pose: ferma, attacca, colpita), dadi e icone sono immagini nostre fatte
+   in Blender (tools/discesa3d, assets/discesa). Le caselle sono rettangoli esatti: larghe --c, alte 0,84 --c (.dn in 22-discesa-tascabile.css).
+   Turno: 1) i tre dadi vanno su Velocità, Attacco, Difesa (tocca il dado e la casella, o trascinalo); già alla scelta del dado la stanza mostra dove
+   si arriva e chi si può colpire (DISC.prova + DISC.raggio); 2) si muove e si colpisce; prima di chiudere si legge il danno previsto (DISC.previsione).
+   Toccando un mostro, o passandoci sopra col mouse, si vedono le caselle che può minacciare. Le animazioni sono in 22c2-discesa-mosse.js: mentre
+   scorrono la vista disegna ui.dv, lo stato che cambia un passo alla volta.
    Le scelte non ancora inviate stanno in ui.dst e valgono solo per questo stato (gid ed evn): alla mossa dopo si riparte puliti. */
 const DSN={S:'Velocità',A:'Attacco',D:'Difesa',R:'Gittata'},DSP={S:'2 punti a passo, 3 in diagonale',A:'togli 1 salute per ogni tot pari alla difesa del mostro',D:'divide il danno dei mostri',R:'distanza a cui colpisci'};
-const DSV={S:'<path d="M7 3h7v9l6 3q2 1 2 4v1H7z"/><path d="M6 22h16" fill="none"/>',A:'<path d="M20 2l2 2-1 4L11 17l-4-4L16 3z"/><path d="M4 11l9 9M7 17l-4 4" fill="none"/>',D:'<path d="M12 2l9 3v7q0 7-9 11-9-4-9-11V5z"/><path d="M12 6v12M7 11h10" fill="none" stroke="#1d1510"/>',R:'<circle cx="12" cy="12" r="9.500" fill="none"/><circle cx="12" cy="12" r="5" fill="none"/><circle cx="12" cy="12" r="1.800"/>',H:'<path d="M12 21C2 14 2 9 2 8c0-3 2-5 5-5 2 0 4 1 5 3 1-2 3-3 5-3 3 0 5 2 5 5 0 1 0 6-10 13z"/>'};
-const dIc=(k,w=18,cls='')=>`<svg class="dic ${k} ${cls}" viewBox="0 0 24 24" width="${w}" height="${w}" aria-hidden="true">${DSV[k]}</svg>`;
-const DPIP={1:[[.5,.5]],2:[[.28,.28],[.72,.72]],3:[[.25,.25],[.5,.5],[.75,.75]],4:[[.28,.28],[.72,.28],[.28,.72],[.72,.72]],5:[[.26,.26],[.74,.26],[.5,.5],[.26,.74],[.74,.74]],6:[[.28,.24],[.72,.24],[.28,.5],[.72,.5],[.28,.76],[.72,.76]]};
-function ddieH(v,cls='',attrs=''){const p=(DPIP[v]||[]).map(([x,y])=>`<circle cx="${x*40}" cy="${y*40}" r="4.2"/>`).join('');return`<span class="ddie ${cls}" ${attrs}><svg viewBox="0 0 40 40" width="44" height="44" aria-label="dado ${v}"><rect x="2" y="2" width="36" height="36" rx="7"/>${p}</svg></span>`}
-const dMonFig=(s,m)=>m.boss?(m.n==='Scettrarca'?DUM.re():DUM.guardiano()):m.n==='Comandanti'?DUM.comandante():(DMOS[s.adv]||DMOS.base)[Math.max(0,Math.min(11,s.level-1))]();
+const DPC=matchMedia('(min-width:1100px) and (min-height:600px)'),DTB=matchMedia('(min-width:820px) and (max-width:1099px) and (min-height:600px)');for(const q of[DPC,DTB])q.addEventListener('change',()=>{if(ui.screen==='game'&&G&&G.g==='discesa')render()});
+const DAS='/assets/discesa/',dIc=(k,w=18,cls='')=>`<i class="dic ${k} ${cls}" style="--s:${w}px" aria-hidden="true"></i>`;
+const ddieH=(v,cls='',attrs='')=>`<span class="ddie ${cls}" ${attrs}><i class="dd d${v}" role="img" aria-label="dado ${v}"></i></span>`;
+/* miniature: un file per mostro, nell'ordine dei livelli di ogni avventura (gli stessi nomi di tools/discesa3d/figure.py) */
+const DNF={base:'ragno ratti goblin scheletri arcieri_morti orchi lupi_mannari spettri golem stregoni cavalieri_neri draghi',
+ porto:'granchi ratti_stiva pirati annegati balestrieri squali sirene fantasmi kraken streghe capitani leviatani',
+ vetta:'pipistrelli lupi_bianchi coboldi yeti_piccoli arcieri_ghiaccio troll aquile spiriti giganti sciamani yeti draghi_bianchi',
+ soglia:'imp cerberi diavoletti dannati arcieri_inferno demoni segugi succubi golem_lava negromanti cavalieri_baratro arcidemoni'};
+for(const k in DNF)DNF[k]=DNF[k].split(' ');
+const dNome=(s,m)=>m.boss?(m.n==='Scettrarca'?'scettrarca':'guardiano'):m.n==='Comandanti'?'comandanti':(DNF[s.adv]||DNF.base)[Math.max(0,Math.min(11,s.level-1))];
+const dFg=(n,cls='')=>`<i class="dfg ${cls}" style="background-image:url(${DAS}${n}.webp)" aria-hidden="true"></i>`;
+/* chi sta basso sulle zampe: nei ritrattini si inquadra più giù */
+const DBAS=/^(ragno|ratti|granchi|lupi_b|cerberi|segugi|imp|coboldi|goblin|diavoletti|yeti_p)/,dRit=n=>dFg(n,DBAS.test(n)?'basso':'');
+const dTuo=()=>myTurn()&&!(ui.anim&&ui.dv);
 /* scelte in corso */
 function dSt(s=G){const k=(s.gid||'')+':'+(s.evn||0)+':'+s.phase;if(!ui.dst||ui.dst.k!==k)ui.dst={k,asg:s.lock?{[s.lock]:0}:{},sel:null,mode:null,bus:false,min:null};return ui.dst}
 const dRanger=s=>s.cls==='ranger'&&!s.once.rng;
@@ -28,51 +40,60 @@ function dTrascina(e,i){if(!myTurn()||G.phase!=='energy'||e.button>0)return;cons
  const fine=ev=>{if(ev.pointerId!==e.pointerId)return;removeEventListener('pointermove',muovi);removeEventListener('pointerup',fine);removeEventListener('pointercancel',fine);if(!c)return;const q=ev.type==='pointerup'?su(ev.clientX,ev.clientY):null;c.remove();o.classList.remove('via');segna(null);
   ui.dtras=Date.now();if(q&&myTurn()&&dMetti(G,q.dataset.v,i))Snd.play('ok');render()};
  addEventListener('pointermove',muovi);addEventListener('pointerup',fine);addEventListener('pointercancel',fine)}
-/* caselle minacciate da un mostro, sopra la carta */
-const dMinaccia=(s,i)=>{const m=DISC.alive(s)[i];return m?DISC.minaccia(s,m).map(k=>{const[x,y]=k.split(',').map(Number);return`<rect x="${x*56+2}" y="${y*56+2}" width="52" height="52" rx="4"/><path d="M${x*56+5} ${y*56+16}L${x*56+16} ${y*56+5}M${x*56+5} ${y*56+30}L${x*56+30} ${y*56+5}"/>`}).join(''):''};
-function dVedi(i){if(!matchMedia('(hover:hover)').matches)return;const g=document.getElementById('dthr');if(!g||!G.mon)return;const f=i==null?dSt().min:i;g.innerHTML=f==null?'':dMinaccia(G,f)}
-/* ---- la carta: pavimento di pietra, muri in rilievo, terreni, figure ---- */
-function dCasella(c,x,y){const X=x*56,Y=y*56,n=(x*7+y*13)%5;
- if(c==='#')return`<rect x="${X}" y="${Y}" width="56" height="56" fill="#17110d"/><rect x="${X+1}" y="${Y+1}" width="54" height="40" rx="3" fill="#7d7468"/><path d="M${X+4} ${Y+5}h48M${X+4} ${Y+5}v32" stroke="#a89d8c" stroke-width="2" fill="none"/><path d="M${X+20} ${Y+3}v12l14 4v20M${X+34} ${Y+19}l18-5M${X+20} ${Y+15}l-17 7" stroke="#5a5147" stroke-width="1.6" fill="none"/><path d="M${X+1} ${Y+41}h54v13h-54z" fill="#453c33"/><path d="M${X+1} ${Y+47.500}h54M${X+14} ${Y+41}v6.500M${X+36} ${Y+41}v6.500M${X+25} ${Y+47.500}v6.500M${X+47} ${Y+47.500}v6.500" stroke="#2a231c" stroke-width="1.5"/>`;
- const base=c==='~'?'#2f7fa8':c==='*'?'#dbe8f0':c==='x'?'#5a1f14':['#b7a688','#b09f80','#bba98c','#ab9a7c','#b4a284'][n];let g=`<rect x="${X+.7}" y="${Y+.7}" width="54.600" height="54.600" rx="3" fill="${base}"/>`;
- if(c==='~')g+=`<path d="M${X+7} ${Y+17}q6-6 12 0t12 0t12 0M${X+12} ${Y+31}q6-6 12 0t12 0M${X+6} ${Y+45}q6-6 12 0t12 0t12 0" stroke="#a5dcf4" stroke-width="2.200" fill="none" stroke-linecap="round"/>`;
- else if(c==='*')g+=[[16,18],[38,14],[28,34],[44,42],[13,44]].map(([u,v])=>`<path d="M${X+u-5} ${Y+v}h10M${X+u-2.500} ${Y+v-4.300}l5 8.600M${X+u+2.500} ${Y+v-4.300}l-5 8.600" stroke="#7fa8c4" stroke-width="1.6" stroke-linecap="round"/>`).join('');
- else if(c==='x')g+=`<path d="M${X+3} ${Y+20}q12-12 24 0t26-4v16q-10 12-24 4t-26 6z" fill="#e8541f"/><path d="M${X+8} ${Y+24}q10-8 20 0t20-2v5q-10 8-20 2t-20 3z" fill="#ffc24a"/><circle cx="${X+17}" cy="${Y+46}" r="4" fill="#ff8a2a"/><circle cx="${X+42}" cy="${Y+10}" r="3" fill="#ff8a2a"/>`;
- else g+=`<path d="M${X+3} ${Y+4}h50" stroke="#ffffff" stroke-opacity=".22" stroke-width="2"/><path d="${n===0?`M${X+8} ${Y+40}l9-4 5 7`:n===2?`M${X+38} ${Y+12}l6 8-3 7`:n===3?`M${X+10} ${Y+12}h7M${X+36} ${Y+44}h9`:`M${X+44} ${Y+44}l4-5`}" stroke="#7d6e54" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
- return g}
-function dGridH(s,o){const z=56,W=DISC.W*z,H=DISC.H*z,passi=o.passi||{},colpi=o.colpi||[],dopo=o.dopo||[],pv=o.prev;let g='',su='';
- for(let y=0;y<DISC.H;y++)for(let x=0;x<DISC.W;x++){const c=s.map[y][x],k=x+','+y,X=x*z,Y=y*z,cost=passi[k];
-  g+=`<g data-m="${k}" ${cost!=null&&o.tocca?`data-a="dmove" data-v="${k}" role="button" class="dtap" aria-label="Vai qui${cost?', costa '+cost:''}"`:''}>${dCasella(c,x,y)}${cost!=null?`<rect x="${X+3}" y="${Y+3}" width="${z-6}" height="${z-6}" rx="5" class="dreach ${o.tocca?'':'prev'}"/>${cost>0?`<circle cx="${X+z-13}" cy="${Y+13}" r="9" class="dcc"/><text x="${X+z-13}" y="${Y+17.500}" text-anchor="middle" class="dcost">${cost}</text>`:''}`:''}</g>`}
- if(s.chest)g+=`<g transform="translate(${s.chest.x*z+7} ${s.chest.y*z+6}) scale(.66)">${BST.tesoro()}</g>`;
- g+=`<g id="dthr" class="dthr">${o.min!=null?dMinaccia(s,o.min):''}</g>`;
- if(pv)pv.mosse.forEach(m=>{su+=`<path d="M${m.da[0]*z+28} ${m.da[1]*z+28}L${m.a[0]*z+28} ${m.a[1]*z+28}" class="dmv"/><circle cx="${m.a[0]*z+28}" cy="${m.a[1]*z+28}" r="6" class="dmvp"/>`});
- const vivi=DISC.alive(s),h=s.hero;
- vivi.forEach((m,i)=>{const X=m.x*z,Y=m.y*z,n=colpi[i]||0,t=o.libero?o.libero.has(i):n>0,acqua=s.map[m.y][m.x]==='~'&&m.bon;
-  g+=`<g data-xy="${m.x},${m.y}" class="dmo dtap" data-a="dmon" data-v="${i}" role="button" onmouseenter="dVedi(${i})" onmouseleave="dVedi()" aria-label="${esc(m.n)}, salute ${m.hp}${t?', a tiro':''}"><rect x="${X+2}" y="${Y+2}" width="${z-4}" height="${z-4}" rx="6" class="${t?'datk':dopo[i]?'datk poi':'dvuo'}"/><ellipse cx="${X+28}" cy="${Y+49}" rx="19" ry="4.500" fill="#000" opacity=".32"/><g transform="translate(${X+3} ${Y+2}) scale(.78)">${dMonFig(s,m)}</g>`
-   +`<rect x="${X+z-20}" y="${Y+z-20}" width="18" height="18" rx="5" class="dmhp"/><text x="${X+z-11}" y="${Y+z-6}" text-anchor="middle" class="dmhpt">${m.hp}</text>${m.lives>1?`<g transform="translate(${X+2} ${Y+z-17}) scale(.62)" class="dvita">${DSV.H}</g><text x="${X+22}" y="${Y+z-5}" class="dmhpt">+${m.lives-1}</text>`:''}${acqua?`<circle cx="${X+10}" cy="${Y+z-10}" r="6" fill="#a5dcf4" stroke="#123" stroke-width="1.500"/>`:''}${t&&n>0&&!o.libero?`<g class="dcol"><rect x="${X+1}" y="${Y+1}" width="23" height="17" rx="5"/><text x="${X+12.500}" y="${Y+14}" text-anchor="middle">×${n}</text></g>`:''}</g>`});
- g+=su+`<g class="dhero"><ellipse cx="${h.x*z+28}" cy="${h.y*z+47}" rx="22" ry="7.500" class="dhc"/><g transform="translate(${h.x*z+3} ${h.y*z+1}) scale(.78)">${(DEROI[s.cls]||DEROI.nessuna)()}</g></g>`;
- return`<svg class="dgrid" viewBox="-7 -7 ${W+14} ${H+14}" role="img" aria-label="Livello ${s.level} del dungeon"><rect x="-7" y="-7" width="${W+14}" height="${H+14}" rx="9" fill="#e6d5ad"/><rect x="-3" y="-3" width="${W+6}" height="${H+6}" rx="5" fill="#2a1d12"/>${g}</svg>`}
+/* caselle minacciate da un mostro, disegnate sul pavimento (100 x 84 a casella) */
+const dRet=(x,y,m,cls,r=9)=>`<rect x="${x*100+m}" y="${y*84+m}" width="${100-2*m}" height="${84-2*m}" rx="${r}" class="${cls}"/>`;
+const dMinaccia=(s,i)=>{const m=DISC.alive(s)[i];return m?DISC.minaccia(s,m).map(k=>{const[x,y]=k.split(',').map(Number),X=x*100,Y=y*84;return dRet(x,y,3,'dmin')+`<path d="M${X+8} ${Y+28}L${X+30} ${Y+8}M${X+8} ${Y+54}L${X+58} ${Y+8}M${X+16} ${Y+76}L${X+88} ${Y+10}M${X+46} ${Y+76}L${X+92} ${Y+34}M${X+74} ${Y+76}L${X+92} ${Y+60}"/>`}).join(''):''};
+function dVedi(i){if(!matchMedia('(hover:hover)').matches)return;const g=document.getElementById('dthr');if(!g||!G.mon||ui.anim)return;const f=i==null?dSt().min:i;g.innerHTML=f==null?'':dMinaccia(G,f)}
+/* ---- la stanza: fondo, terreni, segni sul pavimento, muri e miniature in ordine di riga, numeri e, sopra tutto, le caselle da toccare ---- */
+const dPos=(x,y)=>`--x:${x};--y:${y}`;
+function dTerra(c,x,y){const f=c==='#'?0:c==='~'?'porto':c==='*'?'vetta':c==='x'?'soglia':null;return f===null?'':[f?`<i class="dn-t" style="${dPos(x,y)};--k:${(x*7+y*13)%3};background-image:url(${DAS}terra-${f}.webp)"></i>`:'',x,y]}
+/* da che parte guarda: le miniature sono girate verso sinistra, a specchio verso destra */
+const dGuarda=(p,q)=>q&&q.x>p.x?' gira':'';
+function dPedina(s,p,i,verso,cls=''){const eroe=i==='h',n=eroe?s.cls:dNome(s,p);return`<div class="dn-p ${eroe?'dhero':'dmo'}${!eroe&&p.boss?' boss':''}${dGuarda(p,verso)} ${cls}" data-i="${i}" data-xy="${p.x},${p.y}" style="${dPos(p.x,p.y)};--r:${eroe?0:(i*37)%9}"><u></u><span class="dn-c">${dFg(n)}</span></div>`}
+function dSalute(s,m,i){const acqua=s.map[m.y][m.x]==='~'&&m.bon;return`<div class="dn-b" data-i="${i}" style="${dPos(m.x,m.y)}">${m.lives>1?`<em>${dIc('H',13)}+${m.lives-1}</em>`:''}${acqua?'<s title="in acqua è più forte"></s>':''}<b>${m.hp}</b></div>`}
+function dGridH(s,o){const passi=o.passi||{},colpi=o.colpi||[],dopo=o.dopo||[],pv=o.prev,vivi=DISC.alive(s),h=s.hero;let muri=s.level,terre='',alti='',giu='',su='',num='',tocchi='';
+ for(let y=0;y<DISC.H;y++)for(let x=0;x<DISC.W;x++){const c=s.map[y][x],k=x+','+y,cost=passi[k],va=cost!=null&&o.tocca;
+  if(c==='#')alti+=`<i class="dn-m" style="${dPos(x,y)};--k:${muri++%3};background-image:url(${DAS}muro-${s.adv}.webp)"></i>`;else if(c!=='.')terre+=(dTerra(c,x,y)||[''])[0];
+  if(cost!=null){giu+=dRet(x,y,5,'dreach'+(o.tocca?'':' prev'));if(cost>0)num+=`<div class="dn-n" style="${dPos(x,y)}">${cost}</div>`}
+  if(!vivi.some(m=>m.x===x&&m.y===y))tocchi+=`<div class="dn-x${va?' dtap':''}" data-m="${k}" style="${dPos(x,y)}" ${va?`data-a="dmove" data-v="${k}" role="button" aria-label="Vai qui${cost?', costa '+cost:''}"`:''}></div>`}
+ if(s.chest)alti+=`<i class="dn-f" style="${dPos(s.chest.x,s.chest.y)}" title="Forziere"></i>`;
+ vivi.forEach((m,i)=>{const n=colpi[i]||0,t=o.libero?o.libero.has(i):n>0,j=s.mon.indexOf(m);if(t||dopo[i])giu+=dRet(m.x,m.y,4,'datk'+(t?'':' poi'));
+  alti+=dPedina(s,m,j,h,t?'tiro':'');num+=dSalute(s,m,j)+(t&&n>0&&!o.libero?`<div class="dn-v" style="${dPos(m.x,m.y)}">${dIc('A',14)}×${n}</div>`:'');
+  tocchi+=`<div class="dn-x dtap mo" data-m="${m.x},${m.y}" data-a="dmon" data-v="${i}" role="button" style="${dPos(m.x,m.y)}" onmouseenter="dVedi(${i})" onmouseleave="dVedi()" aria-label="${esc(m.n)}, salute ${m.hp}${t?', a tiro':''}"></div>`});
+ if(pv)pv.mosse.forEach(m=>{const P=v=>`${v[0]*100+50} ${v[1]*84+50}`,d=`M${P(m.da)}L${P(m.a)}`;su+=`<path d="${d}" class="dmv0"/><path d="${d}" class="dmv" marker-end="url(#dfr)"/>`});
+ const vicino=vivi.slice().sort((a,b)=>DISC.dist(a,h)-DISC.dist(b,h))[0];alti+=dPedina(s,h,'h',vicino);
+ return`<div class="dn a-${s.adv}${s.phase==='levelup'?' fatto':''}" role="img" aria-label="Livello ${s.level} del dungeon"><div class="dn-st" style="background-image:url(${DAS}stanza-${s.adv}.webp)"></div><i class="dn-porta"></i><i class="dn-luce"></i><i class="dn-luce due"></i>${terre}`
+  +`<svg class="dn-s1" viewBox="0 0 500 504" aria-hidden="true">${giu}<g id="dthr" class="dthr">${o.min!=null?dMinaccia(s,o.min):''}</g></svg>${alti}`
+  +`<svg class="dn-s2" viewBox="0 0 500 504" aria-hidden="true"><defs><marker id="dfr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff8a1f" stroke="#2a1206" stroke-width=".8"/></marker></defs>${su}</svg>${num}${tocchi}</div>`}
 /* salute, con i cuori che si perderebbero chiudendo adesso */
 function dVitaH(s,pv){const h=s.hero,d=pv?Math.min(h.hp,pv.danno):0;
- return`<div class="dvitar"><div class="dhp" aria-label="Salute ${h.hp} su 6">${Array.from({length:6},(_,i)=>dIc('H',20,i<h.hp-d?'on':i<h.hp?'perso':'')).join('')}</div>${s.items.length?`<div class="ditems">${s.items.map(i=>`<span title="${esc(DISC.ITEMS[i].d)}">${esc(DISC.ITEMS[i].n)}</span>`).join('')}</div>`:''}</div>`}
+ return`<div class="dvitar"><div class="dhp" aria-label="Salute ${h.hp} su 6">${Array.from({length:6},(_,i)=>dIc('H',22,i<h.hp-d?'on':i<h.hp?'perso':'no')).join('')}</div></div>`}
+const dOggettiH=s=>s.items.length?`<div class="ditems">${s.items.map(i=>`<span title="${esc(DISC.ITEMS[i].d)}">${esc(DISC.ITEMS[i].n)}</span>`).join('')}</div>`:'';
 /* le quattro caratteristiche: in energia sono le caselle dei dadi (Invio mette il dado scelto nella prima libera), poi mostrano quanto resta */
 function dStatsH(s,t,mine){const h=s.hero,en=s.phase==='energy',lib=en?dLiberi(s,t.asg):[],pross=en?dSlots(s,t.asg).find(k=>t.asg[k]==null&&k!==s.lock):null,scelto=en&&mine&&(t.sel!=null||lib.length>0);
  return`<div class="dstats">${['S','A','D','R'].map(k=>{const i=en?t.asg[k]:null,v=en?(i!=null?s.dice[i]:0):(s.die||{})[k],accetta=k==='R'?dRanger(s):!(k==='S'&&t.asg.R!=null),go=en&&mine&&!t.bus&&accetta&&k!==s.lock&&(t.sel!=null||i!=null),tot=en?h[k]+v:DISC.hStat(s,k),left=!en&&k==='S'?DISC.leftS(s):!en&&k==='A'?DISC.leftA(s):tot;
-  const corpo=`<span class="dsn">${dIc(k,15)}${DSN[k]}</span><span class="dsv"><u>${h[k]}</u>${en&&accetta?(i!=null?'<i>+</i>'+ddieH(v,'in'+(k===s.lock?' fisso':'')):`<i>+</i><span class="dvu ${scelto&&t.sel!=null?'chi':''}"></span>`):!en&&v?'<i>+</i>'+ddieH(v,'in'):''}</span><b>${left!==tot?`${left}<small>/${tot}</small>`:tot}</b>`;
-  return en?`<button class="dst ${go&&t.sel!=null?'chiama':''} ${accetta?'':'no'}" data-a="dslot" data-v="${k}" ${go?'':'data-off="1"'} ${go&&t.sel!=null&&k===pross?'data-conferma':''} title="${DSP[k]}" aria-label="${DSN[k]} ${tot}${go?', metti qui il dado':''}">${corpo}</button>`:`<div class="dst" title="${DSP[k]}">${corpo}</div>`}).join('')}</div>`}
+  const corpo=`<span class="dsn">${dIc(k,26)}<span>${DSN[k]}</span></span><span class="dsv"><u>${h[k]}</u>${en&&accetta?(i!=null?'<i>+</i>'+ddieH(v,'in'+(k===s.lock?' fisso':'')):`<i>+</i><span class="dvu ${scelto&&t.sel!=null?'chi':''}"></span>`):!en&&v?'<i>+</i>'+ddieH(v,'in'):''}</span><b>${left!==tot?`${left}<small>/${tot}</small>`:tot}</b>`;
+  return en?`<button class="dst s${k} ${go&&t.sel!=null?'chiama':''} ${accetta?'':'no'}" data-a="dslot" data-v="${k}" ${go?'':'data-off="1"'} ${go&&t.sel!=null&&k===pross?'data-conferma':''} title="${DSP[k]}" aria-label="${DSN[k]} ${tot}${go?', metti qui il dado':''}">${corpo}</button>`:`<div class="dst s${k}" data-v="${k}" title="${DSP[k]}">${corpo}</div>`}).join('')}</div>`}
 /* mostri: una riga per tipo; toccandola si vede la zona che minaccia */
 function dMonInfo(s,t){const ms=DISC.alive(s),seen=new Set(),rows=[];
  ms.forEach((m,i)=>{if(seen.has(m.n))return;seen.add(m.n);const n=ms.filter(x=>x.n===m.n).length,b=m.bon?` <span class="dbon">in acqua +${['velocità','attacco','difesa','gittata'].map((q,j)=>m.bon[j]?m.bon[j]+' '+q:'').filter(Boolean).join(', +')}</span>`:'';
-  rows.push(`<button class="dmr ${t.min===i?'on':''}" data-a="dmin" data-v="${i}" onmouseenter="dVedi(${i})" onmouseleave="dVedi()" aria-label="Mostra dove può colpire: ${esc(m.n)}">${dFig(dMonFig(s,m))}<span><b>${n>1?n+' ':''}${esc(m.n)}</b>${b}<em>${[['H',m.max,'salute'],['A',m.atk,'attacco'],['D',m.def,'difesa'],['R',m.rng,'gittata'],['S',m.spd,'velocità']].map(([k,v,l])=>`<i title="${l}">${dIc(k,14)}${v}</i>`).join('')}</em></span></button>`)});
- return rows.length?`<div class="dmi">${rows.join('')}</div>`:''}
-/* fascia sopra le caratteristiche: i dadi da assegnare, poi il pericolo */
-function dFasciaH(s,t,mine,pv){
- if(s.phase==='energy')return`<div class="ddice">${s.dice.map((v,i)=>{const at=Object.keys(t.asg).find(k=>t.asg[k]===i);return ddieH(v,(at?'used ':'')+(t.sel===i?'sel ':'')+(t.bus?'bus':''),mine?`data-a="ddie" data-v="${i}" role="button" tabindex="0" onpointerdown="dTrascina(event,${i})" aria-pressed="${t.sel===i}"`:'')}).join('')}</div>`;
- if(!pv)return'<div class="dper"></div>';
- return`<div class="dper ${pv.muore?'morte':pv.danno?'male':'bene'}">${pv.muore?ic('teschio',24):dIc('D',24)}<span>Se finisci ora: <b>${pv.muore?'muori':pv.danno?'−'+pv.danno+' salute':'nessun danno'}</b><small>${pv.tot?`attacco ${pv.tot} contro difesa ${pv.def}${pv.lava?', più 1 dalla lava':''}`:pv.lava?'la lava ti brucia':'nessun mostro arriva a colpirti'}</small></span></div>`}
+  rows.push(`<button class="dmr ${t.min===i?'on':''}" data-a="dmin" data-v="${i}" onmouseenter="dVedi(${i})" onmouseleave="dVedi()" aria-label="Mostra dove può colpire: ${esc(m.n)}"><span class="dmf">${dRit(dNome(s,m))}</span><span><b>${n>1?n+' ':''}${esc(m.n)}</b>${b}<em>${[['H',m.max,'salute'],['A',m.atk,'attacco'],['D',m.def,'difesa'],['R',m.rng,'gittata'],['S',m.spd,'velocità']].map(([k,v,l])=>`<i title="${l}">${dIc(k,19)}${v}</i>`).join('')}</em></span></button>`)});
+ return`<div class="dmi n${rows.length}">${rows.join('')||(s.phase==='levelup'||s.over?'<p class="dvinto">Nessun mostro in piedi.</p>':'')}</div>`}
+/* i dadi da assegnare, poi il pericolo (stesso posto e stessa altezza) */
+const dDadiH=(s,t,mine)=>`<div class="ddice">${(s.dice||[]).map((v,i)=>{const at=Object.keys(t.asg).find(k=>t.asg[k]===i);return ddieH(v,(at?'used ':'')+(t.sel===i?'sel ':'')+(t.bus?'bus':''),mine?`data-a="ddie" data-v="${i}" role="button" tabindex="0" onpointerdown="dTrascina(event,${i})" aria-pressed="${t.sel===i}"`:'')}).join('')}</div>`;
+function dPericoloH(pv){if(!pv)return'<div class="dper"></div>';
+ return`<div class="dper ${pv.muore?'morte':pv.danno?'male':'bene'}">${pv.muore?ic('teschio',24):dIc('D',28)}<span>Se finisci ora: <b>${pv.muore?'muori':pv.danno?'−'+pv.danno+' salute':'nessun danno'}</b><small>${pv.tot?`attacco ${pv.tot} contro difesa ${pv.def}${pv.lava?', più 1 dalla lava':''}`:pv.lava?'la lava ti brucia':'nessun mostro arriva a colpirti'}</small></span></div>`}
+/* sul computer, quando non c'è un pericolo da dire, allo stesso posto c'è che cosa vogliono dire i colori */
+const DLEG='<div class="dper dleg"><span><i class="g"></i>dove arrivi</span><span><i class="r"></i>chi colpisci</span><span><i class="a"></i>dove vanno i mostri</span></div>';
+/* la discesa: i dodici livelli coi loro mostri (sul telefono solo le tacche) */
+const dCapo=(s,l)=>l===12&&(s.mods.boss||s.adv==='soglia')?(s.mods.boss?'scettrarca':'guardiano'):DNF[s.adv][l-1];
+const dTaccheH=s=>`<span class="dtac" aria-hidden="true">${Array.from({length:12},(_,i)=>`<i class="${i+1<s.level?'ok':i+1===s.level?'ora':''}"></i>`).join('')}</span>`;
+const dPianiH=s=>`<div class="dpia"><h3>La discesa</h3><ol>${Array.from({length:12},(_,i)=>{const l=i+1,A=DISC.ADV[s.adv],n=l===12&&(s.mods.boss||s.adv==='soglia')?(s.mods.boss?'Scettrarca':'Guardiano della Soglia'):A.names?A.names[i]:DISC.MON[i][0];return`<li class="${l<s.level?'ok':l===s.level?'ora':''}" title="Livello ${l}: ${esc(n)}" aria-label="Livello ${l}: ${esc(n)}${l<s.level?', superato':l===s.level?', sei qui':''}">${dRit(dCapo(s,l))}<b>${l}</b><em>${esc(n)}</em></li>`}).join('')}</ol></div>`;
+/* la scheda dell'eroe, sul computer a sinistra della stanza */
+const dSchedaH=(s,t,mine,pv)=>`<aside class="dfoglio"><h2>${s.cls==='nessuna'?'Avventuriero':esc(DISC.CLS[s.cls].n)}</h2><div class="dritr" style="--st:url(${DAS}stanza-${s.adv}.webp)">${dFg(s.cls)}</div>${dVitaH(s,pv)}<p class="dpotere">${s.cls==='nessuna'?'Nessun potere: solo spada, scudo e sangue freddo.':esc(DISC.CLS[s.cls].d)}</p>${dOggettiH(s)}${s.phase==='energy'?dDadiH(s,t,mine):''}${dStatsH(s,t,mine)}</aside>`;
 function discSetupH(s){const c=ui.dcls||'nessuna',mo=ui.dmods||{},tog=(k,lab,desc)=>`<button class="dtog ${mo[k]?'on':''}" data-a="dmod" data-v="${k}" aria-pressed="${!!mo[k]}"><i>${mo[k]?ic('v',16):''}</i><span><b>${lab}</b><small>${desc}</small></span></button>`;
- return`<div class="dsetup"><h3>${esc(DISC.ADV[s.adv].n)}</h3><div class="dlab">Scegli l’eroe</div><div class="dcls">${Object.keys(DISC.CLS).map(k=>`<button class="dero ${k===c?'on':''}" data-a="dcls" data-v="${k}" aria-pressed="${k===c}">${dFig(DEROI[k]())}<b>${k==='nessuna'?'Avventuriero':DISC.CLS[k].n}</b></button>`).join('')}</div>
- <p class="dpot">${dPotere(c)}</p><div class="dlab">Aggiunte facoltative</div><div class="dtogs">${tog('chest','Forzieri','Un forziere in ogni livello.')}${tog('items','Oggetti','Tre oggetti da usare una volta.')}${tog('boss','Boss finale','Lo Scettrarca e i suoi comandanti al livello 12.')}${tog('stone','Pietra della Perdizione','+1 a ogni dado, ma −1 salute a ogni nuovo livello.')}</div></div>`}
+ return`<div class="dsetup"><div class="dscelto" style="background-image:url(${DAS}stanza-${s.adv}.webp)"><h3>${esc(DISC.ADV[s.adv].n)}</h3>${dFg(c)}<p class="dpot">${dPotere(c)}</p></div><div class="dscelte"><div class="dlab">Scegli l’eroe</div><div class="dcls">${Object.keys(DISC.CLS).map(k=>`<button class="dero ${k===c?'on':''}" data-a="dcls" data-v="${k}" aria-pressed="${k===c}">${dFg(k)}<b>${k==='nessuna'?'Avventuriero':DISC.CLS[k].n}</b></button>`).join('')}</div>
+ <div class="dlab">Aggiunte facoltative</div><div class="dtogs">${tog('chest','Forzieri','Un forziere in ogni livello.')}${tog('items','Oggetti','Tre oggetti da usare una volta.')}${tog('boss','Boss finale','Lo Scettrarca e i comandanti al livello 12.')}${tog('stone','Pietra della Perdizione','+1 ai dadi, −1 salute a ogni livello.')}</div></div></div>`}
 const dPotere=c=>`<b>${c==='nessuna'?'Avventuriero':DISC.CLS[c].n}</b> ${c==='nessuna'?'Nessun potere speciale: ideale per imparare.':DISC.CLS[c].d}`;
 /* pulsanti dei poteri e degli oggetti */
 function dPoteriH(s,t){const cl=s.cls,o=s.once,b=(a,v,l,on,x='')=>`<button class="b sm ${on?'on':''}" data-a="${a}" data-v="${v}" ${x}>${l}</button>`;let h='';
@@ -98,15 +119,17 @@ function dMomento(s,t,mine){const o={min:t.min};let cosa='';if(!mine)return[o,co
  const tiro=r.colpi.some(n=>n>0),va=Object.keys(o.passi).length,poi=r.dopo.some(Boolean);
  cosa={warp:'Balzo: tocca una casella libera qualsiasi.',sherpa:'Scavalca: tocca dove andare, anche oltre i muri.',ass:'Nell’ombra: tocca un mostro in gittata, anche dietro un muro.',eso:'Esorcismo: tocca un mostro in vista.',santa:'Acqua santa: tocca un mostro in vista.'}[md]
   ||(tiro?'Tocca un mostro in rosso'+(va?' o una casella gialla.':'.'):va?(poi?'Avvicinati (giallo) al mostro tratteggiato.':'Muoviti sulle caselle gialle, o chiudi il turno.'):'Non puoi fare altro: chiudi il turno.');return[o,cosa]}
-function discesaH(){const s=G,mine=myTurn();
- if(s.phase==='setup')return HUD.html({titolo:GN('discesa'),cls:'prep',tavolo:mine?discSetupH(s):'<p class="muted">Il giocatore sta preparando la discesa…</p>',azioni:mine?'<button class="b play" data-a="dstart">Scendi nel dungeon</button>':''});
- const t=dSt(s),[o,cosa]=dMomento(s,t,mine),pv=s.phase==='hero'?DISC.previsione(s):null;let ctl='';o.prev=pv;
+function discesaH(){const s=ui.anim&&ui.dv||G,mine=dTuo(),pc=DPC.matches;
+ if(s.phase==='setup')return HUD.html({titolo:GN('discesa'),cls:'prep a-'+s.adv,tavolo:mine||ui.anim?discSetupH(s):'<p class="dvinto">Il giocatore sta preparando la discesa…</p>',scheda:pc?dPianiH({...s,level:0,mods:ui.dmods||{}}):'',azioni:mine?'<button class="b play" data-a="dstart">Scendi nel dungeon</button>':''});
+ const t=dSt(s),[o,cosa]=dMomento(s,t,mine),pv=s.phase==='hero'&&mine?DISC.previsione(s):null;let ctl='';o.prev=pv;
  if(mine&&s.phase==='energy'){const n=Object.keys(t.asg).length;ctl=confermaH({si:['dasg','',n>=3?'Conferma i dadi':'Metti i dadi'],no:n>(s.lock?1:0)||t.sel!=null||t.bus?['dundo']:null,spento:n<3})+dPoteriH(s,t)}
  if(mine&&s.phase==='hero')ctl=dPoteriH(s,t)+(t.mode||t.min!=null?'<button class="b sm" data-annulla data-a="dcancel">Annulla</button>':'')+`<button class="b play" data-a="dend">Fine turno${pv.danno?` (−${pv.danno} salute)`:''}</button>`;
- const up=s.phase==='levelup'&&mine&&!ui.anim?`<div class="modal"><div class="box"><h2>Livello ${s.level} completato!</h2><p>Scegli una ricompensa:</p><div class="col dup">${['S','A','D','R'].map(k=>`<button class="b" data-a="dup" data-v="${k}" ${s.hero[k]>=6?'disabled':''}>${dIc(k,20)} ${DSN[k]} ${s.hero[k]} → ${Math.min(6,s.hero[k]+1)}</button>`).join('')}<button class="b play" data-a="dup" data-v="heal">${dIc('H',20)} Cura completa: ${s.hero.hp} → 6</button></div></div></div>`:'';
- const end=s.over&&!ui.anim?`<div class="modal late" style="--late:${(.6*SP).toFixed(2)}s"><div class="box endbox ${s.over.win?'win':'lose'}"><div class="crown">${ic(s.over.win?'corona':'teschio',44)}</div><h2>${s.over.win?'Vittoria!':'Sconfitta'}</h2><p>${esc(s.over.reason)}</p><p class="muted">${s.over.win?'Hai finito con '+s.hero.hp+' di salute':'Arrivato al livello '+s.over.lv+' di 12'}${s.cls!=='nessuna'?' · '+esc(DISC.CLS[s.cls].n):''}</p><div class="col"><button class="b play" data-a="rematch">Rigioca</button><button class="b disc" data-a="tolobby">Torna alla stanza</button></div></div></div>`:'';
- return HUD.html({titolo:GN('discesa'),fatti:[`Livello <b>${s.level}/12</b>`,esc(DISC.ADV[s.adv].n),...(s.cls!=='nessuna'?[`<b>${esc(DISC.CLS[s.cls].n)}</b>${infoH(DISC.CLS[s.cls].d)}`]:[])],tavolo:`<div class="dwrap">${dGridH(s,o)}</div>`,
-  scheda:dVitaH(s,pv)+dFasciaH(s,t,mine,pv)+dStatsH(s,t,mine)+dMonInfo(s,t),stato:HUD.stato(s,'',cosa),azioni:ctl,fine:up+end})}
+ const up=s.phase==='levelup'&&mine&&!ui.anim?`<div class="modal"><div class="box dpremio"><h2>Livello ${s.level} ripulito!</h2><p>Scegli una ricompensa prima di scendere:</p><div class="dup">${['S','A','D','R'].map(k=>`<button class="b" data-a="dup" data-v="${k}" ${s.hero[k]>=6?'disabled':''}>${dIc(k,46)}<b>${DSN[k]}</b><em>${s.hero[k]} → ${Math.min(6,s.hero[k]+1)}</em></button>`).join('')}<button class="b play" data-a="dup" data-v="heal">${dIc('H',30)} Cura completa: ${s.hero.hp} → 6</button></div></div></div>`:'';
+ const end=s.over&&!ui.anim?`<div class="modal late" style="--late:${(.6*SP).toFixed(2)}s"><div class="box endbox ${s.over.win?'win':'lose'}"><div class="dfine">${dFg(s.cls)}${s.over.win?'<i class="dteso"></i>':dFg(dCapo(s,s.level))}</div><h2>${s.over.win?'Vittoria!':'Sconfitta'}</h2><p>${esc(s.over.reason)}</p><p class="muted">${s.over.win?'Hai finito con '+s.hero.hp+' di salute':'Arrivato al livello '+s.over.lv+' di 12'}${s.cls!=='nessuna'?' · '+esc(DISC.CLS[s.cls].n):''}</p><div class="col"><button class="b play" data-a="rematch">Rigioca</button><button class="b disc" data-a="tolobby">Torna alla stanza</button></div></div></div>`:'';
+ const stanza=`<div class="dwrap">${dGridH(s,o)}</div>`,stato=ui.anim&&ui.dv?HUD.riga(ui.dtx||'&nbsp;','',0,'Un tocco per andare più veloce'):HUD.stato(s,'',cosa),per=s.phase==='hero'?dPericoloH(pv):'';
+ return HUD.html({titolo:GN('discesa'),cls:'a-'+s.adv,fatti:[`Livello <b>${s.level}/12</b>`,esc(DISC.ADV[s.adv].n),...(s.cls!=='nessuna'&&!pc?[`<b>${esc(DISC.CLS[s.cls].n)}</b>${infoH(DISC.CLS[s.cls].d)}`]:[]),...(pc||DTB.matches||s.cls!=='nessuna'&&(DISC.ADV[s.adv].n+DISC.CLS[s.cls].n).length>20?[]:[dTaccheH(s)])],
+  tavolo:pc?`<div class="dtavolo">${dSchedaH(s,t,mine,pv)}${stanza}</div>`:stanza,
+  scheda:pc?dPianiH(s)+dMonInfo(s,t)+(pv?per:DLEG):(DTB.matches?dPianiH(s):'')+dMonInfo(s,t)+`<div class="driga">${dVitaH(s,pv)}${s.phase==='energy'?dDadiH(s,t,mine):per||'<div class="dper"></div>'}</div>`+dStatsH(s,t,mine),stato,azioni:ctl,fine:up+end})}
 function discClick(a,v){const s=G;
  if(a==='dmin'){const t=dSt(s);t.min=t.min===+v?null:+v;return render()}
  if(a==='dcancel'){const t=dSt(s);if(t.mode)t.mode=null;else t.min=null;ui.err='';return render()}
@@ -116,7 +139,7 @@ function discClick(a,v){const s=G;
  if(a==='dstart'){const m=ui.dmods||{};return dispatch({t:'setup',cls:ui.dcls||'nessuna',chest:!!m.chest,items:!!m.items,boss:!!m.boss,stone:!!m.stone})}
  const t=dSt(s);
  if(a==='ddie'){const i=+v;if(Date.now()-(ui.dtras||0)<80)return;if(t.bus)return dispatch({t:'item',id:'bussola',i});if(s.lock&&i===0)return;t.sel=t.sel===i?null:i;Snd.play('sel');return render()}
- if(a==='dslot'){if(s.phase!=='energy'||t.bus)return;if(t.sel==null){if(t.asg[v]!=null&&v!==s.lock){t.sel=t.asg[v];Snd.play('sel');return render()}ui.err='Prima scegli un dado, poi la caratteristica.';return render()}if(dMetti(s,v,t.sel))Snd.play('ok');else ui.err=v==='R'?'La Gittata non prende dadi.':'';return render()}
+ if(a==='dslot'){if(s.phase!=='energy'||t.bus)return;if(t.sel==null){if(t.asg[v]!=null&&v!==s.lock){t.sel=t.asg[v];Snd.play('sel');return render()}ui.err='Prima scegli un dado, poi la caratteristica.';return render()}const volo=dVoloDadi();if(dMetti(s,v,t.sel))Snd.play('ok');else ui.err=v==='R'?'La Gittata non prende dadi.':'';render();return volo()}
  if(a==='dundo'){if(t.bus)t.bus=false;else if(t.sel!=null)t.sel=null;else t.asg=s.lock?{[s.lock]:0}:{};return render()}
  if(a==='dasg'){const g=t.asg,r=g.R!=null;if(Object.keys(g).length<3)return;return dispatch({t:'assign',order:[r?g.R:g.S,g.A,g.D],ranger:r})}
  if(a==='dreroll')return dispatch({t:'reroll'});
@@ -130,15 +153,3 @@ function discClick(a,v){const s=G;
  if(a==='ditem'){if(v==='acquasanta'){t.mode=t.mode==='santa'?null:'santa';return render()}if(v==='bussola'){t.bus=!t.bus;return render()}return dispatch({t:'item',id:v})}
  if(a==='dend')return dispatch({t:'end'});
  if(a==='dup')return dispatch({t:'up',stat:v})}
-const DIFX={async pre(){return{}},async run(prev,ns){for(const e of ns.ev){
-  if(e.t==='move'){Snd.play('deal');await W(90)}
-  else if(e.t==='hit'){Snd.play('impact');flt(`#app [data-m="${e.x},${e.y}"]`,'−'+e.n,'dmg');await W(160)}
-  else if(e.t==='kill'){Snd.play('redeem');await W(200)}
-  else if(e.t==='rise'){banner('SI RIALZA!','');Snd.play('err');await W(700)}
-  else if(e.t==='matk'&&e.tot){banner(e.dmg?'−'+e.dmg+' salute':'Parato!',e.tot+' contro difesa '+e.def);Snd.play(e.dmg?'impact':'ok');await W(e.dmg?750:450)}
-  else if(e.t==='chest'){banner('Forziere: '+e.r,e.txt);Snd.play('redeem');await W(900)}
-  else if(e.t==='lava'){Snd.play('impact');await W(200)}
-  else if(e.t==='clear'){banner('LIVELLO '+e.lv+' COMPLETATO','');Snd.play('win');await W(800)}
-  else if(e.t==='level'&&e.lv>1){banner('LIVELLO '+e.lv,'');await W(500)}
-  else if(e.t==='roll'){Snd.play('deal');await W(120)}}
-  endFx(ns)}};
