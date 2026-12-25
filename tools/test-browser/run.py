@@ -962,11 +962,13 @@ async def arriva(pg, cond, ms=3000):
     except Exception: return False
 
 async def sc_catan_isola(b, srv):
-    """Coloni: l'isola 3D parte, sta sotto la plancia, i coloni ci sono e i bersagli restano toccabili."""
+    """Coloni: l'isola 3D parte, sta sotto la plancia, i coloni ci sono e i bersagli restano toccabili.
+    Isola sempre uguale (seme fisso): su una a caso una colonia può toccare solo il deserto, e allora non manda nessuno a lavorare."""
     ctx = await new_context(b, srv.port, name='Anna', extra_init="localStorage.setItem('rg-isola','si');"); pg = await page(ctx, srv.url, 2500)
-    st = await pg.evaluate("""(()=>{let g=CATAN.newGame(4,['Anna','Bruno','Carla','Dario'],{x:'base'});while(g.phase==='setup'){const m=CATAN.moves(g,g.cur);g=CATAN.act(g,{...m[0],seat:g.cur}).s}g.phase='main';g.dice=[2,3];const r=g.res[g.cur];CATAN.RES.forEach(q=>{g.bank[q]-=4;r[q]+=4});g.g='catan';g.gid='isola';return{s:g,io:g.cur,opts:{}}})()""")
+    st = await pg.evaluate("""(()=>{let k=7;CATAN.setRnd(()=>(k=k*16807%2147483647)/2147483647);let g=CATAN.newGame(4,['Anna','Bruno','Carla','Dario'],{x:'base'});CATAN.setRnd(Math.random);while(g.phase==='setup'){const m=CATAN.moves(g,g.cur);g=CATAN.act(g,{...m[0],seat:g.cur}).s}g.phase='main';g.dice=[2,3];const r=g.res[g.cur];CATAN.RES.forEach(q=>{g.bank[q]-=4;r[q]+=4});g.g='catan';g.gid='isola';return{s:g,io:g.cur,opts:{}}})()""")
     await pg.evaluate(viste.APRI, st); await pg.wait_for_function('C3D.attivo||C3D.fallito', timeout=90000)
-    check(await pg.evaluate("C3D.attivo&&!!document.querySelector('.cwrap canvas.c3d')&&!!document.querySelector('.cboard.tre')&&C3D.conta().coloni>=8"), 'isola 3D accesa, con i coloni')
+    r = await pg.evaluate("({attiva:C3D.attivo,tela:!!document.querySelector('.cwrap canvas.c3d'),plancia:!!document.querySelector('.cboard.tre'),coloni:C3D.attivo?C3D.conta().coloni:0,schermata:ui.screen,gioco:G&&G.g})")
+    check(r['attiva'] and r['tela'] and r['plancia'] and r['coloni'] >= 8, f'isola 3D accesa, con i coloni {r}')
     await pg.evaluate("C3D.passo(1,4);document.querySelector('.ctile[data-v=road]').click()"); r = await pg.evaluate("(()=>{const t=document.querySelector('.ctg'),r=t.querySelector('.ctz').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,t.dataset.v]})()")
     await pg.evaluate("C3D.passo(0,1)"); await pg.mouse.click(r[0], r[1]); await pg.wait_for_timeout(200); check(await pg.evaluate('ui.cpos&&ui.cpos.el') == r[2], 'con l\'isola 3D il tocco sceglie il tratto')
     check(not pg.errs, f'nessun errore ({pg.errs[:2]})'); await ctx.close()
