@@ -1,0 +1,6 @@
+.gradle/
+build/
+app/build/
+local.properties
+# il sito costruito (dist/) ci viene copiato al momento della compilazione
+app/src/main/assets/sito/

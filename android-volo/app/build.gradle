@@ -1,0 +1,38 @@
+// Taverna in volo: tutta la Taverna dentro un'app che fa anche da server per gli altri telefoni, senza internet. Guida: docs/VOLO.md.
+plugins { id 'com.android.application' }
+
+def numero = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
+def ks = System.getenv('ANDROID_KEYSTORE_FILE')
+
+android {
+    namespace 'app.web.latavernadeigiochi.volo'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'app.web.latavernadeigiochi.volo'
+        minSdk 26 // Android 8: la rete senza internet (LocalOnlyHotspot) nasce qui
+        targetSdk 33
+        versionCode numero
+        versionName "1.0.$numero"
+    }
+    signingConfigs {
+        if (ks) {
+            taverna {
+                storeFile file(ks)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias 'taverna'
+                keyPassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ks ? signingConfigs.taverna : signingConfigs.debug
+        }
+    }
+    lint { checkReleaseBuilds false }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

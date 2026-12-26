@@ -37,7 +37,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  case'tvpick':ui.pick=v;return render();
  case'pickx':ui.pick=null;return render();
  case'newroom':if(R.net==='prova'){say('Mi collego alla taverna…');await R.hub}if(!R.on)return;try{const c=await createRoom();await joinRoom(c);setRoomUrl(c);say('Stanza privata '+c+': condividi il codice')}catch(x){ui.err=netErr(x);render()}return;
- case'copy':{const url=location.origin+location.pathname+(isGen()?'':(R.mode==='fs'?'?dist=':'?room=')+R.code),txt=isGen()?'Vieni a giocare alla Taverna dei Giochi!':'Siediti al mio tavolo alla Taverna dei Giochi! Codice stanza: '+R.code;if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'La Taverna dei Giochi',text:txt,url});return}catch(x){if(x&&x.name==='AbortError')return}}try{await navigator.clipboard.writeText(txt+' '+url);say('Invito copiato: incollalo ai tuoi amici')}catch(x){say('Codice: '+R.code)}return}
+ case'volo':return VOLO.act(v);
+ case'copy':{if(VOLO.on)return VOLO.act();const url=location.origin+location.pathname+(isGen()?'':(R.mode==='fs'?'?dist=':'?room=')+R.code),txt=isGen()?'Vieni a giocare alla Taverna dei Giochi!':'Siediti al mio tavolo alla Taverna dei Giochi! Codice stanza: '+R.code;if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'La Taverna dei Giochi',text:txt,url});return}catch(x){if(x&&x.name==='AbortError')return}}try{await navigator.clipboard.writeText(txt+' '+url);say('Invito copiato: incollalo ai tuoi amici')}catch(x){say('Codice: '+R.code)}return}
  case'resume':try{const o=JSON.parse(ST('rg-off'));R.offSeats=o.game.seats;ui.screen='game';G=null;fxDone=null;pushState(o.game.G,false)}catch(x){}return;
  case'rematch':return rematch();
  case'tolobby':return toLobby();
