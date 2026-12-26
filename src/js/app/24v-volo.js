@@ -4,7 +4,7 @@
    con il telefono che ospita. Ogni telefono tiene una copia completa dei dati (sono pochi) e il server gli manda le modifiche. */
 const VOLO = {
   on: !!window.VOLO_SRV,
-  app: window.VoloApp || null, // ponte con l'app: c'è solo sul telefono che ospita
+  app: (location.hostname === '127.0.0.1' && window.VoloApp) || null, // ponte con l'app, solo sul telefono che ospita
   info: {},
   base() {
     const u = (VOLO.info.urls || [])[0];
@@ -33,34 +33,43 @@ const VOLO = {
   html() {
     const i = VOLO.info,
       u = (i.urls || [])[0],
+      host = !!VOLO.app,
+      b = (v, t, c) => `<button class="b ${c || ''}" data-a="volo" data-v="${v}">${t}</button>`,
       qr = t => `<div class="tvm-qr vl-qr">${QR.svg(t)}</div>`,
-      passo = (n, t, corpo) => `<div class="vl-p"><h3>${n}. ${t}</h3>${corpo}</div>`,
-      accendi =
-        '<button class="b gold" data-a="volo" data-v="accendi">Accendi la rete</button><button class="b sm" data-a="volo" data-v="hotspot">Usa l’hotspot del telefono</button>';
-    let h = '';
-    if (i.rete === 'attesa') h = '<p class="muted">Accendo la rete…</p>';
-    else if (!u)
-      h = VOLO.app
-        ? `<p class="muted">Questo telefono crea una rete sua, senza internet, e gli altri si collegano qui.</p>${accendi}`
-        : '<p class="muted">Cerco il telefono che ospita…</p>';
+      passo = (t, corpo) => `<div class="vl-p"><h3>${t}</h3>${corpo}</div>`,
+      altri = (i.urls || []).slice(1),
+      indirizzo = () => `${qr(u)}<p><b>${esc(u)}</b>${altri.length ? '<br>Se non si apre: ' + altri.map(esc).join(' oppure ') : ''}</p>`,
+      chi = R.on ? members().map(m => esc(m.name || '?')) : [],
+      stato = R.on
+        ? `<p class="vl-st on">Al tavolo adesso: <b>${chi.join(', ')}</b></p>`
+        : `<p class="vl-st">${ME.name ? 'Questo telefono non è ancora collegato: riprovo da solo…' : 'Entra per vedere chi è collegato.'}</p>`,
+      contatti = host ? `<p class="vl-st ${i.n ? 'on' : ''}">${i.n ? 'Telefoni arrivati fin qui: <b>' + i.n + '</b>' : 'Nessun telefono è ancora arrivato fin qui.'}</p>` : '';
+    let h;
+    if (host && i.rete === 'attesa') h = '<p class="muted">Accendo la rete… può volerci mezzo minuto.</p>';
+    else if (host && i.rete !== 'accesa')
+      h = `<p class="muted">Ospita uno solo: il suo telefono crea la rete e tutti gli altri si collegano a lui.</p>
+${b('accendi', 'Ospito io: crea la rete', 'gold')}${b('cerca', 'Entro da un amico che ospita')}
+${b('hotspot', 'Uso l’hotspot del telefono', 'sm')}${u ? passo('Siete già sulla stessa rete?', indirizzo()) : ''}${b('chiudi', 'Gioca solo su questo telefono', 'sm')}`;
+    else if (!u) h = '<p class="muted">Preparo l’indirizzo…</p>';
     else
-      h =
-        passo(
-          1,
-          'Collegati al wifi',
-          i.ssid
-            ? `${qr(VOLO.wifi())}<p>Rete <b>${esc(i.ssid)}</b><br>Password <b>${esc(i.pw)}</b></p>`
-            : `<p>La stessa rete del telefono che ospita.</p>${VOLO.app && i.rete !== 'accesa' ? accendi : ''}`
-        ) + passo(2, 'Apri la Taverna', `${qr(u)}<p><b>${esc(u)}</b></p>`);
+      h = `${passo('1. Collegati al wifi', i.ssid ? `${qr(VOLO.wifi())}<p>Rete <b>${esc(i.ssid)}</b><br>Password <b>${esc(i.pw)}</b></p>` : '<p>La stessa rete del telefono che ospita.</p>')}
+${passo('2. Apri la Taverna', indirizzo())}${contatti}${stato}
+<p class="muted">Modalità aereo, poi wifi riacceso. Nelle impostazioni wifi deve risultare collegata questa rete, anche se dice «nessuna connessione a internet».</p>
+${b('chiudi', 'Entra nella Taverna', 'gold')}${host ? b('cambia', 'Non si collegano? Prova un’altra rete', 'sm') : ''}`;
     return `<div class="modal"><div class="box col vl"><h2>Taverna in volo</h2>
-${i.err ? `<p class="err" role="alert">${esc(i.err)}</p>` : ''}${h}
-${u ? '<p class="muted">Tutti in modalità aereo con il wifi acceso. Se il telefono dice che la rete non ha internet, restate collegati. Ognuno usi un nome diverso.</p>' : ''}
-<button class="b ${u ? 'gold' : 'sm'}" data-a="volo" data-v="chiudi">${u ? 'Entra nella Taverna' : 'Gioca su questo telefono'}</button></div></div>`;
+${i.err ? `<p class="err" role="alert">${esc(i.err)}</p>` : ''}${h}</div></div>`;
   },
   act(v) {
-    if (v === 'accendi') VOLO.app.accendi();
-    else if (v === 'hotspot') VOLO.app.impostazioni();
+    if (['accendi', 'cambia', 'cerca'].includes(v)) {
+      VOLO.app[v]();
+      VOLO.info = { ...VOLO.info, err: v === 'cerca' ? 'Cerco la Taverna del tuo amico…' : '', ...(v === 'cerca' ? {} : { rete: 'attesa' }) };
+      VOLO.ult = '';
+      setTimeout(VOLO.leggi, 1200);
+      return render();
+    }
+    if (v === 'hotspot') VOLO.app.impostazioni();
     else if (v === 'spegni') return VOLO.app.chiudi();
+    else if (v === 'casa') return window.VoloApp.casa();
     else if (v === 'chiudi') {
       ui.volo = false;
       ui.inroom = true;
@@ -80,10 +89,23 @@ ${u ? '<p class="muted">Tutti in modalità aereo con il wifi acceso. Se il telef
       .replace(/[^a-z0-9]+/g, '-');
     return n.replace(/-/g, '') ? 'v-' + n : 'd' + rid() + rid();
   },
-  // stesso nome da un altro telefono ancora collegato: si avvisa (non si blocca: può essere lo stesso amico che ha riaperto la pagina)
-  doppio(prima) {
-    const p = VSDK.dati.get('stanze/' + R.code + '/p/' + ME.dev);
-    if (prima && prima.cid && prima.cid !== VOLO.cid && p) say('C’è già qualcuno con il nome ' + ME.name + ': se non sei tu, cambia nome', 7000);
+  // appena collegati: se quel nome è già seduto da un ALTRO telefono collegato adesso si diventa «Nome 2», altrimenti si sarebbe la stessa persona
+  posto() {
+    if (VOLO.seduto || ui.tv || !ME.dev) return;
+    VOLO.seduto = true;
+    const base = ME.dev,
+      nome = ME.name,
+      preso = d => {
+        const k = [...VSDK.dati.keys()].find(x => x.endsWith('/p/' + d)),
+          m = k && VSDK.dati.get(k.replace('/p/', '/m/'));
+        return !!m && DIST.de(JSON.parse(m.v)).cid !== VOLO.cid;
+      };
+    for (let i = 2; i < 20 && preso(ME.dev); i++) {
+      ME.dev = base + '-' + i;
+      ME.name = R.mine.name = nome.slice(0, 11) + ' ' + i;
+      ST('rg-dev', ME.dev);
+      ST('rg-name', ME.name);
+    }
   },
 };
 
@@ -101,9 +123,16 @@ const VSDK = {
   id: Math.random().toString(36).slice(2),
   visto: 0,
   scarto: 0,
+  prove: 0, // tentativi falliti di fila: ogni due si cambia strada (WebSocket <-> HTTP)
   apri() {
     if (VSDK.spento || VSDK.ws) return;
-    const w = (VSDK.ws = new WebSocket('ws://' + location.host + '/ws'));
+    let w = null;
+    try {
+      if (VSDK.prove % 4 < 2) w = new WebSocket('ws://' + location.host + '/ws');
+    } catch (e) {
+      ERR.n(e, 'volo');
+    }
+    w = VSDK.ws = w || new VHttp();
     VSDK.visto = Date.now();
     w.onmessage = e => w === VSDK.ws && VSDK.arriva(e.data);
     w.onclose = () => w === VSDK.ws && VSDK.cade();
@@ -116,14 +145,14 @@ const VSDK = {
     if (VSDK.su) {
       VSDK.su = false;
       VSDK.avvisa('.info/connected');
-    }
+    } else VSDK.prove++;
     clearTimeout(VSDK.t);
     if (!VSDK.spento) VSDK.t = setTimeout(VSDK.apri, 700);
   },
   arriva(m) {
     VSDK.visto = Date.now();
     const op = m[0];
-    if (op === 'p') return VSDK.ws.send('p');
+    if (op === 'p') return VSDK.ws instanceof VHttp ? 0 : VSDK.ws.send('p');
     if (op === 'D') {
       VSDK.scarto = +m.slice(2) - Date.now();
       VSDK.copia = new Map();
@@ -220,6 +249,50 @@ const VSDK = {
   },
 };
 
+/* Gli stessi messaggi in HTTP, con l'aspetto di un WebSocket: serve ai telefoni o alle reti dove il WebSocket non passa */
+class VHttp {
+  constructor() {
+    this.id = VSDK.id + '-h' + (VHttp.n = (VHttp.n || 0) + 1);
+    this.vivo = true;
+    this.coda = [];
+    this.ascolta();
+  }
+  async ascolta() {
+    try {
+      for (let q = '&n=1'; this.vivo; q = '') {
+        const r = await fetch('/volo/ascolta?c=' + this.id + q, { cache: 'no-store' });
+        if (!r.ok) throw new Error('scaduta');
+        const t = await r.text();
+        for (const m of t.split('\x1e')) if (this.vivo && m) this.onmessage({ data: m });
+      }
+    } catch (e) {
+      this.fine();
+    }
+  }
+  async send(m) {
+    this.coda.push(m);
+    if (this.invia) return;
+    this.invia = true;
+    try {
+      while (this.coda.length) {
+        const r = await fetch('/volo/manda?c=' + this.id, { method: 'POST', body: this.coda.splice(0).join('\x1e') });
+        if (!r.ok) throw new Error('scaduta');
+      }
+    } catch (e) {
+      this.fine();
+    }
+    this.invia = false;
+  }
+  close() {
+    this.vivo = false;
+  }
+  fine() {
+    if (!this.vivo) return;
+    this.vivo = false;
+    this.onclose();
+  }
+}
+
 if (VOLO.on) {
   RT.prova = async ms => {
     RT.m = VSDK;
@@ -227,6 +300,7 @@ if (VOLO.on) {
     VSDK.apri();
     RT.avvia();
     for (const t0 = Date.now(); !RT.on && Date.now() - t0 < ms; ) await new Promise(r => setTimeout(r, 50));
+    if (RT.on) VOLO.posto();
     return RT.on;
   };
   RT.claim = async () => {}; // niente profili: chi è sulla rete è un amico
@@ -236,12 +310,19 @@ if (VOLO.on) {
   FB.matchEnd = () => {};
   FB.cfgH = () => '<p class="muted" style="margin:0">Taverna in volo: monete e classifiche restano sul sito.</p>';
   PWA.apkH = () => '';
-  PWA.cfgH = () => (VOLO.app ? '<button class="b sm" data-a="volo" data-v="spegni">Spegni la rete e chiudi l’app</button>' : '');
+  PWA.cfgH = () =>
+    VOLO.app
+      ? '<button class="b sm" data-a="volo" data-v="spegni">Spegni la rete e chiudi l’app</button>'
+      : window.VoloApp
+        ? '<button class="b sm" data-a="volo" data-v="casa">Esci da questa Taverna</button>'
+        : '';
   VOLO.cid = ST('rg-cid') || VSDK.id;
   ST('rg-cid', VOLO.cid);
   // rete caduta senza preavviso (telefono in tasca, wifi cambiato): il server manda un ping ogni 8 s, dopo 20 s di silenzio si riparte
-  const sveglia = ms => VSDK.ws && Date.now() - VSDK.visto > ms && VSDK.cade();
-  setInterval(() => sveglia(20000), 3000);
+  const sveglia = ms => VSDK.ws && Date.now() - VSDK.visto > (VSDK.su ? ms : 5000) && VSDK.cade();
+  setInterval(() => sveglia(20000), 1500);
+  // mai restare soli senza accorgersene: se all'ingresso il telefono che ospita non ha risposto, si riprova da soli
+  setInterval(() => R.net === 'off' && !R.on && ui.screen === 'room' && retryNet(), 4000);
   document.addEventListener('visibilitychange', () => !document.hidden && sveglia(9000));
   setInterval(() => VOLO.leggi(), 2500);
   VOLO.leggi();

@@ -17,4 +17,4 @@ html[data-tv] #tvpanel .b{pointer-events:auto}
 .tvwait h1{font-size:clamp(28px,6vw,64px);margin:0}.tvwait p{font-size:clamp(16px,2.4vw,30px);margin:0}.tvwait .err{color:#e98}
 .tvm-qr{width:min(70vw,260px);margin:0 auto}.tvm-qr svg{width:100%;height:auto;display:block;border-radius:8px}
 /* Taverna in volo (24v-volo.js): i due codici da inquadrare, rete e indirizzo */
-.vl{text-align:center}.vl p{margin:0}.vl-p{display:flex;flex-direction:column;gap:8px;align-items:center}.vl-p h3{margin:0}.vl-qr{width:min(48vw,190px)}
+.vl{text-align:center}.vl p{margin:0}.vl-p{display:flex;flex-direction:column;gap:8px;align-items:center}.vl-p h3{margin:0}.vl-qr{width:min(48vw,190px)}.vl-st{color:var(--red,#e88)}.vl-st.on{color:inherit}

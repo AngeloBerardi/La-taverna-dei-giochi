@@ -27,6 +27,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
 import java.util.zip.GZIPOutputStream;
 
 /**
@@ -39,6 +40,8 @@ import java.util.zip.GZIPOutputStream;
  *   d/id/percorso cancella quel percorso quando il telefono si scollega; x/id/percorso annulla; p risponde al ping.
  * Dal server: D/ora inizio della copia completa, T/percorso/versione/valore un dato (valore vuoto = cancellato), E fine della copia,
  *   k/id fatto, n/id versione cambiata, p ping.
+ * Se il WebSocket non passa, gli stessi messaggi viaggiano in HTTP: GET /volo/ascolta?c=ID (risposta quando c'è qualcosa) e
+ * POST /volo/manda?c=ID, più messaggi separati dal carattere 0x1E.
  */
 public final class ServerVolo {
     public interface Risorse {
@@ -67,9 +70,11 @@ public final class ServerVolo {
     private final Object blocco = new Object();
     private final TreeMap<String, Dato> dati = new TreeMap<>();
     private final Set<Cliente> clienti = new HashSet<>();
+    private final Map<String, Cliente> richieste = new ConcurrentHashMap<>(); // telefoni collegati in HTTP invece che in WebSocket
     private final LinkedHashMap<String, String> esiti = new LinkedHashMap<String, String>() {
         @Override protected boolean removeEldestEntry(Map.Entry<String, String> e) { return size() > 3000; }
     };
+    private final Map<String, Long> visite = new ConcurrentHashMap<>(); // indirizzi che hanno raggiunto il server
     private final Map<String, File1> pronti = new ConcurrentHashMap<>();
     private long versione = System.currentTimeMillis();
     private volatile boolean sporco;
@@ -107,6 +112,13 @@ public final class ServerVolo {
         synchronized (blocco) { return clienti.size(); }
     }
 
+    /** Quanti altri telefoni hanno raggiunto questo server negli ultimi 5 minuti, anche solo per provare ad aprire la pagina. */
+    public int visite() {
+        int n = 0;
+        for (long t : visite.values()) if (System.currentTimeMillis() - t < 300000) n++;
+        return n;
+    }
+
     public void ferma() {
         vivo = false;
         try { if (ss != null) ss.close(); } catch (IOException e) { /* già chiuso */ }
@@ -140,6 +152,8 @@ public final class ServerVolo {
             try { Thread.sleep(1000); } catch (InterruptedException e) { return; }
             if (sporco) scrivi();
             if (k % 8 == 0) synchronized (blocco) { for (Cliente c : clienti) c.manda("p"); }
+            for (Map.Entry<String, Cliente> e : richieste.entrySet())
+                if (System.currentTimeMillis() - e.getValue().visto > 20000) { richieste.remove(e.getKey()); congeda(e.getValue()); }
         }
     }
 
@@ -193,6 +207,23 @@ public final class ServerVolo {
         for (String k : via) metti(k, null);
     }
 
+    // copia completa e iscrizione insieme: nessuna modifica si perde in mezzo
+    private void iscrivi(Cliente c) {
+        synchronized (blocco) {
+            c.manda("D\n" + System.currentTimeMillis());
+            for (Map.Entry<String, Dato> e : dati.entrySet()) c.manda("T\n" + e.getKey() + "\n" + e.getValue().n + "\n" + e.getValue().v);
+            c.manda("E");
+            clienti.add(c);
+        }
+    }
+
+    private void congeda(Cliente c) {
+        synchronized (blocco) {
+            if (clienti.remove(c)) for (String p : c.addio) togli(p);
+        }
+        c.chiudi();
+    }
+
     private void messaggio(Cliente c, String m) {
         if (m.equals("p")) return;
         String[] a = m.split("\n", 5);
@@ -224,6 +255,11 @@ public final class ServerVolo {
             s.setSoTimeout(25000);
             BufferedInputStream in = new BufferedInputStream(s.getInputStream(), 16384);
             OutputStream out = new BufferedOutputStream(s.getOutputStream(), 32768);
+            if (!s.getInetAddress().isLoopbackAddress()) visite.put(s.getInetAddress().getHostAddress(), System.currentTimeMillis());
+            // Safari e Chrome provano prima in https: senza una chiusura immediata resterebbero appesi ad aspettare una risposta
+            in.mark(1);
+            if (in.read() == 0x16) return;
+            in.reset();
             while (vivo) {
                 String riga = riga(in);
                 if (riga == null) return;
@@ -243,6 +279,10 @@ public final class ServerVolo {
                     ws(s, in, out, chiave);
                     return;
                 }
+                if (perc.equals("/volo/ascolta") || perc.equals("/volo/manda")) {
+                    if (!http(in, out, perc.endsWith("manda"), r[1].substring(q + 1), h.get("Content-Length"))) return;
+                    continue;
+                }
                 boolean testa = r[0].equals("HEAD");
                 if (!testa && !r[0].equals("GET")) { rispondi(out, 405, "text/plain", new byte[0], false, false, false); return; }
                 boolean gz = String.valueOf(h.get("Accept-Encoding")).contains("gzip");
@@ -255,6 +295,31 @@ public final class ServerVolo {
         } finally {
             try { s.close(); } catch (IOException e) { /* già chiuso */ }
         }
+    }
+
+    private boolean http(InputStream in, OutputStream out, boolean manda, String domanda, String lungo) throws Exception {
+        String id = domanda.replaceFirst("^c=([^&]*).*$", "$1");
+        Cliente c = richieste.get(id);
+        byte[] corpo = new byte[0];
+        if (manda) {
+            int n = lungo == null ? 0 : Integer.parseInt(lungo);
+            if (n < 0 || n > MAX_MSG) return false;
+            corpo = new byte[n];
+            new DataInputStream(in).readFully(corpo);
+        } else if (c == null && domanda.endsWith("&n=1")) {
+            c = new Cliente(null, null);
+            iscrivi(c);
+            richieste.put(id, c);
+        }
+        if (c == null || c.chiuso) { // sessione scaduta: il telefono ne apre una nuova e riceve di nuovo tutto
+            rispondi(out, 410, "text/plain", new byte[0], false, false, false);
+            return true;
+        }
+        c.visto = System.currentTimeMillis();
+        if (manda) for (String m : new String(corpo, StandardCharsets.UTF_8).split("\u001e")) messaggio(c, m);
+        rispondi(out, 200, "text/plain; charset=utf-8", manda ? new byte[0] : c.raccogli(), false, false, false);
+        c.visto = System.currentTimeMillis();
+        return true;
     }
 
     private void risorsa(OutputStream out, String perc, boolean gz, boolean testa) throws IOException {
@@ -340,21 +405,12 @@ public final class ServerVolo {
             + Base64.getEncoder().encodeToString(sha) + "\r\n\r\n").getBytes(StandardCharsets.ISO_8859_1));
         out.flush();
         Cliente c = new Cliente(s, out);
-        synchronized (blocco) { // copia completa e iscrizione insieme: nessuna modifica si perde in mezzo
-            c.manda("D\n" + System.currentTimeMillis());
-            for (Map.Entry<String, Dato> e : dati.entrySet()) c.manda("T\n" + e.getKey() + "\n" + e.getValue().n + "\n" + e.getValue().v);
-            c.manda("E");
-            clienti.add(c);
-        }
+        iscrivi(c);
         filo("taverna-invia", c::invia);
         try {
             leggi(c, new DataInputStream(in));
         } finally {
-            synchronized (blocco) {
-                clienti.remove(c);
-                for (String p : c.addio) togli(p);
-            }
-            c.chiudi();
+            congeda(c);
         }
     }
 
@@ -400,6 +456,8 @@ public final class ServerVolo {
     private static final class Cliente {
         private static final byte[] FINE = new byte[0];
         final Set<String> addio = new HashSet<>();
+        volatile long visto = System.currentTimeMillis();
+        volatile boolean chiuso;
         private final Socket s;
         private final OutputStream out;
         private final LinkedBlockingQueue<byte[]> coda = new LinkedBlockingQueue<>();
@@ -418,8 +476,20 @@ public final class ServerVolo {
             } catch (Exception e) { /* telefono sparito */ }
             chiudi();
         }
+        // per chi è collegato in HTTP: aspetta il primo messaggio (al più 9 s) e restituisce tutto ciò che c'è
+        byte[] raccogli() throws InterruptedException {
+            ByteArrayOutputStream o = new ByteArrayOutputStream();
+            for (byte[] f = coda.poll(9, TimeUnit.SECONDS); f != null && f != FINE; f = o.size() > 1 << 20 ? null : coda.poll()) {
+                int h = (f[1] & 127) < 126 ? 2 : (f[1] & 127) == 126 ? 4 : 10;
+                if (o.size() > 0) o.write(0x1e);
+                o.write(f, h, f.length - h);
+            }
+            return o.toByteArray();
+        }
         void chiudi() {
+            chiuso = true;
             coda.offer(FINE);
+            if (s == null) return;
             try { s.close(); } catch (IOException e) { /* già chiuso */ }
         }
     }
