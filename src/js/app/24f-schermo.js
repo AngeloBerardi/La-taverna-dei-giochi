@@ -10,8 +10,8 @@ const TV={
  leggi(){try{const q=new URLSearchParams(location.search),c=(q.get('tv')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
    if(c.length<3||c.length>DIST.LUN)return false;TV.code=c;return true}catch(e){return false}},
  // link per aprire lo schermo (dal telefono di un giocatore) e link per unirsi (nel QR)
- linkSchermo(){return location.origin+location.pathname+'?tv='+R.code},
- linkGioco(){return R.mode==='fs'?Dist.invito(R.code):location.origin+location.pathname+'?room='+R.code},
+ linkSchermo(){return(VOLO.on?VOLO.base():location.origin+location.pathname)+'?tv='+R.code},
+ linkGioco(){return R.mode==='fs'?Dist.invito(R.code):(VOLO.on?VOLO.base():location.origin+location.pathname)+'?room='+R.code},
  async avvia(){ui.tv=true;document.documentElement.dataset.tv='1';ME.name=ME.name||'Schermo';R.mine.name=ME.name;ui.screen='tv';ui.err='';render();TV.sveglio();
   try{await netInit();const c=TV.code;
    if(c.length===DIST.LUN){await FB.start();if(!Dist.ok())throw new Error('profilo online non disponibile');R.db=FsDb;R.mode='fs';R.on=true;ME.dev='tv-'+rid()}

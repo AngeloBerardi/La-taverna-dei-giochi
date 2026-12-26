@@ -1,0 +1,49 @@
+# App «Taverna in volo» (android-volo/, guida docs/VOLO.md): il sito costruito finisce dentro l'APK, che fa da server senza internet.
+# Firmata con la stessa chiave dell'altra app; l'APK va nella release «volo» (link fisso):
+# https://github.com/AngeloBerardi/La-taverna-dei-giochi/releases/download/volo/taverna-in-volo.apk
+name: Taverna in volo
+on:
+  push:
+    branches: [main, feat/taverna-in-volo]
+    paths: ['android-volo/**', 'src/js/app/24v-volo.js', '.github/workflows/volo.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v5
+        with: { gradle-version: '8.10.2' }
+      - name: Sito dentro l'app
+        run: |
+          node scripts/build.js
+          rm -f dist/sw.js
+          mkdir -p android-volo/app/src/main/assets
+          cp -r dist android-volo/app/src/main/assets/sito
+      - name: Chiave di firma
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE }}
+        run: |
+          if [ -n "$KS" ]; then
+            printf '%s' "$KS" | base64 -d > "$RUNNER_TEMP/taverna.jks"
+            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/taverna.jks" >> "$GITHUB_ENV"
+          fi
+      - name: Compila
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          gradle -p android-volo assembleRelease --no-daemon
+          cp "$(ls android-volo/app/build/outputs/apk/release/*.apk | head -1)" taverna-in-volo.apk
+          rm -f "$RUNNER_TEMP/taverna.jks"
+      - name: Release «volo» con il link fisso
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view volo >/dev/null 2>&1 || gh release create volo --prerelease --target "$GITHUB_SHA" --title "Taverna in volo" --notes "La Taverna senza internet: un telefono Android ospita, gli altri giocano dal browser."
+          gh release upload volo taverna-in-volo.apk --clobber
