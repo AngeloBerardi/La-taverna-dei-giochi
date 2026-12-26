@@ -281,6 +281,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/24s-tv-giochi.js` | 13 | TVM, dkc, bmesh, pawn, SPTV, spieTVH, QZTV |
 | `js/app/24t-copertine.js` | 44 | COP, P, FAC, svg |
 | `js/app/24u-regicide-legacy-tv.js` | 8 | RLTEX, rlTex, rlCard3, rlFace, RLC, RLTV, rlegacyTVH |
+| `js/app/24v-volo.js` | 9 | VOLO, VSDK |
 | `js/app/24y-tv-tavoli.js` | 27 | TVT, briscolaTVH, scopaTVH, burracoTVH, machTVH, unoTVH, peruTVH |
 | `js/app/24z-accordi-tv.js` | 2 | accordiTVH |
 | `js/app/25-avvio.js` | 1 |  |

@@ -16,7 +16,10 @@ const VOLO = {
         t = await r.text();
       if (t === VOLO.ult) return;
       VOLO.ult = t;
+      const prima = VOLO.info.rete;
       VOLO.info = JSON.parse(t);
+      // la rete si è spenta da sola: chi ospita rivede subito il pulsante per riaccenderla
+      if (VOLO.app && prima === 'accesa' && VOLO.info.rete === 'spenta') ui.volo = true;
       if (ui.volo) render();
     } catch (e) {
       // il telefono che ospita non risponde: ci pensa la riconnessione
@@ -51,12 +54,13 @@ const VOLO = {
         ) + passo(2, 'Apri la Taverna', `${qr(u)}<p><b>${esc(u)}</b></p>`);
     return `<div class="modal"><div class="box col vl"><h2>Taverna in volo</h2>
 ${i.err ? `<p class="err" role="alert">${esc(i.err)}</p>` : ''}${h}
-${u ? '<p class="muted">Se il telefono dice che la rete non ha internet, restate collegati. Ognuno usi un nome diverso.</p>' : ''}
+${u ? '<p class="muted">Tutti in modalità aereo con il wifi acceso. Se il telefono dice che la rete non ha internet, restate collegati. Ognuno usi un nome diverso.</p>' : ''}
 <button class="b ${u ? 'gold' : 'sm'}" data-a="volo" data-v="chiudi">${u ? 'Entra nella Taverna' : 'Gioca su questo telefono'}</button></div></div>`;
   },
   act(v) {
     if (v === 'accendi') VOLO.app.accendi();
     else if (v === 'hotspot') VOLO.app.impostazioni();
+    else if (v === 'spegni') return VOLO.app.chiudi();
     else if (v === 'chiudi') {
       ui.volo = false;
       ui.inroom = true;
@@ -232,7 +236,7 @@ if (VOLO.on) {
   FB.matchEnd = () => {};
   FB.cfgH = () => '<p class="muted" style="margin:0">Taverna in volo: monete e classifiche restano sul sito.</p>';
   PWA.apkH = () => '';
-  PWA.cfgH = () => '';
+  PWA.cfgH = () => (VOLO.app ? '<button class="b sm" data-a="volo" data-v="spegni">Spegni la rete e chiudi l’app</button>' : '');
   VOLO.cid = ST('rg-cid') || VSDK.id;
   ST('rg-cid', VOLO.cid);
   // rete caduta senza preavviso (telefono in tasca, wifi cambiato): il server manda un ping ogni 8 s, dopo 20 s di silenzio si riparte

@@ -90,6 +90,7 @@ public class Principale extends Activity {
     /** Ciò che la pagina può chiedere all'app (window.VoloApp in 24v-volo.js). */
     private final class Ponte {
         @JavascriptInterface public void accendi() { h.post(Principale.this::accendi); }
+        @JavascriptInterface public void chiudi() { h.post(() -> Servizio.avvia(Principale.this, Servizio.CHIUDI)); }
         @JavascriptInterface public void impostazioni() {
             h.post(() -> {
                 try {

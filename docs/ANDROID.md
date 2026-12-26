@@ -2,6 +2,8 @@
 
 L'app è una **Trusted Web Activity**: un guscio Android che apre il sito in Chrome a tutto schermo, senza barra dell'indirizzo. Gioco, accesso con Google, rete, schermo comune e aggiornamenti restano quelli del sito: ogni unione in main aggiorna anche l'app, senza reinstallarla. Serve Android 7 o successivo con Chrome installato (senza Chrome si apre in una scheda personalizzata del browser predefinito).
 
+Per giocare senza internet c’è un’app a parte, «Taverna in volo»: `docs/VOLO.md`.
+
 ## Dove sta
 - `android/`: progetto Gradle senza codice nostro (`app/build.gradle`, `AndroidManifest.xml`, icone generate da `src/pwa/icon-512.png`). Pacchetto `app.web.latavernadeigiochi`. Indirizzo d'avvio `https://la-taverna-dei-giochi.web.app/?app=android`.
 - I link d'invito (`https://la-taverna-dei-giochi.web.app/?room=…`) si aprono direttamente nell'app.
