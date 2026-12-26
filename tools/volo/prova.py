@@ -37,10 +37,11 @@ async def finche(pg, js, ms=15000):
         await asyncio.sleep(.1)
     return False
 
-async def telefono(b, nome, ospita=False):
+async def telefono(b, nome, ospita=False, senza_ws=False):
     ctx = await b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
     await ctx.add_init_script("localStorage.setItem('rg-lb','iso');localStorage.setItem('rg-isola','no');localStorage.setItem('rg-intro','1');"
-                              + ("window.VoloApp={accendi(){window.__acceso=1},impostazioni(){}};" if ospita else ''))
+                              + ("window.VoloApp={accendi(){window.__acceso=1},impostazioni(){}};" if ospita else '')
+                              + ("window.WebSocket=class{constructor(){throw new Error('bloccato')}};" if senza_ws else ''))
     fuori = []
     async def filtro(r):
         if r.request.url.startswith((URL, CASA)): return await r.continue_()
@@ -61,9 +62,19 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         nomi = ['Angelo', 'Luigi', 'Valerio', 'Daniele', 'Luca', 'Dario']
-        T = [await telefono(b, n, i == 0) for i, n in enumerate(nomi)]
+        T = [await telefono(b, n, i == 0, i == 2) for i, n in enumerate(nomi)]  # il terzo non può usare i WebSocket
         check(all([await finche(t, '__rg.R.on&&__rg.lobbyN()===6') for t in T]), 'sei telefoni nella stessa stanza, senza internet')
         check(await T[1].evaluate('__rg.R.mode') == 'rt' and await T[4].evaluate('__rg.ME.dev') == 'v-luca', 'il posto è legato al nome')
+        check(await T[2].evaluate('VSDK.ws instanceof VHttp') and not await T[1].evaluate('VSDK.ws instanceof VHttp'), 'dove il WebSocket non passa si va in HTTP')
+        # camminare: la posizione di uno arriva a tutti
+        await T[2].evaluate("R.mine.pos3={a:'loc',x:3,z:4,sit:false,t:Date.now()};savePos()")
+        check(all([await finche(t, "(R.pos['v-valerio']||{}).x===3&&R.members.some(m=>m.id==='v-valerio'&&m.pos3)", 3000) for t in T]), 'chi cammina si vede muovere su tutti i telefoni')
+        g = await telefono(b, 'Luca')
+        check(await finche(g, "__rg.R.on&&__rg.ME.dev==='v-luca-2'&&__rg.lobbyN()===7") and await T[4].evaluate('__rg.ME.dev') == 'v-luca', 'due con lo stesso nome restano due persone')
+        await g.context.close(); await finche(T[0], '__rg.lobbyN()===6', 40000)
+        # Safari prova in https: il server deve chiudere subito, non lasciarlo appeso
+        t0 = time.time(); r_, w_ = await asyncio.open_connection('127.0.0.1', PORTA); w_.write(bytes([0x16, 3, 1, 2, 0])); fine = await r_.read(10); w_.close()
+        check(fine == b'' and time.time() - t0 < 1, 'un tentativo in https viene chiuso subito')
         if FOTO: await T[1].screenshot(path=FOTO + '/2-lobby.png')
         # partita: tutti nello stesso stato, mosse a turno
         await T[0].evaluate("startGame('uno',lobbySeats().map(x=>({...x})),{})")
