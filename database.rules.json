@@ -269,6 +269,45 @@
             }
           }
         },
+        "documenti": {
+          "$i": {
+            ".write": "auth != null && $k.length >= 20 && $k.length <= 64 && $k.matches(/^[A-Za-z0-9]+$/) && $i.matches(/^[A-Za-z0-9_-]{1,80}$/) && (data.exists() || newData.child('uid').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['titolo','tipo','parti','autore','uid','t'])",
+            "titolo": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120" },
+            "tipo": { ".validate": "newData.isString() && newData.val().matches(/^(volo|treno|hotel|biglietto|assicurazione|altro)$/)" },
+            "data": { ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-[0-1][0-9]-[0-3][0-9]$/)" },
+            "per": {
+              "$nome": { ".validate": "$nome.matches(/^[A-Za-z]{2,20}$/) && newData.val() === true" }
+            },
+            "mime": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9.+-]{1,40}[/][a-z0-9.+-]{1,80}$/)" },
+            "dim": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 12000000" },
+            "parti": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20" },
+            "cif": { ".validate": "newData.isString() && newData.val().length <= 8000" },
+            "autore": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z]{2,20}$/)" },
+            "uid": { ".validate": "newData.isString() && newData.val().length <= 128" },
+            "t": { ".validate": "newData.isNumber()" },
+            "$altro": { ".validate": "false" }
+          }
+        },
+        "file": {
+          "$i": {
+            "$n": {
+              ".write": "auth != null && $k.length >= 20 && $k.length <= 64 && $k.matches(/^[A-Za-z0-9]+$/) && $i.matches(/^[A-Za-z0-9_-]{1,80}$/) && $n.matches(/^[0-9]{1,2}$/) && (!data.exists() || !newData.exists())",
+              ".validate": "newData.isString() && newData.val().length <= 1400000"
+            }
+          }
+        },
+        "richieste": {
+          "$i": {
+            ".write": "auth != null && $k.length >= 20 && $k.length <= 64 && $k.matches(/^[A-Za-z0-9]+$/) && $i.matches(/^[A-Za-z0-9_-]{1,80}$/) && (data.exists() || newData.child('uid').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['testo','autore','uid','t'])",
+            "testo": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 1000" },
+            "autore": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z]{2,20}$/)" },
+            "uid": { ".validate": "newData.isString() && newData.val().length <= 128" },
+            "t": { ".validate": "newData.isNumber()" },
+            "$altro": { ".validate": "false" }
+          }
+        },
         "diario": {
           "$i": {
             ".write": "auth != null && $k.length >= 20 && $k.length <= 64 && $k.matches(/^[A-Za-z0-9]+$/) && $i.matches(/^[A-Za-z0-9_-]{1,80}$/) && ((!data.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && !newData.exists() && data.child('uid').val() === auth.uid))",
