@@ -113,6 +113,18 @@ s=A(s,1,{t:'accept'});s=A(s,2,{t:'reject'});eq(s.trade.acc,[1]);assert(E_(s,2,{t
 s=A(s,0,{t:'deal',p:1});assert.strictEqual(s.res[0].ore,1);assert.strictEqual(s.res[1].wood,2);assert.strictEqual(s.trade,null);inv(s);
 s=A(s,0,{t:'offer',give:{ore:1},want:{wood:1},to:2});assert(E_(s,1,{t:'accept'}),'offerta riservata a un altro');
 s=A(s,0,{t:'end'});assert.strictEqual(s.cur,1);assert.strictEqual(s.trade,null);assert.strictEqual(s.phase,'roll');
+// controfferte: chi riceve l'offerta cambia i patti, decide sempre chi è di turno
+s=main(mk(3));give(s,0,{wood:3});give(s,1,{ore:2,wool:1});give(s,2,{ore:1});assert(E_(s,1,{t:'counter',give:{ore:1},want:{wood:2}}),'senza offerta niente controfferta');
+s=A(s,0,{t:'offer',give:{wood:1},want:{ore:1}});assert(E_(s,0,{t:'counter',give:{wood:1},want:{ore:1}}),'non a sé stessi');
+assert(E_(s,1,{t:'counter',give:{grain:1},want:{wood:1}}),'non ha ciò che offre');assert(E_(s,1,{t:'counter',give:{ore:1},want:{ore:1}}),'non la stessa risorsa');assert(E_(s,1,{t:'counter',give:{ore:1},want:{}}),'chiede almeno una carta');
+s=A(s,1,{t:'accept'});s=A(s,1,{t:'counter',give:{ore:1},want:{wood:2}});eq(s.trade.acc,[]);let kc=s.trade.ctr[1].k;assert.strictEqual(s.trade.ctr[1].want.wood,2);assert(s.ev.some(e=>e.t==='counter'&&e.p===1));
+s=A(s,2,{t:'counter',give:{ore:1},want:{wood:1}});eq(s.trade.acc,[2]);assert(!s.trade.ctr[2],'ripetere i patti vale come accettare');
+assert(E_(s,0,{t:'deal',p:1}),'la controfferta si conclude solo ai suoi patti');s=A(s,1,{t:'counter',give:{ore:1,wool:1},want:{wood:3}});assert(E_(s,0,{t:'deal',p:1,c:kc}),'controfferta cambiata nel frattempo');
+s=A(s,0,{t:'nocounter',p:1});kc=s.trade.ctr[1].k;assert(E_(s,0,{t:'deal',p:1,c:kc}),'rifiutata: non si conclude più');assert(E_(s,0,{t:'nocounter',p:1}));
+s=A(s,1,{t:'counter',give:{ore:2},want:{wood:3}});kc=s.trade.ctr[1].k;assert(E_(s,1,{t:'deal',p:1,c:kc}),'decide solo chi è di turno');assert(C.moves(s,0).some(m=>m.t==='deal'&&m.p===1&&m.c===kc));
+s=A(s,0,{t:'deal',p:1,c:kc});assert.strictEqual(s.res[0].ore,2);assert.strictEqual(s.res[0].wood,0);assert.strictEqual(s.res[1].wood,3);assert.strictEqual(s.trade,null);eq(s.ev.find(e=>e.t==='trade').want.ore,2);inv(s);
+s=main(mk(3));give(s,0,{wood:1});give(s,1,{ore:1});s=A(s,0,{t:'offer',give:{wood:1},want:{grain:1},to:1});delete s.trade.ctr;assert(E_(s,2,{t:'counter',give:{ore:1},want:{wood:1}}),'offerta riservata a un altro');
+s=A(s,1,{t:'counter',give:{ore:1},want:{wood:1}});assert(s.trade.ctr[1],'vale anche su partite salvate prima delle controfferte');s=A(s,1,{t:'reject'});assert(!s.trade.ctr[1]);eq(s.trade.rej,[1]);
 
 // --- partite complete
 const pv_=(s,v)=>{let t=0;const k=new Set();V[v].h.forEach(h=>{const x=s.hexes[h];if(x.t!=='desert'){t+=C.pips(x.num);k.add(x.t)}});return t+k.size*1.3};
