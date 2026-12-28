@@ -62,7 +62,7 @@ function cPorto(s,C,pt){const E=C.E[pt.e],a=C.V[E.a],b=C.V[E.b],mx=(a.x+b.x)/2,m
  return[(mx+ox/d*.55)*CS,(my+oy/d*.55)*CS]}
 /* riquadro dell'isola: terre, nebbia, porti, pezzi e bersagli; il mare intorno resta fuori */
 function cBox(C,s,tg){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const su=(x,y,m)=>{x0=Math.min(x0,x-m);x1=Math.max(x1,x+m);y0=Math.min(y0,y-m);y1=Math.max(y1,y+m)},vv=(v,m)=>su(C.V[v].x*CS,C.V[v].y*CS,m);
- C.HX.forEach((H,i)=>{if(s.hexes[i].t!=='sea'||s.hexes[i].fog||i===s.pirate)H.v.forEach(v=>vv(v,s.lay?CS*.5:3))});s.ports.forEach(p=>su(...cPorto(s,C,p),15.5));
+ C.HX.forEach((H,i)=>{if(s.hexes[i].t!=='sea'||s.hexes[i].fog||i===s.pirate)H.v.forEach(v=>vv(v,s.lay?CS*.5:3))});s.ports.forEach(p=>su(...cPorto(s,C,p),p.k==='any'?15.5:19));
  for(const e in(s.ships||{})){vv(C.E[e].a,12);vv(C.E[e].b,12)}
  if(tg&&s.lay)tg.l.forEach(([k,id])=>{if(k==='e'){vv(C.E[id].a,8);vv(C.E[id].b,8)}});
  return[x0,y0,x1-x0,y1-y0]}
@@ -80,7 +80,8 @@ function boardH(s,tg,o){o=o||{};tg=cTgN(tg);const tre=typeof C3D!=='undefined'&&
   if(hot)g+=`<polygon class="chot${o.lampo?' ora':''}" ${o.lampo?`style="--da:${o.lampo}ms"`:''} points="${cHexPts(H,.93)}"/>`;
   if(x.num){const pp=C.pips(x.num);g+=`<g class="ctok${hot?' hot':''}${blk?' blk':''}" data-m="h${i}"><circle cx="${cx}" cy="${cy+9}" r="14.5"/><text x="${cx}" y="${cy+13}" text-anchor="middle" class="${x.num===6||x.num===8?'red':''}">${x.num}</text>${Array.from({length:pp},(_,k)=>`<circle class="pp${x.num===6||x.num===8?' red':''}" cx="${cx-(pp-1)*2.1+k*4.2}" cy="${cy+18.4}" r="1.35"/>`).join('')}</g>`}});
  s.ports.forEach(pt=>{const E=C.E[pt.e],a=cV(E.a),b=cV(E.b),[px,py]=cPorto(s,C,pt),any=pt.k==='any';
-  g+=`<g class="cport"><title>${any?'Porto: 3 carte uguali per 1':'Porto: 2 '+CRN[pt.k]+' per 1'}</title><line x1="${a[0]}" y1="${a[1]}" x2="${px}" y2="${py}"/><line x1="${b[0]}" y1="${b[1]}" x2="${px}" y2="${py}"/><circle cx="${px}" cy="${py}" r="15" ${any?'':`style="stroke:${CKC[pt.k]};stroke-width:3"`}/><g transform="translate(${px-7.2},${py-14}) scale(.6)" fill="none" stroke="${any?'#1d160a':CKC[pt.k]}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">${any?CRG.anchor:CRG[pt.k]}</g><text x="${px}" y="${py+10.5}" text-anchor="middle">${any?'3:1':'2:1'}</text></g>`});
+  const lw=any?26:37;
+  g+=`<g class="cport"><title>${any?'Porto: 3 carte uguali per 1':'Porto: 2 '+CRN[pt.k]+' per 1'}</title><line x1="${a[0]}" y1="${a[1]}" x2="${px}" y2="${py}"/><line x1="${b[0]}" y1="${b[1]}" x2="${px}" y2="${py}"/><rect x="${px-lw/2}" y="${py-9}" width="${lw}" height="18" rx="9"${any?'':` style="stroke:${CKC[pt.k]}"`}/>${any?'':`<g transform="translate(${px-15.5},${py-6.6}) scale(.55)" fill="none" stroke="${CKC[pt.k]}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">${CRG[pt.k]}</g>`}<text x="${px+(any?0:7)}" y="${py+4.2}" text-anchor="middle">${any?'3:1':'2:1'}</text></g>`});
  for(const e in s.roads)g+=`<g data-m="e${e}">${cRoadG(C,e,CPC[s.roads[e]])}</g>`;
  for(const e in(s.ships||{}))g+=`<g data-m="e${e}">${cShipG(C,e,CPC[s.ships[e]])}</g>`;
  for(const v in s.bld){const b=s.bld[v],[x,y]=cV(v);
