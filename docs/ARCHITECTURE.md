@@ -100,7 +100,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `css/23-scaffale-scatole.css` | 4 |  |
 | `css/24-gattini.css` | 6 |  |
 | `css/24a-giro.css` | 3 |  |
-| `css/25-catan.css` | 27 |  |
+| `css/25-catan.css` | 29 |  |
 | `css/25b-coloni-duello.css` | 28 |  |
 | `css/26-fisso.css` | 3 |  |
 | `css/27-pets.css` | 6 |  |
@@ -155,7 +155,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/motori/15-discesa-tascabile.js` | 21 | DISC, RND, W, L, MAPS, BOSSMAP, MON |
 | `js/motori/16-perudo.js` | 5 | PERU, RND, FN, clone, L, alive, total |
 | `js/motori/17-gattini.js` | 11 | KITT, RND, clone, T, NAMES, CATS, IMPC |
-| `js/motori/18-catan.js` | 32 | CATAN, RND, clone, EXT, X, XS, RES |
+| `js/motori/18-catan.js` | 34 | CATAN, RND, clone, EXT, X, XS, RES |
 | `js/motori/18b-catan-marinai.js` | 8 | DIRS, key, dist, split, SC, landOf, tryGen |
 | `js/motori/18c-catan-cek.js` | 21 | K, TR, LV, KN, PC, HAND, F |
 | `js/motori/18d-coloni-duello.js` | 24 | CDUEL, RND, die, clone, shuffle, TY, TN |
@@ -190,7 +190,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/07a-rete-stanza.js` | 7 | netInit, netInit0, retryNet, unsubAll, enterHub, enterHub0, netErr |
 | `js/app/07b-partita.js` | 5 | defOpts, startGame, rematch, toLobby, Q, pushState, risincronizza |
 | `js/app/07c-comandi.js` | 8 |  |
-| `js/app/07d-regole.js` | 47 | RULES |
+| `js/app/07d-regole.js` | 48 | RULES |
 | `js/app/07d-viste-comuni.js` | 5 | lob3, seen, hudH, rulesH, cfgH, pausaH, storyH |
 | `js/app/07e-lobby-falo.js` | 26 | TVC, TVG, tvInfo, TVB, TVPX, tvExt, AVC |
 | `js/app/07f-viste-gioco.js` | 11 | coverH, iWon, endH, deltaH, confermaH, playersH, carteTxt |
@@ -230,7 +230,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22e-gattini.js` | 14 | KST, KTX, kTx, KORD, kcardH, kbackH, kSort |
 | `js/app/22e2-gattini-arte.js` | 7 | KART, K, OCCHI, BOCCA, gatto, zampa, stella |
 | `js/app/22f-catan.js` | 15 | CPC, CKC, CRN, CRG, resI, CDV, CS |
-| `js/app/22f2-catan-mano.js` | 30 | CXUI, cxs, cScr, CKEYS, cName, cNN, costH |
+| `js/app/22f2-catan-mano.js` | 34 | CXUI, cxs, cScr, CKEYS, cName, cNN, costH |
 | `js/app/22f3-catan-cek.js` | 13 | CTK, cekE, cekKn, cekAct, cekTrack, cekDie, cKnG |
 | `js/app/22f4-catan-tavolo.js` | 26 | CTV, SEA_Y, T, TEX, mul, hex2, shade |
 | `js/app/22f5-catan-tv.js` | 4 | CTVP, catanTVstato, catanTVH |
@@ -243,7 +243,7 @@ Rigenerala con `npm run mappa` (`scripts/mappa-moduli.js`).
 | `js/app/22gd-mosse.js` | 7 | mCd, mS, isXY, MOSSE, prepara, parti |
 | `js/app/22gd2-tasti-solitari.js` | 1 | TASTI_SOLI |
 | `js/app/22ge-catan-plancia.js` | 7 | CZ, czQui, czSu, czT, cVol, cTratti, cDiff |
-| `js/app/22gg-coloni3d.js` | 43 | K3D, C3D, S, T, centro, rnd, V3 |
+| `js/app/22gg-coloni3d.js` | 40 | K3D, C3D, S, T, centro, rnd, V3 |
 | `js/app/22gf-giro.js` | 4 | GIRO |
 | `js/app/22gf-mosse-banda-mente.js` | 2 | gVolo |
 | `js/app/22h-pets.js` | 11 | PPI, PTX, PSH, pcardH, pbackH, pgetH, pUscite |
