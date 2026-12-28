@@ -957,13 +957,20 @@ async def arriva(pg, cond, ms=3000):
     except Exception: return False
 
 async def sc_catan_isola(b, srv):
-    """Coloni: l'isola 3D parte, sta sotto la plancia, i coloni ci sono e i bersagli restano toccabili."""
+    """Coloni: l'isola 3D parte, sta sotto la plancia, i coloni ci sono e i bersagli restano toccabili.
+    Isola sempre uguale (seme fisso): su una a caso una colonia può toccare solo il deserto, e allora non manda nessuno a lavorare."""
     ctx = await new_context(b, srv.port, name='Anna', extra_init="localStorage.setItem('rg-isola','si');"); pg = await page(ctx, srv.url, 2500)
-    st = await pg.evaluate("""(()=>{let g=CATAN.newGame(4,['Anna','Bruno','Carla','Dario'],{x:'base'});while(g.phase==='setup'){const m=CATAN.moves(g,g.cur);g=CATAN.act(g,{...m[0],seat:g.cur}).s}g.phase='main';g.dice=[2,3];const r=g.res[g.cur];CATAN.RES.forEach(q=>{g.bank[q]-=4;r[q]+=4});g.g='catan';g.gid='isola';return{s:g,io:g.cur,opts:{}}})()""")
+    st = await pg.evaluate("""(()=>{let k=7;CATAN.setRnd(()=>(k=k*16807%2147483647)/2147483647);let g=CATAN.newGame(4,['Anna','Bruno','Carla','Dario'],{x:'base'});CATAN.setRnd(Math.random);while(g.phase==='setup'){const m=CATAN.moves(g,g.cur);g=CATAN.act(g,{...m[0],seat:g.cur}).s}g.phase='main';g.dice=[2,3];const r=g.res[g.cur];CATAN.RES.forEach(q=>{g.bank[q]-=4;r[q]+=4});g.g='catan';g.gid='isola';return{s:g,io:g.cur,opts:{}}})()""")
     await pg.evaluate(viste.APRI, st); await pg.wait_for_function('C3D.attivo||C3D.fallito', timeout=90000)
-    check(await pg.evaluate("C3D.attivo&&!!document.querySelector('.cwrap canvas.c3d')&&!!document.querySelector('.cboard.tre')&&C3D.conta().coloni>=8"), 'isola 3D accesa, con i coloni')
+    r = await pg.evaluate("({attiva:C3D.attivo,tela:!!document.querySelector('.cwrap canvas.c3d'),plancia:!!document.querySelector('.cboard.tre'),coloni:C3D.attivo?C3D.conta().coloni:0,schermata:ui.screen,gioco:G&&G.g})")
+    check(r['attiva'] and r['tela'] and r['plancia'] and r['coloni'] >= 8, f'isola 3D accesa, con i coloni {r}')
     await pg.evaluate("C3D.passo(1,4);document.querySelector('.ctile[data-v=road]').click()"); r = await pg.evaluate("(()=>{const t=document.querySelector('.ctg'),r=t.querySelector('.ctz').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,t.dataset.v]})()")
     await pg.evaluate("C3D.passo(0,1)"); await pg.mouse.click(r[0], r[1]); await pg.wait_for_timeout(200); check(await pg.evaluate('ui.cpos&&ui.cpos.el') == r[2], 'con l\'isola 3D il tocco sceglie il tratto')
+    # a riposo i coloni stanno in casa (al più uno a passeggio); escono quando il loro terreno rende e poi rientrano
+    f0 = await pg.evaluate('C3D.conta().fuori'); st['s'].update(gid='isola2', phase='roll', dice=None); await pg.evaluate(viste.APRI, st)
+    await pg.evaluate("(()=>{const o=CATAN.act;CATAN.act=(s,a)=>{for(let i=0;i<400;i++){const r=o(s,a);if(a.t!=='roll'||r.err||r.s.ev.some(e=>e.t==='gain'&&e.all.some(g=>Object.values(g).some(x=>x))))return r}}})()")
+    await pg.locator('[data-a=croll]').click(timeout=4000); await pg.wait_for_function('!!G.dice&&!ui.anim', timeout=20000); await pg.evaluate('C3D.passo(1.6,10)'); f1 = await pg.evaluate('C3D.conta().fuori')
+    await pg.evaluate('C3D.passo(8,10)'); f2 = await pg.evaluate('C3D.conta().fuori'); check(f0 <= 1 and f1 >= 1 and f2 <= 1, f'i coloni escono solo quando il terreno rende ({f0}, {f1}, {f2})')
     check(not pg.errs, f'nessun errore ({pg.errs[:2]})'); await ctx.close()
 
 async def sc_catan_plancia(b, srv):
@@ -993,8 +1000,17 @@ async def sc_catan_plancia(b, srv):
     o0 = await pg.evaluate('G.res[G.cur].ore'); await pg.locator('[data-a=cbank]').click(timeout=4000); await pg.wait_for_function(f'G.res[G.cur].ore==={o0 + 1}&&!ui.anim', timeout=8000); check(True, 'scambio con la banca')
     await pg.evaluate("(()=>{const C=s=>document.querySelector(s).click();if(!document.querySelector('.ctrm'))C('[data-a=ctr]');C('[data-a=cstep][data-v=\"grain:-1\"]');C('[data-a=cstep][data-v=\"wool:1\"]');C('[data-a=coffer]')})()")
     await pg.wait_for_function('G.trade&&!ui.anim', timeout=8000); check(await pg.evaluate("/offerta/.test(document.querySelector('.h2-st').textContent)&&!!document.querySelector('[data-a=ccancel]')"), 'la propria offerta resta in vista, si può ritirare')
-    st = await pg.evaluate("(()=>{const s=JSON.parse(JSON.stringify(G));return{s,io:(s.cur+1)%4,opts:{}}})()"); st['s']['gid'] = 'inv'; await pg.evaluate(viste.APRI, st)
+    st = await pg.evaluate("(()=>{const s=JSON.parse(JSON.stringify(G));const io=(s.cur+1)%4;s.res[io].wool=2;return{s,io,opts:{}}})()"); st['s']['gid'] = 'inv'; await pg.evaluate(viste.APRI, st)
     check(await pg.evaluate("/propone uno scambio/.test(document.querySelector('.h2-st b').textContent)&&!!document.querySelector('.h2-az [data-a=creject]')"), 'chi riceve l\'offerta la vede nella riga di stato con Accetta e Rifiuta')
+    # controfferta: chi risponde cambia i patti, chi ha offerto la legge e la conclude
+    C = "(()=>{const C=s=>document.querySelector(s).click();%s})()"
+    await pg.evaluate(C % "C('[data-a=cctr]')"); check(await pg.evaluate("/Controfferta/.test(document.querySelector('.ctrm h2').textContent)&&document.querySelector('[data-a=cctrok]').disabled"), 'Controfferta apre i patti ricevuti: finché sono uguali non si manda')
+    await pg.evaluate(C % "C('[data-a=cstep][data-v=\"grain:1\"]');C('[data-a=cctrok]')"); await pg.wait_for_function('G.trade&&Object.keys(G.trade.ctr).length===1&&!ui.anim', timeout=8000)
+    check(await pg.evaluate("/La tua controfferta/.test(document.querySelector('.h2-st b').textContent)&&!!document.querySelector('.h2-az [data-a=cctr]')"), 'la propria controfferta resta in vista e si può cambiare')
+    st = await pg.evaluate("(()=>{const s=JSON.parse(JSON.stringify(G));return{s,io:s.cur,opts:{}}})()"); st['s']['gid'] = 'ctr'; await pg.evaluate(viste.APRI, st)
+    q = await pg.evaluate("(()=>{const i=+Object.keys(G.trade.ctr)[0];return{i,g:G.res[G.cur].grain,riga:/per/.test(document.querySelector('.cctr').textContent),t:['cnoctr','crila','cdealc'].every(a=>document.querySelector('.cctr [data-a='+a+']'))}})()"); check(q['riga'] and q['t'], f'chi ha offerto vede la controfferta con Accetta, Rilancia e Rifiuta ({q})')
+    await pg.evaluate(C % "C('[data-a=crila]')"); check(await pg.evaluate("ui.cto===+Object.keys(G.trade.ctr)[0]&&ui.cof.grain===-2&&ui.cof.wool===1"), 'Rilancia riparte dai patti della controfferta, per quel giocatore'); await pg.evaluate(C % "C('[data-a=ctrx]')")
+    await pg.locator('[data-a=cdealc]').click(timeout=4000); await pg.wait_for_function('!G.trade&&!ui.anim', timeout=8000); check(await pg.evaluate('G.res[G.cur].grain') == q['g'] - 2, 'accettando la controfferta le carte passano di mano ai nuovi patti')
     # carte progresso che si giocano sulla plancia
     st = await pg.evaluate(PRONTA, ['cek', 'main']); st['s']['robOff'] = False; st['s']['pg'][st['io']] = ['bishop']; await pg.evaluate(viste.APRI, st); m = await pg.evaluate(MIS); check(m[0] >= 360, f'telefono, Città e Difensori: isola larga almeno 360 px ({m})')
     await pg.evaluate("(()=>{const C=s=>document.querySelector(s).dispatchEvent(new MouseEvent('click',{bubbles:true}));C('[data-a=cx_pg]');C('[data-a=cx_pgplay]');C('.ctg')})()"); r0 = await pg.evaluate('G.robber')

@@ -163,8 +163,12 @@ function run(s,a,p){
   for(const k of RES){const x=c[k]||0;if(!Number.isInteger(x)||x<0||x>s.bank[k])return fail('Scelta non valida');n+=x}
   if(n!==s.gold[p])return fail('Devi scegliere esattamente '+s.gold[p]+' carte');RES.forEach(k=>{const x=c[k]||0;s.res[p][k]+=x;s.bank[k]-=x});delete s.gold[p];s.ev.push({t:'goldpick',p,n});L(s,s.names[p]+' sceglie '+n+' '+(n>1?'risorse':'risorsa')+' dall’oro');
   if(!Object.keys(s.gold).length){s.gold=null;s.phase=s.goldBack||'main'}return}
- if(a.t==='accept'||a.t==='reject'){const t=s.trade;if(s.phase!=='main'||!t||p===t.from||(t.to!=null&&t.to!==p))return fail('Nessuna offerta per te');
-  if(a.t==='accept'){if(!has(s,p,t.want))return fail('Non hai le carte richieste');if(!t.acc.includes(p))t.acc.push(p);t.rej=t.rej.filter(x=>x!==p)}
+ if(a.t==='accept'||a.t==='reject'||a.t==='counter'){const t=s.trade;if(s.phase!=='main'||!t||p===t.from||(t.to!=null&&t.to!==p))return fail('Nessuna offerta per te');const K=KEYS(s),ctr=t.ctr=t.ctr||{};
+  /* controfferta: le stesse regole di un'offerta, viste da chi risponde (give = ciò che dà lui); se ripete i patti dell'offerta vale come un sì */
+  if(a.t==='counter'){const e=patto(s,p,a.give,a.want);if(e)return fail(e);const g=intero(K,a.give),w=intero(K,a.want);
+   if(K.some(k=>g[k]!==(t.want[k]||0)||w[k]!==(t.give[k]||0))){ctr[p]={give:g,want:w,k:s.evn};t.acc=t.acc.filter(x=>x!==p);t.rej=t.rej.filter(x=>x!==p);s.ev.push({t:'counter',p,q:t.from});L(s,s.names[p]+' fa una controfferta a '+s.names[t.from]);return}}
+  delete ctr[p];
+  if(a.t!=='reject'){if(!has(s,p,t.want))return fail('Non hai le carte richieste');if(!t.acc.includes(p))t.acc.push(p);t.rej=t.rej.filter(x=>x!==p)}
   else{if(!t.rej.includes(p))t.rej.push(p);t.acc=t.acc.filter(x=>x!==p)}return}
  if(p!==s.cur)return fail('Non è il tuo turno');
  switch(s.phase){
@@ -224,21 +228,29 @@ function main(s,a,p){switch(a.t){
  case'bank':{const K=KEYS(s),nm=k=>RN[k]||(s.xn&&s.xn[k])||k;if(!K.includes(a.give)||!K.includes(a.get)||a.give===a.get)return fail('Scegli due carte diverse');const q=ratio(s,p,a.give);
   if(s.res[p][a.give]<q)return fail('Ti servono '+q+' × '+nm(a.give));if(s.bank[a.get]<1)return fail('La banca non ha '+nm(a.get));
   s.res[p][a.give]-=q;s.bank[a.give]+=q;s.res[p][a.get]++;s.bank[a.get]--;s.ev.push({t:'bank',p});L(s,s.names[p]+' scambia '+q+' × '+nm(a.give)+' con 1 × '+nm(a.get)+' in banca');return}
- case'offer':{const g=a.give||{},w=a.want||{},K=KEYS(s);for(const k of K){if(!Number.isInteger(g[k]||0)||!Number.isInteger(w[k]||0)||(g[k]||0)<0||(w[k]||0)<0)return fail('Offerta non valida');if(g[k]&&w[k])return fail('Non puoi dare e chiedere la stessa risorsa')}
-  if(!K.some(k=>g[k]>0)||!K.some(k=>w[k]>0))return fail('Dai e chiedi almeno una carta');if(!has(s,p,g))return fail('Non hai le carte che offri');
+ case'offer':{const K=KEYS(s),e=patto(s,p,a.give,a.want);if(e)return fail(e);
   if(a.to!=null&&(a.to===p||!(a.to>=0&&a.to<s.n)))return fail('Destinatario non valido');
-  s.trade={from:p,give:Object.fromEntries(K.map(k=>[k,g[k]||0])),want:Object.fromEntries(K.map(k=>[k,w[k]||0])),to:a.to==null?null:a.to,acc:[],rej:[]};s.ev.push({t:'offer',p});L(s,s.names[p]+' propone uno scambio');return}
+  s.trade={from:p,give:intero(K,a.give),want:intero(K,a.want),to:a.to==null?null:a.to,acc:[],rej:[],ctr:{},k:s.evn};s.ev.push({t:'offer',p});L(s,s.names[p]+' propone uno scambio');return}
  case'cancel':s.trade=null;return;
- case'deal':{const t=s.trade;if(!t||!t.acc.includes(a.p))return fail('Nessuno ha accettato');if(!has(s,p,t.give)||!has(s,a.p,t.want))return fail('Le carte non bastano più');
-  KEYS(s).forEach(k=>{s.res[p][k]+=t.want[k]-t.give[k];s.res[a.p][k]+=t.give[k]-t.want[k]});s.trade=null;s.ev.push({t:'trade',p,q:a.p});L(s,s.names[p]+' e '+s.names[a.p]+' si scambiano delle carte');return}
+ /* si conclude con chi ha accettato oppure, con c = numero della controfferta (ctr[p].k), ai patti di quella: se nel frattempo è cambiata non vale */
+ case'deal':{const t=s.trade,c=a.c!=null&&t&&t.ctr&&t.ctr[a.p];if(a.c!=null){if(!c||c.no||c.k!==a.c)return fail('La controfferta è cambiata: riguardala')}else if(!t||!t.acc.includes(a.p))return fail('Nessuno ha accettato');
+  const g=c?c.want:t.give,w=c?c.give:t.want,q=a.p;if(!has(s,p,g)||!has(s,q,w))return fail('Le carte non bastano più');
+  const K=KEYS(s),el=o=>K.filter(k=>o[k]>0).map(k=>o[k]+' '+(RN[k]||(s.xn&&s.xn[k])||k)).join(', ');
+  K.forEach(k=>{s.res[p][k]+=w[k]-g[k];s.res[q][k]+=g[k]-w[k]});s.trade=null;s.ev.push({t:'trade',p,q,give:g,want:w});L(s,s.names[p]+' dà a '+s.names[q]+' '+el(g)+' per '+el(w));return}
+ case'nocounter':{const c=s.trade&&s.trade.ctr&&s.trade.ctr[a.p];if(!c||c.no)return fail('Nessuna controfferta da rifiutare');c.no=1;L(s,s.names[p]+' rifiuta la controfferta di '+s.names[a.p]);return}
  case'end':nextTurn(s);return}
  return fail('Azione sconosciuta')}
+/* patto di uno scambio: carte intere, mai la stessa dai due lati, almeno una per parte, e chi le dà deve averle. Restituisce l'errore o null */
+function patto(s,p,g,w){g=g||{};w=w||{};const K=KEYS(s);for(const k of K){if(!Number.isInteger(g[k]||0)||!Number.isInteger(w[k]||0)||(g[k]||0)<0||(w[k]||0)<0)return'Offerta non valida';if(g[k]&&w[k])return'Non puoi dare e chiedere la stessa risorsa'}
+ if(!K.some(k=>g[k]>0)||!K.some(k=>w[k]>0))return'Dai e chiedi almeno una carta';return has(s,p,g)?null:'Non hai le carte che offri'}
+const intero=(K,o)=>Object.fromEntries(K.map(k=>[k,(o||{})[k]||0]));
 /* mosse legali (per bot, test di fuzzing e suggerimenti): un elenco di azioni senza il campo seat. Le espansioni aggiungono le loro con il gancio 'moves'. */
 function pickCards(s,p,n,from,rnd){const hand=[];KEYS(s).forEach(k=>{for(let i=0;i<(from[k]||0);i++)hand.push(k)});const r={};for(let i=0;i<n&&hand.length;i++){const j=Math.floor(rnd()*hand.length),k=hand.splice(j,1)[0];r[k]=(r[k]||0)+1}return r}
 function moves(s,p){use(s);const out=[],ph=s.phase,rnd=()=>RND();if(s.over)return out;
  if(ph==='discard'){if(s.disc&&s.disc[p])out.push({t:'discard',res:X(s,'discardPlan',p,s.disc[p])||pickCards(s,p,s.disc[p],s.res[p],rnd)});return out}
  if(ph==='gold'){if(s.gold&&s.gold[p]){const bank={};RES.forEach(k=>bank[k]=s.bank[k]);out.push({t:'gold',res:pickCards(s,p,s.gold[p],bank,rnd)})}return out}
- const T=s.trade;if(ph==='main'&&T&&p!==T.from&&(T.to==null||T.to===p)){if(has(s,p,T.want)&&!T.acc.includes(p))out.push({t:'accept'});out.push({t:'reject'})}
+ const T=s.trade;if(ph==='main'&&T&&p!==T.from&&(T.to==null||T.to===p)){if(has(s,p,T.want)&&!T.acc.includes(p))out.push({t:'accept'});out.push({t:'reject'});
+  const K=KEYS(s),g=K.filter(k=>s.res[p][k]>0),a=g[Math.floor(rnd()*g.length)],w=K.filter(k=>k!==a);if(a&&!(T.ctr&&T.ctr[p]))out.push({t:'counter',give:{[a]:1},want:{[w.find(k=>T.give[k]>0)||w[Math.floor(rnd()*w.length)]]:1}})}
  if(p!==s.cur){X(s,'moves',p,out);return out}
  if(ph==='setup'){const S=s.setup;if(S.step==='v')settleSpots(s,p,true).forEach(v=>out.push({t:'settle',v}));else{roadSpots(s,p,S.v).forEach(e=>out.push({t:'road',e}));shipSpots(s,p,{from:S.v}).forEach(e=>out.push({t:'ship',e}))}return out}
  if(ph==='roll'){out.push({t:'roll'});if(!s.devPlayed&&s.dev[p].filter(c=>c==='knight').length>s.newDev[p].filter(c=>c==='knight').length)out.push({t:'play',card:'knight'});X(s,'moves',p,out);return out}
@@ -258,7 +270,7 @@ function moves(s,p){use(s);const out=[],ph=s.phase,rnd=()=>RND();if(s.over)retur
     if(own('yop')>0)out.push({t:'play',card:'yop',a:RES[Math.floor(rnd()*5)],b:RES[Math.floor(rnd()*5)]});if(own('mono')>0)out.push({t:'play',card:'mono',r:RES[Math.floor(rnd()*5)]})}
    for(const g of KEYS(s)){const q=ratio(s,p,g);if(s.res[p][g]>=q)KEYS(s).forEach(k=>{if(k!==g&&s.bank[k]>0)out.push({t:'bank',give:g,get:k})})}
    if(!s.trade){const g=RES.filter(k=>s.res[p][k]>0);if(g.length){const a=g[Math.floor(rnd()*g.length)],b=RES.filter(k=>k!==a)[Math.floor(rnd()*4)];out.push({t:'offer',give:{[a]:1},want:{[b]:1}})}}
-   if(T&&T.from===p){T.acc.forEach(q=>{if(has(s,p,T.give)&&has(s,q,T.want))out.push({t:'deal',p:q})});out.push({t:'cancel'})}}
+   if(T&&T.from===p){T.acc.forEach(q=>{if(has(s,p,T.give)&&has(s,q,T.want))out.push({t:'deal',p:q})});Object.keys(T.ctr||{}).forEach(x=>{const c=T.ctr[x],q=+x;if(c.no)return;if(has(s,p,c.want)&&has(s,q,c.give))out.push({t:'deal',p:q,c:c.k});out.push({t:'nocounter',p:q})});out.push({t:'cancel'})}}
   out.push({t:'end'})}
  X(s,'moves',p,out);return out}
 const w=f=>(s,...r)=>{use(s);return f(s,...r)};

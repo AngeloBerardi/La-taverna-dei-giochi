@@ -11,6 +11,7 @@ const cKnG=(x,y,c,l,a)=>`<g class="ckn ${a?'on':'off'}"><path d="M${x-10},${y-12
 CXB.push((s,C)=>{if(!s.kn)return'';let g='';
  for(const t of cekE().TR){const m=s.metro[t];if(m==null||!s.bld[m])continue;const[x,y]=cV(m);g+=`<g class="cmet" transform="translate(${x+4},${y-18})"><path d="M0,0V-12L11,-8L0,-4" fill="${CTK[t]}" stroke="#1a120a" stroke-width="1.3"/><line x1="0" y1="0" x2="0" y2="3" stroke="#1a120a" stroke-width="1.8"/></g>`}
  for(const v in s.kn){const k=s.kn[v];g+=`<g data-m="k${v}">${cKnG(...cV(v),CPC[k.p],k.l,k.a)}</g>`}
+ if(s.merch){const H=C.HX[s.merch.h],x=H.x*CS+20,y=H.y*CS+6;g+=`<g class="cmer"><title>Mercante di ${esc(s.names[s.merch.p])}</title><circle cx="${x}" cy="${y}" r="8.5" fill="${CPC[s.merch.p]}" stroke="#fffaf0" stroke-width="2"/><g transform="translate(${x-6},${y-6}) scale(.5)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">${CRG.barrel}</g></g>`}
  return g});
 function cekCanKnNew(s,v){const C=CATAN,H=cekH();return C.has(s,v,{wool:1,ore:1})&&H.knOf(s,v,1)<2&&H.knSpots(s,v).length>0}
 const CEK_PGT={ // carte progresso che si giocano toccando la plancia: tipo di bersaglio, elenco, quanti
@@ -58,7 +59,7 @@ CXUI.cek={
  dice:cekDie,
  pl:(s,i)=>{const act=cekAct(s,i),n=cekKn(s,i).length,w=cekH().walls(s,i),im=s.imp[i];
   return`<span class="cxpl" title="Cavalieri (forza attiva / numero)">${resI('knight',14)}${act[i]}/${n}</span>${w?`<span title="Mura">${resI('wall',14)}${w}</span>`:''}<span class="cxim" title="Migliorie: Commercio ${im.tr}, Politica ${im.po}, Scienza ${im.sc}">${['tr','po','sc'].map(k=>`<i style="--tk:${CTK[k]}">${im[k]}</i>`).join('')}</span><span title="Carte progresso">${resI('scroll',14)}${s.pg[i].length}</span>${s.dof[i]?`<em>Difensore +${s.dof[i]}</em>`:''}${s.pgvp[i]?`<em>Progresso +${s.pgvp[i]}</em>`:''}${s.merch&&s.merch.p===i?'<em>Mercante +1</em>':''}`},
- tel:(s,i)=>`<i title="Carte progresso">${resI('scroll',14)}<u>${s.pg[i].length}</u></i><i title="Forza dei cavalieri attivi">${resI('knight',14)}<u>${cekAct(s,i)[i]}</u></i>`,
+ tel:(s,i)=>{const f=cekAct(s,i)[i];return(s.pg[i].length?`<i title="Carte progresso">${resI('scroll',14)}<u>${s.pg[i].length}</u></i>`:'')+(f?`<i title="Forza dei cavalieri attivi">${resI('knight',14)}<u>${f}</u></i>`:'')},
  ris:(s,i)=>{const w=cekH().walls(s,i),im=s.imp[i];return`<span class="cxim" title="Migliorie: Commercio ${im.tr}, Politica ${im.po}, Scienza ${im.sc}">${['tr','po','sc'].map(k=>`<i style="--tk:${CTK[k]}">${im[k]}</i>`).join('')}</span>${w?`<i title="Mura">${resI('wall',14)}<u>${w}</u></i>`:''}`},
  fatto:(s,v)=>ui.cmode==='pgt'&&ui.cpg&&ui.cpg.sel.length&&CEK_PGT[ui.cpg.card].any?'<button class="b play" data-conferma data-a="cx_pgdone">Fatto</button>':'',
  roll:(s,v)=>s.pg[v].includes('alchemist')?`<button class="b" data-a="cx_alchm">${resI('scroll',14)} Alchimista</button>`:'',

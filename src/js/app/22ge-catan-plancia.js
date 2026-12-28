@@ -46,7 +46,8 @@ MOSSE.catan={
   if(e.t==='steal')return{html:CDORSO,da:mAv(e.from),a:mAv(e.p)};
   if(e.t==='buydev')return{html:CDORSO,da:'.ctile[data-v=dev]',a:mAv(e.p)};
   if(e.t==='discard')return Array.from({length:Math.min(5,e.n)},(_,i)=>({html:CDORSO,da:mAv(e.p),a:'.cboard',fade:true,attesa:i*50}));
-  if(e.t==='trade'&&pr.trade){const T=pr.trade,via=(o,da,a)=>Object.keys(o).filter(k=>o[k]>0).map(k=>({html:cVol(k),da:mAv(da),a:mAv(a)}));return via(T.give,e.p,e.q).concat(via(T.want,e.q,e.p))}
+  if(e.t==='counter')return{html:CDORSO,da:mAv(e.p),a:mAv(e.q)};
+  if(e.t==='trade'&&(e.give||pr.trade)){const T=e.give?e:pr.trade,via=(o,da,a)=>Object.keys(o).filter(k=>o[k]>0).map(k=>({html:cVol(k),da:mAv(da),a:mAv(a)}));return via(T.give,e.p,e.q).concat(via(T.want,e.q,e.p))}
   if(e.t==='bank')return cDiff(pr,s,e.p).map(([k,n])=>n>0?{html:cVol(k),da:'.cboard',a:mAv(e.p),attesa:260}:{html:cVol(k),da:mAv(e.p),a:'.cboard',fade:true});
   if(e.t==='mono')return s.names.flatMap((_,i)=>i===e.p?[]:cDiff(pr,s,i).filter(x=>x[1]<0).map(([k])=>({html:cVol(k),da:mAv(i),a:mAv(e.p)})));
   if(e.t==='gain'){const out=[],Q=CATAN.geo(s),all=e.all||s.names.map((_,i)=>i===e.p?e.res:{});let n=0;const parte=(k,da,p)=>out.push({html:cVol(k),da,a:mAv(p),scale:.7,attesa:e.all?500+40*n++:60*n++});
